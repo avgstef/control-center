@@ -1,0 +1,122 @@
+<UserControl x:Class="avgstef.App.Views.GameBoostView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:avgstef.Resources.Controls;assembly=avgstef.Resources">
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <StackPanel Margin="0,0,8,16">
+
+      <!-- Status and main switch -->
+      <Border Style="{StaticResource Card}" Margin="0,0,0,16" ui:Motion.Entrance="True">
+        <DockPanel>
+          <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" IsChecked="{Binding BoostEnabled}"
+                    AutomationProperties.Name="Game Boost">
+            <TextBlock Text="Game Boost" FontWeight="SemiBold" />
+          </CheckBox>
+          <Border Style="{StaticResource IconBadge}" Margin="0,0,14,0" VerticalAlignment="Top"><ui:GeometryIcon IconKey="Icon.Rocket" /></Border>
+          <StackPanel Margin="0,0,16,0">
+            <TextBlock Text="{Binding StatusTitle}" Style="{StaticResource Text.SectionTitle}" />
+            <TextBlock Text="{Binding StatusDetail}" Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" Margin="0,4,0,0" />
+          </StackPanel>
+        </DockPanel>
+      </Border>
+
+      <TextBlock Text="{Binding Message}" Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" Margin="2,0,0,12"
+                 Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
+
+      <!-- Which games -->
+      <Border Style="{StaticResource Card}" Margin="0,0,0,16" ui:Motion.Entrance="True" ui:Motion.EntranceDelay="40">
+        <StackPanel>
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="Which games" Style="{StaticResource Text.SectionTitle}" ToolTip="Games are recognised when a program from their install folder runs. Turn off “Detect as a game” in the library for apps that are not games." />
+            <ui:Hint Title="How games are detected">
+              <TextBlock TextWrapping="Wrap" Text="avgstef checks every few seconds whether a program from your game library is running from its install folder. Boost starts when it appears and everything is put back when it closes." />
+            </ui:Hint>
+          </StackPanel>
+          <WrapPanel Margin="0,10,0,0">
+            <RadioButton GroupName="BoostGames" Style="{StaticResource Segment}" Content="Every game in my library" IsChecked="{Binding BoostAllGames}" />
+            <RadioButton GroupName="BoostGames" Style="{StaticResource Segment}" Content="Only games I pick in the library" IsChecked="{Binding BoostSelectedGames}" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- What Boost does -->
+      <Border Style="{StaticResource Card}" Margin="0,0,0,16" ui:Motion.Entrance="True" ui:Motion.EntranceDelay="80">
+        <StackPanel>
+          <TextBlock Text="While a game runs" Style="{StaticResource Text.SectionTitle}" />
+
+          <TextBlock Text="Power plan" FontWeight="SemiBold" Margin="0,12,0,0" />
+          <ListBox Style="{StaticResource ChoiceList}" ItemsSource="{Binding PowerPlans}" SelectedItem="{Binding PowerPlan}" DisplayMemberPath="Name" Margin="0,6,0,2" />
+          <TextBlock Text="{Binding PowerPlan.Description}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+
+          <TextBlock Text="Close these apps" FontWeight="SemiBold" Margin="0,16,0,0" ToolTip="Each app is asked to close like clicking its X, so it can save. Nothing is force-closed, and Windows, launchers and anti-cheat are never touched. Apps are not reopened afterwards." />
+          <ItemsControl ItemsSource="{Binding AppsToClose}" Focusable="False">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border Margin="0,0,8,8" Padding="12,5,6,5" CornerRadius="{DynamicResource Radius.Control}" Background="{DynamicResource Brush.AccentSoft}"
+                        BorderBrush="{DynamicResource Brush.Accent}" BorderThickness="1">
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+                    <Button Style="{StaticResource Button.Icon}" Width="22" Height="22" Margin="6,0,0,0" ToolTip="Remove"
+                            Command="{Binding DataContext.RemoveAppCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}">
+                      <ui:GeometryIcon IconKey="Icon.Close" Width="9" Height="9" />
+                    </Button>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <DockPanel Margin="0,4,0,8">
+            <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Padding="12,6" Margin="8,0,0,0" Content="Add"
+                    Command="{Binding AddAppCommand}" CommandParameter="{Binding NewApp}" />
+            <TextBox Style="{StaticResource FieldBox}" Text="{Binding NewApp, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="App to close"
+                     ToolTip="The program name as Task Manager shows it, for example Discord or chrome" />
+          </DockPanel>
+          <TextBlock Text="Common choices" Style="{StaticResource Text.Caption}" Margin="0,0,0,6" />
+          <ItemsControl ItemsSource="{Binding Suggestions}" Focusable="False">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Button Style="{StaticResource SegmentButton}" Content="{Binding}"
+                        Command="{Binding DataContext.AddAppCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <CheckBox Style="{StaticResource ToggleSwitch}" Margin="0,14,0,0" IsChecked="{Binding PauseWindowsUpdate}">
+            <StackPanel>
+              <TextBlock Text="Pause Windows Update while playing" FontWeight="SemiBold" ToolTip="Uses Windows' own “Pause updates”, for 24 hours at most, and puts your previous setting back when the game closes. Needs administrator rights." />
+            </StackPanel>
+          </CheckBox>
+          <DockPanel Margin="0,8,0,0" Visibility="{Binding ShowAdminNote, Converter={StaticResource BoolToVisibility}}">
+            <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Padding="10,4" FontSize="12" Content="Run as admin" ToolTip="Restart avgstef with administrator rights" Command="{Binding RestartAsAdminCommand}" />
+            <TextBlock Text="Run as administrator to pause updates." Style="{StaticResource Text.Caption}" Foreground="{StaticResource Brush.Warning}"
+                       TextWrapping="Wrap" VerticalAlignment="Center" />
+          </DockPanel>
+
+          <CheckBox Style="{StaticResource ToggleSwitch}" Margin="0,14,0,0" IsChecked="{Binding PauseAvgstefBackgroundWork}">
+            <StackPanel>
+              <TextBlock Text="Hold avgstef's background work" FontWeight="SemiBold" ToolTip="No update checks, automatic app updates or reminders from avgstef while you play." />
+            </StackPanel>
+          </CheckBox>
+
+          <CheckBox Style="{StaticResource ToggleSwitch}" Margin="0,14,0,0" IsChecked="{Binding RecordSessions}">
+            <StackPanel>
+              <TextBlock Text="Record session reports" FontWeight="SemiBold" ToolTip="Measures processor, graphics card and memory use during every game (even without Boost) and shows what limited it." />
+            </StackPanel>
+          </CheckBox>
+        </StackPanel>
+      </Border>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

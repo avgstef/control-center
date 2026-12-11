@@ -1,0 +1,87 @@
+<UserControl x:Class="avgstef.App.Views.GameSessionsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:avgstef.Resources.Controls;assembly=avgstef.Resources"
+             xmlns:vm="clr-namespace:avgstef.App.ViewModels">
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <StackPanel Margin="0,0,8,16">
+      <DockPanel Margin="0,0,0,12">
+        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Padding="12,6" Content="Clear reports" Command="{Binding ClearCommand}" />
+        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+          <TextBlock Text="Session reports" FontWeight="SemiBold" ToolTip="After each game, avgstef shows how busy the processor, graphics card and memory were, and what limited the game. Only measured values are shown." />
+        </StackPanel>
+      </DockPanel>
+
+      <Border Style="{StaticResource Card}" Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
+        <StackPanel>
+          <TextBlock Text="No sessions yet" Style="{StaticResource Text.SectionTitle}" />
+          <TextBlock Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" Margin="0,4,0,0"
+                     Text="Play a game to see a report here." />
+        </StackPanel>
+      </Border>
+
+      <ItemsControl ItemsSource="{Binding Sessions}" Focusable="False">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="{x:Type vm:GameSessionItemViewModel}">
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12" ui:Motion.Entrance="True">
+              <StackPanel>
+                <DockPanel>
+                  <Border DockPanel.Dock="Right" Style="{StaticResource Chip}" VerticalAlignment="Top">
+                    <TextBlock Text="{Binding BoostText}" FontSize="11" />
+                  </Border>
+                  <Border Style="{StaticResource IconBadge}" Margin="0,0,12,0"><ui:GeometryIcon IconKey="Icon.Gamepad" /></Border>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding GameName}" Style="{StaticResource Text.SectionTitle}" />
+                    <TextBlock Style="{StaticResource Text.Caption}">
+                      <Run Text="{Binding WhenText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding DurationText, Mode=OneWay}" />
+                    </TextBlock>
+                  </StackPanel>
+                </DockPanel>
+
+                <Grid Margin="0,14,0,10">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <StackPanel>
+                    <TextBlock Text="PROCESSOR" Style="{StaticResource Text.Overline}" />
+                    <ProgressBar Style="{StaticResource Meter}" Maximum="1" Value="{Binding CpuBar, Mode=OneWay}" Margin="0,6,0,4" />
+                    <TextBlock Text="{Binding CpuText}" Style="{StaticResource Text.Caption}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2">
+                    <TextBlock Text="GRAPHICS CARD" Style="{StaticResource Text.Overline}" />
+                    <ProgressBar Style="{StaticResource Meter}" Maximum="1" Value="{Binding GpuBar, Mode=OneWay}" Margin="0,6,0,4" />
+                    <TextBlock Text="{Binding GpuText}" Style="{StaticResource Text.Caption}" />
+                    <TextBlock Style="{StaticResource Text.Caption}" Visibility="{Binding HasTemperature, Converter={StaticResource BoolToVisibility}}">
+                      <Run Text="Temperature " /><Run Text="{Binding TemperatureText, Mode=OneWay}" />
+                    </TextBlock>
+                  </StackPanel>
+                  <StackPanel Grid.Column="4">
+                    <TextBlock Text="MEMORY" Style="{StaticResource Text.Overline}" />
+                    <ProgressBar Style="{StaticResource Meter}" Maximum="1" Value="{Binding MemoryBar, Mode=OneWay}" Margin="0,6,0,4" />
+                    <TextBlock Text="{Binding MemoryText}" Style="{StaticResource Text.Caption}" />
+                  </StackPanel>
+                </Grid>
+
+                <ItemsControl ItemsSource="{Binding Findings}" Focusable="False">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <DockPanel Margin="0,2,0,2">
+                        <ui:GeometryIcon DockPanel.Dock="Left" IconKey="Icon.Info" Width="13" Height="13" Margin="0,2,8,0" VerticalAlignment="Top" Foreground="{DynamicResource Brush.Accent}" />
+                        <TextBlock Text="{Binding}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" />
+                      </DockPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

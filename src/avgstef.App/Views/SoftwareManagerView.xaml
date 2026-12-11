@@ -1,0 +1,420 @@
+<UserControl x:Class="avgstef.App.Views.SoftwareManagerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:avgstef.Resources.Controls;assembly=avgstef.Resources"
+             xmlns:vm="clr-namespace:avgstef.App.ViewModels"
+             xmlns:svc="clr-namespace:avgstef.App.Services">
+
+  <UserControl.Resources>
+    <!-- One package row: select, name and id, version, source, action. -->
+    <DataTemplate DataType="{x:Type vm:PackageItemViewModel}">
+      <Border x:Name="Row" Margin="0,0,6,8" Padding="14,10" CornerRadius="{DynamicResource Radius.Control}"
+              Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <CheckBox Style="{StaticResource SelectBox}" Margin="0,0,14,0" VerticalAlignment="Center"
+                    IsChecked="{Binding IsSelected}" AutomationProperties.Name="Select"
+                    Visibility="{Binding CanSelect, Converter={StaticResource BoolToVisibility}}" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center">
+            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding Id}" Style="{StaticResource Text.Mono}" FontSize="11.5" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <TextBlock Grid.Column="2" Text="{Binding VersionText}" Style="{StaticResource Text.Secondary}" VerticalAlignment="Center"
+                     Margin="16,0" MaxWidth="220" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+          <Border Grid.Column="3" Style="{StaticResource Chip}" Padding="8,2" Margin="0,0,14,0" VerticalAlignment="Center">
+            <TextBlock Text="{Binding SourceText}" FontSize="11" />
+          </Border>
+          <Button Grid.Column="4" Content="{Binding ActionText}" Style="{StaticResource Button.Secondary}" Padding="14,6"
+                  MinWidth="92" Command="{Binding ActionCommand}" />
+        </Grid>
+      </Border>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+          <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource Brush.AccentBorderSoft}" />
+          <Setter TargetName="Row" Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+        </DataTrigger>
+        <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+          <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource Brush.BorderStrong}" />
+        </Trigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <!-- Virtualized list: only visible rows are created, so long installed-software lists stay light. -->
+    <Style x:Key="PackageList" TargetType="ListBox">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+      <Setter Property="ItemContainerStyle" Value="{StaticResource PlainListItem}" />
+      <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+      <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True" />
+      <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling" />
+      <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ListBox">
+            <ScrollViewer Focusable="False" CanContentScroll="True" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+              <ItemsPresenter />
+            </ScrollViewer>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </UserControl.Resources>
+
+  <Grid Margin="28,6,24,10">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <!-- Tabs, WinGet status, refresh -->
+    <DockPanel Margin="0,0,0,14" ui:Motion.Entrance="True">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+        <Border Margin="0,0,6,0" VerticalAlignment="Center" Background="Transparent" ToolTip="{Binding WinGetStatus}" Padding="6">
+          <StackPanel Orientation="Horizontal">
+            <Ellipse Width="8" Height="8" VerticalAlignment="Center">
+              <Ellipse.Style>
+                <Style TargetType="Ellipse">
+                  <Setter Property="Fill" Value="{DynamicResource Brush.TextMuted}" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsWinGetAvailable}" Value="True">
+                      <Setter Property="Fill" Value="{StaticResource Brush.Success}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsWinGetAvailable}" Value="False">
+                      <Setter Property="Fill" Value="{StaticResource Brush.Danger}" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </Ellipse.Style>
+            </Ellipse>
+            <TextBlock Text="WinGet" FontSize="12" Foreground="{DynamicResource Brush.TextMuted}" Margin="7,0,0,0" VerticalAlignment="Center" />
+          </StackPanel>
+        </Border>
+        <Button Style="{StaticResource Button.Icon}" Command="{Binding RefreshCommand}" ToolTip="Reload this tab" AutomationProperties.Name="Refresh">
+          <ui:GeometryIcon IconKey="Icon.Refresh" Width="15" Height="15" />
+        </Button>
+      </StackPanel>
+
+      <WrapPanel>
+        <RadioButton GroupName="SoftwareTab" Style="{StaticResource TabTile}" Content="Discover" ui:Tile.Icon="Icon.Search"
+                     IsChecked="{Binding SelectedTab, Converter={StaticResource EqualsToBool}, ConverterParameter=Discover}" />
+        <RadioButton GroupName="SoftwareTab" Style="{StaticResource TabTile}" Content="Installed" ui:Tile.Icon="Icon.Grid"
+                     IsChecked="{Binding SelectedTab, Converter={StaticResource EqualsToBool}, ConverterParameter=Installed}" />
+        <RadioButton GroupName="SoftwareTab" Style="{StaticResource TabTile}" Content="Updates" ui:Tile.Icon="Icon.Download"
+                     IsChecked="{Binding SelectedTab, Converter={StaticResource EqualsToBool}, ConverterParameter=Updates}" />
+        <RadioButton GroupName="SoftwareTab" Style="{StaticResource TabTile}" ui:Tile.Icon="Icon.Clock"
+                     IsChecked="{Binding SelectedTab, Converter={StaticResource EqualsToBool}, ConverterParameter=Activity}">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="Queue &amp; history" />
+            <Border Margin="8,0,0,0" CornerRadius="8" Padding="6,0" Background="{DynamicResource Brush.Accent}"
+                    Visibility="{Binding Queue.Count, Converter={StaticResource NullToCollapsed}}">
+              <TextBlock Text="{Binding Queue.Count}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource Brush.TextOnAccent}" />
+            </Border>
+          </StackPanel>
+        </RadioButton>
+      </WrapPanel>
+    </DockPanel>
+
+    <!-- WinGet missing, messages, loading -->
+    <StackPanel Grid.Row="1">
+      <Border Margin="0,0,0,12" Padding="14,12" CornerRadius="{DynamicResource Radius.Control}" Background="#1FFF4D6A" BorderBrush="#66FF4D6A" BorderThickness="1"
+              Visibility="{Binding IsWinGetMissing, Converter={StaticResource BoolToVisibility}}">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Padding="14,6" Content="Get App Installer"
+                  Command="{Binding GetWinGetCommand}" VerticalAlignment="Center" />
+          <StackPanel Margin="0,0,14,0">
+            <TextBlock Text="WinGet was not found on this PC" FontWeight="SemiBold" />
+            <TextBlock Style="{StaticResource Text.Secondary}" Text="Install App Installer from the Microsoft Store, then refresh." />
+          </StackPanel>
+        </DockPanel>
+      </Border>
+      <TextBlock Text="Working with WinGet…" Style="{StaticResource Text.Secondary}" Margin="2,0,0,10"
+                 Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
+      <TextBlock Text="{Binding Message}" Style="{StaticResource Text.Secondary}" Margin="2,0,0,10"
+                 Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
+    </StackPanel>
+
+    <!-- ============================== Discover ============================== -->
+    <Grid Grid.Row="2" Visibility="{Binding SelectedTab, Converter={StaticResource EqualsToVisibility}, ConverterParameter=Discover}">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
+      <DockPanel Margin="0,0,0,12">
+        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Margin="8,0,0,0" Padding="14,8"
+                Command="{Binding InstallSelectedCommand}">
+          <TextBlock Text="{Binding SelectedSearchCount, StringFormat='Install selected ({0})'}" />
+        </Button>
+        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Margin="10,0,0,0" Padding="18,8" Content="Search"
+                Command="{Binding SearchCommand}" />
+        <TextBox Style="{StaticResource SearchBox}" Height="38"
+                 Tag="Search apps"
+                 Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}">
+          <TextBox.InputBindings>
+            <KeyBinding Key="Enter" Command="{Binding SearchCommand}" />
+          </TextBox.InputBindings>
+        </TextBox>
+      </DockPanel>
+      <!-- Search results (after a search) -->
+      <DockPanel Grid.Row="1" Visibility="{Binding IsShowingCatalog, Converter={StaticResource InverseBoolToVisibility}}">
+        <Button DockPanel.Dock="Top" HorizontalAlignment="Left" Style="{StaticResource Button.Secondary}" Padding="12,5" Margin="0,0,0,10"
+                FontSize="12" Command="{Binding ClearSearchCommand}" Content="← Popular apps" />
+        <ListBox Style="{StaticResource PackageList}" ItemsSource="{Binding SearchResults}" />
+      </DockPanel>
+
+      <!-- Popular apps catalog (before searching) -->
+      <DockPanel Grid.Row="1" Visibility="{Binding IsShowingCatalog, Converter={StaticResource BoolToVisibility}}">
+        <ListBox DockPanel.Dock="Top" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory, Mode=TwoWay}"
+                 Background="Transparent" BorderThickness="0" Margin="0,0,0,10" FocusVisualStyle="{x:Null}"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel />
+            </ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
+          <ListBox.Template>
+            <ControlTemplate TargetType="ListBox">
+              <ItemsPresenter />
+            </ControlTemplate>
+          </ListBox.Template>
+          <ListBox.ItemContainerStyle>
+            <Style TargetType="ListBoxItem">
+              <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+              <Setter Property="Cursor" Value="Hand" />
+              <Setter Property="Template">
+                <Setter.Value>
+                  <ControlTemplate TargetType="ListBoxItem">
+                    <Border x:Name="Pill" Margin="0,0,8,8" Padding="14,6" CornerRadius="15" Background="{DynamicResource Brush.Surface}"
+                            BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+                      <TextBlock x:Name="Text" Text="{Binding Title}" Foreground="{DynamicResource Brush.TextSecondary}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                      <Trigger Property="IsMouseOver" Value="True">
+                        <Setter TargetName="Pill" Property="BorderBrush" Value="{DynamicResource Brush.BorderStrong}" />
+                        <Setter TargetName="Text" Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+                      </Trigger>
+                      <Trigger Property="IsSelected" Value="True">
+                        <Setter TargetName="Pill" Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+                        <Setter TargetName="Pill" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                        <Setter TargetName="Text" Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+                      </Trigger>
+                    </ControlTemplate.Triggers>
+                  </ControlTemplate>
+                </Setter.Value>
+              </Setter>
+            </Style>
+          </ListBox.ItemContainerStyle>
+        </ListBox>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+          <ItemsControl ItemsSource="{Binding CatalogItems}" Focusable="False">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type vm:CatalogItemViewModel}">
+                <Border x:Name="Tile" Width="252" Height="132" Margin="0,0,12,12" Padding="14,12" CornerRadius="{DynamicResource Radius.Card}"
+                        Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                        ui:Motion.Entrance="True" ui:Motion.HoverScale="1.02">
+                  <Grid>
+                    <Grid.RowDefinitions>
+                      <RowDefinition Height="Auto" />
+                      <RowDefinition Height="*" />
+                      <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <DockPanel>
+                      <CheckBox DockPanel.Dock="Right" Style="{StaticResource SelectBox}" VerticalAlignment="Top"
+                                IsChecked="{Binding IsSelected}" AutomationProperties.Name="Select"
+                                Visibility="{Binding IsInstalled, Converter={StaticResource InverseBoolToVisibility}}" />
+                      <Grid Width="38" Height="38">
+                        <Border x:Name="Avatar" CornerRadius="11" Background="{Binding AvatarColor}" Opacity="0.92">
+                          <TextBlock Text="{Binding Initial}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource Brush.TextOnAccent}"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <!-- Publisher icon, shown on a light tile so dark logos stay visible -->
+                        <Border x:Name="Logo" CornerRadius="11" Background="#F2FFFFFF" Visibility="Collapsed" Padding="5">
+                          <Image x:Name="LogoImage" Source="{Binding IconPath, Converter={StaticResource FileToImage}}"
+                                 RenderOptions.BitmapScalingMode="HighQuality" Stretch="Uniform" />
+                        </Border>
+                      </Grid>
+                      <StackPanel Margin="12,0,8,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Id}" Style="{StaticResource Text.Mono}" FontSize="10.5" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                    </DockPanel>
+                    <TextBlock Grid.Row="1" Text="{Binding Description}" Style="{StaticResource Text.Caption}" Margin="0,8,0,0"
+                               TextTrimming="CharacterEllipsis" MaxHeight="32" />
+                    <Grid Grid.Row="2">
+                      <Button x:Name="Install" Style="{StaticResource Button.Secondary}" Padding="12,4" FontSize="12" HorizontalAlignment="Left"
+                              Content="Install" Command="{Binding InstallCommand}" />
+                      <Border x:Name="InstalledChip" Style="{StaticResource Chip}" HorizontalAlignment="Left" Padding="10,3" Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal">
+                          <ui:GeometryIcon IconKey="Icon.Check" Width="12" Height="12" Margin="0,0,6,0" Foreground="{StaticResource Brush.Success}" />
+                          <TextBlock Text="Installed" FontSize="11.5" />
+                        </StackPanel>
+                      </Border>
+                    </Grid>
+                  </Grid>
+                </Border>
+                <DataTemplate.Triggers>
+                  <DataTrigger Binding="{Binding Source, ElementName=LogoImage, Converter={StaticResource NullToCollapsed}}" Value="Visible">
+                    <Setter TargetName="Logo" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="Avatar" Property="Visibility" Value="Collapsed" />
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding IsInstalled}" Value="True">
+                    <Setter TargetName="Install" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="InstalledChip" Property="Visibility" Value="Visible" />
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                    <Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                  </DataTrigger>
+                  <Trigger SourceName="Tile" Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource Brush.AccentBorderSoft}" />
+                  </Trigger>
+                </DataTemplate.Triggers>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+    </Grid>
+
+    <!-- ============================== Installed ============================== -->
+    <Grid Grid.Row="2" Visibility="{Binding SelectedTab, Converter={StaticResource EqualsToVisibility}, ConverterParameter=Installed}">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
+      <DockPanel Margin="0,0,0,12">
+        <TextBlock DockPanel.Dock="Right" Text="{Binding InstalledSummary}" Style="{StaticResource Text.Secondary}"
+                   VerticalAlignment="Center" Margin="14,0,0,0" />
+        <TextBox Style="{StaticResource SearchBox}" Height="38" Tag="Filter installed software"
+                 Text="{Binding InstalledFilter, UpdateSourceTrigger=PropertyChanged}" />
+      </DockPanel>
+      <ListBox Grid.Row="1" Style="{StaticResource PackageList}" ItemsSource="{Binding Installed}" />
+    </Grid>
+
+    <!-- ============================== Updates (the former Update Center) ============================== -->
+    <ContentControl Grid.Row="2" Content="{Binding UpdateCenter}" Focusable="False"
+                    Visibility="{Binding SelectedTab, Converter={StaticResource EqualsToVisibility}, ConverterParameter=Updates}" />
+    <Grid Grid.Row="2">
+      <Grid.Style>
+        <Style TargetType="Grid">
+          <Setter Property="Visibility" Value="Collapsed" />
+          <Style.Triggers>
+            <MultiDataTrigger>
+              <MultiDataTrigger.Conditions>
+                <Condition Binding="{Binding SelectedTab}" Value="Updates" />
+                <Condition Binding="{Binding HasUpdateCenter}" Value="False" />
+              </MultiDataTrigger.Conditions>
+              <Setter Property="Visibility" Value="Visible" />
+            </MultiDataTrigger>
+          </Style.Triggers>
+        </Style>
+      </Grid.Style>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
+      <DockPanel Margin="0,0,0,12">
+        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Padding="16,8" Command="{Binding UpdateSelectedCommand}">
+          <TextBlock Text="{Binding SelectedUpdateCount, StringFormat='Update selected ({0})'}" />
+        </Button>
+      </DockPanel>
+      <ListBox Grid.Row="1" Style="{StaticResource PackageList}" ItemsSource="{Binding Updates}" />
+    </Grid>
+
+    <!-- ============================== Queue and history ============================== -->
+    <Grid Grid.Row="2" Visibility="{Binding SelectedTab, Converter={StaticResource EqualsToVisibility}, ConverterParameter=Activity}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="3*" />
+        <ColumnDefinition Width="16" />
+        <ColumnDefinition Width="2*" />
+      </Grid.ColumnDefinitions>
+
+      <Border Style="{StaticResource Card}" Padding="16">
+        <DockPanel>
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Padding="10,5" FontSize="12"
+                    Content="Clear finished" Command="{Binding ClearFinishedCommand}" />
+            <TextBlock Text="QUEUE" Style="{StaticResource Text.Overline}" VerticalAlignment="Center" />
+          </DockPanel>
+          <Grid>
+            <TextBlock Text="Nothing queued yet."
+                       Style="{StaticResource Text.Secondary}"
+                       Visibility="{Binding Queue.Count, Converter={StaticResource NullToCollapsed}, ConverterParameter=invert}" />
+            <ListBox Style="{StaticResource PackageList}" ItemsSource="{Binding Queue}">
+              <ListBox.ItemTemplate>
+                <DataTemplate DataType="{x:Type svc:QueueItemViewModel}">
+                  <Border Margin="0,0,6,8" Padding="14,12" CornerRadius="{DynamicResource Radius.Control}" Background="{DynamicResource Brush.Surface}"
+                          BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" ui:Motion.Entrance="True">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                      </Grid.ColumnDefinitions>
+                      <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                          <Ellipse Width="8" Height="8" Margin="0,0,8,0" VerticalAlignment="Center"
+                                   Fill="{Binding Severity, Converter={StaticResource SeverityToBrush}}" />
+                          <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding StatusText}" Style="{StaticResource Text.Caption}" Margin="10,1,0,0" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding ProgressText}" Style="{StaticResource Text.Mono}" Margin="16,6,0,0"
+                                   TextWrapping="Wrap" MaxHeight="54" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                      <Button Grid.Column="1" Style="{StaticResource Button.Secondary}" Padding="10,5" FontSize="12" Content="Cancel"
+                              VerticalAlignment="Top" Command="{Binding CancelCommand}"
+                              Visibility="{Binding IsFinished, Converter={StaticResource InverseBoolToVisibility}}" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Grid>
+        </DockPanel>
+      </Border>
+
+      <Border Grid.Column="2" Style="{StaticResource Card}" Padding="16">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Text="HISTORY" Style="{StaticResource Text.Overline}" Margin="0,0,0,12" />
+          <Grid>
+            <TextBlock Text="No software operations recorded yet." Style="{StaticResource Text.Secondary}"
+                       Visibility="{Binding History.Count, Converter={StaticResource NullToCollapsed}, ConverterParameter=invert}" />
+            <ListBox Style="{StaticResource PackageList}" ItemsSource="{Binding History}">
+              <ListBox.ItemTemplate>
+                <DataTemplate DataType="{x:Type vm:HistoryItemViewModel}">
+                  <Grid Margin="0,0,6,12">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Ellipse Width="7" Height="7" Margin="0,6,10,0" VerticalAlignment="Top"
+                             Fill="{Binding Severity, Converter={StaticResource SeverityToBrush}}" />
+                    <StackPanel Grid.Column="1">
+                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding Detail}" Style="{StaticResource Text.Caption}" />
+                      <TextBlock Style="{StaticResource Text.Caption}">
+                        <Run Text="{Binding OutcomeText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding TimeText, Mode=OneWay}" />
+                      </TextBlock>
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Grid>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

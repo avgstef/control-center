@@ -1,0 +1,79 @@
+<UserControl x:Class="avgstef.App.Views.NetworkTestView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:avgstef.Resources.Controls;assembly=avgstef.Resources"
+             xmlns:vm="clr-namespace:avgstef.App.ViewModels">
+
+  <UserControl.Resources>
+    <DataTemplate DataType="{x:Type vm:LatencyRowViewModel}">
+      <Border Margin="0,0,0,6" Padding="12,8" CornerRadius="{DynamicResource Radius.Control}" Background="{DynamicResource Brush.Surface}"
+              BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="80" />
+            <ColumnDefinition Width="80" />
+            <ColumnDefinition Width="80" />
+            <ColumnDefinition Width="110" />
+          </Grid.ColumnDefinitions>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding Detail}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <ProgressBar x:Name="Bar" Grid.Column="1" Margin="10,0,14,0" Maximum="1" Value="{Binding Bar, Mode=OneWay}" VerticalAlignment="Center">
+            <ProgressBar.Style>
+              <Style TargetType="ProgressBar" BasedOn="{StaticResource Meter}">
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding Grade}" Value="good">
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.Success}" />
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding Grade}" Value="ok">
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.Warning}" />
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding Grade}" Value="bad">
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.Danger}" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </ProgressBar.Style>
+          </ProgressBar>
+          <TextBlock Grid.Column="2" Text="{Binding AverageText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="3" Text="{Binding JitterText}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" ToolTip="Jitter: how much the delay varies" />
+          <TextBlock Grid.Column="4" Text="{Binding LossText}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" ToolTip="Packet loss" />
+          <TextBlock Grid.Column="5" Text="{Binding Quality}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" TextWrapping="Wrap" />
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <StackPanel Margin="0,0,8,16">
+      <DockPanel Margin="0,0,0,12">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <Button Style="{StaticResource Button.Primary}" Padding="14,7" Margin="0,0,8,0" Content="Test latency" Command="{Binding RunLatencyCommand}" />
+          <Button Style="{StaticResource Button.Secondary}" Padding="12,7" Margin="0,0,8,0" Content="Test DNS" Command="{Binding RunDnsCommand}" />
+          <Button Style="{StaticResource Button.Secondary}" Padding="12,7" Content="Stop" Command="{Binding CancelCommand}" />
+        </StackPanel>
+        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+          <TextBlock Text="Network for games" FontWeight="SemiBold" ToolTip="Measures delay to your router, the internet and game data centres around the world. Only small test packets are sent; nothing is changed." />
+        </StackPanel>
+      </DockPanel>
+
+      <Border Margin="0,0,0,12" Padding="14,10" CornerRadius="{DynamicResource Radius.Control}" Background="{DynamicResource Brush.AccentSoft}"
+              BorderBrush="{DynamicResource Brush.AccentBorderSoft}" BorderThickness="1" Visibility="{Binding Summary, Converter={StaticResource NullToCollapsed}}">
+        <TextBlock Text="{Binding Summary}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" />
+      </Border>
+
+      <TextBlock Text="YOUR CONNECTION" Style="{StaticResource Text.Overline}" Margin="0,0,0,6" />
+      <ContentControl Content="{Binding Router}" Focusable="False" />
+      <ContentControl Content="{Binding Internet}" Focusable="False" />
+
+      <TextBlock Text="GAME REGIONS" Style="{StaticResource Text.Overline}" Margin="0,12,0,6" />
+      <ItemsControl ItemsSource="{Binding Regions}" Focusable="False" />
+
+      <TextBlock Text="DNS SERVERS" Style="{StaticResource Text.Overline}" Margin="0,16,0,6" />
+      <ItemsControl ItemsSource="{Binding DnsServers}" Focusable="False" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

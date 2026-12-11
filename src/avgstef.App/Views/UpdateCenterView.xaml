@@ -1,0 +1,222 @@
+<UserControl x:Class="avgstef.App.Views.UpdateCenterView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:avgstef.Resources.Controls;assembly=avgstef.Resources"
+             xmlns:vm="clr-namespace:avgstef.App.ViewModels"
+             xmlns:services="clr-namespace:avgstef.App.Services">
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <!-- Shown as the Updates tab of Apps & Updates, so it uses that page's margins. -->
+    <StackPanel Margin="0,0,8,16">
+
+      <!-- Action bar -->
+      <DockPanel Margin="0,0,0,12" ui:Motion.Entrance="True">
+        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Padding="14,7" Command="{Binding CheckAllCommand}">
+          <StackPanel Orientation="Horizontal">
+            <ui:GeometryIcon IconKey="Icon.Refresh" Width="13" Height="13" Margin="0,0,6,0" />
+            <TextBlock Text="Check everything" />
+          </StackPanel>
+        </Button>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="{Binding LastCheckedText}" FontWeight="SemiBold" ToolTip="Security updates are never blocked or hidden, and avgstef never restarts your PC." />
+        </StackPanel>
+      </DockPanel>
+
+      <Border Margin="0,0,0,12" Padding="14,10" CornerRadius="{DynamicResource Radius.Control}" Background="#1FFFC145" BorderBrush="#66FFC145" BorderThickness="1"
+              Visibility="{Binding RestartPending, Converter={StaticResource BoolToVisibility}}">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Padding="12,5" Content="Open Windows Update" Command="{Binding OpenWindowsUpdateCommand}" VerticalAlignment="Center" />
+          <TextBlock Style="{StaticResource Text.Body}" Margin="0,0,12,0" VerticalAlignment="Center" TextWrapping="Wrap"
+                     Text="Restart to finish installing updates." />
+        </DockPanel>
+      </Border>
+
+      <TextBlock Text="{Binding Message}" Style="{StaticResource Text.Secondary}" Margin="2,0,0,12" TextWrapping="Wrap"
+                 Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
+
+      <!-- App updates -->
+      <Border Style="{StaticResource Card}" Margin="0,0,0,16" ui:Motion.Entrance="True" ui:Motion.EntranceDelay="40">
+        <StackPanel>
+          <DockPanel Margin="0,0,0,10">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+              <Button Style="{StaticResource Button.IconSmall}" Margin="0,0,6,0" ToolTip="Check apps" AutomationProperties.Name="Check apps" Command="{Binding CheckAppsCommand}"><ui:GeometryIcon IconKey="Icon.Refresh" Width="13" Height="13" /></Button>
+              <Button Style="{StaticResource Button.Secondary}" Padding="10,5" FontSize="12" Margin="0,0,6,0" Content="Update selected" Command="{Binding UpdateSelectedCommand}" />
+              <Button Style="{StaticResource Button.Primary}" Padding="10,5" FontSize="12" Content="Update all" Command="{Binding UpdateAllCommand}"
+                      ToolTip="Updates every app except pinned ones" />
+            </StackPanel>
+            <Border Style="{StaticResource IconBadge}"><ui:GeometryIcon IconKey="Icon.Package" /></Border>
+            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+              <TextBlock Text="APPS" Style="{StaticResource Text.Overline}" />
+              <TextBlock Text="{Binding AppStatus}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+            </StackPanel>
+          </DockPanel>
+
+          <ItemsControl ItemsSource="{Binding AppUpdates}" Focusable="False">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type vm:AppUpdateItemViewModel}">
+                <Border Margin="0,0,0,6" Padding="12,8" CornerRadius="{DynamicResource Radius.Control}" Background="{DynamicResource Brush.Surface}"
+                        BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <CheckBox Style="{StaticResource SelectBox}" IsChecked="{Binding IsSelected}" VerticalAlignment="Center" Margin="0,0,12,0"
+                              IsEnabled="{Binding IsPinned, Converter={StaticResource InverseBool}}" AutomationProperties.Name="{Binding Name}" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding Id}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Text="{Binding VersionText}" Style="{StaticResource Text.Mono}" VerticalAlignment="Center" Margin="12,0" />
+                    <ToggleButton Grid.Column="3" Style="{StaticResource Toggle.Icon}" IsChecked="{Binding IsPinned, Mode=OneWay}"
+                                  Command="{Binding TogglePinCommand}" ToolTip="{Binding PinToolTip}" AutomationProperties.Name="Pin">
+                      <ui:GeometryIcon IconKey="Icon.Shield" Width="14" Height="14" />
+                    </ToggleButton>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <!-- Running queue -->
+          <ItemsControl ItemsSource="{Binding Queue}" Focusable="False" Margin="0,6,0,0">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type services:QueueItemViewModel}">
+                <DockPanel Margin="0,0,0,4">
+                  <Ellipse DockPanel.Dock="Left" Width="8" Height="8" Margin="2,0,10,0" VerticalAlignment="Center"
+                           Fill="{Binding Severity, Converter={StaticResource SeverityToBrush}}" />
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding StatusText}" Style="{StaticResource Text.Caption}" Margin="10,0,0,0" />
+                  <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <!-- Windows Update -->
+      <Border Style="{StaticResource Card}" Margin="0,0,0,16" ui:Motion.Entrance="True" ui:Motion.EntranceDelay="80">
+        <StackPanel>
+          <DockPanel Margin="0,0,0,10">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+              <Button Style="{StaticResource Button.IconSmall}" Margin="0,0,6,0" ToolTip="Check Windows Update" AutomationProperties.Name="Check Windows Update" Command="{Binding CheckWindowsCommand}"><ui:GeometryIcon IconKey="Icon.Refresh" Width="13" Height="13" /></Button>
+              <Button Style="{StaticResource Button.Primary}" Padding="10,5" FontSize="12" Content="Open Windows Update" ToolTip="Windows installs its own updates" Command="{Binding OpenWindowsUpdateCommand}" />
+            </StackPanel>
+            <Border Style="{StaticResource IconBadge}"><ui:GeometryIcon IconKey="Icon.Download" /></Border>
+            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+              <TextBlock Text="WINDOWS" Style="{StaticResource Text.Overline}" />
+              <TextBlock Text="{Binding WindowsStatus}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+            </StackPanel>
+          </DockPanel>
+          <ItemsControl ItemsSource="{Binding WindowsUpdates}" Focusable="False">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type vm:WindowsUpdateRowViewModel}">
+                <DockPanel Margin="0,0,0,8">
+                  <ui:GeometryIcon DockPanel.Dock="Left" IconKey="{Binding IconKey}" Width="15" Height="15" Margin="2,0,12,0" Foreground="{DynamicResource Brush.Accent}" />
+                  <StackPanel>
+                    <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}" />
+                    <TextBlock Text="{Binding Detail}" Style="{StaticResource Text.Caption}" />
+                  </StackPanel>
+                </DockPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <Grid ui:Motion.Entrance="True" ui:Motion.EntranceDelay="120">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="16" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Schedule -->
+        <Border Style="{StaticResource Card}" VerticalAlignment="Top">
+          <StackPanel>
+            <DockPanel Margin="0,0,0,12">
+              <Border Style="{StaticResource IconBadge}"><ui:GeometryIcon IconKey="Icon.Clock" /></Border>
+              <TextBlock Text="SCHEDULE" Style="{StaticResource Text.Overline}" Margin="12,0,0,0" VerticalAlignment="Center" />
+            </DockPanel>
+
+            <TextBlock Text="Check for updates" FontWeight="SemiBold" Margin="0,0,0,6" />
+            <WrapPanel>
+              <RadioButton GroupName="Interval" Style="{StaticResource Segment}" Content="Off" Command="{Binding SetIntervalCommand}" CommandParameter="0"
+                           IsChecked="{Binding IntervalHours, Mode=OneWay, Converter={StaticResource EqualsToBool}, ConverterParameter=0}" />
+              <RadioButton GroupName="Interval" Style="{StaticResource Segment}" Content="Every 6 h" Command="{Binding SetIntervalCommand}" CommandParameter="6"
+                           IsChecked="{Binding IntervalHours, Mode=OneWay, Converter={StaticResource EqualsToBool}, ConverterParameter=6}" />
+              <RadioButton GroupName="Interval" Style="{StaticResource Segment}" Content="Every 12 h" Command="{Binding SetIntervalCommand}" CommandParameter="12"
+                           IsChecked="{Binding IntervalHours, Mode=OneWay, Converter={StaticResource EqualsToBool}, ConverterParameter=12}" />
+              <RadioButton GroupName="Interval" Style="{StaticResource Segment}" Content="Daily" Command="{Binding SetIntervalCommand}" CommandParameter="24"
+                           IsChecked="{Binding IntervalHours, Mode=OneWay, Converter={StaticResource EqualsToBool}, ConverterParameter=24}" />
+              <RadioButton GroupName="Interval" Style="{StaticResource Segment}" Content="Weekly" Command="{Binding SetIntervalCommand}" CommandParameter="168"
+                           IsChecked="{Binding IntervalHours, Mode=OneWay, Converter={StaticResource EqualsToBool}, ConverterParameter=168}" />
+            </WrapPanel>
+            <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IncludeWindowsUpdate}" Margin="0,4,0,14">
+              <TextBlock Text="Include Windows Update" />
+            </CheckBox>
+
+            <TextBlock Text="When app updates are found" FontWeight="SemiBold" Margin="0,0,0,6" />
+            <WrapPanel>
+              <RadioButton GroupName="Mode" Style="{StaticResource Segment}" Content="Notify me" Command="{Binding SetModeCommand}" CommandParameter="Notify"
+                           IsChecked="{Binding Mode, Mode=OneWay, Converter={StaticResource EqualsToBool}, ConverterParameter=Notify}" />
+              <RadioButton GroupName="Mode" Style="{StaticResource Segment}" Content="Install in maintenance window" Command="{Binding SetModeCommand}" CommandParameter="InstallInWindow"
+                           IsChecked="{Binding Mode, Mode=OneWay, Converter={StaticResource EqualsToBool}, ConverterParameter=InstallInWindow}" />
+            </WrapPanel>
+            <TextBlock Style="{StaticResource Text.Caption}" Margin="0,4,0,6" TextWrapping="Wrap"
+                       ToolTip="Only while avgstef is open and on mains power. Pinned apps are skipped.">
+              <Run Text="Window:" /><Run Text=" " /><Run Text="{Binding WindowText, Mode=OneWay}" FontWeight="SemiBold" />
+            </TextBlock>
+            <ItemsControl ItemsSource="{Binding WindowChoices}" Focusable="False">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type vm:WindowChoice}">
+                  <Button Style="{StaticResource Button.Secondary}" Padding="10,5" FontSize="12" Margin="0,0,6,6" Content="{Binding Label}"
+                          Command="{Binding DataContext.SetWindowCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <!-- History -->
+        <Border Grid.Column="2" Style="{StaticResource Card}" VerticalAlignment="Top">
+          <StackPanel>
+            <DockPanel Margin="0,0,0,12">
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Style="{StaticResource Button.Secondary}" Padding="10,5" FontSize="12" Margin="0,0,6,0" Content="Load history" Command="{Binding LoadHistoryCommand}" />
+                <Button Style="{StaticResource Button.Secondary}" Padding="10,5" FontSize="12" Content="In Windows" Command="{Binding OpenHistoryInWindowsCommand}" />
+              </StackPanel>
+              <Border Style="{StaticResource IconBadge}"><ui:GeometryIcon IconKey="Icon.Pulse" /></Border>
+              <TextBlock Text="HISTORY" Style="{StaticResource Text.Overline}" Margin="12,0,0,0" VerticalAlignment="Center" />
+            </DockPanel>
+            <ScrollViewer MaxHeight="320" VerticalScrollBarVisibility="Auto" Focusable="False">
+              <ItemsControl ItemsSource="{Binding History}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="{x:Type vm:UpdateHistoryRowViewModel}">
+                    <DockPanel Margin="0,0,0,8">
+                      <Ellipse DockPanel.Dock="Left" Width="8" Height="8" Margin="2,5,10,0" VerticalAlignment="Top"
+                               Fill="{Binding Severity, Converter={StaticResource SeverityToBrush}}" />
+                      <StackPanel>
+                        <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
+                        <TextBlock Style="{StaticResource Text.Caption}">
+                          <Run Text="{Binding ResultText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding DateText, Mode=OneWay}" />
+                        </TextBlock>
+                      </StackPanel>
+                    </DockPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

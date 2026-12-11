@@ -1,0 +1,187 @@
+<UserControl x:Class="avgstef.App.Views.HardwareMonitorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:avgstef.Resources.Controls;assembly=avgstef.Resources"
+             xmlns:vm="clr-namespace:avgstef.App.ViewModels">
+
+  <UserControl.Resources>
+    <DataTemplate DataType="{x:Type vm:InfoRow}">
+      <Grid Margin="0,0,0,6">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="150" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <TextBlock Text="{Binding Label}" Style="{StaticResource Text.Secondary}" />
+        <TextBlock Grid.Column="1" Text="{Binding Value}" Style="{StaticResource Text.Body}" />
+      </Grid>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:HardwareItem}">
+      <Border Style="{StaticResource Card.Muted}" Margin="0,0,0,10">
+        <StackPanel>
+          <DockPanel Margin="0,0,0,8">
+            <Border DockPanel.Dock="Right" Style="{StaticResource Chip}" Padding="8,2" VerticalAlignment="Center"
+                    Visibility="{Binding HasBadge, Converter={StaticResource BoolToVisibility}}">
+              <StackPanel Orientation="Horizontal">
+                <Ellipse Width="7" Height="7" Margin="0,0,6,0" VerticalAlignment="Center"
+                         Fill="{Binding BadgeSeverity, Converter={StaticResource SeverityToBrush}}" />
+                <TextBlock Text="{Binding Badge}" FontSize="11" />
+              </StackPanel>
+            </Border>
+            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+          </DockPanel>
+          <ItemsControl ItemsSource="{Binding Rows}" />
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+
+    <Style x:Key="SectionHeader" TargetType="TextBlock" BasedOn="{StaticResource Text.Overline}">
+      <Setter Property="Margin" Value="12,0,0,0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </UserControl.Resources>
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <StackPanel Margin="28,6,24,32">
+
+      <!-- Toolbar -->
+      <DockPanel Margin="0,0,0,14">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,12,0" VerticalAlignment="Center" ToolTip="Graph range">
+          <RadioButton GroupName="Range" Style="{StaticResource Segment}" Content="1m" Margin="0,0,6,0" Command="{Binding SetRangeCommand}" CommandParameter="60"
+                       IsChecked="{Binding RangeSeconds, Mode=OneWay, Converter={StaticResource EqualsToBool}, ConverterParameter=60}" />
+          <RadioButton GroupName="Range" Style="{StaticResource Segment}" Content="5m" Margin="0,0,6,0" Command="{Binding SetRangeCommand}" CommandParameter="300"
+                       IsChecked="{Binding RangeSeconds, Mode=OneWay, Converter={StaticResource EqualsToBool}, ConverterParameter=300}" />
+          <RadioButton GroupName="Range" Style="{StaticResource Segment}" Content="15m" Margin="0,0,6,0" Command="{Binding SetRangeCommand}" CommandParameter="900"
+                       IsChecked="{Binding RangeSeconds, Mode=OneWay, Converter={StaticResource EqualsToBool}, ConverterParameter=900}" />
+          <RadioButton GroupName="Range" Style="{StaticResource Segment}" Content="1h" Margin="0,0,6,0" Command="{Binding SetRangeCommand}" CommandParameter="3600"
+                       IsChecked="{Binding RangeSeconds, Mode=OneWay, Converter={StaticResource EqualsToBool}, ConverterParameter=3600}" />
+        </StackPanel>
+        <Button DockPanel.Dock="Right" Command="{Binding RefreshCommand}"
+                ToolTip="Read the hardware inventory again" AutomationProperties.Name="Refresh" Style="{StaticResource Button.Icon}"><ui:GeometryIcon IconKey="Icon.Refresh" Width="15" Height="15" /></Button>
+        <TextBlock VerticalAlignment="Center">
+          <TextBlock.Style>
+            <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Secondary}">
+              <Setter Property="Text" Value="{Binding CollectedAtText}" />
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding IsLoading}" Value="True">
+                  <Setter Property="Text" Value="Reading hardware information…" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </TextBlock.Style>
+        </TextBlock>
+      </DockPanel>
+
+      <!-- Errors and partial-read warnings -->
+      <Border Margin="0,0,0,14" Padding="12,10" CornerRadius="{DynamicResource Radius.Control}" Background="#1FFF4D6A" BorderBrush="#66FF4D6A" BorderThickness="1"
+              Visibility="{Binding ErrorMessage, Converter={StaticResource NullToCollapsed}}">
+        <TextBlock Text="{Binding ErrorMessage}" Style="{StaticResource Text.Body}" />
+      </Border>
+      <Border Margin="0,0,0,14" Padding="12,10" CornerRadius="{DynamicResource Radius.Control}" Background="#1FFFC145" BorderBrush="#66FFC145" BorderThickness="1"
+              Visibility="{Binding Warnings, Converter={StaticResource NullToCollapsed}}">
+        <ItemsControl ItemsSource="{Binding Warnings}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <TextBlock Text="{Binding}" Style="{StaticResource Text.Body}" Margin="0,0,0,2" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+
+      <!-- Processor and memory -->
+      <Grid ui:Motion.Entrance="True" ui:Motion.EntranceDelay="70">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="16" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Style="{StaticResource Card}">
+          <StackPanel>
+            <DockPanel Margin="0,0,0,12">
+              <Border Style="{StaticResource IconBadge}"><ui:GeometryIcon IconKey="Icon.Cpu" /></Border>
+              <TextBlock DockPanel.Dock="Right" Text="{Binding CpuUsageText}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <TextBlock Text="PROCESSOR" Style="{StaticResource SectionHeader}" />
+            </DockPanel>
+            <ui:Sparkline Height="48" Margin="0,0,0,14" Values="{Binding CpuHistory}" Maximum="100"
+                          Stroke="{DynamicResource Brush.Accent}" Fill="{DynamicResource Brush.AccentFade}"
+                          GridLineBrush="{DynamicResource Brush.Border}" />
+            <ItemsControl ItemsSource="{Binding ProcessorRows}" />
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="2" Style="{StaticResource Card}">
+          <StackPanel>
+            <DockPanel Margin="0,0,0,12">
+              <Border Style="{StaticResource IconBadge}"><ui:GeometryIcon IconKey="Icon.Memory" /></Border>
+              <TextBlock DockPanel.Dock="Right" Text="{Binding MemoryUsageText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <TextBlock Text="MEMORY" Style="{StaticResource SectionHeader}" />
+            </DockPanel>
+            <ui:Sparkline Height="48" Margin="0,0,0,14" Values="{Binding MemoryHistory}" Maximum="100"
+                          Stroke="{DynamicResource Brush.AccentSecondary}" Fill="{DynamicResource Brush.SecondaryFade}"
+                          GridLineBrush="{DynamicResource Brush.Border}" />
+            <TextBlock Text="{Binding MemorySummary}" Style="{StaticResource Text.Secondary}" Margin="0,0,0,10" />
+            <ItemsControl ItemsSource="{Binding MemoryModules}" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Graphics and storage -->
+      <Grid Margin="0,16,0,0" ui:Motion.Entrance="True" ui:Motion.EntranceDelay="140">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="16" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Style="{StaticResource Card}">
+          <StackPanel>
+            <DockPanel Margin="0,0,0,12">
+              <Border Style="{StaticResource IconBadge}"><ui:GeometryIcon IconKey="Icon.Gpu" /></Border>
+              <TextBlock Text="GRAPHICS" Style="{StaticResource SectionHeader}" />
+            </DockPanel>
+            <DockPanel Margin="0,0,0,6">
+              <TextBlock DockPanel.Dock="Right" Text="{Binding GpuUsageText}" FontSize="18" FontWeight="SemiBold" ToolTip="GPU load comes from Windows' GPU performance counters, the same numbers Task Manager shows. It is only measured while this page is open." />
+              <TextBlock Text="3D load (busiest GPU)" Style="{StaticResource Text.Secondary}" VerticalAlignment="Center" />
+            </DockPanel>
+            <ui:Sparkline Height="48" Margin="0,0,0,14" Values="{Binding GpuHistory}" Maximum="100"
+                          Stroke="{DynamicResource Brush.Violet}" Fill="{DynamicResource Brush.AccentFade}"
+                          GridLineBrush="{DynamicResource Brush.Border}" />
+            <ItemsControl ItemsSource="{Binding Graphics}" />
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="2" Style="{StaticResource Card}">
+          <StackPanel>
+            <DockPanel Margin="0,0,0,12">
+              <Border Style="{StaticResource IconBadge}"><ui:GeometryIcon IconKey="Icon.Storage" /></Border>
+              <TextBlock Text="PHYSICAL DISKS" Style="{StaticResource SectionHeader}" ToolTip="Health and drive counters (temperature, wear, power-on hours, read errors) are what the drive reports to Windows. Missing values are not estimated." />
+            </DockPanel>
+            <ItemsControl ItemsSource="{Binding Disks}" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- System and sensors -->
+      <Grid Margin="0,16,0,0" ui:Motion.Entrance="True" ui:Motion.EntranceDelay="210">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="16" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.ColumnSpan="3" Style="{StaticResource Card}">
+          <StackPanel>
+            <DockPanel Margin="0,0,0,12">
+              <Border Style="{StaticResource IconBadge}"><ui:GeometryIcon IconKey="Icon.Monitor" /></Border>
+              <TextBlock Text="SYSTEM" Style="{StaticResource SectionHeader}"
+                         ToolTip="CPU, GPU and fan temperatures need a kernel driver that security software flags, so avgstef does not show them. Drive temperatures appear under Physical disks." />
+            </DockPanel>
+            <ItemsControl ItemsSource="{Binding SystemRows}" />
+          </StackPanel>
+        </Border>
+
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

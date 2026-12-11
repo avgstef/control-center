@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Platform-neutral domain abstractions and pure logic. No third-party dependencies. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>avgstef.Core</RootNamespace>
+  </PropertyGroup>
+
+</Project>

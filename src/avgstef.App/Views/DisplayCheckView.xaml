@@ -1,0 +1,88 @@
+<UserControl x:Class="avgstef.App.Views.DisplayCheckView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:avgstef.Resources.Controls;assembly=avgstef.Resources"
+             xmlns:vm="clr-namespace:avgstef.App.ViewModels">
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <StackPanel Margin="0,0,8,16">
+
+      <!-- Trial change: keep or revert -->
+      <Border Margin="0,0,0,12" Padding="14,10" CornerRadius="{DynamicResource Radius.Control}" Background="#1FFFC145" BorderBrush="#66FFC145" BorderThickness="1"
+              Visibility="{Binding HasPendingChange, Converter={StaticResource BoolToVisibility}}">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+            <Button Style="{StaticResource Button.Primary}" Padding="14,6" Margin="0,0,8,0" Content="Keep" Command="{Binding KeepCommand}" />
+            <Button Style="{StaticResource Button.Secondary}" Padding="12,6" Content="Undo now" Command="{Binding RevertCommand}" />
+          </StackPanel>
+          <TextBlock Text="{Binding PendingText}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" />
+        </DockPanel>
+      </Border>
+
+      <DockPanel Margin="0,0,0,12">
+        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Padding="12,6" Command="{Binding RefreshCommand}">
+          <StackPanel Orientation="Horizontal"><ui:GeometryIcon IconKey="Icon.Refresh" Width="13" Height="13" Margin="0,0,6,0" /><TextBlock Text="Check again" /></StackPanel>
+        </Button>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" />
+          <TextBlock Text="{Binding Message}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
+        </StackPanel>
+      </DockPanel>
+
+      <ItemsControl ItemsSource="{Binding Displays}" Focusable="False">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="{x:Type vm:DisplayItemViewModel}">
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12" ui:Motion.Entrance="True">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource IconBadge}" Margin="0,0,14,0" VerticalAlignment="Top"><ui:GeometryIcon IconKey="Icon.Monitor" /></Border>
+                <StackPanel Grid.Column="1" Margin="0,0,16,0">
+                  <TextBlock Text="{Binding Name}" Style="{StaticResource Text.SectionTitle}" />
+                  <TextBlock Style="{StaticResource Text.Caption}" Margin="0,2,0,8">
+                    <Run Text="{Binding ResolutionText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding HdrText, Mode=OneWay}" />
+                  </TextBlock>
+                  <TextBlock Text="{Binding StatusText}" Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" />
+                  <TextBlock Text="Refresh rates at this resolution" Style="{StaticResource Text.Caption}" Margin="0,12,0,6" />
+                  <ListBox Style="{StaticResource ChoiceList}" ItemsSource="{Binding Rates}" SelectedItem="{Binding SelectedRate}" ItemStringFormat="{}{0} Hz" />
+                  <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                    <Button Style="{StaticResource Button.Primary}" Padding="14,6" Margin="0,0,8,0" Command="{Binding ApplyMaxCommand}"
+                            Visibility="{Binding IsBelowMaximum, Converter={StaticResource BoolToVisibility}}">
+                      <TextBlock Text="{Binding MaxText, StringFormat='Use {0}'}" />
+                    </Button>
+                    <Button Style="{StaticResource Button.Secondary}" Padding="12,6" Content="Apply selected rate" Command="{Binding ApplySelectedCommand}" />
+                  </StackPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="2" HorizontalAlignment="Right">
+                  <TextBlock Text="{Binding CurrentText}" Style="{StaticResource Text.Metric}" HorizontalAlignment="Right" />
+                  <TextBlock Style="{StaticResource Text.Caption}" HorizontalAlignment="Right">
+                    <Run Text="best: " /><Run Text="{Binding MaxText, Mode=OneWay}" />
+                  </TextBlock>
+                </StackPanel>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <Border Style="{StaticResource Card}" Margin="0,0,0,12" ui:Motion.Entrance="True" ui:Motion.EntranceDelay="60">
+        <StackPanel>
+          <TextBlock Text="Windows graphics options for games" Style="{StaticResource Text.SectionTitle}" ToolTip="The same switches as Settings › Display › Graphics › Default graphics settings." />
+          <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding WindowedOptimizations}">
+            <StackPanel>
+              <TextBlock Text="Optimizations for windowed games" FontWeight="SemiBold" ToolTip="Lower latency and Auto HDR / VRR support for DirectX 10 and 11 games running in a window or borderless." />
+            </StackPanel>
+          </CheckBox>
+          <CheckBox Style="{StaticResource ToggleSwitch}" Margin="0,12,0,0" IsChecked="{Binding VariableRefreshRate}">
+            <StackPanel>
+              <TextBlock Text="Variable refresh rate" FontWeight="SemiBold" ToolTip="Lets G-SYNC / FreeSync work in games that do not support it themselves. Needs a VRR-capable display." />
+            </StackPanel>
+          </CheckBox>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

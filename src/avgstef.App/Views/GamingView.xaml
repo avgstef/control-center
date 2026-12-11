@@ -1,0 +1,65 @@
+<UserControl x:Class="avgstef.App.Views.GamingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:avgstef.Resources.Controls;assembly=avgstef.Resources"
+             xmlns:vm="clr-namespace:avgstef.App.ViewModels">
+
+  <Grid Margin="28,6,24,10">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <!-- Tabs -->
+    <WrapPanel ui:Motion.Entrance="True" Margin="0,0,0,6">
+      <RadioButton GroupName="GamingTab" Style="{StaticResource TabTile}" ui:Tile.Icon="Icon.Gamepad" Content="Library" ToolTip="All your games in one place, with per-game settings"
+                   IsChecked="{Binding SelectedTab, Converter={StaticResource EqualsToBool}, ConverterParameter=Library}" />
+      <RadioButton GroupName="GamingTab" Style="{StaticResource TabTile}" ui:Tile.Icon="Icon.Rocket" Content="Game Boost" ToolTip="Tunes the PC while a game runs, then puts it back"
+                   IsChecked="{Binding SelectedTab, Converter={StaticResource EqualsToBool}, ConverterParameter=Boost}" />
+      <RadioButton GroupName="GamingTab" Style="{StaticResource TabTile}" ui:Tile.Icon="Icon.Monitor" Content="Display" ToolTip="Refresh rate and HDR, and fix a monitor stuck at 60 Hz"
+                   IsChecked="{Binding SelectedTab, Converter={StaticResource EqualsToBool}, ConverterParameter=Display}" />
+      <RadioButton GroupName="GamingTab" Style="{StaticResource TabTile}" ui:Tile.Icon="Icon.Network" Content="Network" ToolTip="Ping to game regions and DNS servers"
+                   IsChecked="{Binding SelectedTab, Converter={StaticResource EqualsToBool}, ConverterParameter=Network}" />
+      <RadioButton GroupName="GamingTab" Style="{StaticResource TabTile}" ui:Tile.Icon="Icon.Keyboard" Content="Controller &amp; input" ToolTip="Test controllers and measure mouse polling rate"
+                   IsChecked="{Binding SelectedTab, Converter={StaticResource EqualsToBool}, ConverterParameter=Input}" />
+      <RadioButton GroupName="GamingTab" Style="{StaticResource TabTile}" ui:Tile.Icon="Icon.Bolt" Content="Tweaks" ToolTip="Gaming-related Windows tweaks with undo"
+                   IsChecked="{Binding SelectedTab, Converter={StaticResource EqualsToBool}, ConverterParameter=Tweaks}" />
+      <RadioButton GroupName="GamingTab" Style="{StaticResource TabTile}" ui:Tile.Icon="Icon.Sparkle" Content="Cleanup" ToolTip="Shader caches, launcher leftovers and old logs"
+                   IsChecked="{Binding SelectedTab, Converter={StaticResource EqualsToBool}, ConverterParameter=Cleanup}" />
+      <RadioButton GroupName="GamingTab" Style="{StaticResource TabTile}" ui:Tile.Icon="Icon.Clock" Content="Sessions" ToolTip="Reports from your recent gaming sessions"
+                   IsChecked="{Binding SelectedTab, Converter={StaticResource EqualsToBool}, ConverterParameter=Sessions}" />
+    </WrapPanel>
+
+    <!-- A game is running -->
+    <Border Grid.Row="1" Margin="0,0,0,10" Padding="14,9" CornerRadius="{DynamicResource Radius.Control}" Background="{DynamicResource Brush.AccentSoft}"
+            BorderBrush="{DynamicResource Brush.Accent}" BorderThickness="1"
+            Visibility="{Binding Boost.IsGameRunning, Converter={StaticResource BoolToVisibility}}">
+      <DockPanel>
+        <Ellipse DockPanel.Dock="Left" Style="{StaticResource LiveDot}" Margin="0,0,10,0" VerticalAlignment="Center" />
+        <TextBlock VerticalAlignment="Center" TextWrapping="Wrap">
+          <Run Text="{Binding Boost.StatusTitle, Mode=OneWay}" FontWeight="SemiBold" />
+          <Run Text=" · " />
+          <Run Text="{Binding Boost.StatusDetail, Mode=OneWay}" Foreground="{DynamicResource Brush.TextSecondary}" />
+        </TextBlock>
+      </DockPanel>
+    </Border>
+
+    <ContentControl Grid.Row="2" Content="{Binding Library}" Focusable="False"
+                    Visibility="{Binding SelectedTab, Converter={StaticResource EqualsToVisibility}, ConverterParameter=Library}" />
+    <ContentControl Grid.Row="2" Content="{Binding Boost}" Focusable="False"
+                    Visibility="{Binding SelectedTab, Converter={StaticResource EqualsToVisibility}, ConverterParameter=Boost}" />
+    <ContentControl Grid.Row="2" Content="{Binding Display}" Focusable="False"
+                    Visibility="{Binding SelectedTab, Converter={StaticResource EqualsToVisibility}, ConverterParameter=Display}" />
+    <ContentControl Grid.Row="2" Content="{Binding Network}" Focusable="False"
+                    Visibility="{Binding SelectedTab, Converter={StaticResource EqualsToVisibility}, ConverterParameter=Network}" />
+    <ContentControl Grid.Row="2" Content="{Binding Input}" Focusable="False"
+                    Visibility="{Binding SelectedTab, Converter={StaticResource EqualsToVisibility}, ConverterParameter=Input}" />
+    <ContentControl Grid.Row="2" Content="{Binding Tweaks}" Focusable="False"
+                    Visibility="{Binding SelectedTab, Converter={StaticResource EqualsToVisibility}, ConverterParameter=Tweaks}" />
+    <ContentControl Grid.Row="2" Content="{Binding Cleanup}" Focusable="False"
+                    Visibility="{Binding SelectedTab, Converter={StaticResource EqualsToVisibility}, ConverterParameter=Cleanup}" />
+    <ContentControl Grid.Row="2" Content="{Binding Sessions}" Focusable="False"
+                    Visibility="{Binding SelectedTab, Converter={StaticResource EqualsToVisibility}, ConverterParameter=Sessions}" />
+  </Grid>
+</UserControl>

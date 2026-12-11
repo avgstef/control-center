@@ -1,0 +1,198 @@
+<UserControl x:Class="avgstef.App.Views.GameLibraryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:avgstef.Resources.Controls;assembly=avgstef.Resources"
+             xmlns:vm="clr-namespace:avgstef.App.ViewModels">
+
+  <UserControl.Resources>
+    <!-- Game tiles wrap and scroll; covers are decoded as small thumbnails. -->
+    <Style x:Key="GameGrid" TargetType="ListBox" BasedOn="{StaticResource VirtualList}">
+      <Setter Property="ItemsPanel">
+        <Setter.Value>
+          <ItemsPanelTemplate>
+            <WrapPanel />
+          </ItemsPanelTemplate>
+        </Setter.Value>
+      </Setter>
+      <Setter Property="ItemContainerStyle">
+        <Setter.Value>
+          <Style TargetType="ListBoxItem">
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Margin" Value="0,0,10,10" />
+            <Setter Property="Template">
+              <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                  <Border x:Name="Tile" Width="150" CornerRadius="{DynamicResource Radius.Card}" Background="{DynamicResource Brush.Card}"
+                          BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" ui:Motion.HoverScale="1.03">
+                    <ContentPresenter />
+                  </Border>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                      <Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource Brush.BorderStrong}" />
+                    </Trigger>
+                    <Trigger Property="IsSelected" Value="True">
+                      <Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                      <Setter TargetName="Tile" Property="BorderThickness" Value="2" />
+                    </Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </Setter.Value>
+            </Setter>
+          </Style>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <DataTemplate DataType="{x:Type vm:GameItemViewModel}">
+      <StackPanel>
+        <Grid Height="190" ClipToBounds="True">
+          <Border CornerRadius="10,10,0,0" Background="{DynamicResource Brush.AccentGradient}" Opacity="0.35" />
+          <Image Source="{Binding ArtPath, Converter={StaticResource FileToThumbnail}, ConverterParameter=200}" Stretch="UniformToFill"
+                 Visibility="{Binding HasArt, Converter={StaticResource BoolToVisibility}}" />
+          <Image Source="{Binding Icon}" Width="48" Height="48" Visibility="{Binding HasIcon, Converter={StaticResource BoolToVisibility}}" />
+          <TextBlock Text="{Binding Initial}" FontSize="44" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"
+                     Foreground="{DynamicResource Brush.TextPrimary}" Opacity="0.8" Visibility="{Binding ShowInitial, Converter={StaticResource BoolToVisibility}}" />
+          <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8" Padding="7,2" CornerRadius="6" Background="{DynamicResource Brush.Accent}"
+                  Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Text="PLAYING" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Brush.TextOnAccent}" />
+          </Border>
+          <Button HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="8" Style="{StaticResource Button.Primary}" Padding="9,5"
+                  Command="{Binding DataContext.LaunchCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}"
+                  ToolTip="Play" AutomationProperties.Name="Play">
+            <ui:GeometryIcon IconKey="Icon.Play" Width="12" Height="12" />
+          </Button>
+        </Grid>
+        <StackPanel Margin="10,8,10,10">
+          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+          <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition Width="16" />
+      <ColumnDefinition Width="340" />
+    </Grid.ColumnDefinitions>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <!-- Search and actions -->
+    <DockPanel Grid.ColumnSpan="3" Margin="0,0,0,10">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+        <Button Margin="10,0,8,0" Command="{Binding RescanCommand}" ToolTip="Read every launcher's game list again" AutomationProperties.Name="Rescan" Style="{StaticResource Button.Icon}"><ui:GeometryIcon IconKey="Icon.Refresh" Width="15" Height="15" /></Button>
+        <Button Style="{StaticResource Button.Primary}" Padding="12,6" Command="{Binding AddGameCommand}" Content="Add a game" ToolTip="Add a game avgstef did not find by choosing its program" />
+      </StackPanel>
+      <TextBox Style="{StaticResource SearchBox}" Height="36" Tag="Search your games" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=120}"
+               AutomationProperties.Name="Search games" />
+    </DockPanel>
+
+    <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,0,0,8">
+      <ItemsControl ItemsSource="{Binding Launchers}" Focusable="False">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="{x:Type vm:DriverClassFilter}">
+            <Button Style="{StaticResource SegmentButton}" Command="{Binding SelectCommand}" Tag="{Binding IsSelected}" Content="{Binding Label}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Right" Text="Scanning…" Style="{StaticResource Text.Caption}" Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibility}}" />
+        <TextBlock Text="{Binding Summary}" Style="{StaticResource Text.Caption}" />
+      </DockPanel>
+    </StackPanel>
+
+    <!-- Library -->
+    <ListBox Grid.Row="2" Style="{StaticResource GameGrid}" ItemsSource="{Binding Games}" SelectedItem="{Binding SelectedGame}" AutomationProperties.Name="Games" />
+    <Border Grid.Row="2" Style="{StaticResource Card}" VerticalAlignment="Top" Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
+      <StackPanel>
+        <TextBlock Text="No games found" Style="{StaticResource Text.SectionTitle}" ToolTip="avgstef reads Steam, Epic Games, GOG, Xbox / Game Pass, Battle.net, EA app, Ubisoft Connect and Riot Games. If your games come from somewhere else, use Add a game and choose the game's program." />
+      </StackPanel>
+    </Border>
+
+    <!-- Details and per-game settings -->
+    <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource Card}" Padding="0">
+      <Grid>
+        <TextBlock Margin="18" Text="Select a game." Style="{StaticResource Text.Secondary}" TextWrapping="Wrap"
+                   Visibility="{Binding HasSelection, Converter={StaticResource InverseBoolToVisibility}}" />
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="{Binding HasSelection, Converter={StaticResource BoolToVisibility}}">
+          <StackPanel Margin="18,16,18,18" DataContext="{Binding}">
+            <TextBlock Text="{Binding SelectedGame.Name}" FontFamily="{DynamicResource Font.Display}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding SelectedGame.Subtitle}" Style="{StaticResource Text.Caption}" Margin="0,2,0,12" />
+
+            <WrapPanel Margin="0,0,0,12">
+              <Button Style="{StaticResource Button.Primary}" Padding="14,7" Margin="0,0,8,8" Command="{Binding LaunchCommand}" CommandParameter="{Binding SelectedGame}">
+                <StackPanel Orientation="Horizontal"><ui:GeometryIcon IconKey="Icon.Play" Width="12" Height="12" Margin="0,0,6,0" /><TextBlock Text="Play" /></StackPanel>
+              </Button>
+              <Button Style="{StaticResource Button.Secondary}" Padding="12,7" Margin="0,0,8,8" Content="Open folder" Command="{Binding OpenFolderCommand}" />
+              <Button Style="{StaticResource Button.Secondary}" Padding="12,7" Margin="0,0,8,8" Content="Store page" Command="{Binding OpenStoreCommand}"
+                      Visibility="{Binding SelectedGame.HasStorePage, Converter={StaticResource BoolToVisibility}}" />
+            </WrapPanel>
+
+            <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding SelectedIsDetected}" Margin="0,0,0,10">
+              <StackPanel>
+                <TextBlock Text="Detect as a game" FontWeight="SemiBold" ToolTip="Starts a session report and Game Boost when it runs. Turn off for apps such as Wallpaper Engine." />
+              </StackPanel>
+            </CheckBox>
+            <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding SelectedIsBoosted}" Margin="0,0,0,10"
+                      Visibility="{Binding ShowBoostToggle, Converter={StaticResource BoolToVisibility}}">
+              <StackPanel>
+                <TextBlock Text="Boost this game" FontWeight="SemiBold" />
+                <TextBlock Text="Game Boost is set to boost only the games you pick." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+              </StackPanel>
+            </CheckBox>
+
+            <TextBlock Text="WINDOWS SETTINGS FOR THIS GAME" Style="{StaticResource Text.Overline}" Margin="0,8,0,6" />
+            <TextBlock Text="{Binding SelectedGame.ExecutableText}" Style="{StaticResource Text.Mono}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource Brush.TextSecondary}" />
+            <Button Style="{StaticResource Button.Secondary}" Padding="10,4" FontSize="12" HorizontalAlignment="Left" Margin="0,6,0,12" Content="Change program…"
+                    Command="{Binding ChangeExecutableCommand}" ToolTip="Pick the .exe that really runs the game, if avgstef guessed wrong" />
+
+            <StackPanel IsEnabled="{Binding SelectedGame.HasExecutable}">
+              <TextBlock Text="Graphics card" FontWeight="SemiBold" />
+              <ListBox Style="{StaticResource ChoiceList}" ItemsSource="{Binding GpuChoices}" SelectedItem="{Binding EditGpu}" DisplayMemberPath="Name" Margin="0,6,0,2" />
+              <TextBlock Text="{Binding EditGpu.Description}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,10"
+                         Visibility="{Binding EditGpu.Description, Converter={StaticResource NullToCollapsed}}" />
+
+              <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding EditFullscreenOptimizationsOff}" Margin="0,4,0,10">
+                <StackPanel>
+                  <TextBlock Text="Turn off fullscreen optimizations" FontWeight="SemiBold" ToolTip="Uses classic exclusive fullscreen. Helps some older games with stutter or alt-tab issues." />
+                </StackPanel>
+              </CheckBox>
+
+              <TextBlock Text="High DPI scaling override" FontWeight="SemiBold" />
+              <ListBox Style="{StaticResource ChoiceList}" ItemsSource="{Binding DpiChoices}" SelectedItem="{Binding EditDpi}" DisplayMemberPath="Name" Margin="0,6,0,2" />
+              <TextBlock Text="{Binding EditDpi.Description}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,10"
+                         Visibility="{Binding EditDpi.Description, Converter={StaticResource NullToCollapsed}}" />
+
+              <TextBlock Text="CPU priority at start" FontWeight="SemiBold" />
+              <ListBox Style="{StaticResource ChoiceList}" ItemsSource="{Binding PriorityChoices}" SelectedItem="{Binding EditPriority}" DisplayMemberPath="Name" Margin="0,6,0,2" />
+              <TextBlock Text="{Binding PriorityNote}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,12" />
+
+              <StackPanel Orientation="Horizontal">
+                <Button Style="{StaticResource Button.Primary}" Padding="14,7" Margin="0,0,8,0" Content="Save" Command="{Binding SaveSettingsCommand}" />
+                <Button Style="{StaticResource Button.Secondary}" Padding="12,7" Content="Windows defaults" Command="{Binding ResetSettingsCommand}"
+                        ToolTip="Remove every per-game setting avgstef or Windows stored for this program" />
+              </StackPanel>
+            </StackPanel>
+
+            <TextBlock Text="{Binding Message}" Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" Margin="0,12,0,0"
+                       Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
+            <Button Style="{StaticResource Button.Secondary}" Padding="10,4" FontSize="12" HorizontalAlignment="Left" Margin="0,14,0,0" Content="Remove from library"
+                    Command="{Binding RemoveCustomCommand}" Visibility="{Binding SelectedGame.IsCustom, Converter={StaticResource BoolToVisibility}}" />
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

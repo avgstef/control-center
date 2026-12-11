@@ -1,0 +1,131 @@
+<UserControl x:Class="avgstef.App.Views.RecoveryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:avgstef.Resources.Controls;assembly=avgstef.Resources"
+             xmlns:vm="clr-namespace:avgstef.App.ViewModels">
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <StackPanel Margin="28,6,24,24">
+
+      <!-- Admin banner -->
+      <Border Margin="0,0,0,12" Padding="14,10" CornerRadius="{DynamicResource Radius.Control}" Background="#1FFFC145" BorderBrush="#66FFC145" BorderThickness="1"
+              Visibility="{Binding IsElevated, Converter={StaticResource InverseBoolToVisibility}}" ui:Motion.Entrance="True">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Padding="12,5" Content="Run as admin" ToolTip="Restart avgstef with administrator rights"
+                  Command="{Binding RestartAsAdminCommand}" VerticalAlignment="Center" />
+          <TextBlock Style="{StaticResource Text.Body}" Margin="0,0,12,0" VerticalAlignment="Center"
+                     Text="Restore points and driver backups need administrator rights." />
+        </DockPanel>
+      </Border>
+
+      <TextBlock Text="{Binding ProgressText}" Style="{StaticResource Text.Secondary}" Margin="2,0,0,10"
+                 Visibility="{Binding ProgressText, Converter={StaticResource NullToCollapsed}}" />
+      <TextBlock Text="{Binding Message}" Style="{StaticResource Text.Secondary}" Margin="2,0,0,10"
+                 Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
+
+      <!-- Status cards -->
+      <Grid ui:Motion.Entrance="True" ui:Motion.EntranceDelay="60">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="16" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Style="{StaticResource Card}">
+          <StackPanel>
+            <DockPanel Margin="0,0,0,12">
+              <Border Style="{StaticResource IconBadge}"><ui:GeometryIcon IconKey="Icon.Restore" /></Border>
+              <TextBlock Text="RESTORE POINTS" Style="{StaticResource Text.Overline}" Margin="12,0,0,0" VerticalAlignment="Center" />
+            </DockPanel>
+            <TextBlock Text="{Binding RestorePointStatus}" FontWeight="SemiBold" TextWrapping="Wrap" ToolTip="A restore point is not a full backup: it covers Windows system files, drivers and the registry, not your documents or photos. Restoring happens in Windows' own System Restore and restarts the PC." />
+            <TextBlock Text="{Binding LatestRestorePoint}" Style="{StaticResource Text.Caption}" Margin="0,2,0,12" />
+            <WrapPanel>
+              <Button Style="{StaticResource Button.Primary}" Padding="12,6" Margin="0,0,8,8" Content="Create"
+                      Command="{Binding CreateRestorePointCommand}" />
+              <Button Style="{StaticResource Button.Secondary}" Padding="12,6" Margin="0,0,8,8" Content="System Restore"
+                      Command="{Binding OpenSystemRestoreCommand}" />
+              <Button Style="{StaticResource Button.Secondary}" Padding="12,6" Margin="0,0,8,8" Content="Settings" ToolTip="System Protection settings"
+                      Command="{Binding OpenSystemProtectionCommand}" />
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="2" Style="{StaticResource Card}">
+          <StackPanel>
+            <DockPanel Margin="0,0,0,12">
+              <Border Style="{StaticResource IconBadge}"><ui:GeometryIcon IconKey="Icon.Check" /></Border>
+              <TextBlock Text="CAN BE UNDONE" Style="{StaticResource Text.Overline}" Margin="12,0,0,0" VerticalAlignment="Center" />
+            </DockPanel>
+            <DockPanel Margin="0,0,0,8">
+              <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Padding="10,4" FontSize="12" Content="Open" Command="{Binding OpenOptimizationCommand}" />
+              <TextBlock VerticalAlignment="Center">
+                <Run Text="{Binding UndoableTweaks, Mode=OneWay}" FontWeight="SemiBold" FontSize="16" /><Run Text="  tweaks" />
+              </TextBlock>
+            </DockPanel>
+            <DockPanel Margin="0,0,0,12">
+              <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Padding="10,4" FontSize="12" Content="Open" Command="{Binding OpenDebloatCommand}" />
+              <TextBlock VerticalAlignment="Center">
+                <Run Text="{Binding RemovedApps, Mode=OneWay}" FontWeight="SemiBold" FontSize="16" /><Run Text="  removed apps" />
+              </TextBlock>
+            </DockPanel>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Backups -->
+      <Border Style="{StaticResource Card}" Margin="0,16,0,0" ui:Motion.Entrance="True" ui:Motion.EntranceDelay="120">
+        <StackPanel>
+          <DockPanel Margin="0,0,0,12">
+            <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Padding="10,5" FontSize="12" Content="Open folder"
+                    Command="{Binding OpenBackupFolderCommand}" />
+            <Border Style="{StaticResource IconBadge}"><ui:GeometryIcon IconKey="Icon.Folder" /></Border>
+            <TextBlock Text="BACKUPS" Style="{StaticResource Text.Overline}" Margin="12,0,0,0" VerticalAlignment="Center" />
+          </DockPanel>
+
+          <UniformGrid Columns="3" Margin="0,0,0,14">
+            <Button Style="{StaticResource Button.Tile}" Margin="0,0,10,0" Command="{Binding BackupRegistryCommand}" ToolTip="Exports the keys avgstef's tweaks use">
+              <TextBlock Text="Back up registry" FontWeight="SemiBold" />
+            </Button>
+            <Button Style="{StaticResource Button.Tile}" Margin="5,0,5,0" Command="{Binding BackupDriversCommand}" ToolTip="Third-party drivers via pnputil (administrator)">
+              <TextBlock Text="Back up drivers" FontWeight="SemiBold" />
+            </Button>
+            <Button Style="{StaticResource Button.Tile}" Margin="10,0,0,0" Command="{Binding SnapshotCommand}" ToolTip="avgstef settings, tweaks and removed apps">
+              <TextBlock Text="Take snapshot" FontWeight="SemiBold" />
+            </Button>
+          </UniformGrid>
+
+          <TextBlock Text="No backups yet." Style="{StaticResource Text.Secondary}"
+                     Visibility="{Binding Backups.Count, Converter={StaticResource NullToCollapsed}, ConverterParameter=invert}" />
+          <ItemsControl ItemsSource="{Binding Backups}" Focusable="False">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type vm:BackupItemViewModel}">
+                <Border Margin="0,0,0,8" Padding="14,10" CornerRadius="{DynamicResource Radius.Control}" Background="{DynamicResource Brush.Surface}"
+                        BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" ui:Motion.Entrance="True">
+                  <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                      <Button Style="{StaticResource Button.Secondary}" Padding="10,4" FontSize="12" Margin="0,0,6,0"
+                              Content="{Binding RestoreText}" Command="{Binding RestoreCommand}" />
+                      <Button Style="{StaticResource Button.IconSmall}" ToolTip="Show in folder" AutomationProperties.Name="Show" Command="{Binding OpenCommand}">
+                        <ui:GeometryIcon IconKey="Icon.Folder" Width="13" Height="13" />
+                      </Button>
+                      <Button Style="{StaticResource Button.IconSmall}" ToolTip="Delete" AutomationProperties.Name="Delete" Command="{Binding DeleteCommand}">
+                        <ui:GeometryIcon IconKey="Icon.Trash" Width="13" Height="13" />
+                      </Button>
+                    </StackPanel>
+                    <ui:GeometryIcon IconKey="{Binding IconKey}" Width="18" Height="18" Margin="0,0,12,0" Foreground="{DynamicResource Brush.Accent}" />
+                    <StackPanel>
+                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                      <TextBlock Style="{StaticResource Text.Caption}">
+                        <Run Text="{Binding TimeText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Detail, Mode=OneWay}" />
+                      </TextBlock>
+                    </StackPanel>
+                  </DockPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

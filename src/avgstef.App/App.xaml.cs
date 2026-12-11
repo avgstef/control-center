@@ -1,0 +1,192 @@
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Threading;
+using avgstef.App.Composition;
+using avgstef.App.Services;
+using avgstef.App.ViewModels;
+using avgstef.Core.Activity;
+using avgstef.Core.Configuration;
+using avgstef.Core.Notifications;
+using avgstef.Core.SystemInfo;
+using avgstef.Infrastructure.Configuration;
+using avgstef.Infrastructure.Logging;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+
+namespace avgstef.App;
+
+public partial class App : Application
+{
+    private ServiceProvider? _services;
+    private JsonLinesFileLoggerProvider? _fileLogger;
+    private ILogger<App>? _logger;
+    private INotificationService? _notifications;
+
+    protected override async void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+
+        AppPaths? paths = null;
+        try
+        {
+            paths = new AppPaths();
+            paths.EnsureDirectoriesExist();
+
+            var levelSwitch = new LogLevelSwitch();
+            _fileLogger = new JsonLinesFileLoggerProvider(paths.LogDirectory, levelSwitch, TimeProvider.System);
+            _services = ServiceRegistration.Build(paths, levelSwitch, _fileLogger, Dispatcher);
+            _logger = _services.GetRequiredService<ILogger<App>>();
+            _notifications = _services.GetRequiredService<INotificationService>();
+            RegisterGlobalExceptionHandlers();
+
+            _logger.LogInformation(
+                "{Product} {Version} starting on {OsDescription} ({Runtime})",
+                AppInfo.ProductName, AppInfo.Version, RuntimeInformation.OSDescription, AppInfo.RuntimeDescription);
+
+            var settingsService = _services.GetRequiredService<ISettingsService>();
+            var loadResult = await settingsService.LoadAsync();
+            var settings = settingsService.Current;
+
+            var applier = _services.GetRequiredService<SettingsApplier>();
+            applier.ApplyCurrent();
+            applier.Attach();
+
+            LogFileMaintenance.DeleteExpiredLogs(paths.LogDirectory, settings.LogRetentionDays, DateTimeOffset.Now, _logger);
+
+            _services.GetRequiredService<LiveMonitorService>().Start(TimeSpan.FromSeconds(settings.MonitoringRefreshSeconds));
+            _services.GetRequiredService<AlertService>().Start();
+            _services.GetRequiredService<UpdateCenterService>().Start();
+            _services.GetRequiredService<MaintenanceReminderService>().Start();
+            // Game detection, Game Boost and session reports (also restores anything an interrupted boost changed).
+            _ = StartGamingAsync(_services.GetRequiredService<GameBoostService>());
+
+            var shell = _services.GetRequiredService<ShellViewModel>();
+            var window = _services.GetRequiredService<MainWindow>();
+            MainWindow = window;
+            ShutdownMode = ShutdownMode.OnMainWindowClose;
+
+            shell.Initialize();
+            if (settings.StartWithWindows && settings.StartMinimized && e.Args.Contains(IStartupRegistration.AutostartArgument, StringComparer.OrdinalIgnoreCase))
+            {
+                window.WindowState = WindowState.Minimized;
+            }
+
+            window.Show();
+
+            ReportStartupState(loadResult);
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogCritical(ex, "avgstef failed to start");
+            var logHint = paths is null ? string.Empty : $"\n\nDiagnostic logs: {paths.LogDirectory}";
+            MessageBox.Show(
+                $"avgstef could not start.\n\n{ex.Message}{logHint}",
+                AppInfo.ProductName,
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+            Shutdown(1);
+        }
+    }
+
+    private async Task StartGamingAsync(GameBoostService boost)
+    {
+        try
+        {
+            await boost.StartAsync();
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            _logger?.LogError(ex, "Game detection could not start");
+        }
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _logger?.LogInformation("avgstef exiting with code {ExitCode}", e.ApplicationExitCode);
+        _services?.Dispose();
+        _fileLogger?.Dispose();
+        base.OnExit(e);
+    }
+
+    private void RegisterGlobalExceptionHandlers()
+    {
+        DispatcherUnhandledException += OnDispatcherUnhandledException;
+        TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
+        AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
+    }
+
+    private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        _logger?.LogError(e.Exception, "Unhandled exception on the UI thread");
+        _notifications?.Post(
+            NotificationSeverity.Error,
+            "Something went wrong",
+            $"{e.Exception.Message} The details were written to the diagnostic log.");
+
+        // Keep the application running: every system change is transactional (backup, write, verify, roll back).
+        e.Handled = true;
+    }
+
+    private void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
+    {
+        _logger?.LogError(e.Exception, "Unobserved background task exception");
+        _notifications?.Post(
+            NotificationSeverity.Error,
+            "A background task failed",
+            $"{e.Exception.GetBaseException().Message} The details were written to the diagnostic log.");
+        e.SetObserved();
+    }
+
+    private void OnDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)
+    {
+        _logger?.LogCritical(e.ExceptionObject as Exception, "Fatal unhandled exception (terminating: {IsTerminating})", e.IsTerminating);
+        _fileLogger?.Dispose();
+    }
+
+    private void ReportStartupState(SettingsLoadResult loadResult)
+    {
+        if (_services is null || _notifications is null)
+        {
+            return;
+        }
+
+        var activity = _services.GetRequiredService<IActivityLog>();
+        var systemInfo = _services.GetRequiredService<ISystemInfoProvider>();
+        var settings = _services.GetRequiredService<ISettingsService>();
+
+        activity.Record(ActivitySeverity.Success, "avgstef started", $"Version {AppInfo.Version}");
+
+        switch (loadResult.Outcome)
+        {
+            case SettingsLoadOutcome.CreatedDefaults:
+                activity.Record(ActivitySeverity.Info, "Created default settings", settings.SettingsFilePath);
+                _notifications.Post(NotificationSeverity.Info, "Welcome to avgstef",
+                    "Default settings were created. avgstef never changes your system without asking first, and every change can be undone.");
+                break;
+            case SettingsLoadOutcome.LoadedWithCorrections:
+                _notifications.Post(NotificationSeverity.Warning, "Some settings were corrected",
+                    string.Join(" ", loadResult.Issues));
+                break;
+            case SettingsLoadOutcome.RecoveredFromCorruptFile:
+                _notifications.Post(NotificationSeverity.Warning, "Settings were reset",
+                    $"settings.json could not be read and was backed up to {loadResult.BackupPath}. Defaults are in use.");
+                break;
+            case SettingsLoadOutcome.UsingDefaultsFileUnreadable:
+                _notifications.Post(NotificationSeverity.Error, "Settings could not be loaded",
+                    $"{string.Join(" ", loadResult.Issues)} Defaults are in use and changes may not be saved.");
+                break;
+        }
+
+        var compatibility = WindowsCompatibility.Assess(systemInfo.GetOperatingSystem());
+        if (compatibility.Level != CompatibilityLevel.Supported)
+        {
+            _notifications.Post(NotificationSeverity.Warning, "Compatibility notice", compatibility.Summary);
+        }
+
+        if (!systemInfo.IsProcessElevated())
+        {
+            activity.Record(ActivitySeverity.Info, "Running with standard user rights",
+                "avgstef never elevates silently; pages that need administrator rights offer to restart as administrator.");
+        }
+    }
+}
