@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Integration tests against real Windows APIs and the real composition root.
+    Every test here is read-only with respect to the system; files are written only to temporary folders.
+    Run on Windows.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>avgstef.IntegrationTests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\avgstef.App\avgstef.App.csproj" />
+    <ProjectReference Include="..\..\src\avgstef.Core\avgstef.Core.csproj" />
+    <ProjectReference Include="..\..\src\avgstef.Infrastructure\avgstef.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\avgstef.WindowsIntegration\avgstef.WindowsIntegration.csproj" />
+    <ProjectReference Include="..\..\src\avgstef.Modules\avgstef.Modules.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+</Project>

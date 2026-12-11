@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Fast, isolated tests. Windows APIs are replaced with fakes; nothing here touches the real system. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>avgstef.UnitTests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\avgstef.App\avgstef.App.csproj" />
+    <ProjectReference Include="..\..\src\avgstef.Core\avgstef.Core.csproj" />
+    <ProjectReference Include="..\..\src\avgstef.Infrastructure\avgstef.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\avgstef.Modules\avgstef.Modules.csproj" />
+    <ProjectReference Include="..\..\src\avgstef.WindowsIntegration\avgstef.WindowsIntegration.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <!-- WPF projects drop System.IO from implicit usings (it clashes with System.Windows.Shapes.Path). -->
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+</Project>
