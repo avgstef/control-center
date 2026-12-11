@@ -132,8 +132,8 @@ The executable is self-contained — no .NET install needed.
 The easiest way: double-click **`build.cmd`**. It builds, runs the tests and writes everything to `artifacts\build.log`.
 
 ```powershell
-git clone https://github.com/<you>/avgstef.git
-cd avgstef
+git clone https://github.com/avgstef/control-center
+cd control-center
 .\scripts\build.ps1                                   # restore, build (Release) and test
 .\src\avgstef.App\bin\Release\net10.0-windows\avgstef.exe
 ```
