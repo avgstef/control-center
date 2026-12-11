@@ -1,0 +1,89 @@
+<#
+.SYNOPSIS
+    Publishes avgstef as a self-contained, single-file Windows x64 executable, optionally signs it and builds the installer.
+
+.DESCRIPTION
+    Output: artifacts\publish\win-x64\avgstef.exe
+    The result runs on Windows 10 (build 19041+) and Windows 11 x64 without installing .NET.
+
+.PARAMETER Installer
+    Also builds artifacts\installer\avgstef-setup-<version>.exe with Inno Setup 6 (ISCC.exe must be installed).
+
+.PARAMETER CertificateThumbprint
+    Signs avgstef.exe (and the installer) with the code-signing certificate that has this thumbprint in your
+    certificate store, using signtool.exe from the Windows SDK. Without it nothing is signed.
+
+.PARAMETER TimestampUrl
+    RFC 3161 timestamp server used when signing.
+
+.EXAMPLE
+    .\scripts\publish.ps1 -Installer
+    .\scripts\publish.ps1 -Installer -CertificateThumbprint 0123456789ABCDEF...
+#>
+[CmdletBinding()]
+param(
+    [switch]$Installer,
+    [string]$CertificateThumbprint,
+    [string]$TimestampUrl = 'http://timestamp.digicert.com'
+)
+
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent $PSScriptRoot
+$project = Join-Path $root 'src\avgstef.App\avgstef.App.csproj'
+
+function Find-Tool([string]$name, [string[]]$candidates) {
+    $command = Get-Command $name -ErrorAction SilentlyContinue
+    if ($command) { return $command.Source }
+    foreach ($pattern in $candidates) {
+        $found = Get-ChildItem -Path $pattern -ErrorAction SilentlyContinue | Sort-Object FullName -Descending | Select-Object -First 1
+        if ($found) { return $found.FullName }
+    }
+    return $null
+}
+
+function Sign-File([string]$path) {
+    if (-not $CertificateThumbprint) { return }
+    $signtool = Find-Tool 'signtool.exe' @("${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe")
+    if (-not $signtool) {
+        Write-Host 'signtool.exe was not found (install the Windows SDK). The file was NOT signed.' -ForegroundColor Yellow
+        return
+    }
+    & $signtool sign /sha1 $CertificateThumbprint /fd SHA256 /tr $TimestampUrl /td SHA256 $path
+    if ($LASTEXITCODE -ne 0) { throw "Signing $path failed (exit code $LASTEXITCODE)." }
+    & $signtool verify /pa $path
+    if ($LASTEXITCODE -ne 0) { throw "The signature on $path did not verify." }
+    Write-Host "Signed and verified $path" -ForegroundColor Green
+}
+
+# The runtime identifier is passed explicitly as well, so restore produces win-x64 assets.
+dotnet publish $project -c Release -r win-x64 --self-contained true -p:PublishProfile=win-x64
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "Publish failed (exit code $LASTEXITCODE)." -ForegroundColor Red
+    exit $LASTEXITCODE
+}
+
+$exe = Join-Path $root 'artifacts\publish\win-x64\avgstef.exe'
+if (-not (Test-Path $exe)) {
+    Write-Host "Publish reported success but $exe was not found." -ForegroundColor Red
+    exit 1
+}
+
+$sizeMb = [math]::Round((Get-Item $exe).Length / 1MB, 1)
+Write-Host "Published $exe ($sizeMb MB)" -ForegroundColor Green
+Sign-File $exe
+
+if ($Installer) {
+    $iscc = Find-Tool 'ISCC.exe' @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe", "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe")
+    if (-not $iscc) {
+        Write-Host 'Inno Setup 6 (ISCC.exe) was not found. Install it from jrsoftware.org or with: winget install JRSoftware.InnoSetup' -ForegroundColor Red
+        exit 1
+    }
+
+    $version = (Get-Item $exe).VersionInfo.ProductVersion -replace '\+.*$', ''
+    & $iscc "/DAppVersion=$version" (Join-Path $root 'installer\avgstef.iss')
+    if ($LASTEXITCODE -ne 0) { throw "Building the installer failed (exit code $LASTEXITCODE)." }
+
+    $setup = Get-ChildItem (Join-Path $root 'artifacts\installer') -Filter 'avgstef-setup-*.exe' | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    Write-Host "Built installer $($setup.FullName)" -ForegroundColor Green
+    Sign-File $setup.FullName
+}

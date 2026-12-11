@@ -1,0 +1,81 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.12.0.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{6E3C1A10-5B2D-4C8E-9F01-0A1B2C3D4E01}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{6E3C1A10-5B2D-4C8E-9F01-0A1B2C3D4E02}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "avgstef.App", "src\avgstef.App\avgstef.App.csproj", "{A7C10001-1111-4A1A-8B01-000000000001}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "avgstef.Core", "src\avgstef.Core\avgstef.Core.csproj", "{A7C10001-1111-4A1A-8B01-000000000002}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "avgstef.Infrastructure", "src\avgstef.Infrastructure\avgstef.Infrastructure.csproj", "{A7C10001-1111-4A1A-8B01-000000000003}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "avgstef.WindowsIntegration", "src\avgstef.WindowsIntegration\avgstef.WindowsIntegration.csproj", "{A7C10001-1111-4A1A-8B01-000000000004}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "avgstef.Modules", "src\avgstef.Modules\avgstef.Modules.csproj", "{A7C10001-1111-4A1A-8B01-000000000005}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "avgstef.Resources", "src\avgstef.Resources\avgstef.Resources.csproj", "{A7C10001-1111-4A1A-8B01-000000000006}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "avgstef.UnitTests", "tests\avgstef.UnitTests\avgstef.UnitTests.csproj", "{A7C10001-1111-4A1A-8B01-000000000007}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "avgstef.IntegrationTests", "tests\avgstef.IntegrationTests\avgstef.IntegrationTests.csproj", "{A7C10001-1111-4A1A-8B01-000000000008}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A7C10001-1111-4A1A-8B01-000000000001}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A7C10001-1111-4A1A-8B01-000000000001}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A7C10001-1111-4A1A-8B01-000000000001}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A7C10001-1111-4A1A-8B01-000000000001}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A7C10001-1111-4A1A-8B01-000000000002}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A7C10001-1111-4A1A-8B01-000000000002}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A7C10001-1111-4A1A-8B01-000000000002}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A7C10001-1111-4A1A-8B01-000000000002}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A7C10001-1111-4A1A-8B01-000000000003}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A7C10001-1111-4A1A-8B01-000000000003}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A7C10001-1111-4A1A-8B01-000000000003}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A7C10001-1111-4A1A-8B01-000000000003}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A7C10001-1111-4A1A-8B01-000000000004}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A7C10001-1111-4A1A-8B01-000000000004}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A7C10001-1111-4A1A-8B01-000000000004}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A7C10001-1111-4A1A-8B01-000000000004}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A7C10001-1111-4A1A-8B01-000000000005}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A7C10001-1111-4A1A-8B01-000000000005}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A7C10001-1111-4A1A-8B01-000000000005}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A7C10001-1111-4A1A-8B01-000000000005}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A7C10001-1111-4A1A-8B01-000000000006}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A7C10001-1111-4A1A-8B01-000000000006}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A7C10001-1111-4A1A-8B01-000000000006}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A7C10001-1111-4A1A-8B01-000000000006}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A7C10001-1111-4A1A-8B01-000000000007}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A7C10001-1111-4A1A-8B01-000000000007}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A7C10001-1111-4A1A-8B01-000000000007}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A7C10001-1111-4A1A-8B01-000000000007}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A7C10001-1111-4A1A-8B01-000000000008}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A7C10001-1111-4A1A-8B01-000000000008}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A7C10001-1111-4A1A-8B01-000000000008}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A7C10001-1111-4A1A-8B01-000000000008}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{A7C10001-1111-4A1A-8B01-000000000001} = {6E3C1A10-5B2D-4C8E-9F01-0A1B2C3D4E01}
+		{A7C10001-1111-4A1A-8B01-000000000002} = {6E3C1A10-5B2D-4C8E-9F01-0A1B2C3D4E01}
+		{A7C10001-1111-4A1A-8B01-000000000003} = {6E3C1A10-5B2D-4C8E-9F01-0A1B2C3D4E01}
+		{A7C10001-1111-4A1A-8B01-000000000004} = {6E3C1A10-5B2D-4C8E-9F01-0A1B2C3D4E01}
+		{A7C10001-1111-4A1A-8B01-000000000005} = {6E3C1A10-5B2D-4C8E-9F01-0A1B2C3D4E01}
+		{A7C10001-1111-4A1A-8B01-000000000006} = {6E3C1A10-5B2D-4C8E-9F01-0A1B2C3D4E01}
+		{A7C10001-1111-4A1A-8B01-000000000007} = {6E3C1A10-5B2D-4C8E-9F01-0A1B2C3D4E02}
+		{A7C10001-1111-4A1A-8B01-000000000008} = {6E3C1A10-5B2D-4C8E-9F01-0A1B2C3D4E02}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {B5D2E7F0-3C4A-4E6B-9A10-2F3E4D5C6B7A}
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,114 @@
+# Changelog
+
+## 1.3.0 — Cleaner, simpler pages
+
+Every page was trimmed down so the important things stand out, in the spirit of a simple game-optimizer look.
+
+- **Simple page header.** Just the page name and a few stat cards (icon, big number, label, and a ring for percentages). The orbit graphics, greeting, summary line and related-page bubbles are gone. Hover a card for what it means.
+- **No more guides popping up.** The "How it works" overlay and the guide that opened on a page's first visit were removed.
+- **Flat, calm cards.** No glowing rims or glow underlines. Tabs are quiet icon pills; the chosen one is filled with your accent colour.
+- **Less text everywhere.** About 60 explanation lines moved into tooltips: hover a title to read them. List rows show one line of description, and the full text is in the tooltip.
+- **Optimization.** Presets are compact cards. The 17 category chips became one category drop-down next to the search. Each tweak is one tidy row: name, risk dot, warning icon for expert tweaks, status, and small Undo and Details buttons. The action bar shows only "N selected" and "Apply N selected".
+- **Overview.** Processor and memory cards with ring gauges and live graphs, network with upload and download, one compact "This PC" card, and short quick actions. The header shows health, uptime, permissions and battery instead of repeating CPU and memory.
+- **Drivers.** The device-class chips became a drop-down; shorter buttons.
+- **Apps & Updates, Debloating, Maintenance, Recovery, Personalization, Hardware Monitor, Gaming, Settings.** Shorter labels, icon buttons for refresh, undo, show and delete, one-line rows, and startup apps now use on/off switches. The empty "Temperatures & fans" card was removed.
+- Safety is unchanged: everything is still confirmed before it happens, backed up and undoable.
+
+## 1.2.0 — New look: glass design, visual guides and a true full screen
+
+### Fixed: full screen cut off the top bar and dock
+- Maximizing avgstef now fills exactly the usable part of the screen, on every display scaling and on every monitor, so the top bar and the bottom dock are always fully visible. The taskbar stays visible, and a taskbar set to auto-hide can still slide in.
+
+### New look for every page
+- **Glass design.** Cards, tiles and dialogs are floating glass panels with a lit top edge and a glowing gradient rim in your accent colours. The background has a deeper aurora glow. It all follows your accent, surface style and glow settings.
+- **Page header 2.0.** A holographic header with an orbiting module orb. Live figures are graphic tiles linked by a flowing line, and shares such as CPU or memory load get a ring gauge. Hover any tile to see what the figure means.
+- **Graphic tabs.** Gaming, Apps & Updates and Maintenance switch sections with icon tiles, each with a one-line hint. Other choice buttons are glowing pills.
+- **Better tooltips.** Glass tooltips that wrap longer explanations.
+
+### New: visual guides and help
+- **How it works.** Every page has a How it works button that opens a visual guide: three or four illustrated steps linked like a flow chart, plus tips.
+- **First visit.** A page's guide opens by itself the first time you visit that page. Turn this off in the guide, or turn it back on in Settings › Startup › Show page guides again.
+- **Inline hints.** Small ? bubbles explain things right where you need them, for example Debloat presets, how Game Boost detects games, and cleanup reminders.
+
+## 1.1.0 — Gaming and Apps & Updates
+
+### New: Gaming
+A new Gaming page, with eight tabs.
+
+- **Library.** Your installed games, found in Steam, Epic Games, GOG, Xbox / Game Pass, Battle.net, EA app, Ubisoft Connect and Riot Games. avgstef reads each launcher's own files and never changes them.
+  - Covers from Steam's cache or the game's logo, with the program icon or first letter as a fallback.
+  - Sizes, search, a filter chip for each launcher, a Play button and the store page.
+  - **Add a game** for anything avgstef did not find.
+- **Per-game Windows settings.** Each one is stored where Windows keeps it, so it also shows in Windows' own Settings and the game's Properties:
+  - which graphics card the game uses (important on laptops with two GPUs);
+  - fullscreen optimizations on or off;
+  - high-DPI scaling override;
+  - CPU priority every time the game starts.
+
+  Change program fixes a wrongly guessed .exe. Windows defaults removes avgstef's entries again.
+- **Game Boost.** When a game from your library starts, avgstef can:
+  - switch to the High performance or Ultimate Performance plan;
+  - ask apps you chose (Discord, browsers…) to close, like clicking their X;
+  - pause Windows Update with Windows' own pause, for 24 hours at most;
+  - hold its own update checks and reminders.
+
+  Everything goes back when the game closes. If avgstef or the PC closes mid-game, it is restored at the next start. Windows, launchers and anti-cheat are never closed, and nothing is force-killed.
+- **Display check.** Catches monitors running below their refresh rate (for example a 165 Hz screen at 60 Hz) and sets the best rate in one click. Windows tests the mode first, and it reverts by itself after 15 seconds unless you keep it. Also shows HDR state, and switches Windows' "Optimizations for windowed games" and "Variable refresh rate".
+- **Network for games.** Ping, jitter and packet loss to your router and the internet, connection time to 12 game regions worldwide, and a DNS speed test of 5 public DNS servers. Results come with plain advice (Wi-Fi delay, closest region, bufferbloat).
+- **Controller and input tester.**
+  - XInput controllers: buttons, sticks, triggers, stick-drift detection and a vibration test.
+  - Your mouse's real polling rate, measured with raw input.
+  - A keyboard tester showing rollover and key-chatter detection.
+- **Gaming tweaks.** The gaming-related tweaks (Gaming, GPU, CPU, Input, Network, Power, Boot & timers) with the same presets, cautions, verification and undo as Optimization.
+- **Cleanup for gamers.** DirectX, NVIDIA, AMD and Intel shader caches, Steam shader pre-caches, Steam, Epic and Battle.net web caches, and game launchers that start with Windows.
+- **Session reports.** After each game: processor, graphics card and memory use (average and peak), NVIDIA GPU temperature when the driver reports it, and what limited the game (CPU-bound, GPU-bound, capped, memory nearly full).
+
+### Changed
+- **Software Manager and Update Center are merged into Apps & Updates.** It has four tabs: Discover, Installed, Updates and Queue & history.
+  - The Updates tab is the former Update Center: app updates with pinning and the maintenance window, plus Windows and driver updates.
+  - Links that opened the Update Center now open this tab.
+- The Home hub has a Gaming bubble in place of Update Center. Related-module links on each page are updated to match.
+
+### Fixed
+- A startup app switch that you cancelled, or that Windows refused, now flips back to show the real state (Maintenance and Gaming).
+
+---
+
+## 1.0.0 — final release
+
+### New
+- **Expert tweaks (52).** Everything from your EXM and BareFox scripts that was left out before is now in avgstef, except items named EXM. Each one has an amber caution next to it saying what can go wrong.
+  - Turn them on with **Show expert tweaks** on the Optimization page.
+  - Presets never select them, and neither does "Select shown".
+  - The confirmation dialog repeats each caution.
+  - Every expert tweak is backed up, verified and can be undone, like all the others.
+  - Areas covered: boot timers (bcdedit), power plan (powercfg, Ultimate Performance), GPU driver values (NVIDIA and AMD), memory (compression, page combining, cache, Prefetch), network (Nagle per adapter, bufferbloat fix, DNS cache), scheduled tasks, diagnostic loggers, security (VBS/HVCI, Spectre/Meltdown, CFG/SEHOP/ASLR, SmartScreen, TSX) and Windows Update (automatic updates off, full block, maintenance off).
+- **Driver keys are found for your hardware.** GPU tweaks go to your graphics card's own driver key, matched by vendor. Nagle tweaks go to each network adapter. USB power tweaks go to each USB device. MSI mode only goes to display adapters that support it. The original scripts guessed `\0000` or wrote to keys Windows does not read.
+- **Windows tools with undo.** bcdedit, powercfg, the Task Scheduler, the Memory Manager agent and netsh run from System32 with fixed, checked arguments. avgstef saves the previous value of each so it can be undone.
+- **One-time actions:** flush DNS, reset Winsock, restore default power plans, remove stock power plans, clear and restore app execution options (with a `.reg` backup), and uninstall or reinstall Microsoft Edge with Microsoft's own uninstaller (WebView2 is kept).
+- **Tweak search.** Search the Optimization page by name, description, category or registry value name.
+- **Start with Windows.** A new Startup card in Settings has "Start avgstef with Windows" and "Start minimized". It uses your own startup list, so no administrator rights are needed.
+- **Two new standard tweaks**, both in the Balanced, Gaming and Extreme presets: telemetry scheduled tasks off, and Office telemetry tasks off.
+
+### Improved
+- **Optimization page.** The whole page scrolls, so presets, filters and the list fit at 1366×768. The Apply bar stays pinned at the bottom. A category only shows when it has tweaks.
+- **Tweak details** list Windows tool changes (boot, power, tasks) next to registry values. Device-matched values are summarised, for example "1 (2 keys)" or "set on 1 of 3 keys".
+- **Snapshots.** Restoring a configuration snapshot shows the caution of any expert tweak it would apply.
+- **Registry backups** skip device-matched keys, which `reg export` cannot read as a pattern.
+
+### Fixed
+- Removed out-of-date text: "Phase 1 is read-only" in the welcome notification and on the About card, "Coming in later phases" in Settings, and "Not measured yet" on the Overview page (those features exist now).
+- Boot settings on non-English Windows: Yes/No values that bcdedit prints in the display language (for example Igen/Nem or Ja/Nein) are recognised and restored correctly.
+- The action bar no longer says Windows Update is never touched. Only Windows Defender and the Firewall are never turned off.
+
+### Earlier in 1.0 (release candidate)
+- Smooth scrolling everywhere, at your display's refresh rate.
+- Home: the avgstef title is readable, and the processor card shows your CPU model.
+- 53 standard tweaks in categories, with Power Saver, Balanced, Gaming and Extreme Performance presets.
+- Debloat shows real app logos and names, and has search.
+- Drivers page layout fixed at small window sizes.
+
+### Safety, unchanged
+- Nothing changes until you confirm.
+- A restore point is made first when System Protection is on.
+- avgstef never restarts Windows for you, never elevates silently, never downloads and runs third-party programs, and never turns off Windows Defender or the Firewall.
