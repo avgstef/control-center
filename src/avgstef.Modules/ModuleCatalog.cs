@@ -1,0 +1,142 @@
+using avgstef.Core.Modules;
+
+namespace avgstef.Modules;
+
+/// <summary>
+/// The single source of truth for avgstef's modules, their roadmap phase and whether they are usable yet.
+/// Navigation, the sidebar and global search are all driven from this catalog.
+/// </summary>
+public sealed class ModuleCatalog : IModuleCatalog
+{
+    private readonly IReadOnlyList<ModuleDescriptor> _modules;
+    private readonly Dictionary<string, ModuleDescriptor> _byId;
+
+    public ModuleCatalog()
+        : this(CreateDefaultModules())
+    {
+    }
+
+    public ModuleCatalog(IEnumerable<ModuleDescriptor> modules)
+    {
+        ArgumentNullException.ThrowIfNull(modules);
+        _modules = modules.ToList();
+        _byId = new Dictionary<string, ModuleDescriptor>(StringComparer.OrdinalIgnoreCase);
+        foreach (var module in _modules)
+        {
+            if (!_byId.TryAdd(module.Id, module))
+            {
+                throw new ArgumentException($"Duplicate module id '{module.Id}'.", nameof(modules));
+            }
+        }
+    }
+
+    public IReadOnlyList<ModuleDescriptor> Modules => _modules;
+
+    public ModuleDescriptor? Find(string id)
+    {
+        if (id is null)
+        {
+            return null;
+        }
+
+        if (_byId.TryGetValue(id, out var module))
+        {
+            return module;
+        }
+
+        // The Update Center became the Updates tab of Apps & Updates.
+        return string.Equals(id, ModuleIds.Updates, StringComparison.OrdinalIgnoreCase) && _byId.TryGetValue(ModuleIds.Software, out var apps) ? apps : null;
+    }
+
+    public IReadOnlyList<ModuleDescriptor> Search(string query)
+    {
+        if (string.IsNullOrWhiteSpace(query))
+        {
+            return [];
+        }
+
+        var term = query.Trim();
+        return _modules
+            .Where(m => m.Matches(term))
+            .OrderByDescending(m => m.Title.StartsWith(term, StringComparison.OrdinalIgnoreCase))
+            .ThenByDescending(m => m.IsAvailable)
+            .ToList();
+    }
+
+    public static IReadOnlyList<ModuleDescriptor> CreateDefaultModules() =>
+    [
+        new(ModuleIds.Home, "Home",
+            "Your PC at a glance and every avgstef module in one place.",
+            "Icon.Home", 1, ModuleAvailability.Available,
+            ["start", "hub", "launcher"],
+            []),
+
+        new(ModuleIds.Dashboard, "Overview",
+            "Live overview of this PC: Windows, processor, memory, storage, network and battery.",
+            "Icon.Dashboard", 1, ModuleAvailability.Available,
+            ["dashboard", "status", "cpu", "memory", "ram", "storage", "uptime", "battery", "network"],
+            []),
+
+        new(ModuleIds.Software, "Apps & Updates",
+            "Discover, install and remove apps with WinGet; app updates with pinning, Windows and driver updates, queue and history.",
+            "Icon.Package", 3, ModuleAvailability.Available,
+            ["apps", "install", "uninstall", "update", "upgrade", "winget", "programs", "software", "software manager",
+             "update center", "windows update", "patch", "schedule", "pinning", "history"],
+            []),
+
+        new(ModuleIds.Gaming, "Gaming",
+            "Your game library, per-game settings, Game Boost, display and network checks, controller tester and session reports.",
+            "Icon.Gamepad", 9, ModuleAvailability.Available,
+            ["games", "steam", "epic", "xbox", "game pass", "fps", "boost", "refresh rate", "hz", "ping", "latency",
+             "controller", "gamepad", "polling rate", "shader cache", "gpu preference", "game mode"],
+            []),
+
+        new(ModuleIds.Optimization, "Optimization",
+            "Safe, Balanced and Aggressive tweaks, each with risk, benefit and rollback details.",
+            "Icon.Bolt", 4, ModuleAvailability.Available,
+            ["tweaks", "performance", "speed", "privacy", "visual effects", "context menu", "file extensions"],
+            []),
+
+        new(ModuleIds.Debloat, "Debloating",
+            "Review and remove unwanted preinstalled apps with dependency checks.",
+            "Icon.Trash", 4, ModuleAvailability.Available,
+            ["bloatware", "remove apps", "appx", "preinstalled", "store apps"],
+            []),
+
+        new(ModuleIds.Drivers, "Drivers",
+            "Every driver with version, date and hardware IDs, devices with problems, driver updates and backups.",
+            "Icon.Plug", 7, ModuleAvailability.Available,
+            ["devices", "hardware", "driver backup", "driver update", "device manager", "hardware id", "firmware", "bios"],
+            []),
+
+        new(ModuleIds.Personalization, "Personalization",
+            "Windows theme, taskbar, Start, File Explorer, desktop icons, wallpaper and profiles you can export.",
+            "Icon.Brush", 6, ModuleAvailability.Available,
+            ["theme", "dark mode", "light mode", "wallpaper", "taskbar", "start menu", "explorer", "desktop icons", "profile", "appearance"],
+            []),
+
+        new(ModuleIds.Recovery, "Recovery",
+            "Restore points, registry and driver backups, configuration snapshots.",
+            "Icon.Restore", 5, ModuleAvailability.Available,
+            ["backup", "restore point", "system restore", "rollback", "snapshot", "registry", "drivers"],
+            []),
+
+        new(ModuleIds.Monitoring, "Hardware Monitor",
+            "Processor, graphics, memory and disks with live CPU, memory and GPU graphs, drive health counters and alerts.",
+            "Icon.Pulse", 2, ModuleAvailability.Available,
+            ["sensors", "hardware", "gpu", "graphics", "ram", "memory modules", "disk", "ssd", "nvme", "bios", "temperature"],
+            []),
+
+        new(ModuleIds.Maintenance, "Maintenance",
+            "Preview-first cleanup, Recycle Bin, startup apps, large files and storage overview.",
+            "Icon.Sparkle", 8, ModuleAvailability.Available,
+            ["clean", "cleanup", "temp files", "cache", "recycle bin", "startup", "large files", "storage", "disk space"],
+            []),
+
+        new(ModuleIds.Settings, "Settings",
+            "Appearance, monitoring, notifications, logging and storage locations.",
+            "Icon.Sliders", 1, ModuleAvailability.Available,
+            ["preferences", "options", "accent", "theme", "animations", "logs", "about"],
+            []),
+    ];
+}

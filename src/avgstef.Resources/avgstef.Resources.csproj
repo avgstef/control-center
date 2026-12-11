@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The avgstef design system: colors, typography, icons, control styles and reusable visual controls. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>avgstef.Resources</RootNamespace>
+  </PropertyGroup>
+
+</Project>

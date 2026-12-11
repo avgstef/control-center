@@ -1,0 +1,12 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- Entry point of the avgstef design system. Merge this one dictionary into App.xaml. -->
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="/avgstef.Resources;component/Themes/Colors.xaml" />
+    <ResourceDictionary Source="/avgstef.Resources;component/Themes/Typography.xaml" />
+    <ResourceDictionary Source="/avgstef.Resources;component/Themes/Icons.xaml" />
+    <ResourceDictionary Source="/avgstef.Resources;component/Themes/Controls.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+
+</ResourceDictionary>
