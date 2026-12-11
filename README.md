@@ -1,2 +1,205 @@
-# control-center
-Tune performance, boost your games, keep apps and drivers up to date and clean up — every change previewed, confirmed and undoable.
+<p align="center">
+  <img src="assets/banner.svg" alt="avgstef — Windows Control Center" width="100%">
+</p>
+
+<p align="center">
+  <a href="../../releases/latest"><img alt="Version" src="https://img.shields.io/badge/version-1.3.0-FF7A1A?style=for-the-badge&labelColor=0B0E1A"></a>
+  <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-19E3FF?style=for-the-badge&logo=windows11&logoColor=white&labelColor=0B0E1A">
+  <img alt=".NET 10" src="https://img.shields.io/badge/.NET-10%20LTS-9B6BFF?style=for-the-badge&logo=dotnet&logoColor=white&labelColor=0B0E1A">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-2EE59D?style=for-the-badge&labelColor=0B0E1A"></a>
+</p>
+
+<p align="center">
+  <b>One clean, safe control center for your Windows PC.</b><br>
+  Tune performance, boost your games, keep apps and drivers up to date and clean up — every change previewed, confirmed and undoable.
+</p>
+
+<p align="center">
+  <a href="../../releases/latest"><b>⬇ Download</b></a> &nbsp;·&nbsp;
+  <a href="#-features">Features</a> &nbsp;·&nbsp;
+  <a href="#-safe-by-design">Safety</a> &nbsp;·&nbsp;
+  <a href="#-build-from-source">Build</a> &nbsp;·&nbsp;
+  <a href="CHANGELOG.md">What's new</a>
+</p>
+
+---
+
+## ✨ Why avgstef
+
+<table>
+<tr>
+<td width="33%" valign="top">🎛️ <b>Everything in one place</b><br>Tweaks, games, apps, updates, drivers, cleanup and backups — no more ten different tools.</td>
+<td width="33%" valign="top">🛡️ <b>Nothing happens behind your back</b><br>You see every change before it's made. Originals are saved so you can undo anything.</td>
+<td width="33%" valign="top">🎮 <b>Built for players too</b><br>Game library, automatic Game Boost, display, network and controller checks, session reports.</td>
+</tr>
+</table>
+
+---
+
+## 🚀 Features
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<h3>⚡ Optimization</h3>
+<p>105 tweaks in 17 categories with one-click presets — <b>Power Saver</b>, <b>Balanced</b>, <b>Gaming</b> and <b>Extreme Performance</b>. Every tweak shows its risk, what it changes and can be undone on its own. Expert tweaks stay hidden until you turn them on.</p>
+</td>
+<td width="50%" valign="top">
+<h3>🎮 Gaming</h3>
+<p>Finds your games from <b>Steam, Epic, GOG, Xbox / Game Pass, Battle.net, EA, Ubisoft and Riot</b>. Per-game GPU, priority and fullscreen settings, <b>Game Boost</b> while you play, refresh-rate & HDR check, ping and DNS tests, controller and mouse polling tester, session reports.</p>
+</td>
+</tr>
+<tr>
+<td valign="top">
+<h3>📦 Apps & Updates</h3>
+<p>Search and install apps with <b>WinGet</b>, a curated catalog of popular apps, app updates with pinning, plus Windows and driver updates — with a queue and full history.</p>
+</td>
+<td valign="top">
+<h3>🔌 Drivers</h3>
+<p>Every driver with version, date and hardware IDs, problem devices explained, driver updates from Windows Update, and one-click driver backup.</p>
+</td>
+</tr>
+<tr>
+<td valign="top">
+<h3>🧹 Maintenance</h3>
+<p>Preview-first cleanup of temp files and caches, Recycle Bin, <b>startup apps</b> on/off, large-file finder, storage overview and cleanup reminders.</p>
+</td>
+<td valign="top">
+<h3>🗑️ Debloating</h3>
+<p>Remove preinstalled apps you never use. Protected system apps can't be selected, dependencies are checked, and removed apps can be restored.</p>
+</td>
+</tr>
+<tr>
+<td valign="top">
+<h3>📊 Overview & Hardware Monitor</h3>
+<p>Live CPU, memory, GPU and network graphs, drive health (temperature, wear, power-on hours), memory modules, BIOS and alerts when something runs hot or full.</p>
+</td>
+<td valign="top">
+<h3>♻️ Recovery</h3>
+<p>Restore points, registry and driver backups, configuration snapshots and a single place to undo everything avgstef has changed.</p>
+</td>
+</tr>
+<tr>
+<td valign="top">
+<h3>🎨 Personalization</h3>
+<p>Windows theme, taskbar, Start, File Explorer, desktop icons and wallpaper — saved as <b>profiles</b> you can export to another PC.</p>
+</td>
+<td valign="top">
+<h3>🌙 Make it yours</h3>
+<p>7 looks, 8 accents or any custom colour, surfaces, glow, corners, size, motion and dock position. Quick search with <kbd>Ctrl</kbd>+<kbd>K</kbd>.</p>
+</td>
+</tr>
+</table>
+
+<!--
+## 📸 Screenshots
+Put PNGs in assets/screenshots/ and uncomment:
+
+<p align="center">
+  <img src="assets/screenshots/overview.png" width="49%">
+  <img src="assets/screenshots/optimization.png" width="49%">
+  <img src="assets/screenshots/gaming.png" width="49%">
+  <img src="assets/screenshots/apps.png" width="49%">
+</p>
+-->
+
+---
+
+## 🛡️ Safe by design
+
+> avgstef is built around one rule: **you stay in control of your PC.**
+
+- ✅ **Preview → confirm → verify.** Every change is shown first, confirmed by you, checked afterwards and logged.
+- ✅ **Undo everything.** Original values are backed up; tweaks, removed apps and settings can be restored.
+- ✅ **Official sources only.** Apps from WinGet, updates and drivers from Windows Update or the manufacturer.
+- ✅ **No silent admin.** Runs with normal rights and asks before restarting as administrator.
+- ✅ **No made-up numbers.** If Windows can't report a value, avgstef says so instead of guessing.
+- 🚫 Never turns off **Windows Defender** or the **Firewall**, never forces a restart, never "cleans" the registry, never touches BIOS or firmware, and never runs commands from an imported file.
+
+---
+
+## ⬇ Download
+
+Grab the latest **`avgstef.exe`** or the installer **`avgstef-setup-1.3.0.exe`** from the [Releases](../../releases/latest) page.
+The executable is self-contained — no .NET install needed.
+
+**Requirements:** Windows 11, or Windows 10 version 2004 (build 19041) or newer, x64.
+
+---
+
+## 🛠️ Build from source
+
+The easiest way: double-click **`build.cmd`**. It builds, runs the tests and writes everything to `artifacts\build.log`.
+
+```powershell
+git clone https://github.com/<you>/avgstef.git
+cd avgstef
+.\scripts\build.ps1                                   # restore, build (Release) and test
+.\src\avgstef.App\bin\Release\net10.0-windows\avgstef.exe
+```
+
+<details>
+<summary><b>Using the .NET CLI, Visual Studio or Rider</b></summary>
+
+Needs the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
+
+```powershell
+dotnet build avgstef.sln -c Release
+dotnet test  avgstef.sln -c Release
+dotnet run --project src\avgstef.App
+```
+
+Visual Studio 2022 17.14+ or Rider can open `avgstef.sln`; set **avgstef.App** as the startup project.
+</details>
+
+<details>
+<summary><b>Publish a standalone executable or installer</b></summary>
+
+```powershell
+.\scripts\publish.ps1                                           # artifacts\publish\win-x64\avgstef.exe (single file)
+.\scripts\publish.ps1 -Installer                                # also builds the setup (needs Inno Setup 6)
+.\scripts\publish.ps1 -Installer -CertificateThumbprint <hash>  # and signs both with your code-signing certificate
+```
+
+See [installer/README.md](installer/README.md).
+</details>
+
+<details>
+<summary><b>Where avgstef keeps its data</b></summary>
+
+| What | Location |
+|---|---|
+| Settings | `%LOCALAPPDATA%\avgstef\settings.json` |
+| Logs | `%LOCALAPPDATA%\avgstef\logs\` |
+| History, tweak backups, removed apps | `%APPDATA%\avgstef\avgstef.db` |
+| Registry, driver and configuration backups | `%APPDATA%\avgstef\backups\` |
+| Downloaded app icons | `%LOCALAPPDATA%\avgstef\cache\icons\` |
+
+No account or internet connection is required.
+</details>
+
+<details>
+<summary><b>Documentation</b></summary>
+
+- [Architecture](documentation/architecture.md) · [Modules](documentation/modules.md) · [Configuration](documentation/configuration.md)
+- [Optimization catalog](documentation/optimization-catalog.md) · [Gaming](documentation/gaming.md)
+- [Build and publish](documentation/build-and-publish.md) · [Troubleshooting](documentation/troubleshooting.md)
+- [Roadmap](documentation/roadmap.md) · [Testing checklist](documentation/testing-checklist.md)
+- Phase reports: [1](documentation/phase-1-report.md) · [2](documentation/phase-2-report.md) · [3](documentation/phase-3-report.md) · [4](documentation/phase-4-report.md) · [5](documentation/phase-5-report.md) · [6](documentation/phase-6-report.md) · [7](documentation/phase-7-report.md) · [8](documentation/phase-8-report.md) · [Redesign](documentation/personalization-report.md)
+</details>
+
+---
+
+## 🧱 Built with
+
+**C#** · **.NET 10 LTS** · **WPF** · MVVM ([CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet)) · Microsoft.Extensions DI & logging · **SQLite** · xUnit
+
+## 🤝 Contributing
+
+Issues and pull requests are welcome. Please run `build.cmd` (build + tests) before opening a PR, and keep the [safety principles](#-safe-by-design) intact — changes must be previewed, confirmed, verified and reversible.
+
+## 📄 License
+
+[MIT](LICENSE) © 2026 avgstef contributors
+
+<p align="center"><sub>avgstef is an independent project and is not affiliated with Microsoft. Windows is a trademark of Microsoft Corporation.</sub></p>
