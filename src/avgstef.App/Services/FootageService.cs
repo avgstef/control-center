@@ -39,7 +39,7 @@ public sealed class FootageService : ObservableObject
     {
         ["VALORANT"] = ("https://playvalorant.com/en-us/", null),
         ["League of Legends"] = ("https://www.leagueoflegends.com/en-us/", null),
-        ["Hearthstone"] = ("https://hearthstone.blizzard.com/en-us", "MidGameCombat"),
+        ["Hearthstone"] = ("https://hearthstone.blizzard.com/en-us", "PlayFlipModes"),
         ["Minecraft"] = ("https://www.minecraft.net/en-us", "Gameplay-Trailer_MC-OV"),
         ["Minecraft Launcher"] = ("https://www.minecraft.net/en-us", "Gameplay-Trailer_MC-OV"),
     };

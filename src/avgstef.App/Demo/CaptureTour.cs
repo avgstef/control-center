@@ -230,6 +230,7 @@ internal sealed class CaptureTour
             await Task.Delay(14000);
             Save("home later");
             SaveScreen("screen");
+            await CheckRepairsAsync(shell, home);
             await ClickEverythingAsync(shell);
             _services.GetRequiredService<HudConfigStore>().Update(c => c.Overlay.Enabled = false);
         }
@@ -265,6 +266,44 @@ internal sealed class CaptureTour
         }
 
         await File.WriteAllLinesAsync(Path.Combine(_folder, "footage games.txt"), lines);
+    }
+
+    /// <summary>Goes through situations that went wrong once and writes down whether they are right now.</summary>
+    private async Task CheckRepairsAsync(ShellViewModel shell, HomeViewModel home)
+    {
+        var lines = new List<string>();
+        void Check(string what, bool right) => lines.Add($"{(right ? "ok" : "WRONG")}: {what}");
+        var displays = _services.GetRequiredService<IDisplayService>();
+        Check("a refresh rate that is not kept goes back", displays.List()[0].CurrentRefreshRate == 60);
+
+        var library = _services.GetRequiredService<GameLibraryViewModel>();
+        shell.NavigateCommand.Execute(ModuleIds.Games);
+        await Task.Delay(500);
+        library.SelectedGame = library.AllGames.First(g => g.Name == "Fortnite");
+        library.SearchText = "fort";
+        await Task.Delay(500);
+        Check("searching keeps the chosen game", library.SelectedGame?.Name == "Fortnite" && library.Games.Count == 1);
+        shell.NavigateCommand.Execute(ModuleIds.Home);
+        await Task.Delay(500);
+        Check("a search on the Games page leaves Home alone", home.Games.Count == library.AllGames.Count);
+        library.SearchText = string.Empty;
+        await library.RescanCommand.ExecuteAsync(null);
+        await Task.Delay(500);
+        Check("Home still shows games after a new scan", home.Selected is not null && home.Games.Count == library.AllGames.Count);
+
+        var blind = _services.GetRequiredService<BlindTestViewModel>();
+        shell.NavigateCommand.Execute(ModuleIds.BlindTest);
+        blind.SelectCommand.Execute(blind.Options.First(o => !o.Definition.RunsInsideApp));
+        var run = blind.StartCommand.ExecuteAsync(null);
+        await Task.Delay(900);
+        blind.StopCommand.Execute(null);
+        await run;
+        await Task.Delay(4500);
+        Check("stopping a blind test between two rounds restores the refresh rate", blind.IsReady && displays.List()[0].CurrentRefreshRate == 60);
+
+        shell.NavigateCommand.Execute(ModuleIds.Home);
+        Check("nothing failed on the way", _problems.Count == 0);
+        await File.WriteAllLinesAsync(Path.Combine(_folder, "checks.txt"), lines);
     }
 
     /// <summary>

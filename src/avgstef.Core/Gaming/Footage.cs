@@ -111,8 +111,13 @@ public static partial class HlsPlaylist
         double at = 0, taken = 0;
         foreach (var (uri, seconds) in media.Segments)
         {
-            if (at >= from - 0.01 && (chosen.Count == 0 || taken + seconds <= wanted + 1))
+            if (at >= from - 0.01)
             {
+                if (chosen.Count > 0 && taken + seconds > wanted + 1)
+                {
+                    break;
+                }
+
                 chosen.Add(uri);
                 taken += seconds;
             }
