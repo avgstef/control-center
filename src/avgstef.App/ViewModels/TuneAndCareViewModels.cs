@@ -41,6 +41,7 @@ public sealed class TuneViewModel : ObservableObject, IPageLifecycle
 
     private readonly OptimizationViewModel _optimization;
     private int _level = 2;
+    private bool _isShown;
     private string? _message;
 
     public TuneViewModel(OptimizationViewModel optimization, IModuleCatalog catalog, INavigationService navigation)
@@ -116,14 +117,26 @@ public sealed class TuneViewModel : ObservableObject, IPageLifecycle
 
     public string? Message { get => _message; private set => SetProperty(ref _message, value); }
 
-    public void OnNavigatedTo() => _ = LoadAsync();
+    public void OnNavigatedTo()
+    {
+        _isShown = true;
+        _ = LoadAsync();
+    }
 
-    public void OnNavigatedFrom() => Message = null;
+    public void OnNavigatedFrom()
+    {
+        _isShown = false;
+        Message = null;
+    }
 
     private async Task LoadAsync()
     {
         await _optimization.LoadAsync();
-        Show();
+        if (_isShown)
+        {
+            // Not when another page was opened meanwhile: the Optimization page shares these tweaks and their ticks.
+            Show();
+        }
     }
 
     private void Show()
@@ -192,7 +205,7 @@ public sealed class CareCheck(string name, string action, Func<Task<(CareState S
         {
             result = await run();
         }
-        catch (Exception ex) when (ex is IOException or InvalidOperationException or UnauthorizedAccessException or TimeoutException or System.ComponentModel.Win32Exception or System.Management.ManagementException or System.Runtime.InteropServices.COMException)
+        catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             logger.LogWarning(ex, "Care check {Name} failed", Name);
             result = (CareState.Attention, "Could not be checked: " + ex.Message);
@@ -231,10 +244,10 @@ public sealed class CareViewModel : ObservableObject
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         Checks =
         [
-            new("Temporary files", "Review", () => Demo("12.4 GB can go", CareState.Attention) ?? CheckFilesAsync(cleanup), () => navigation.NavigateTo(ModuleIds.Maintenance)),
+            new("Temporary files", "Review", () => Demo("12.4 GB can go", CareState.Attention) ?? CheckFilesAsync(cleanup), () => navigation.NavigateTo(ModuleIds.Cleanup)),
             new("App updates", "Review", () => Demo("4 apps have a newer version", CareState.Attention) ?? CheckUpdatesAsync(updates), () => navigation.NavigateTo(ModuleIds.Updates)),
             new("Drivers", "Review", () => Demo("Every device works", CareState.Good) ?? CheckDriversAsync(drivers), () => navigation.NavigateTo(ModuleIds.Drivers)),
-            new("Startup apps", "Review", () => Demo("7 apps start with Windows", CareState.Attention) ?? CheckStartupAsync(startup), () => navigation.NavigateTo(ModuleIds.Maintenance)),
+            new("Startup apps", "Review", () => Demo("7 apps start with Windows", CareState.Attention) ?? CheckStartupAsync(startup), () => navigation.NavigateTo(ModuleIds.Startup)),
         ];
         Links = ModuleLink.For(ModuleSections.CareModules, catalog, navigation);
         ScanCommand = new AsyncRelayCommand(ScanAsync, () => !_isScanning);

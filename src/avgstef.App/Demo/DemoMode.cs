@@ -20,15 +20,16 @@ public static class DemoMode
 
 public static class DemoGames
 {
-    /// <summary>Well-known games, so the demo can show their real covers and trailers from Steam. None of them needs to be installed.</summary>
+    /// <summary>Well-known games, so the demo can show their real covers and trailers. None of them needs to be installed.</summary>
     private static readonly (string Id, string Name, GameLauncher Launcher, long Gigabytes)[] Sample =
     [
         ("steam:1245620", "ELDEN RING", GameLauncher.Steam, 48),
-        ("epic:sample", "Rocket League", GameLauncher.Epic, 26),
+        ("epic:sample-fortnite", "Fortnite", GameLauncher.Epic, 34),
+        ("riot:sample-valorant", "VALORANT", GameLauncher.Riot, 38),
         ("steam:1091500", "Cyberpunk 2077", GameLauncher.Steam, 92),
-        ("steam:578080", "PUBG: BATTLEGROUNDS", GameLauncher.Steam, 41),
+        ("riot:sample-league", "League of Legends", GameLauncher.Riot, 22),
+        ("epic:sample-rocket", "Rocket League", GameLauncher.Epic, 26),
         ("steam:1551360", "Forza Horizon 5", GameLauncher.Steam, 128),
-        ("steam:1145350", "Hades II", GameLauncher.Steam, 11),
         ("steam:730", "Counter-Strike 2", GameLauncher.Steam, 58),
     ];
 
@@ -46,11 +47,12 @@ public static class DemoGames
 
         (int Game, int DaysAgo, int Minutes, double Gpu, string Finding)[] sessions =
         [
-            (6, 24, 35, 61, "Nothing held the game back."),
-            (5, 20, 80, 74, "Nothing held the game back."),
-            (3, 13, 125, 88, "Nothing held the game back."),
-            (2, 8, 48, 57, "A frame limit held the game back."),
-            (1, 4, 70, 91, "Smooth the whole way."),
+            (7, 24, 35, 61, "Nothing held the game back."),
+            (6, 20, 80, 74, "Nothing held the game back."),
+            (5, 13, 125, 88, "Nothing held the game back."),
+            (4, 8, 48, 57, "A frame limit held the game back."),
+            (3, 5, 40, 95, "The graphics card was the limit."),
+            (2, 4, 70, 71, "Smooth the whole way."),
             (0, 3, 55, 97, "The graphics card was the limit."),
             (1, 2, 190, 92, "Smooth the whole way."),
             (0, 1, 102, 97, "The graphics card was the limit."),

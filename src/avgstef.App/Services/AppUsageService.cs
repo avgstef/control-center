@@ -6,7 +6,7 @@ using avgstef.Core.Gaming;
 namespace avgstef.App.Services;
 
 /// <summary>What one app uses right now, added up over all of its processes.</summary>
-public sealed record AppUsage(string ProcessName, string Name, double CpuPercent, long MemoryBytes, bool CanClose);
+public sealed record AppUsage(string ProcessName, string Name, double? CpuPercent, long MemoryBytes, bool CanClose);
 
 /// <summary>Finds the apps that use the most, so the answer to "what is slowing my PC down" is on the first page.</summary>
 public sealed class AppUsageService
@@ -25,7 +25,7 @@ public sealed class AppUsageService
     {
         var elapsed = _measured == 0 ? TimeSpan.Zero : Stopwatch.GetElapsedTime(_measured);
         _measured = Stopwatch.GetTimestamp();
-        var apps = new Dictionary<string, (double Seconds, long Memory)>(StringComparer.OrdinalIgnoreCase);
+        var apps = new Dictionary<string, (double Seconds, long Memory, bool Known)>(StringComparer.OrdinalIgnoreCase);
         var alive = new HashSet<int>();
         foreach (var process in Process.GetProcesses())
         {
@@ -41,6 +41,7 @@ public sealed class AppUsageService
 
                     alive.Add(process.Id);
                     double seconds = 0;
+                    var known = true;
                     try
                     {
                         var total = process.TotalProcessorTime;
@@ -50,10 +51,11 @@ public sealed class AppUsageService
                     catch (Win32Exception)
                     {
                         // Runs with more rights than avgstef: Windows shows its memory but not its processor time.
+                        known = false;
                     }
 
                     var sum = apps.GetValueOrDefault(name);
-                    apps[name] = (sum.Seconds + seconds, sum.Memory + process.WorkingSet64);
+                    apps[name] = (sum.Seconds + seconds, sum.Memory + process.WorkingSet64, sum.Known || known);
                     if (!_names.ContainsKey(name))
                     {
                         _names[name] = FriendlyName(process, name);
@@ -73,11 +75,34 @@ public sealed class AppUsageService
 
         var memory = Math.Max(1, GC.GetGCMemoryInfo().TotalAvailableMemoryBytes);
         return apps
-            .Select(a => new AppUsage(a.Key, _names[a.Key], elapsed > TimeSpan.Zero ? Math.Min(100, a.Value.Seconds / elapsed.TotalSeconds / Environment.ProcessorCount * 100) : 0,
-                a.Value.Memory, !GamingRules.IsProtectedProcess(a.Key)))
-            .OrderByDescending(a => Math.Max(a.CpuPercent / 100, (double)a.MemoryBytes / memory))
+            .Select(a => (Name: a.Key, a.Value.Memory, Load: !a.Value.Known ? (double?)null
+                : elapsed > TimeSpan.Zero ? Math.Min(100, a.Value.Seconds / elapsed.TotalSeconds / Environment.ProcessorCount * 100) : 0))
+            .OrderByDescending(a => Math.Max((a.Load ?? 0) / 100, (double)a.Memory / memory))
             .Take(count)
+            .Select(a => new AppUsage(a.Name, _names.GetValueOrDefault(a.Name, a.Name), a.Load, a.Memory, !GamingRules.IsProtectedProcess(a.Name) && HasWindow(a.Name)))
             .ToList();
+    }
+
+    /// <summary>Only apps with a window can be asked to close.</summary>
+    private static bool HasWindow(string name)
+    {
+        var found = false;
+        foreach (var process in Process.GetProcessesByName(name))
+        {
+            using (process)
+            {
+                try
+                {
+                    found = found || process.MainWindowHandle != IntPtr.Zero;
+                }
+                catch (InvalidOperationException)
+                {
+                    // Closed while being read.
+                }
+            }
+        }
+
+        return found;
     }
 
     private static string FriendlyName(Process process, string name)

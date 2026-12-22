@@ -39,10 +39,10 @@
 
       <!-- Other recent games -->
       <ItemsControl ItemsSource="{Binding Games}" Focusable="False" Margin="-6,10,-6,0">
-        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" Columns="{Binding Slots}" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate>
-            <Button Style="{StaticResource Button.Bare}" MaxWidth="230" ToolTip="{Binding Name}" AutomationProperties.Name="{Binding Name}"
+            <Button Style="{StaticResource Button.Bare}" ToolTip="{Binding Name}" AutomationProperties.Name="{Binding Name}"
                     Command="{Binding DataContext.SelectCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
               <Border x:Name="Tile" Padding="5" CornerRadius="5">
                 <DockPanel>

@@ -50,7 +50,7 @@ public sealed class WidgetData : ObservableObject
         _gaming.Changed += (_, _) => { OnPropertyChanged(nameof(BoostOn)); OnPropertyChanged(nameof(BoostText)); };
         _boost.StateChanged += (_, _) => { OnPropertyChanged(nameof(BoostText)); RefreshGames(); };
         _sessions.Added += (_, _) => RefreshGames();
-        _library.Games.CollectionChanged += (_, _) => RefreshGames();
+        _library.LibraryChanged += (_, _) => RefreshGames();
         RefreshGames();
         RefreshDrives();
     }
@@ -125,7 +125,7 @@ public sealed class WidgetData : ObservableObject
     private void RefreshGames()
     {
         var reports = _sessions.All;
-        var games = _library.Games.ToList();
+        var games = _library.AllGames;
         var last = reports.Select(r => (Report: r, Item: games.FirstOrDefault(g => string.Equals(g.Id, r.GameId, StringComparison.OrdinalIgnoreCase)))).FirstOrDefault(p => p.Item is not null);
         _lastGame = last.Item ?? games.FirstOrDefault(g => !g.IsIgnored);
         GameNote = _lastGame is null ? "Games you play show up here"
@@ -193,11 +193,30 @@ public sealed class WidgetService : IDisposable
         _config.Changed += (_, _) => Apply();
         _boost.StateChanged += (_, _) => Apply();
         _hub.Updated += (_, _) => Data.Update(_hub.Latest);
+        Microsoft.Win32.SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
         Apply();
+    }
+
+    /// <summary>Brings widgets back onto the desktop after a screen was removed or its resolution changed.</summary>
+    private void OnDisplayChanged(object? sender, EventArgs e) => Application.Current?.Dispatcher.BeginInvoke(() =>
+    {
+        foreach (var (id, window) in _windows)
+        {
+            Put(window, _config.Current.Widget(id));
+        }
+    });
+
+    private static void Put(Window window, WidgetPlacement placement)
+    {
+        window.BeginAnimation(Window.LeftProperty, null);
+        window.BeginAnimation(Window.TopProperty, null);
+        window.Left = Math.Clamp(placement.Left, SystemParameters.VirtualScreenLeft, SystemParameters.VirtualScreenLeft + SystemParameters.VirtualScreenWidth - 120) - Halo;
+        window.Top = Math.Clamp(placement.Top, SystemParameters.VirtualScreenTop, SystemParameters.VirtualScreenTop + SystemParameters.VirtualScreenHeight - 120) - Halo;
     }
 
     public void Dispose()
     {
+        Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= OnDisplayChanged;
         foreach (var window in _windows.Values)
         {
             window.Close();
@@ -242,9 +261,7 @@ public sealed class WidgetService : IDisposable
             Focusable = false,
         };
         var window = HudWindows.Create(card, topmost: false);
-        var area = SystemParameters.VirtualScreenWidth;
-        window.Left = Math.Clamp(placement.Left, SystemParameters.VirtualScreenLeft, SystemParameters.VirtualScreenLeft + area - 120) - Halo;
-        window.Top = Math.Clamp(placement.Top, SystemParameters.VirtualScreenTop, SystemParameters.VirtualScreenTop + SystemParameters.VirtualScreenHeight - 120) - Halo;
+        Put(window, placement);
         HudWindows.MakeToolWindow(window);
         window.Show();
         HudWindows.KeepAtBottom(window);
@@ -255,7 +272,6 @@ public sealed class WidgetService : IDisposable
         }));
         if (MotionSettings.AnimationsEnabled)
         {
-            Pop(card, 0.7, 1);
             window.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(260)));
         }
 
@@ -270,28 +286,13 @@ public sealed class WidgetService : IDisposable
             return;
         }
 
-        Pop((FrameworkElement)window.Content, 1, 0.75);
         var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(200));
         fade.Completed += (_, _) => window.Close();
         window.BeginAnimation(UIElement.OpacityProperty, fade);
     }
-
-    internal static void Pop(FrameworkElement element, double from, double to)
-    {
-        if (element.RenderTransform is not ScaleTransform { IsFrozen: false } scale)
-        {
-            scale = new ScaleTransform(from, from);
-            element.RenderTransformOrigin = new Point(0.5, 0.5);
-            element.RenderTransform = scale;
-        }
-
-        var animation = new DoubleAnimation(from, to, MotionSettings.Scale(TimeSpan.FromMilliseconds(420))) { EasingFunction = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.4 } };
-        scale.BeginAnimation(ScaleTransform.ScaleXProperty, animation);
-        scale.BeginAnimation(ScaleTransform.ScaleYProperty, animation);
-    }
 }
 
-/// <summary>Moves a widget with the mouse and lets it spring to the grid when it is dropped.</summary>
+/// <summary>Moves a widget with the mouse and lets it line up with the grid when it is dropped.</summary>
 internal sealed class WidgetDrag
 {
     private readonly Window _window;
@@ -320,11 +321,6 @@ internal sealed class WidgetDrag
         WindowMotion.MoveTo(_window, _window.Left, _window.Top, false);
         _grip = e.GetPosition(_window);
         _card.CaptureMouse();
-        if (MotionSettings.AnimationsEnabled)
-        {
-            WidgetService.Pop(_card, 1, 1.04);
-        }
-
         e.Handled = true;
     }
 
@@ -347,11 +343,6 @@ internal sealed class WidgetDrag
 
         _grip = null;
         _card.ReleaseMouseCapture();
-        if (MotionSettings.AnimationsEnabled)
-        {
-            WidgetService.Pop(_card, 1.04, 1);
-        }
-
         var (left, top) = WidgetGrid.Snap(_window.Left + _halo, _window.Top + _halo);
         WindowMotion.MoveTo(_window, left - _halo, top - _halo, true);
         _moved(left, top);

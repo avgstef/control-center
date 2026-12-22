@@ -18,20 +18,23 @@ namespace avgstef.App.ViewModels;
 public sealed class HomeGame(GameItemViewModel item, string note) : ObservableObject
 {
     private bool _isSelected;
+    private string _note = note;
 
     public GameItemViewModel Item { get; } = item;
 
     public string Name => Item.Name;
 
-    public string Note { get; } = note;
+    public string Note { get => _note; set => SetProperty(ref _note, value); }
 
     public bool IsSelected { get => _isSelected; set => SetProperty(ref _isSelected, value); }
 }
 
 /// <summary>Something avgstef noticed that takes one click to deal with.</summary>
-public sealed class WorthFixing(string text, string action, Action run)
+public sealed class WorthFixing(string text, string action, Action run) : ObservableObject
 {
-    public string Text { get; } = text;
+    private string _text = text;
+
+    public string Text { get => _text; set => SetProperty(ref _text, value); }
 
     public string Action { get; } = action;
 
@@ -87,7 +90,8 @@ public sealed class AppRow : ObservableObject
 
     public string Name => _usage.Name;
 
-    public string Cpu => _usage.CpuPercent < 0.5 ? "0%" : _usage.CpuPercent.ToString("0", CultureInfo.CurrentCulture) + "%";
+    /// <summary>Apps with more rights than avgstef do not show their load, so nothing is claimed about them.</summary>
+    public string Cpu => _usage.CpuPercent is { } load ? Math.Max(0, load).ToString("0", CultureInfo.CurrentCulture) + "%" : "–";
 
     public string Memory => ByteFormatter.Format(_usage.MemoryBytes);
 
@@ -124,6 +128,9 @@ public sealed class HomeViewModel : ObservableObject, IPageLifecycle
     private readonly TimeProvider _time;
     private readonly DispatcherTimer _clock;
     private HomeGame? _selected;
+    private string? _chosen;
+    private string? _shownFor;
+    private (string Device, string Name, int Before, DateTimeOffset Until)? _trial;
     private GameMedia _media = GameMedia.Empty;
     private IDisposable? _readings;
     private DateTimeOffset? _demoPlaying;
@@ -171,7 +178,11 @@ public sealed class HomeViewModel : ObservableObject, IPageLifecycle
         _time = time ?? throw new ArgumentNullException(nameof(time));
 
         PlayCommand = new RelayCommand(Play, () => _selected is not null);
-        SelectCommand = new RelayCommand<HomeGame>(g => Selected = g);
+        SelectCommand = new RelayCommand<HomeGame>(g =>
+        {
+            Selected = g;
+            _chosen = g?.Item.Id;
+        });
         AddGameCommand = _library.AddGameCommand;
         DetailsCommand = new RelayCommand(() =>
         {
@@ -179,7 +190,8 @@ public sealed class HomeViewModel : ObservableObject, IPageLifecycle
             _navigation.NavigateTo(ModuleIds.Games);
         });
 
-        _library.Games.CollectionChanged += (_, _) => Rebuild();
+        _library.LibraryChanged += (_, _) => Rebuild();
+        _footage.Replaced += (_, _) => { if (_selected is { } shown) { _ = LoadMediaAsync(shown); } };
         _boost.StateChanged += (_, _) => { RefreshPlay(); RefreshFixes(); };
         _sessions.Added += (_, _) => Rebuild();
         _updates.Changed += (_, _) => RefreshFixes();
@@ -193,6 +205,9 @@ public sealed class HomeViewModel : ObservableObject, IPageLifecycle
     // ------------------------------------------------------------------ Games
 
     public ObservableCollection<HomeGame> Games { get; } = [];
+
+    /// <summary>Places in the row of games, so that one or two games do not spread over the whole width.</summary>
+    public int Slots => Math.Max(6, Games.Count);
 
     public IRelayCommand PlayCommand { get; }
 
@@ -233,7 +248,9 @@ public sealed class HomeViewModel : ObservableObject, IPageLifecycle
     public string MediaNote => _media.Source switch
     {
         FootageSource.OwnClip => "Your recording",
-        FootageSource.Trailer => "Trailer from Steam",
+        FootageSource.Steam => "Trailer from Steam",
+        FootageSource.MicrosoftStore => "Trailer from the Microsoft Store",
+        FootageSource.Website => "From the game's website",
         _ => string.Empty,
     };
 
@@ -277,10 +294,7 @@ public sealed class HomeViewModel : ObservableObject, IPageLifecycle
                 return;
             }
 
-            var result = _displays.SetRefreshRate(_display.DeviceName, value.Value);
-            Message = result.Succeeded ? null : result.Message;
-            ReadDisplay();
-            RefreshFixes();
+            ChangeRate(_display, value.Value);
         }
     }
 
@@ -354,6 +368,9 @@ public sealed class HomeViewModel : ObservableObject, IPageLifecycle
 
     public void OnNavigatedFrom()
     {
+        // Moving on to another page shows that the picture is fine.
+        _trial = null;
+        Message = null;
         _clock.Stop();
         _readings?.Dispose();
         _readings = null;
@@ -363,6 +380,7 @@ public sealed class HomeViewModel : ObservableObject, IPageLifecycle
     private void Tick()
     {
         RefreshPlay();
+        FollowTrial();
         if (++_ticks % 3 == 0 && !Resources.Controls.Pulse.IsSuspended)
         {
             _ = MeasureAppsAsync();
@@ -373,29 +391,40 @@ public sealed class HomeViewModel : ObservableObject, IPageLifecycle
     {
         var now = _time.GetLocalNow();
         var last = _sessions.All.GroupBy(r => r.GameId, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
-        var items = _library.Games.Where(g => !g.IsIgnored)
+        var items = _library.AllGames.Where(g => !g.IsIgnored)
             .OrderByDescending(g => last.TryGetValue(g.Id, out var r) ? r.Started : DateTimeOffset.MinValue)
             .ThenBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase)
             .Take(RecentGames)
             .ToList();
+        string NoteOf(GameItemViewModel item) => last.TryGetValue(item.Id, out var report) ? PlayText.LastPlayed(report, now) : item.Subtitle;
         if (items.Count > 0 && items.SequenceEqual(Games.Select(g => g.Item)))
         {
+            foreach (var game in Games)
+            {
+                game.Note = NoteOf(game.Item);
+            }
+
             return;
         }
 
-        var selected = _selected?.Item.Id;
         Games.Clear();
         foreach (var item in items)
         {
-            Games.Add(new HomeGame(item, last.TryGetValue(item.Id, out var report) ? PlayText.LastPlayed(report, now) : item.Subtitle));
+            Games.Add(new HomeGame(item, NoteOf(item)));
         }
 
-        Selected = Games.FirstOrDefault(g => g.Item.Id == selected) ?? Games.FirstOrDefault();
+        OnPropertyChanged(nameof(Slots));
         if (Games.Count == 0)
         {
             _selected = null;
             Media = GameMedia.Empty;
             OnPropertyChanged(nameof(Selected));
+            PlayCommand.NotifyCanExecuteChanged();
+        }
+        else
+        {
+            // The game played last is on top, unless another one was picked by hand.
+            Selected = Games.FirstOrDefault(g => g.Item.Id == _chosen) ?? Games[0];
         }
 
         OnPropertyChanged(nameof(HasGames));
@@ -404,7 +433,12 @@ public sealed class HomeViewModel : ObservableObject, IPageLifecycle
 
     private async Task LoadMediaAsync(HomeGame game)
     {
-        Media = new GameMedia(game.Item.ArtPath, game.Item.Game.HeroPath, null, FootageSource.None);
+        if (!string.Equals(_shownFor, game.Item.Id, StringComparison.OrdinalIgnoreCase))
+        {
+            _shownFor = game.Item.Id;
+            Media = new GameMedia(game.Item.ArtPath, game.Item.Game.HeroPath, null, FootageSource.None);
+        }
+
         var media = await _footage.VideoAsync(game.Item.Game);
         if (ReferenceEquals(game, _selected))
         {
@@ -428,7 +462,7 @@ public sealed class HomeViewModel : ObservableObject, IPageLifecycle
         }
 
         _library.LaunchCommand.Execute(game.Item);
-        Message = _library.Message;
+        Message = _library.LaunchFailed ? _library.Message : null;
     }
 
     private void RefreshPlay()
@@ -514,6 +548,51 @@ public sealed class HomeViewModel : ObservableObject, IPageLifecycle
         await MeasureAppsAsync();
     }
 
+    /// <summary>Changes the refresh rate and puts it back by itself unless it is kept, in case the screen stays dark.</summary>
+    private void ChangeRate(DisplayInfo display, int rate)
+    {
+        var before = _trial is { } running && running.Device == display.DeviceName ? running.Before : display.CurrentRefreshRate;
+        var result = _displays.SetRefreshRate(display.DeviceName, rate);
+        Message = result.Succeeded ? null : result.Message;
+        if (result.Succeeded)
+        {
+            _trial = rate == before ? null : (display.DeviceName, display.FriendlyName, before, _time.GetLocalNow().AddSeconds(DisplayCheckViewModel.RevertSeconds));
+        }
+
+        ReadDisplay();
+        RefreshFixes();
+    }
+
+    private void KeepRate()
+    {
+        _trial = null;
+        RefreshFixes();
+    }
+
+    private void FollowTrial()
+    {
+        if (_trial is not { } trial)
+        {
+            return;
+        }
+
+        if (_time.GetLocalNow() >= trial.Until)
+        {
+            _trial = null;
+            var result = _displays.SetRefreshRate(trial.Device, trial.Before);
+            Message = result.Succeeded ? $"Back to {trial.Before} Hz." : result.Message;
+            ReadDisplay();
+            RefreshFixes();
+        }
+        else if (Fixes.Count > 0)
+        {
+            Fixes[0].Text = TrialText(trial);
+        }
+    }
+
+    private string TrialText((string Device, string Name, int Before, DateTimeOffset Until) trial)
+        => $"Does {trial.Name} look right? It goes back to {trial.Before} Hz in {Math.Max(0, (int)Math.Ceiling((trial.Until - _time.GetLocalNow()).TotalSeconds))} s";
+
     private void ReadDisplay()
     {
         _display = _displays.List() is { Count: > 0 } all ? all.FirstOrDefault(d => d.IsPrimary) ?? all[0] : null;
@@ -526,18 +605,17 @@ public sealed class HomeViewModel : ObservableObject, IPageLifecycle
     private void RefreshFixes()
     {
         Fixes.Clear();
-        foreach (var display in _displays.List().Where(d => d.IsBelowMaximum))
+        if (_trial is { } trial)
+        {
+            Fixes.Add(new WorthFixing(TrialText(trial), "Keep it", KeepRate));
+        }
+
+        foreach (var display in _displays.List().Where(d => d.IsBelowMaximum && d.DeviceName != _trial?.Device))
         {
             Fixes.Add(new WorthFixing(
                 $"{display.FriendlyName} runs at {display.CurrentRefreshRate} Hz but can do {display.MaxRefreshRate} Hz",
                 $"Use {display.MaxRefreshRate} Hz",
-                () =>
-                {
-                    var result = _displays.SetRefreshRate(display.DeviceName, display.MaxRefreshRate);
-                    Message = result.Succeeded ? null : result.Message;
-                    ReadDisplay();
-                    RefreshFixes();
-                }));
+                () => ChangeRate(display, display.MaxRefreshRate)));
         }
 
         if (_updates.UnpinnedUpdates.Count is > 0 and var updates)

@@ -107,7 +107,7 @@ public sealed class AppSettings
     /// <summary>Download catalog app icons from each publisher's official website (cached locally).</summary>
     public bool DownloadAppIcons { get; set; } = true;
 
-    /// <summary>Download covers and a short trailer loop from Steam's public store for the games in the library (cached locally).</summary>
+    /// <summary>Download covers and a short trailer loop from Steam, the Microsoft Store or the game's website for the games in the library (cached locally).</summary>
     public bool ShowGameFootage { get; set; } = true;
 
     /// <summary>Try to create a Windows restore point before avgstef applies tweaks or removes apps (needs administrator).</summary>

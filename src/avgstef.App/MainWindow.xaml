@@ -101,7 +101,7 @@
                           <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <ui:GeometryIcon IconKey="{Binding IconKey}" Width="18" Height="18" HorizontalAlignment="Left"
-                                         Foreground="{DynamicResource Brush.Accent}" />
+                                         Foreground="{DynamicResource Brush.TextSecondary}" />
                         <StackPanel Grid.Column="1">
                           <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
                           <TextBlock Text="{Binding Summary}" Style="{StaticResource Text.Caption}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
@@ -254,7 +254,7 @@
       <!-- ============================== Confirmation dialog ============================== -->
       <Grid Grid.ColumnSpan="2" DataContext="{Binding Confirmation}"
             Visibility="{Binding IsOpen, Converter={StaticResource BoolToVisibility}}"
-            WindowChrome.IsHitTestVisibleInChrome="True" Panel.ZIndex="10">
+            WindowChrome.IsHitTestVisibleInChrome="True" Panel.ZIndex="10" KeyboardNavigation.TabNavigation="Cycle" IsVisibleChanged="OnConfirmationVisibleChanged">
         <Rectangle Fill="#99000000" />
         <Border Width="460" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="26,24" CornerRadius="{DynamicResource Radius.Card}"
                 Background="{DynamicResource Brush.SurfaceRaised}" BorderBrush="{DynamicResource Brush.BorderStrong}" BorderThickness="1"
@@ -282,9 +282,11 @@
               <TextBlock Text="{Binding Title}" Style="{StaticResource Text.SectionTitle}" FontSize="17" VerticalAlignment="Center"
                          TextWrapping="Wrap" MaxWidth="360" />
             </StackPanel>
-            <TextBlock Text="{Binding Message}" Style="{StaticResource Text.Secondary}" Margin="0,0,0,22" />
+            <ScrollViewer MaxHeight="360" Margin="0,0,-10,22" Padding="0,0,10,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+              <TextBlock Text="{Binding Message}" Style="{StaticResource Text.Secondary}" />
+            </ScrollViewer>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-              <Button Content="Cancel" Style="{StaticResource Button.Secondary}" Margin="0,0,10,0" MinWidth="96" Command="{Binding CancelCommand}"
+              <Button x:Name="ConfirmCancel" Content="Cancel" Style="{StaticResource Button.Secondary}" Margin="0,0,10,0" MinWidth="96" Command="{Binding CancelCommand}"
                       IsCancel="True" />
               <Button Content="{Binding ConfirmText}" MinWidth="110" Command="{Binding ConfirmCommand}">
                 <Button.Style>

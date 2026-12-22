@@ -164,7 +164,7 @@ public sealed class DriveUsageViewModel(DriveSnapshot drive)
 /// Maintenance: preview-first cleanup of temporary files and caches, the Recycle Bin, startup apps, large files and a
 /// storage overview. No registry cleaning, no system files, and nothing is deleted without being shown first.
 /// </summary>
-public sealed class MaintenanceViewModel : ObservableObject, IPageLifecycle, IHasHeroStats
+public sealed class MaintenanceViewModel : ObservableObject, IPageLifecycle, IHasHeroStats, IPageWithSections
 {
     private readonly CleanupService _cleanup;
     private readonly IRecycleBin _recycleBin;
@@ -287,6 +287,8 @@ public sealed class MaintenanceViewModel : ObservableObject, IPageLifecycle, IHa
     public IAsyncRelayCommand<string> SetReminderCommand { get; }
 
     public bool IsElevated => _elevation.IsElevated;
+
+    public void ShowSection(string sectionId) => SelectedTab = sectionId;
 
     public string SelectedTab
     {

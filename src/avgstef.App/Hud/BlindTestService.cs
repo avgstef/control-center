@@ -131,9 +131,19 @@ public sealed class BlindTestService : IDisposable
             var dark = Task.Delay(DarkTime);
             await Task.Delay(300);
             var target = (run.CurrentSetup == BlindChoice.A ? run.Definition.RateA : run.Definition.RateB)!.Value;
-            foreach (var rate in BlindTestPlanner.SwitchSteps(_currentRate, target, _display!.AvailableRefreshRates))
+            if (_display is not { } display)
             {
-                var result = _displays.SetTemporaryRefreshRate(_display.DeviceName, rate);
+                return; // stopped before the switch began
+            }
+
+            foreach (var rate in BlindTestPlanner.SwitchSteps(_currentRate, target, display.AvailableRefreshRates))
+            {
+                if (Run != run || Phase != BlindPhase.Switching)
+                {
+                    return; // stopped: the normal rate is already back and must not be changed again
+                }
+
+                var result = _displays.SetTemporaryRefreshRate(display.DeviceName, rate);
                 if (!result.Succeeded)
                 {
                     _logger.LogWarning("Blind test stopped: {Message}", result.Message);

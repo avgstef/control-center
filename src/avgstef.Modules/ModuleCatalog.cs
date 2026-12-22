@@ -44,8 +44,14 @@ public sealed class ModuleCatalog : IModuleCatalog
             return module;
         }
 
-        // The Update Center became the Updates tab of Apps & Updates.
-        return string.Equals(id, ModuleIds.Updates, StringComparison.OrdinalIgnoreCase) && _byId.TryGetValue(ModuleIds.Software, out var apps) ? apps : null;
+        // Parts of a page can be opened directly; the page then shows that part.
+        var page = id.ToLowerInvariant() switch
+        {
+            ModuleIds.Updates => ModuleIds.Software,
+            ModuleIds.Cleanup or ModuleIds.Startup => ModuleIds.Maintenance,
+            _ => null,
+        };
+        return page is not null && _byId.TryGetValue(page, out var owner) ? owner : null;
     }
 
     public IReadOnlyList<ModuleDescriptor> Search(string query)

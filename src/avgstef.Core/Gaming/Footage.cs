@@ -13,7 +13,13 @@ public enum FootageSource
     OwnClip,
 
     /// <summary>The publisher's trailer from the game's Steam page.</summary>
-    Trailer,
+    Steam,
+
+    /// <summary>The publisher's trailer from the game's Microsoft Store page.</summary>
+    MicrosoftStore,
+
+    /// <summary>A clip from the game's own website.</summary>
+    Website,
 }
 
 /// <param name="Cover">Portrait cover, or null.</param>
@@ -134,34 +140,68 @@ public static partial class HlsPlaylist
 public static class TrailerPicker
 {
     private static readonly string[] Good = ["gameplay", "overview", "features", "season", "launch"];
-    private static readonly string[] Bad = ["live action", "teaser", "cinematic", "accolade", "cgi", "animation", "story", "soundtrack", "developer", "interview"];
+    private static readonly string[] Bad = ["music", "anthem", "live action", "teaser", "cinematic", "accolade", "cgi", "animation", "story", "soundtrack", "developer", "interview"];
 
-    public static int BestIndex(IReadOnlyList<string> names)
+    public static int BestIndex(IReadOnlyList<string> names) => Ranked(names) is { Count: > 0 } ranked ? ranked[0] : -1;
+
+    /// <summary>All trailers, the most fitting first, so the next one can be used when a link is dead.</summary>
+    public static IReadOnlyList<int> Ranked(IReadOnlyList<string> names)
     {
         ArgumentNullException.ThrowIfNull(names);
-        var best = -1;
-        var bestScore = int.MinValue;
-        for (var i = 0; i < names.Count; i++)
-        {
-            var name = names[i] ?? string.Empty;
-            var score = -i;
-            score += name.Contains("gameplay", StringComparison.OrdinalIgnoreCase) ? 100 : 0;
-            score += Good.Any(g => name.Contains(g, StringComparison.OrdinalIgnoreCase)) ? 10 : 0;
-            score -= Bad.Any(b => name.Contains(b, StringComparison.OrdinalIgnoreCase)) ? 60 : 0;
-            if (score > bestScore)
-            {
-                (best, bestScore) = (i, score);
-            }
-        }
-
-        return best;
+        return Enumerable.Range(0, names.Count).OrderByDescending(i => Score(names[i] ?? string.Empty, i)).ToList();
     }
+
+    private static int Score(string name, int position)
+        => (name.Contains("gameplay", StringComparison.OrdinalIgnoreCase) ? 100 : 0)
+           + (Good.Any(g => name.Contains(g, StringComparison.OrdinalIgnoreCase)) ? 10 : 0)
+           - (Bad.Any(b => name.Contains(b, StringComparison.OrdinalIgnoreCase)) ? 60 : 0)
+           - position;
 
     /// <summary>"Rocket League®" and "ROCKET LEAGUE" are the same game; "Rocket League Sideswipe" is not.</summary>
     public static bool SameGame(string a, string b) => Plain(a).Length > 0 && Plain(a) == Plain(b);
 
+    /// <summary>Like <see cref="SameGame"/>, but "VALORANT PC" and "Roblox - Windows" also match the plain name.</summary>
+    public static bool SameTitle(string storeTitle, string name) => SameGame(WithoutPlatform(storeTitle), WithoutPlatform(name));
+
+    private static string WithoutPlatform(string title)
+    {
+        var text = (title ?? string.Empty).Trim();
+        for (var cut = true; cut;)
+        {
+            cut = false;
+            foreach (var ending in Platforms)
+            {
+                if (text.Length > ending.Length && text.EndsWith(ending, StringComparison.OrdinalIgnoreCase))
+                {
+                    text = text[..^ending.Length].TrimEnd(' ', '-', '–', ':');
+                    cut = true;
+                }
+            }
+        }
+
+        return text;
+    }
+
+    private static readonly string[] Platforms = [" for Windows", " - Windows", " - Xbox", " for PC", " PC", " Standard Edition", " (Game Preview)", " (PC)"];
+
     private static string Plain(string name)
         => string.Concat((name ?? string.Empty).Where(char.IsLetterOrDigit)).ToUpperInvariant();
+}
+
+/// <summary>Finds the clips on a game's own website.</summary>
+public static partial class WebClips
+{
+    /// <summary>The clip whose address contains <paramref name="marker"/>, else the last MP4 on the page: sites open with artwork and show the game further down.</summary>
+    public static string? Pick(string html, string? marker)
+    {
+        ArgumentNullException.ThrowIfNull(html);
+        var text = html.Replace("\\u002F", "/", StringComparison.OrdinalIgnoreCase).Replace("\\/", "/", StringComparison.Ordinal).Replace("&amp;", "&", StringComparison.Ordinal);
+        var all = Mp4().Matches(text).Select(m => m.Value).Distinct(StringComparer.Ordinal).ToList();
+        return (marker is null ? null : all.FirstOrDefault(u => u.Contains(marker, StringComparison.OrdinalIgnoreCase))) ?? all.LastOrDefault();
+    }
+
+    [GeneratedRegex("https://[^\"'\\\\\\s)<>]+?\\.mp4", RegexOptions.IgnoreCase)]
+    private static partial Regex Mp4();
 }
 
 /// <summary>

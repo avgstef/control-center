@@ -28,6 +28,7 @@ public sealed class GamesViewModel : ObservableObject, IPageLifecycle
     private readonly IFileDialogService _files;
     private readonly TimeProvider _time;
     private GameMedia _media = GameMedia.Empty;
+    private string? _shownFor;
 
     public GamesViewModel(
         GameLibraryViewModel library,
@@ -66,6 +67,7 @@ public sealed class GamesViewModel : ObservableObject, IPageLifecycle
         ChooseClipCommand = new RelayCommand(ChooseClip, () => Library.HasSelection);
         AutomaticClipCommand = new RelayCommand(() => UseClip(null), () => HasOwnClip);
         Library.PropertyChanged += OnLibraryChanged;
+        _footage.Replaced += (_, _) => _ = LoadMediaAsync();
         _sessions.Added += (_, _) => RefreshDetails();
     }
 
@@ -173,12 +175,14 @@ public sealed class GamesViewModel : ObservableObject, IPageLifecycle
     {
         if (Library.SelectedGame is not { } game)
         {
+            _shownFor = null;
             Media = GameMedia.Empty;
             return;
         }
 
-        if (Media.Hero != game.Game.HeroPath)
+        if (!string.Equals(_shownFor, game.Id, StringComparison.OrdinalIgnoreCase))
         {
+            _shownFor = game.Id;
             Media = new GameMedia(game.ArtPath, game.Game.HeroPath, null, FootageSource.None);
         }
 

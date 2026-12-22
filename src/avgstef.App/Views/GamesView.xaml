@@ -148,7 +148,7 @@
                 <Border Style="{StaticResource Row}" ToolTip="{Binding Library.SelectedGame.ExecutableText}"><DockPanel>
                   <Button DockPanel.Dock="Right" Content="Change" Command="{Binding Library.ChangeExecutableCommand}" Style="{StaticResource Button.Ghost}" VerticalAlignment="Center" />
                   <TextBlock Text="Program that runs the game" FontSize="14" VerticalAlignment="Center" /></DockPanel></Border>
-                <Border Style="{StaticResource Row}" ToolTip="avgstef uses your own recording, or the trailer from Steam"><DockPanel>
+                <Border Style="{StaticResource Row}" ToolTip="avgstef uses your own recording, or a trailer from the publisher"><DockPanel>
                   <Button DockPanel.Dock="Right" Content="Choose my clip" Command="{Binding ChooseClipCommand}" Style="{StaticResource Button.Ghost}" VerticalAlignment="Center" />
                   <Button DockPanel.Dock="Right" Content="Automatic" Command="{Binding AutomaticClipCommand}" Style="{StaticResource Button.Text}" VerticalAlignment="Center" Visibility="{Binding HasOwnClip, Converter={StaticResource BoolToVisibility}}" />
                   <TextBlock Text="Footage" FontSize="14" VerticalAlignment="Center" /></DockPanel></Border>

@@ -43,6 +43,12 @@ public sealed class FootageView : Grid
     /// <summary>Why the last video could not be played, for the log and the screenshot tool.</summary>
     public static string? LastProblem { get; private set; }
 
+    /// <summary>Raised with the file when Windows could not play it.</summary>
+    public static event EventHandler<string>? VideoFailed;
+
+    /// <summary>The file that started last.</summary>
+    public static string? NowPlaying { get; private set; }
+
     /// <summary>True once a video has really started.</summary>
     public static bool HasPlayed { get; private set; }
 
@@ -70,7 +76,7 @@ public sealed class FootageView : Grid
         _playing = wanted;
         var video = new MediaElement
         {
-            Source = new Uri(wanted),
+            Source = new Uri(wanted, UriKind.Absolute),
             LoadedBehavior = MediaState.Manual,
             UnloadedBehavior = MediaState.Close,
             IsMuted = true,
@@ -83,6 +89,7 @@ public sealed class FootageView : Grid
         video.MediaOpened += (_, _) =>
         {
             HasPlayed = true;
+            NowPlaying = wanted;
             video.BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(500)));
         };
         video.MediaEnded += (_, _) =>
@@ -96,6 +103,7 @@ public sealed class FootageView : Grid
             LastProblem = $"{wanted}: {e.ErrorException?.Message}";
             StopVideo();
             _playing = wanted;
+            VideoFailed?.Invoke(this, wanted);
         };
         _video = video;
         _paused = false;

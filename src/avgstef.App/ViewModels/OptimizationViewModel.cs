@@ -726,7 +726,7 @@ public sealed class OptimizationViewModel : ObservableObject, IPageLifecycle, IH
             return;
         }
 
-        var result = _launcher.RestartExplorer();
+        var result = await Task.Run(_launcher.RestartExplorer);
         Message = result.Message;
         if (result.Succeeded)
         {

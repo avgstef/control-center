@@ -42,15 +42,15 @@ jobs:
           Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction SilentlyContinue
           Start-Sleep 2
           $app = Start-Process artifacts/publish/win-x64/avgstef.exe -ArgumentList '--capture','shots' -PassThru
-          if (-not $app.WaitForExit(300000)) { $app.Kill(); Write-Warning 'The tour took too long' }
+          if (-not $app.WaitForExit(780000)) { $app.Kill(); Write-Warning 'The tour took too long' }
           $app = Start-Process artifacts/publish/win-x64/avgstef.exe -ArgumentList '--capture','shots-real','--real' -PassThru
-          if (-not $app.WaitForExit(200000)) { $app.Kill(); Write-Warning 'The tour of the real pages took too long' }
+          if (-not $app.WaitForExit(330000)) { $app.Kill(); Write-Warning 'The tour of the real pages took too long' }
           if (Test-Path shots-real/bindings.txt) { Move-Item shots-real/bindings.txt shots-real/bindings-real.txt }
           Copy-Item shots-real/* shots -ErrorAction SilentlyContinue
           Copy-Item "$env:TEMP/avgstef demo/config/logs/*" shots -ErrorAction SilentlyContinue
           Get-ChildItem shots | Select-Object Name, Length
           if (Test-Path shots/error.txt) { Get-Content shots/error.txt }
-          Get-Content shots/footage.txt -ErrorAction SilentlyContinue
+          Get-Content shots/footage.txt, 'shots/footage games.txt', shots/robot.txt, 'shots/robot real.txt' -ErrorAction SilentlyContinue
       - name: Normal start
         shell: pwsh
         run: |

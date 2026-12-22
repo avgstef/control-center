@@ -105,6 +105,8 @@ public partial class App : Application
             tray.ExitRequested += (_, _) => window.Exit();
             tray.Start();
             _instance.OpenRequested += (_, _) => Dispatcher.BeginInvoke(window.Reopen);
+            var footage = _services.GetRequiredService<FootageService>();
+            Views.FootageView.VideoFailed += (_, path) => Dispatcher.BeginInvoke(() => footage.ReportBroken(path));
             _services.GetRequiredService<GameProfileService>().Start();
             _services.GetRequiredService<OverlayService>().Start();
             _services.GetRequiredService<WidgetService>().Start();

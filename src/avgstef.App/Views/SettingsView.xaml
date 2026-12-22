@@ -394,7 +394,7 @@
             </CheckBox>
             <CheckBox Style="{StaticResource ToggleSwitch}" Margin="0,14,0,0" IsChecked="{Binding ShowGameFootage}">
               <StackPanel>
-                <TextBlock Text="Show covers and trailers from Steam" FontWeight="SemiBold" ToolTip="Asks Steam's public store for the cover, a screenshot and a short trailer loop of games in your library, and keeps them on this PC. Turn off to make no requests." />
+                <TextBlock Text="Show covers and trailers from game stores" FontWeight="SemiBold" ToolTip="Asks Steam, the Microsoft Store or the game's own website for the cover, a picture and a short trailer of games in your library, and keeps them on this PC. They receive only the game's name or number. Turn off to make no requests." />
               </StackPanel>
             </CheckBox>
             <CheckBox Style="{StaticResource ToggleSwitch}" Margin="0,14,0,0" IsChecked="{Binding CreateRestorePointBeforeChanges}">

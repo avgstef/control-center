@@ -112,4 +112,27 @@ public class FootageTests
 
         return found;
     }
+
+    [Theory]
+    [InlineData("VALORANT PC", "VALORANT", true)]
+    [InlineData("Roblox - Windows", "Roblox", true)]
+    [InlineData("Minecraft for Windows", "Minecraft", true)]
+    [InlineData("Call of Duty®: Warzone™", "Call of Duty: Warzone", true)]
+    [InlineData("Fortnite - 800 V-Bucks", "Fortnite", false)]
+    [InlineData("Minecraft Legends", "Minecraft", false)]
+    public void Store_titles_match_without_the_platform(string title, string name, bool expected)
+        => Assert.Equal(expected, TrailerPicker.SameTitle(title, name));
+
+    [Fact]
+    public void Trailers_are_ranked_so_a_dead_link_has_a_successor()
+        => Assert.Equal([1, 2, 0], TrailerPicker.Ranked(["Official Music Video", "Gameplay Trailer", "Hush"]));
+
+    [Fact]
+    public void Website_clips_are_found_in_escaped_pages()
+    {
+        const string page = """<script>{"a":"https:\/\/cdn.example.com\/art.mp4","b":"https://cdn.example.com/play.mp4?tag=1"}</script><img src="https://cdn.example.com/x.jpg">""";
+        Assert.Equal("https://cdn.example.com/play.mp4", WebClips.Pick(page, null));
+        Assert.Equal("https://cdn.example.com/art.mp4", WebClips.Pick(page, "ART"));
+        Assert.Null(WebClips.Pick("<p>nothing</p>", null));
+    }
 }

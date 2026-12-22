@@ -557,6 +557,7 @@
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource Brush.AccentBorderSoft}" />
             </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource Brush.TextPrimary}" /></Trigger>
             <Trigger Property="IsEnabled" Value="False">
               <Setter Property="Opacity" Value="0.4" />
             </Trigger>

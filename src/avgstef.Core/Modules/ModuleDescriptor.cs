@@ -22,6 +22,12 @@ public static class ModuleIds
     public const string Recovery = "recovery";
     /// <summary>Old id of the Update Center, now the Updates tab of Apps &amp; Updates; navigating to it opens that tab.</summary>
     public const string Updates = "updates";
+
+    /// <summary>The cleanup part of the Maintenance page.</summary>
+    public const string Cleanup = "cleanup";
+
+    /// <summary>The startup apps part of the Maintenance page.</summary>
+    public const string Startup = "startup";
     public const string Gaming = "gaming";
 
     /// <summary>The library with footage and per-game settings.</summary>

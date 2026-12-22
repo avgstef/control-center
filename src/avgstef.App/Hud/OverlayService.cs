@@ -181,10 +181,18 @@ public sealed class OverlayService : IDisposable
             _window = HudWindows.Create(new OverlayContent { DataContext = Data, Margin = new Thickness(18) }, topmost: true);
             HudWindows.MakeClickThrough(_window);
             _window.SizeChanged += (_, _) => Place(false);
-            _window.Show();
             _window.Opacity = 0;
+            _window.Show();
             _onTop = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(2) };
-            _onTop.Tick += (_, _) => HudWindows.BringToTop(_window);
+            _onTop.Tick += (_, _) =>
+            {
+                if (_window is { } window)
+                {
+                    // A game can change the resolution after it started, so the corner is checked as well.
+                    HudWindows.BringToTop(window);
+                    Place(false);
+                }
+            };
             _onTop.Start();
             Place(false);
         }
@@ -244,9 +252,9 @@ internal static class WindowMotion
 
     private static void Glide(Window window, DependencyProperty property, double from, double to)
     {
-        var animation = new DoubleAnimation(from, to, MotionSettings.Scale(TimeSpan.FromMilliseconds(520)))
+        var animation = new DoubleAnimation(from, to, MotionSettings.Scale(TimeSpan.FromMilliseconds(180)))
         {
-            EasingFunction = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.25 },
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
             FillBehavior = FillBehavior.Stop,
         };
         window.SetValue(property, to);

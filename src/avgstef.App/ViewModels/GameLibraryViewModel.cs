@@ -140,6 +140,7 @@ public sealed class GameLibraryViewModel : ObservableObject
     private readonly ILogger<GameLibraryViewModel> _logger;
     private readonly FootageService? _footage;
     private readonly List<GameItemViewModel> _all = [];
+    private readonly HashSet<string> _measured = new(StringComparer.OrdinalIgnoreCase);
     private CancellationTokenSource? _sizes;
 
     private string _searchText = string.Empty;
@@ -214,6 +215,15 @@ public sealed class GameLibraryViewModel : ObservableObject
     }
 
     public ObservableCollection<GameItemViewModel> Games { get; } = [];
+
+    /// <summary>Every game, no matter what is typed in the search box. Home and the widgets use this.</summary>
+    public IReadOnlyList<GameItemViewModel> AllGames => _all;
+
+    /// <summary>Raised when games were added, removed or marked as "not a game".</summary>
+    public event EventHandler? LibraryChanged;
+
+    /// <summary>True when the last start did not work; <see cref="Message"/> says why.</summary>
+    public bool LaunchFailed { get; private set; }
 
     public ObservableCollection<DriverClassFilter> Launchers { get; } = [];
 
@@ -344,6 +354,7 @@ public sealed class GameLibraryViewModel : ObservableObject
             _config.Save(config);
             _selected.IsIgnored = !value;
             OnPropertyChanged();
+            LibraryChanged?.Invoke(this, EventArgs.Empty);
         }
     }
 
@@ -392,6 +403,8 @@ public sealed class GameLibraryViewModel : ObservableObject
     internal void Sync()
     {
         _syncing = true;
+        var before = _all.Select(g => g.Id).ToList();
+        var program = _selected?.Game.ExecutablePath;
         try
         {
             var config = _config.Current;
@@ -444,7 +457,20 @@ public sealed class GameLibraryViewModel : ObservableObject
             _syncing = false;
         }
 
-        if (!_boost.IsScanning && _all.Any(g => g.SizeBytes is null))
+        if (_selected is not null && !string.Equals(program, _selected.Game.ExecutablePath, StringComparison.OrdinalIgnoreCase))
+        {
+            // Another program was chosen for this game: its own Windows settings are shown from now on.
+            LoadSelectedSettings();
+            OnPropertyChanged(nameof(PriorityNote));
+            NotifyCommands();
+        }
+
+        if (!_all.Select(g => g.Id).SequenceEqual(before))
+        {
+            LibraryChanged?.Invoke(this, EventArgs.Empty);
+        }
+
+        if (!_boost.IsScanning && _all.Any(g => g.SizeBytes is null && !_measured.Contains(g.Id)))
         {
             StartSizeScan();
         }
@@ -471,15 +497,26 @@ public sealed class GameLibraryViewModel : ObservableObject
         var search = _searchText.Trim();
         var launcher = _launcherFilter == AllLaunchers ? null : _launcherFilter;
         var visible = _all.Where(g => g.Matches(search, launcher)).ToList();
-        if (visible.SequenceEqual(Games))
+        // Only the differences are applied, so the chosen game stays chosen and the list does not jump.
+        for (var i = Games.Count - 1; i >= 0; i--)
         {
-            return;
+            if (!visible.Contains(Games[i]))
+            {
+                Games.RemoveAt(i);
+            }
         }
 
-        Games.Clear();
-        foreach (var game in visible)
+        for (var i = 0; i < visible.Count; i++)
         {
-            Games.Add(game);
+            var at = Games.IndexOf(visible[i]);
+            if (at < 0)
+            {
+                Games.Insert(i, visible[i]);
+            }
+            else if (at != i)
+            {
+                Games.Move(at, i);
+            }
         }
     }
 
@@ -509,9 +546,10 @@ public sealed class GameLibraryViewModel : ObservableObject
             return;
         }
 
-        _sizes = new CancellationTokenSource();
-        var token = _sizes.Token;
-        var pending = _all.Where(g => g.SizeBytes is null).ToList();
+        var current = new CancellationTokenSource();
+        _sizes = current;
+        var token = current.Token;
+        var pending = _all.Where(g => g.SizeBytes is null && !_measured.Contains(g.Id)).ToList();
         _ = Task.Run(async () =>
         {
             foreach (var item in pending)
@@ -522,16 +560,23 @@ public sealed class GameLibraryViewModel : ObservableObject
                 }
 
                 var size = FolderSize(item.Game.InstallPath, token);
-                if (size is { } bytes)
+                if (token.IsCancellationRequested || System.Windows.Application.Current is not { } app)
                 {
-                    await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
+                    break;
+                }
+
+                await app.Dispatcher.InvokeAsync(() =>
+                {
+                    // Also when it could not be measured in time, so a huge folder is not read again and again.
+                    _measured.Add(item.Id);
+                    if (size is { } bytes)
                     {
                         item.SizeBytes = bytes;
                         OnPropertyChanged(nameof(Summary));
-                    });
-                }
+                    }
+                });
             }
-        }, token).ContinueWith(_ => _sizes = null, TaskScheduler.Default);
+        }, token).ContinueWith(_ => Interlocked.CompareExchange(ref _sizes, null, current), TaskScheduler.Default);
     }
 
     internal static long? FolderSize(string folder, CancellationToken token)
@@ -577,7 +622,9 @@ public sealed class GameLibraryViewModel : ObservableObject
         var result = game.LaunchUri is { } uri ? _launcher.OpenGameLink(uri)
             : game.ExecutablePath is { } exe ? _launcher.StartProgram(exe)
             : null;
-        Report(result?.Message ?? "avgstef does not know how to start this game. Open it from its launcher.");
+        LaunchFailed = result?.Succeeded != true;
+        Report(Demo.DemoMode.IsOn ? "This is the demo, so no game was started."
+            : result?.Message ?? "avgstef does not know how to start this game. Open it from its launcher.");
     }
 
     private async Task AddGameAsync()
@@ -613,6 +660,8 @@ public sealed class GameLibraryViewModel : ObservableObject
             return;
         }
 
+        SearchText = string.Empty;
+        LauncherFilter = AllLaunchers;
         await _boost.RescanAsync();
         SelectedGame = _all.FirstOrDefault(g => g.IsCustom && string.Equals(g.Game.ExecutablePath, exe, StringComparison.OrdinalIgnoreCase));
         Report($"{name} was added to your library.");

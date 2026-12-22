@@ -1,12 +1,16 @@
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using avgstef.App.Hud;
+using avgstef.App.Services;
 using avgstef.App.ViewModels;
 using avgstef.App.Views;
 using avgstef.Core.BlindTest;
+using avgstef.Core.Gaming;
 using avgstef.Core.Hud;
 using avgstef.Core.Modules;
 using avgstef.Modules.Gaming;
@@ -28,6 +32,8 @@ internal sealed class CaptureTour
     private readonly string _folder;
     private readonly MainWindow _window;
     private readonly IServiceProvider _services;
+    private readonly List<string> _problems = [];
+    private string _doing = "start";
     private int _number;
 
     public CaptureTour(string folder, MainWindow window, IServiceProvider services)
@@ -35,6 +41,8 @@ internal sealed class CaptureTour
         _folder = folder;
         _window = window;
         _services = services;
+        Application.Current.DispatcherUnhandledException += (_, e) => _problems.Add($"{_doing}: {e.Exception}");
+        TaskScheduler.UnobservedTaskException += (_, e) => { lock (_problems) { _problems.Add($"{_doing} (background): {e.Exception}"); } };
     }
 
     public static string? FolderFrom(string[] args)
@@ -74,7 +82,17 @@ internal sealed class CaptureTour
                 shell.NavigateCommand.Execute(id);
                 await Task.Delay(9000);
                 Save("real " + id);
+                var style = _window.FindResource("TabTile");
+                var tabs = Find<RadioButton>(_window).Where(r => ReferenceEquals(r.Style, style)).ToList();
+                foreach (var tab in tabs.Skip(1))
+                {
+                    tab.IsChecked = true;
+                    await Task.Delay(4000);
+                    Save($"real {id} {tab.Content}");
+                }
             }
+
+            await File.WriteAllLinesAsync(Path.Combine(_folder, "robot real.txt"), _problems.Prepend($"{_problems.Count} problems on the real pages"));
         }
         catch (Exception ex)
         {
@@ -103,9 +121,7 @@ internal sealed class CaptureTour
             await Task.Delay(3000);
             Save("home");
             SaveScreen("home on screen");
-            home.Selected = home.Games.ElementAtOrDefault(1);
-            await Task.Delay(9000);
-            Save("home second game");
+            await FootageAsync(home);
             shell.NavigateCommand.Execute(ModuleIds.Games);
             await Task.Delay(3000);
             Save("games");
@@ -207,11 +223,133 @@ internal sealed class CaptureTour
             await Task.Delay(8000);
             Save("home later");
             SaveScreen("screen");
+            await ClickEverythingAsync(shell);
             _services.GetRequiredService<HudConfigStore>().Update(c => c.Overlay.Enabled = false);
         }
         catch (Exception ex)
         {
             await File.WriteAllTextAsync(Path.Combine(_folder, "error.txt"), ex.ToString());
+        }
+    }
+
+    /// <summary>Opens every game of the demo and waits for its video, then asks for some games that Steam does not sell.</summary>
+    private async Task FootageAsync(HomeViewModel home)
+    {
+        var lines = new List<string>();
+        foreach (var game in home.Games.ToList())
+        {
+            home.SelectCommand.Execute(game);
+            for (var i = 0; i < 45 && (home.Media.Video is null || FootageView.NowPlaying != home.Media.Video); i++)
+            {
+                await Task.Delay(1000);
+            }
+
+            await Task.Delay(2500);
+            Save("home " + game.Name.Replace(":", string.Empty, StringComparison.Ordinal));
+            lines.Add($"{game.Name}: plays {home.Media.Video is not null && FootageView.NowPlaying == home.Media.Video}, {home.Media.Source}, cover {home.Media.Cover is not null}, picture {home.Media.Hero is not null}");
+        }
+
+        home.SelectCommand.Execute(home.Games[0]);
+        var footage = _services.GetRequiredService<FootageService>();
+        foreach (var name in new[] { "Hearthstone", "Minecraft for Windows", "Call of Duty: Warzone", "Genshin Impact", "Roblox", "Fall Guys", "Overwatch 2", "Teamfight Tactics", "World of Warcraft" })
+        {
+            var media = await footage.VideoAsync(new GameInfo("test:" + name, name, GameLauncher.Custom, string.Empty, null, null, null, null));
+            lines.Add($"{name}: {media.Source}, {(media.Video is null ? 0 : new FileInfo(media.Video).Length / 1024)} KB, cover {media.Cover is not null}, picture {media.Hero is not null}");
+        }
+
+        await File.WriteAllLinesAsync(Path.Combine(_folder, "footage games.txt"), lines);
+    }
+
+    /// <summary>
+    /// Presses every button, switch and list on every page of the demo, answers questions with Cancel and writes down
+    /// what went wrong. Buttons that open a file dialog or another program are left out.
+    /// </summary>
+    private async Task ClickEverythingAsync(ShellViewModel shell)
+    {
+        string[] leaveOut = ["Add", "Add a game", "Change", "Choose", "Open", "Export", "Import", "Browse", "Store page", "Show my desktop", "Save as picture", "Copy"];
+        var pressed = 0;
+        foreach (var id in new[] { ModuleIds.Home, ModuleIds.Games, ModuleIds.Tune, ModuleIds.Care, ModuleIds.Overlay, ModuleIds.Widgets, ModuleIds.BlindTest, ModuleIds.Settings, ModuleIds.Gaming })
+        {
+            for (var i = 0; i < 120; i++)
+            {
+                shell.NavigateCommand.Execute(id);
+                await Task.Delay(i == 0 ? 1500 : 60);
+                var host = (DependencyObject)_window.FindName("PageHost");
+                var controls = Find<FrameworkElement>(host).Where(c => c is Button or CheckBox or RadioButton or ComboBox or ListBoxItem && c.IsVisible && c.IsEnabled).ToList();
+                if (i >= controls.Count)
+                {
+                    break;
+                }
+
+                var control = controls[i];
+                var name = (control as ContentControl)?.Content?.ToString() ?? control.ToString()!;
+                if (leaveOut.Any(l => name == l || name.StartsWith(l + " ", StringComparison.Ordinal)) || name.EndsWith('…'))
+                {
+                    continue;
+                }
+
+                _doing = $"{id}: {name}";
+                pressed++;
+                switch (control)
+                {
+                    case ComboBox list:
+                        list.IsDropDownOpen = true;
+                        await Task.Delay(80);
+                        list.SelectedIndex = list.Items.Count - 1;
+                        list.IsDropDownOpen = false;
+                        break;
+                    case CheckBox box:
+                        box.IsChecked = box.IsChecked != true;
+                        await Task.Delay(80);
+                        box.IsChecked = box.IsChecked != true;
+                        break;
+                    case RadioButton choice:
+                        choice.IsChecked = true;
+                        break;
+                    case ListBoxItem item:
+                        item.IsSelected = true;
+                        break;
+                    case Button button when button.Command is { } command:
+                        if (command.CanExecute(button.CommandParameter))
+                        {
+                            command.Execute(button.CommandParameter);
+                        }
+
+                        break;
+                    case Button button:
+                        button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                        break;
+                }
+
+                await Task.Delay(120);
+                if (shell.Confirmation.IsOpen)
+                {
+                    shell.Confirmation.CancelCommand.Execute(null);
+                }
+            }
+        }
+
+        shell.SearchQuery = "driver";
+        await Task.Delay(500);
+        shell.ClearSearchCommand.Execute(null);
+        await Task.Delay(3000);
+        await File.WriteAllLinesAsync(Path.Combine(_folder, "robot.txt"), _problems.Prepend($"{pressed} controls pressed, {_problems.Count} problems"));
+    }
+
+    private static IEnumerable<T> Find<T>(DependencyObject root) where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is T found)
+            {
+                yield return found;
+            }
+
+            foreach (var deeper in Find<T>(child))
+            {
+                yield return deeper;
+            }
         }
     }
 
