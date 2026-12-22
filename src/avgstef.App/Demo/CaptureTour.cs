@@ -100,6 +100,12 @@ internal sealed class CaptureTour
                 Save("desktop window", other);
             }
 
+            _window.WindowState = WindowState.Minimized;
+            await Task.Delay(2500);
+            SaveScreen("desktop");
+            _window.WindowState = WindowState.Normal;
+            await Task.Delay(500);
+
             shell.NavigateCommand.Execute(ModuleIds.BlindTest);
             await Task.Delay(1800);
             Save("blind test");
@@ -159,12 +165,30 @@ internal sealed class CaptureTour
                 Save("small " + id);
             }
 
+            (_window.Width, _window.Height) = (1440, 900);
+            shell.NavigateCommand.Execute(ModuleIds.Home);
+            await Task.Delay(20000);
+            Save("play after a while");
+            SaveScreen("screen");
             _services.GetRequiredService<HudConfigStore>().Update(c => c.Overlay.Enabled = false);
         }
         catch (Exception ex)
         {
             await File.WriteAllTextAsync(Path.Combine(_folder, "error.txt"), ex.ToString());
         }
+    }
+
+    /// <summary>What is really on the screen, to see that the overlay and the widgets sit where they should.</summary>
+    private void SaveScreen(string name)
+    {
+        var area = System.Windows.Forms.Screen.PrimaryScreen!.Bounds;
+        using var picture = new System.Drawing.Bitmap(area.Width, area.Height);
+        using (var graphics = System.Drawing.Graphics.FromImage(picture))
+        {
+            graphics.CopyFromScreen(area.Location, System.Drawing.Point.Empty, area.Size);
+        }
+
+        picture.Save(Path.Combine(_folder, $"{++_number:00} {name}.jpg"), System.Drawing.Imaging.ImageFormat.Jpeg);
     }
 
     private void Save(string name, Window? window = null)

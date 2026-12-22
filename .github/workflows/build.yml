@@ -27,6 +27,9 @@ jobs:
       - name: Unit tests
         run: dotnet test tests/avgstef.UnitTests/avgstef.UnitTests.csproj -c Release --no-build
         continue-on-error: true
+      - name: Integration tests
+        run: dotnet test tests/avgstef.IntegrationTests/avgstef.IntegrationTests.csproj -c Release --no-build
+        continue-on-error: true
       - name: Publish
         run: dotnet publish src/avgstef.App/avgstef.App.csproj -p:PublishProfile=win-x64
       - name: Add the demo starter
@@ -42,6 +45,25 @@ jobs:
           Copy-Item "$env:TEMP/avgstef demo/config/logs/*" shots -ErrorAction SilentlyContinue
           Get-ChildItem shots | Select-Object Name, Length
           if (Test-Path shots/error.txt) { Get-Content shots/error.txt }
+      - name: Normal start
+        shell: pwsh
+        run: |
+          $exe = 'artifacts/publish/win-x64/avgstef.exe'
+          "Size: $((Get-Item $exe).Length / 1MB) MB"
+          $first = Start-Process $exe -PassThru
+          Start-Sleep 15
+          "First instance running: $(-not $first.HasExited)"
+          $second = Start-Process $exe -PassThru
+          "Second instance closed itself: $($second.WaitForExit(20000))"
+          "First instance still running: $(-not $first.HasExited)"
+          Add-Type -AssemblyName System.Drawing
+          $picture = New-Object Drawing.Bitmap 1440, 900
+          $graphics = [Drawing.Graphics]::FromImage($picture)
+          $graphics.CopyFromScreen(0, 0, 0, 0, $picture.Size)
+          $picture.Save("$PWD/shots/90 normal start.jpg", [Drawing.Imaging.ImageFormat]::Jpeg)
+          $first.CloseMainWindow() | Out-Null
+          "Closed when asked: $($first.WaitForExit(15000)), exit code $($first.ExitCode)"
+          Get-Content "$env:LOCALAPPDATA/avgstef/logs/*.log" | Where-Object { $_ -match '"level":"(Error|Critical)"' } | ForEach-Object { "LOG " + $_.Substring(0, [Math]::Min(900, $_.Length)) }
       - name: Pictures as text
         shell: pwsh
         run: |

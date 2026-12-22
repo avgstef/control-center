@@ -206,9 +206,9 @@ public sealed class PlayViewModel : ObservableObject, IPageLifecycle
         : "Install a game from any launcher, or add one yourself by choosing its program.";
 
     /// <summary>Portrait tiles when covers were found, wide ones for drawn scenes.</summary>
-    public double TileWidth => Games.Any(g => g.HasArt) ? 138 : 150;
+    public double TileWidth => Games.Any(g => g.HasArt) ? 138 : 146;
 
-    public double TileHeight => Games.Any(g => g.HasArt) ? 184 : 100;
+    public double TileHeight => Games.Any(g => g.HasArt) ? 184 : 98;
 
     public string PlayLabel { get; private set; } = "Play";
 

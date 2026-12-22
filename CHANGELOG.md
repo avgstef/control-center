@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.0.0 — Play first, with an overlay, widgets and a blind test
+
+avgstef opens on your games now, and everything else is grouped into six places in a side rail.
+
+- **Play.** Your last game with one big Play button, live readings, your library and what is worth fixing. The light in the window takes the colour of the chosen game.
+- **Overlay.** Graphics, processor, memory, temperature, ping, play time and clock on top of a borderless or windowed game, in three styles and four corners. Alt+O shows or hides it. It is an ordinary window: nothing is loaded into the game.
+- **Widgets.** Six cards for your desktop. Drag them and they settle on a grid.
+- **Blind test.** Find out if you can really tell two refresh rates apart in your own game. avgstef picks one secretly for twelve rounds, you guess, and the result says how likely the same score is by pure luck. The refresh rate is changed only for the test and put back afterwards.
+- **Tune and Care.** Four performance levels with every change listed first, and one check for space, updates, drivers and startup apps. The detailed pages are still there, one click further in.
+- **Glow and motion** can be changed or turned off from every page. Nothing moves while you are in another window or in a game.
+- Closing the window keeps avgstef in the notification area while the overlay or a widget is on. Starting avgstef twice opens the running window.
+- `avgstef.exe --demo` shows the app with sample games and changes nothing on your PC.
+- New typeface: Barlow, under the SIL Open Font License.
+- Safety is unchanged: everything is still confirmed before it happens, backed up and undoable.
+
 ## 1.3.0 — Cleaner, simpler pages
 
 Every page was trimmed down so the important things stand out, in the spirit of a simple game-optimizer look.

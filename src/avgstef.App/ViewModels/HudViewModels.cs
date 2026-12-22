@@ -190,7 +190,7 @@ public sealed class WidgetsViewModel : ObservableObject, IPageLifecycle
     {
         WidgetIds.Pc => "Processor, graphics, memory",
         WidgetIds.Play => "Your last game, one click",
-        WidgetIds.Week => "Hours per day this week",
+        WidgetIds.Week => "Hours per day, last 7 days",
         WidgetIds.Boost => "On and off switch",
         WidgetIds.Ping => "Delay to the internet",
         _ => "Free space per drive",

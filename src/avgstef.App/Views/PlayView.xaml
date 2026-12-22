@@ -38,7 +38,7 @@
 
         <Grid x:Name="Hero" Height="410" ui:Motion.Entrance="True" MouseMove="OnHeroMouseMove" MouseLeave="OnHeroMouseLeave">
           <!-- The game's light spills out around the picture. -->
-          <Border x:Name="HeroLight" CornerRadius="20" Margin="10" Background="{Binding Selected.Look.Edge, Converter={StaticResource ColorToBrush}, FallbackValue=#FFFF7A1A}" Opacity="0.5" CacheMode="BitmapCache">
+          <Border x:Name="HeroLight" CornerRadius="20" Margin="10,56,10,-8" Background="{Binding Selected.Look.Edge, Converter={StaticResource ColorToBrush}, FallbackValue=#FFFF7A1A}" Opacity="0.5" CacheMode="BitmapCache">
             <Border.Effect><BlurEffect Radius="70" RenderingBias="Performance" /></Border.Effect>
           </Border>
           <Grid ui:Rounded.Corners="20" Background="#FF0C0A10">
