@@ -77,7 +77,7 @@ public sealed class RecoveryServiceTests : IDisposable
     {
         var (service, registry, runner, _, _, _) = Create();
         // The fake registry also creates the parent keys, so pick a key that has no other managed key above it.
-        var all = TweakCatalog.All.SelectMany(t => t.Changes).ToList();
+        var all = TweakCatalog.All.SelectMany(t => t.Changes).Where(c => !c.IsPattern).ToList();
         var change = all.First(c => c.Hive == RegistryHive.CurrentUser
             && !all.Any(o => o.Hive == c.Hive && c.KeyPath.StartsWith(o.KeyPath + "\\", StringComparison.OrdinalIgnoreCase)));
         registry.Seed(change.Hive, change.KeyPath, change.ValueName, RegistryValueType.DWord, 1);

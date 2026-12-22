@@ -17,11 +17,13 @@ public partial class OverlayContent : UserControl
 public partial class OverlayView : UserControl
 {
     private const double Edge = 24;
+    private readonly TranslateTransform _place = new();
     private OverlayViewModel? _model;
 
     public OverlayView()
     {
         InitializeComponent();
+        Preview.RenderTransform = _place;
         DataContextChanged += (_, _) => Attach(DataContext as OverlayViewModel);
         Unloaded += (_, _) => Attach(null);
         Loaded += (_, _) => Attach(DataContext as OverlayViewModel);
@@ -67,11 +69,11 @@ public partial class OverlayView : UserControl
     {
         if (!animate || !MotionSettings.AnimationsEnabled)
         {
-            Place.BeginAnimation(property, null);
-            Place.SetValue(property, to);
+            _place.BeginAnimation(property, null);
+            _place.SetValue(property, to);
             return;
         }
 
-        Place.BeginAnimation(property, new DoubleAnimation(to, MotionSettings.Scale(TimeSpan.FromMilliseconds(620))) { EasingFunction = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.35 } });
+        _place.BeginAnimation(property, new DoubleAnimation(to, MotionSettings.Scale(TimeSpan.FromMilliseconds(620))) { EasingFunction = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.35 } });
     }
 }

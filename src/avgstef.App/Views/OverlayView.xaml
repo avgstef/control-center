@@ -25,9 +25,7 @@
               </Rectangle.Fill>
             </Rectangle>
             <Canvas>
-              <views:OverlayContent x:Name="Preview" DataContext="{Binding Data}" SizeChanged="OnStageSizeChanged">
-                <views:OverlayContent.RenderTransform><TranslateTransform x:Name="Place" /></views:OverlayContent.RenderTransform>
-              </views:OverlayContent>
+              <views:OverlayContent x:Name="Preview" DataContext="{Binding Data}" SizeChanged="OnStageSizeChanged" />
             </Canvas>
           </Grid>
         </Grid>
