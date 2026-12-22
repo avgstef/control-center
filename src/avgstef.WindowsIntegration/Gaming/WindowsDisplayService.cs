@@ -74,7 +74,11 @@ public sealed class WindowsDisplayService : IDisplayService
             .ToList();
     }
 
-    public GameSettingsResult SetRefreshRate(string deviceName, int refreshRate)
+    public GameSettingsResult SetRefreshRate(string deviceName, int refreshRate) => Change(deviceName, refreshRate, ChangeUpdateRegistry);
+
+    public GameSettingsResult SetTemporaryRefreshRate(string deviceName, int refreshRate) => Change(deviceName, refreshRate, 0);
+
+    private GameSettingsResult Change(string deviceName, int refreshRate, uint flags)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(deviceName);
         if (refreshRate is < 24 or > 1000)
@@ -106,7 +110,7 @@ public sealed class WindowsDisplayService : IDisplayService
             return new GameSettingsResult(false, $"Windows rejected {refreshRate} Hz for this display (code {test}). Check the cable: HDMI 1.4 and some DisplayPort cables limit the refresh rate.");
         }
 
-        var applied = ChangeDisplaySettingsEx(deviceName, ref mode, IntPtr.Zero, ChangeUpdateRegistry, IntPtr.Zero);
+        var applied = ChangeDisplaySettingsEx(deviceName, ref mode, IntPtr.Zero, flags, IntPtr.Zero);
         _logger.LogInformation("Refresh rate of {Device} set to {Rate} Hz (result {Result})", deviceName, refreshRate, applied);
         return applied switch
         {

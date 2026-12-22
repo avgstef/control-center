@@ -64,10 +64,6 @@ internal sealed class ShellHarness
         Inventory,
         Navigation);
 
-    public HomeViewModel CreateHome() => new(
-        Catalog, Navigation, SystemInfo, Monitor, Inventory,
-        new FixedTimeProvider(new DateTimeOffset(2026, 12, 10, 20, 0, 0, TimeSpan.Zero)));
-
     public HardwareMonitorViewModel CreateHardwareMonitor()
         => new(Inventory, Monitor, SystemInfo, NullLogger<HardwareMonitorViewModel>.Instance);
 }
@@ -108,7 +104,7 @@ public class NavigationTests
 
         Assert.Equal(ModuleIds.Home, harness.Shell.SelectedModule?.Id);
         Assert.True(harness.Shell.IsHome);
-        Assert.Equal("Home", harness.Shell.CurrentTitle);
+        Assert.Equal("Play", harness.Shell.CurrentTitle);
         Assert.Equal("Windows 11 Pro · 26100.2605", harness.Shell.WindowsLabel);
         Assert.Equal("Administrator", harness.Shell.PrivilegeLabel);
     }

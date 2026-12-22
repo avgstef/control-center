@@ -15,6 +15,11 @@ public static class ModuleRelations
         [ModuleIds.Personalization] = [ModuleIds.Settings, ModuleIds.Optimization, ModuleIds.Recovery],
         [ModuleIds.Recovery] = [ModuleIds.Optimization, ModuleIds.Debloat, ModuleIds.Drivers],
         [ModuleIds.Maintenance] = [ModuleIds.Dashboard, ModuleIds.Gaming, ModuleIds.Recovery],
+        [ModuleIds.Overlay] = [ModuleIds.Widgets, ModuleIds.Gaming, ModuleIds.Monitoring],
+        [ModuleIds.Widgets] = [ModuleIds.Overlay, ModuleIds.Personalization],
+        [ModuleIds.BlindTest] = [ModuleIds.Gaming, ModuleIds.Tune],
+        [ModuleIds.Tune] = [ModuleIds.Optimization, ModuleIds.Debloat, ModuleIds.Personalization],
+        [ModuleIds.Care] = [ModuleIds.Maintenance, ModuleIds.Software, ModuleIds.Drivers],
         [ModuleIds.Settings] = [ModuleIds.Personalization, ModuleIds.Recovery, ModuleIds.Dashboard],
     };
 

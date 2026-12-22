@@ -233,8 +233,8 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
     public bool IsSanFranciscoInstalled => ThemeService.IsSanFranciscoInstalled;
 
     public string FontNote => IsSanFranciscoInstalled
-        ? "SF Pro is installed on this PC, so Auto and San Francisco use it."
-        : "SF Pro is not installed on this PC, so Segoe UI is used for now. Apple's licence doesn't allow avgstef to include the font; if you install SF Pro yourself, avgstef switches to it automatically.";
+        ? "Auto uses Barlow, which comes with avgstef. SF Pro is installed on this PC, so San Francisco works too."
+        : "Auto uses Barlow, which comes with avgstef. SF Pro is not installed on this PC, so San Francisco falls back to Segoe UI; Apple's licence doesn't allow avgstef to include it.";
 
     public bool ShowHubConnectors
     {

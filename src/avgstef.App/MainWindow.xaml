@@ -4,18 +4,20 @@
         xmlns:ui="clr-namespace:avgstef.Resources.Controls;assembly=avgstef.Resources"
         xmlns:modules="clr-namespace:avgstef.Core.Modules;assembly=avgstef.Core"
         xmlns:vm="clr-namespace:avgstef.App.ViewModels"
+        xmlns:views="clr-namespace:avgstef.App.Views"
         Title="avgstef"
-        Width="1366" Height="768"
-        MinWidth="1024" MinHeight="640"
+        Width="1440" Height="900"
+        MinWidth="1100" MinHeight="640"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
         ResizeMode="CanResize"
         Background="{DynamicResource Brush.Background}"
         Foreground="{DynamicResource Brush.TextPrimary}"
         FontFamily="{DynamicResource Font.UI}"
-        FontSize="13"
+        FontSize="14"
         UseLayoutRounding="True"
-        TextOptions.TextFormattingMode="Ideal">
+        TextOptions.TextFormattingMode="Ideal"
+        PreviewMouseMove="OnPointerMoved">
 
   <WindowChrome.WindowChrome>
     <WindowChrome CaptionHeight="60"
@@ -26,48 +28,6 @@
   </WindowChrome.WindowChrome>
 
   <Window.Resources>
-    <!-- Dock button: icon only, magnifies on hover, glowing pill when active. -->
-    <Style x:Key="DockButton" TargetType="Button">
-      <Setter Property="Width" Value="46" />
-      <Setter Property="Height" Value="46" />
-      <Setter Property="Margin" Value="3,0" />
-      <Setter Property="Cursor" Value="Hand" />
-      <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-      <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="Button">
-            <Grid Background="Transparent">
-              <Border x:Name="Pill" CornerRadius="14" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" />
-              <ui:GeometryIcon x:Name="Icon" IconKey="{Binding IconKey}" Width="21" Height="21" />
-              <Ellipse x:Name="Dot" Width="5" Height="5" VerticalAlignment="Bottom" Margin="0,0,0,-7"
-                       Fill="{DynamicResource Brush.Accent}" Opacity="0" />
-            </Grid>
-            <ControlTemplate.Triggers>
-              <DataTrigger Binding="{Binding IsAvailable}" Value="False">
-                <Setter TargetName="Icon" Property="Opacity" Value="0.55" />
-              </DataTrigger>
-              <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Pill" Property="Background" Value="{DynamicResource Brush.SurfaceHover}" />
-                <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
-                <Setter TargetName="Icon" Property="Opacity" Value="1" />
-              </Trigger>
-              <Trigger Property="IsKeyboardFocused" Value="True">
-                <Setter TargetName="Pill" Property="BorderBrush" Value="{DynamicResource Brush.AccentBorderSoft}" />
-              </Trigger>
-              <DataTrigger Binding="{Binding IsActive}" Value="True">
-                <Setter TargetName="Pill" Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
-                <Setter TargetName="Pill" Property="BorderBrush" Value="{DynamicResource Brush.AccentBorderSoft}" />
-                <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
-                <Setter TargetName="Icon" Property="Opacity" Value="1" />
-                <Setter TargetName="Dot" Property="Opacity" Value="1" />
-              </DataTrigger>
-            </ControlTemplate.Triggers>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
-
     <!--
       Page header: the page name and a row of simple stat cards (icon, big number, label; a ring for percentages).
       Hover a card for what the number means.
@@ -116,70 +76,87 @@
       </StackPanel>
     </DataTemplate>
 
-    <!-- Dock visibility: hidden on Home; shown at the bottom or on the left as chosen in Personalize. -->
-    <Style x:Key="BottomDockHost" TargetType="Border">
-      <Setter Property="Visibility" Value="Collapsed" />
-      <Style.Triggers>
-        <MultiDataTrigger>
-          <MultiDataTrigger.Conditions>
-            <Condition Binding="{Binding IsHome}" Value="False" />
-            <Condition Binding="{Binding Appearance.DockAtBottom}" Value="True" />
-          </MultiDataTrigger.Conditions>
-          <Setter Property="Visibility" Value="Visible" />
-        </MultiDataTrigger>
-      </Style.Triggers>
-    </Style>
-    <Style x:Key="LeftDockHost" TargetType="Border">
-      <Setter Property="Visibility" Value="Collapsed" />
-      <Style.Triggers>
-        <MultiDataTrigger>
-          <MultiDataTrigger.Conditions>
-            <Condition Binding="{Binding IsHome}" Value="False" />
-            <Condition Binding="{Binding Appearance.DockOnLeft}" Value="True" />
-          </MultiDataTrigger.Conditions>
-          <Setter Property="Visibility" Value="Visible" />
-        </MultiDataTrigger>
-      </Style.Triggers>
-    </Style>
-
-    <DataTemplate x:Key="DockItem" DataType="{x:Type vm:NavItemViewModel}">
-      <Button Style="{StaticResource DockButton}"
-              Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-              CommandParameter="{Binding Id}"
-              ToolTip="{Binding ToolTip}"
-              AutomationProperties.Name="{Binding Title}"
-              ui:Motion.HoverScale="1.2" />
-    </DataTemplate>
   </Window.Resources>
 
   <Border x:Name="RootBorder" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
     <Grid ClipToBounds="True">
-      <Grid.RowDefinitions>
-        <RowDefinition Height="60" />
-        <RowDefinition Height="*" />
-        <RowDefinition Height="Auto" />
-      </Grid.RowDefinitions>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
 
-      <!-- Background pattern (dots / grid, chosen in Personalize) -->
-      <Rectangle Grid.RowSpan="3" Fill="{DynamicResource Brush.Pattern}" IsHitTestVisible="False">
-        <Rectangle.OpacityMask>
-          <RadialGradientBrush Center="0.5,0.35" RadiusX="0.8" RadiusY="0.9">
-            <GradientStop Color="#FF000000" Offset="0" />
-            <GradientStop Color="#00000000" Offset="1" />
-          </RadialGradientBrush>
-        </Rectangle.OpacityMask>
-      </Rectangle>
+      <!-- The light in the room, then an optional texture. -->
+      <ui:AmbientLight x:Name="Ambient" Grid.ColumnSpan="2" Primary="{Binding Light.Primary}" Secondary="{Binding Light.Secondary}" Strength="{Binding Appearance.Glow}" />
+      <Rectangle Grid.ColumnSpan="2" Fill="{DynamicResource Brush.Pattern}" IsHitTestVisible="False" />
 
-      <!-- Ambient neon glows -->
-      <Canvas Grid.RowSpan="3" IsHitTestVisible="False">
-        <Ellipse Canvas.Right="-300" Canvas.Top="-460" Width="860" Height="860" Fill="{DynamicResource Brush.AmbientPrimary}" Opacity="{DynamicResource Ambient.Primary}" />
-        <Ellipse Canvas.Left="-320" Canvas.Bottom="-480" Width="820" Height="820" Fill="{DynamicResource Brush.AmbientSecondary}" Opacity="{DynamicResource Ambient.Secondary}" />
-      </Canvas>
+      <!-- ============================== Side rail ============================== -->
+      <Border Background="#B80A0D14">
+        <DockPanel Width="212" Margin="14,20,14,14" LastChildFill="False" WindowChrome.IsHitTestVisibleInChrome="True">
+          <DockPanel.LayoutTransform><ScaleTransform ScaleX="{Binding Appearance.Scale}" ScaleY="{Binding Appearance.Scale}" /></DockPanel.LayoutTransform>
+          <Button DockPanel.Dock="Top" Command="{Binding GoHomeCommand}" Style="{StaticResource Button.Bare}" HorizontalAlignment="Left" Margin="10,0,0,22"
+                  AutomationProperties.Name="avgstef, go to Play" ui:Motion.HoverScale="1.05">
+            <StackPanel Orientation="Horizontal">
+              <Grid Width="30" Height="30">
+                <Path Data="M15,1.9 L26.4,8.4 V21.6 L15,28.1 3.6,21.6 V8.4 Z" Stroke="{DynamicResource Brush.Accent}" StrokeThickness="2.4" StrokeLineJoin="Round" Effect="{DynamicResource Effect.AccentGlow}" />
+                <Path Data="M15,9.4 L20.6,15 15,20.6 9.4,15 Z" Fill="{StaticResource Brush.Data}" />
+              </Grid>
+              <TextBlock Text="avgstef" FontSize="21" FontWeight="SemiBold" Margin="11,0,0,2" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Grid DockPanel.Dock="Top">
+            <!-- One glowing pill for all places; it slides to the current one. -->
+            <Border x:Name="RailPill" Height="48" VerticalAlignment="Top" CornerRadius="10" Background="{DynamicResource Brush.Accent}" Effect="{DynamicResource Effect.GoGlow}">
+              <Border.RenderTransform><TranslateTransform x:Name="PillShift" /></Border.RenderTransform>
+            </Border>
+            <ItemsControl ItemsSource="{Binding RailItems}" Focusable="False">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type vm:NavItemViewModel}">
+                  <Button Style="{StaticResource Button.Rail}" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}" CommandParameter="{Binding Id}"
+                          Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Grid>
+          <Button DockPanel.Dock="Bottom" Style="{StaticResource Button.Ghost}" Content="Settings" Command="{Binding OpenSettingsCommand}" />
+          <ToggleButton x:Name="LookButton" DockPanel.Dock="Bottom" Margin="0,0,0,10" Cursor="Hand" FocusVisualStyle="{x:Null}" Foreground="#FFC3CAD5" FontSize="15"
+                        IsHitTestVisible="{Binding IsOpen, ElementName=LookPopup, Converter={StaticResource InverseBool}}">
+            <ToggleButton.Template>
+              <ControlTemplate TargetType="ToggleButton">
+                <Border x:Name="Face" CornerRadius="10" Background="Transparent" Height="44">
+                  <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <ui:GeometryIcon IconKey="Icon.Sparkle" Width="18" Height="18" />
+                    <TextBlock Text="Glow and motion" Margin="10,0,0,0" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Border>
+                <ControlTemplate.Triggers>
+                  <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="White" /><Setter TargetName="Face" Property="Background" Value="#18FFFFFF" /></Trigger>
+                  <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Face" Property="Background" Value="#28FFFFFF" /></Trigger>
+                </ControlTemplate.Triggers>
+              </ControlTemplate>
+            </ToggleButton.Template>
+          </ToggleButton>
+          <Popup x:Name="LookPopup" IsOpen="{Binding IsChecked, ElementName=LookButton}" PlacementTarget="{Binding ElementName=LookButton}" Placement="Top" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+            <Border Style="{StaticResource PopupPanel}" Width="356" Padding="18" DataContext="{Binding QuickLook}">
+              <StackPanel>
+                <TextBlock Text="Glow" Style="{StaticResource Text.Head}" Margin="0,0,0,8" />
+                <ui:SegmentBar ItemsSource="{Binding GlowNames}" SelectedIndex="{Binding GlowIndex}" />
+                <TextBlock Text="Motion" Style="{StaticResource Text.Head}" Margin="0,16,0,8" />
+                <ui:SegmentBar ItemsSource="{Binding MotionNames}" SelectedIndex="{Binding MotionIndex}" />
+              </StackPanel>
+            </Border>
+          </Popup>
+        </DockPanel>
+      </Border>
+
+      <Grid Grid.Column="1">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="64" />
+          <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
 
       <!-- ============================== Top bar ============================== -->
-      <Grid Grid.Row="0" Margin="18,0,8,0">
+      <Grid Grid.Row="0" Margin="28,0,8,0">
         <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="Auto" />
           <ColumnDefinition Width="Auto" />
           <ColumnDefinition Width="*" />
           <ColumnDefinition Width="Auto" />
@@ -188,31 +165,15 @@
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
-        <!-- Brand (also the Home button) -->
-        <Button Grid.Column="0" Command="{Binding GoHomeCommand}" Cursor="Hand" FocusVisualStyle="{x:Null}"
-                VerticalAlignment="Center" ToolTip="Home" AutomationProperties.Name="Home"
-                WindowChrome.IsHitTestVisibleInChrome="True" ui:Motion.HoverScale="1.04">
-          <Button.Template>
-            <ControlTemplate TargetType="Button">
-              <StackPanel Orientation="Horizontal" Background="Transparent">
-                <ui:GeometryIcon IconKey="Icon.Logo" Width="28" Height="28" StrokeThickness="2"
-                                 Foreground="{DynamicResource Brush.Accent}" />
-                <TextBlock Text="avgstef" Margin="10,0,0,1" VerticalAlignment="Center" Foreground="{DynamicResource Brush.TextPrimary}"
-                           FontFamily="{DynamicResource Font.Display}" FontSize="18" FontWeight="SemiBold" />
-              </StackPanel>
-            </ControlTemplate>
-          </Button.Template>
-        </Button>
-
-        <!-- Breadcrumb (hidden on Home) -->
-        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0"
-                    Visibility="{Binding IsHome, Converter={StaticResource InverseBoolToVisibility}}">
-          <TextBlock Text="/" Foreground="{DynamicResource Brush.TextMuted}" FontSize="18" Margin="0,0,12,1" />
-          <TextBlock Text="{Binding CurrentTitle}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+        <!-- Way back from a detail page -->
+        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True"
+                    Visibility="{Binding IsDetailPage, Converter={StaticResource BoolToVisibility}}">
+          <Button Style="{StaticResource Button.Ghost}" Command="{Binding GoUpCommand}" Content="{Binding ParentTitle}" ContentStringFormat="‹  {0}" MinHeight="38" Padding="16,0" />
+          <TextBlock Text="{Binding CurrentTitle}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" Margin="16,0,0,0" />
         </StackPanel>
 
         <!-- Search -->
-        <Grid Grid.Column="3" Width="260" Margin="0,0,12,0" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
+        <Grid Grid.Column="2" Width="280" Margin="0,0,12,0" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
           <TextBox x:Name="SearchBox"
                    Style="{StaticResource SearchBox}"
                    Height="36"
@@ -268,7 +229,7 @@
         </Grid>
 
         <!-- Live status -->
-        <Border Grid.Column="4" Style="{StaticResource Chip}" Margin="0,0,10,0" VerticalAlignment="Center" Padding="12,6"
+        <Border Grid.Column="3" Style="{StaticResource Chip}" Margin="0,0,10,0" VerticalAlignment="Center" Padding="12,6"
                 ToolTip="Processor and memory in use (live)" WindowChrome.IsHitTestVisibleInChrome="True">
           <StackPanel Orientation="Horizontal">
             <ui:GeometryIcon IconKey="Icon.Cpu" Width="14" Height="14" Margin="0,0,6,0" />
@@ -280,7 +241,7 @@
         </Border>
 
         <!-- Notifications and settings -->
-        <StackPanel Grid.Column="5" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0"
+        <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0"
                     WindowChrome.IsHitTestVisibleInChrome="True">
           <Grid>
             <ToggleButton x:Name="BellButton"
@@ -351,14 +312,10 @@
             </Popup>
           </Grid>
 
-          <Button Style="{StaticResource Button.Icon}" Margin="4,0,0,0" Command="{Binding OpenSettingsCommand}"
-                  ToolTip="Settings" AutomationProperties.Name="Settings">
-            <ui:GeometryIcon IconKey="Icon.Sliders" Width="19" Height="19" />
-          </Button>
         </StackPanel>
 
         <!-- Window caption buttons -->
-        <StackPanel Grid.Column="6" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,8,0,0"
+        <StackPanel Grid.Column="5" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,8,0,0"
                     WindowChrome.IsHitTestVisibleInChrome="True">
           <Button Style="{StaticResource Button.Caption}" Click="OnMinimizeClick" ToolTip="Minimize" AutomationProperties.Name="Minimize">
             <ui:GeometryIcon IconKey="Icon.Minimize" Width="13" Height="13" StrokeThickness="1.2" />
@@ -373,52 +330,18 @@
         </StackPanel>
       </Grid>
 
-      <!-- ============================== Page host (scaled by the interface size setting) ============================== -->
-      <Grid Grid.Row="1" Grid.RowSpan="2">
-        <Grid.LayoutTransform>
-          <ScaleTransform ScaleX="{Binding Appearance.Scale}" ScaleY="{Binding Appearance.Scale}" />
-        </Grid.LayoutTransform>
-        <Grid.RowDefinitions>
-          <RowDefinition Height="*" />
-          <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="Auto" />
-          <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
-
-        <!-- Left dock -->
-        <Border Grid.Column="0" Style="{StaticResource LeftDockHost}" VerticalAlignment="Center" Margin="14,0,0,0" Padding="7,8,9,8"
-                CornerRadius="22" Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.BorderStrong}" BorderThickness="1">
-          <ItemsControl ItemsSource="{Binding NavItems}" Focusable="False" ItemTemplate="{StaticResource DockItem}">
-            <ItemsControl.ItemContainerStyle>
-              <Style TargetType="ContentPresenter">
-                <Setter Property="Margin" Value="0,3" />
-              </Style>
-            </ItemsControl.ItemContainerStyle>
-          </ItemsControl>
-        </Border>
-
-        <DockPanel Grid.Column="1">
-          <ui:TransitionContentControl DockPanel.Dock="Top" Content="{Binding Hero}" Focusable="False" />
-          <ui:TransitionContentControl Content="{Binding CurrentPage}" Focusable="False" />
-        </DockPanel>
-
-        <!-- Bottom dock -->
-        <Border Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource BottomDockHost}" HorizontalAlignment="Center" Margin="0,4,0,14" Padding="8,7,8,9"
-                CornerRadius="22" Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.BorderStrong}" BorderThickness="1">
-          <ItemsControl ItemsSource="{Binding NavItems}" Focusable="False" ItemTemplate="{StaticResource DockItem}">
-            <ItemsControl.ItemsPanel>
-              <ItemsPanelTemplate>
-                <StackPanel Orientation="Horizontal" />
-              </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-          </ItemsControl>
-        </Border>
+      <!-- ============================== Page ============================== -->
+      <DockPanel Grid.Row="1">
+        <DockPanel.LayoutTransform><ScaleTransform ScaleX="{Binding Appearance.Scale}" ScaleY="{Binding Appearance.Scale}" /></DockPanel.LayoutTransform>
+        <ui:TransitionContentControl DockPanel.Dock="Top" Content="{Binding Hero}" Focusable="False" />
+        <ui:TransitionContentControl x:Name="PageHost" Content="{Binding CurrentPage}" Focusable="False" />
+      </DockPanel>
       </Grid>
 
+      <views:LaunchOverlay Grid.ColumnSpan="2" DataContext="{Binding Launch}" Panel.ZIndex="8" WindowChrome.IsHitTestVisibleInChrome="True" />
+
       <!-- ============================== Confirmation dialog ============================== -->
-      <Grid Grid.RowSpan="3" DataContext="{Binding Confirmation}"
+      <Grid Grid.ColumnSpan="2" DataContext="{Binding Confirmation}"
             Visibility="{Binding IsOpen, Converter={StaticResource BoolToVisibility}}"
             WindowChrome.IsHitTestVisibleInChrome="True" Panel.ZIndex="10">
         <Rectangle Fill="#B3040610" />

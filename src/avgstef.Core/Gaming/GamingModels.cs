@@ -536,6 +536,9 @@ public interface IDisplayService
 
     /// <summary>Changes the refresh rate at the current resolution after Windows confirms the mode is valid.</summary>
     GameSettingsResult SetRefreshRate(string deviceName, int refreshRate);
+
+    /// <summary>Changes the refresh rate for now only: nothing is saved, so a restart always brings the saved rate back.</summary>
+    GameSettingsResult SetTemporaryRefreshRate(string deviceName, int refreshRate) => new(false, "Temporary changes are not supported here.");
 }
 
 // ====================================================================== Network

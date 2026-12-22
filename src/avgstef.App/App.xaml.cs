@@ -2,6 +2,8 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Threading;
 using avgstef.App.Composition;
+using avgstef.App.Demo;
+using avgstef.App.Hud;
 using avgstef.App.Services;
 using avgstef.App.ViewModels;
 using avgstef.Core.Activity;
@@ -10,6 +12,7 @@ using avgstef.Core.Notifications;
 using avgstef.Core.SystemInfo;
 using avgstef.Infrastructure.Configuration;
 using avgstef.Infrastructure.Logging;
+using avgstef.Modules.Gaming;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -21,15 +24,31 @@ public partial class App : Application
     private JsonLinesFileLoggerProvider? _fileLogger;
     private ILogger<App>? _logger;
     private INotificationService? _notifications;
+    private SingleInstance? _instance;
+    private CaptureTour? _capture;
 
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
 
+        var captureFolder = CaptureTour.FolderFrom(e.Args);
+        if (captureFolder is not null || e.Args.Contains(DemoMode.Argument, StringComparer.OrdinalIgnoreCase))
+        {
+            DemoMode.TurnOn();
+        }
+
+        _instance = SingleInstance.Claim(DemoMode.IsOn ? "avgstef.demo" : "avgstef");
+        if (_instance is null)
+        {
+            Shutdown();
+            return;
+        }
+
         AppPaths? paths = null;
         try
         {
-            paths = new AppPaths();
+            // The demo keeps to its own temporary folder, so it never touches real settings.
+            paths = DemoMode.IsOn ? AppPaths.ForRoot(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "avgstef demo")) : new AppPaths();
             paths.EnsureDirectoriesExist();
 
             var levelSwitch = new LogLevelSwitch();
@@ -54,9 +73,17 @@ public partial class App : Application
             LogFileMaintenance.DeleteExpiredLogs(paths.LogDirectory, settings.LogRetentionDays, DateTimeOffset.Now, _logger);
 
             _services.GetRequiredService<LiveMonitorService>().Start(TimeSpan.FromSeconds(settings.MonitoringRefreshSeconds));
-            _services.GetRequiredService<AlertService>().Start();
-            _services.GetRequiredService<UpdateCenterService>().Start();
-            _services.GetRequiredService<MaintenanceReminderService>().Start();
+            if (DemoMode.IsOn)
+            {
+                DemoGames.AddSessions(_services.GetRequiredService<GameSessionStore>(), DateTimeOffset.Now);
+            }
+            else
+            {
+                _services.GetRequiredService<AlertService>().Start();
+                _services.GetRequiredService<UpdateCenterService>().Start();
+                _services.GetRequiredService<MaintenanceReminderService>().Start();
+            }
+
             // Game detection, Game Boost and session reports (also restores anything an interrupted boost changed).
             _ = StartGamingAsync(_services.GetRequiredService<GameBoostService>());
 
@@ -72,6 +99,22 @@ public partial class App : Application
             }
 
             window.Show();
+
+            var tray = _services.GetRequiredService<TrayService>();
+            tray.OpenRequested += (_, _) => window.Reopen();
+            tray.ExitRequested += (_, _) => window.Exit();
+            tray.Start();
+            _instance.OpenRequested += (_, _) => Dispatcher.BeginInvoke(window.Reopen);
+            _services.GetRequiredService<OverlayService>().Start();
+            _services.GetRequiredService<WidgetService>().Start();
+
+            if (captureFolder is not null)
+            {
+                _capture = new CaptureTour(captureFolder, window, _services);
+                await _capture.RunAsync();
+                window.Exit();
+                return;
+            }
 
             ReportStartupState(loadResult);
         }
@@ -105,6 +148,7 @@ public partial class App : Application
         _logger?.LogInformation("avgstef exiting with code {ExitCode}", e.ApplicationExitCode);
         _services?.Dispose();
         _fileLogger?.Dispose();
+        _instance?.Dispose();
         base.OnExit(e);
     }
 

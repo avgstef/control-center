@@ -14,6 +14,7 @@ public sealed class AppearanceState : ObservableObject
     private double _scale = 1;
     private bool _dockOnLeft;
     private bool _showHubConnectors = true;
+    private double _glow = 1;
     private string _displayName = string.Empty;
 
     public double Scale { get => _scale; set => SetProperty(ref _scale, value); }
@@ -31,6 +32,9 @@ public sealed class AppearanceState : ObservableObject
     }
 
     public bool DockAtBottom => !DockOnLeft;
+
+    /// <summary>Strength of every light in the window: 0 off, 1 normal.</summary>
+    public double Glow { get => _glow; set => SetProperty(ref _glow, value); }
 
     public bool ShowHubConnectors { get => _showHubConnectors; set => SetProperty(ref _showHubConnectors, value); }
 
@@ -104,6 +108,7 @@ public sealed class ThemeService
         _state.Scale = Math.Clamp(settings.InterfaceScale, AppSettingsValidator.MinScale, AppSettingsValidator.MaxScale) / 100.0;
         _state.DockOnLeft = settings.DockPosition == DockPosition.Left;
         _state.ShowHubConnectors = settings.ShowHubConnectors;
+        _state.Glow = Math.Min(GlowFactor(settings.Glow), 1.4);
         _state.DisplayName = settings.DisplayName;
 
         var resources = Application.Current?.Resources;
@@ -139,6 +144,8 @@ public sealed class ThemeService
         var effect = new DropShadowEffect { Color = primary, BlurRadius = 16 * Math.Max(glow, 0.01), ShadowDepth = 0, Opacity = Math.Min(0.6 * glow, 0.9) };
         effect.Freeze();
         resources["Effect.AccentGlow"] = effect;
+        resources["Effect.GoGlow"] = Frozen(new DropShadowEffect { Color = primary, BlurRadius = 40 * Math.Max(glow, 0.01), ShadowDepth = 0, Opacity = Math.Min(0.8 * glow, 1) });
+        resources["Effect.DataGlow"] = Frozen(new DropShadowEffect { Color = Rgb(0x19E3FF), BlurRadius = 18 * Math.Max(glow, 0.01), ShadowDepth = 0, Opacity = Math.Min(0.6 * glow, 1) });
 
         // Glass design: luminous gradient edges and icon tiles in the accent colours.
         resources["Brush.GlassBorder"] = Frozen(Gradient(new Point(0, 0), new Point(1, 1),
@@ -210,6 +217,12 @@ public sealed class ThemeService
     public const string SegoeText = "Segoe UI Variable Text, Segoe UI";
     public const string SegoeDisplay = "Segoe UI Variable Display, Segoe UI";
 
+    public const string BarlowText = "./Fonts/#Barlow, Segoe UI Variable Text, Segoe UI";
+    public const string BarlowDisplay = "./Fonts/#Barlow Semi Condensed, Segoe UI Variable Display, Segoe UI";
+
+    /// <summary>Where the fonts that ship with avgstef live; other names in the lists are looked up on the PC.</summary>
+    private static readonly Uri FontBase = new("pack://application:,,,/avgstef.Resources;component/");
+
     private static bool? _sanFranciscoInstalled;
 
     /// <summary>True when an SF Pro family is installed on this PC (checked once).</summary>
@@ -233,15 +246,19 @@ public sealed class ThemeService
         }
     }
 
-    /// <summary>WPF font lists fall back left to right, so SF Pro is used when installed and Segoe UI otherwise.</summary>
-    public static (string Text, string Display) ResolveFont(UiFont font)
-        => font == UiFont.Segoe ? (SegoeText, SegoeDisplay) : (SanFranciscoText, SanFranciscoDisplay);
+    /// <summary>WPF font lists fall back left to right. Auto is Barlow, which ships with avgstef.</summary>
+    public static (string Text, string Display) ResolveFont(UiFont font) => font switch
+    {
+        UiFont.Segoe => (SegoeText, SegoeDisplay),
+        UiFont.SanFrancisco => (SanFranciscoText, SanFranciscoDisplay),
+        _ => (BarlowText, BarlowDisplay),
+    };
 
     private static void ApplyFont(ResourceDictionary resources, UiFont font)
     {
         var (text, display) = ResolveFont(font);
-        resources["Font.UI"] = new FontFamily(text);
-        resources["Font.Display"] = new FontFamily(display);
+        resources["Font.UI"] = new FontFamily(FontBase, text);
+        resources["Font.Display"] = new FontFamily(FontBase, display);
     }
 
     private static Brush CreatePattern(BackgroundPattern pattern, Color accent)

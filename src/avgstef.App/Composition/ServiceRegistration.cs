@@ -1,5 +1,7 @@
 using System.Net.Http;
 using System.Windows.Threading;
+using avgstef.App.Demo;
+using avgstef.App.Hud;
 using avgstef.App.Services;
 using avgstef.App.ViewModels;
 using avgstef.Core.Activity;
@@ -96,7 +98,6 @@ public static class ServiceRegistration
         services.AddSingleton<ISystemInfoProvider, WindowsSystemInfoProvider>();
         services.AddSingleton<IPerformanceSource, WindowsPerformanceSource>();
         services.AddSingleton<IShellLauncher, WindowsShellLauncher>();
-        services.AddSingleton<IStartupRegistration, StartupRegistration>();
         services.AddSingleton<IHardwareInventoryProvider, WindowsHardwareInventoryProvider>();
         services.AddSingleton<IProcessRunner, ProcessRunner>();
         services.AddSingleton<IWinGetClient, WinGetClient>();
@@ -117,18 +118,28 @@ public static class ServiceRegistration
         services.AddSingleton<IPowerPlanSwitcher, WindowsPowerPlans>();
         services.AddSingleton<IGpuTemperatureSource, NvmlGpuTemperature>();
         services.AddSingleton<IGamepadReader, XInputGamepadReader>();
-        services.AddSingleton<IDisplayService, WindowsDisplayService>();
+        if (DemoMode.IsOn)
+        {
+            services.AddSingleton<IDisplayService, DemoDisplayService>();
+            services.AddSingleton<IStartupRegistration, DemoStartupRegistration>();
+        }
+        else
+        {
+            services.AddSingleton<IDisplayService, WindowsDisplayService>();
+            services.AddSingleton<IStartupRegistration, StartupRegistration>();
+        }
 
         // Feature modules
         services.AddSingleton<TweakEngine>();
         services.AddSingleton<DebloatService>();
         services.AddSingleton<RecoveryService>();
         services.AddSingleton<PersonalizationService>();
-        services.AddSingleton<IGameLibraryScanner>(sp => new GameLibraryScanner(sp.GetRequiredService<IRegistryAccess>(), sp.GetRequiredService<ILogger<GameLibraryScanner>>()));
+        services.AddSingleton<IGameLibraryScanner>(sp => DemoMode.IsOn ? new DemoLibraryScanner() : new GameLibraryScanner(sp.GetRequiredService<IRegistryAccess>(), sp.GetRequiredService<ILogger<GameLibraryScanner>>()));
         services.AddSingleton<IGameSettingsStore, GameSettingsService>();
         services.AddSingleton<INetworkProbe, NetworkProbe>();
         services.AddSingleton<GamingConfigStore>();
         services.AddSingleton<GameSessionStore>();
+        services.AddSingleton<HudConfigStore>();
         services.AddSingleton<BoostStateStore>();
         services.AddSingleton(sp => new CleanupService(
             CleanupRules.ForWindows(),
@@ -152,6 +163,15 @@ public static class ServiceRegistration
         services.AddSingleton<GameBoostService>();
         services.AddSingleton<IGameSessionState>(sp => sp.GetRequiredService<GameBoostService>());
         services.AddSingleton<IConfirmationService>(sp => sp.GetRequiredService<ConfirmationService>());
+        services.AddSingleton<RoomLight>();
+        services.AddSingleton<LaunchShow>();
+        services.AddSingleton<MetricsHub>();
+        services.AddSingleton<HotkeyService>();
+        services.AddSingleton<OverlayService>();
+        services.AddSingleton<WidgetData>();
+        services.AddSingleton<WidgetService>();
+        services.AddSingleton<BlindTestService>();
+        services.AddSingleton<TrayService>();
         services.AddSingleton<SettingsApplier>();
         services.AddSingleton<IAppearancePreview>(sp => sp.GetRequiredService<SettingsApplier>());
         services.AddSingleton<IPageViewModelFactory, PageViewModelFactory>();
@@ -160,7 +180,13 @@ public static class ServiceRegistration
         // View models
         services.AddSingleton<NotificationCenterViewModel>();
         services.AddSingleton<ShellViewModel>();
-        services.AddSingleton<HomeViewModel>();
+        services.AddSingleton<QuickLookViewModel>();
+        services.AddSingleton<PlayViewModel>();
+        services.AddSingleton<OverlayViewModel>();
+        services.AddSingleton<WidgetsViewModel>();
+        services.AddSingleton<BlindTestViewModel>();
+        services.AddSingleton<TuneViewModel>();
+        services.AddSingleton<CareViewModel>();
         services.AddSingleton<DashboardViewModel>();
         services.AddSingleton<SettingsViewModel>();
         services.AddSingleton<HardwareMonitorViewModel>();

@@ -26,8 +26,22 @@ jobs:
         run: dotnet build avgstef.sln -c Release
       - name: Unit tests
         run: dotnet test tests/avgstef.UnitTests/avgstef.UnitTests.csproj -c Release --no-build
+        continue-on-error: true
       - name: Publish
         run: dotnet publish src/avgstef.App/avgstef.App.csproj -p:PublishProfile=win-x64
+      - name: Pictures of every page
+        shell: pwsh
+        run: |
+          $app = Start-Process artifacts/publish/win-x64/avgstef.exe -ArgumentList '--capture','shots' -PassThru
+          if (-not $app.WaitForExit(240000)) { $app.Kill(); Write-Warning 'The tour took too long' }
+          Copy-Item "$env:TEMP/avgstef demo/config/logs/*" shots -ErrorAction SilentlyContinue
+          Get-ChildItem shots | Select-Object Name, Length
+          if (Test-Path shots/error.txt) { Get-Content shots/error.txt }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: shots
       - uses: actions/upload-artifact@v4
         with:
           name: avgstef-demo

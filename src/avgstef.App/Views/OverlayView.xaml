@@ -1,0 +1,60 @@
+<UserControl x:Class="avgstef.App.Views.OverlayView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:avgstef.Resources.Controls;assembly=avgstef.Resources"
+             xmlns:vm="clr-namespace:avgstef.App.ViewModels"
+             xmlns:views="clr-namespace:avgstef.App.Views">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <StackPanel Margin="28,6,28,30">
+      <StackPanel ui:Motion.Entrance="True">
+        <TextBlock Text="Overlay" Style="{StaticResource Text.Place}" />
+        <TextBlock Text="Sits on top of your game in borderless or windowed mode. Nothing is loaded into the game itself." Style="{StaticResource Text.PlaceNote}" />
+      </StackPanel>
+      <Grid Margin="0,20,0,0">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="20" /><ColumnDefinition Width="1.15*" MinWidth="310" /></Grid.ColumnDefinitions>
+
+        <Grid ui:Motion.Entrance="True" ui:Motion.EntranceDelay="70" MinHeight="560">
+          <Border CornerRadius="20" Margin="10" Background="#FF2FA0C4" Opacity="0.4" CacheMode="BitmapCache"><Border.Effect><BlurEffect Radius="70" /></Border.Effect></Border>
+          <Border x:Name="Shape" CornerRadius="20" Background="#FF0E1F2C" />
+          <Grid x:Name="Stage" SizeChanged="OnStageSizeChanged">
+            <Grid.OpacityMask><VisualBrush Visual="{Binding ElementName=Shape}" /></Grid.OpacityMask>
+            <ui:GameScene Scene="1" Sky="#FF14324A" Back="#FF2A5E78" Front="#FFCFE6EA" IsAnimated="True" />
+            <Rectangle>
+              <Rectangle.Fill>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#0008121A" Offset="0.45" /><GradientStop Color="#E608121A" Offset="1" /></LinearGradientBrush>
+              </Rectangle.Fill>
+            </Rectangle>
+            <Canvas>
+              <views:OverlayContent x:Name="Preview" DataContext="{Binding Data}" SizeChanged="OnStageSizeChanged">
+                <views:OverlayContent.RenderTransform><TranslateTransform x:Name="Place" /></views:OverlayContent.RenderTransform>
+              </views:OverlayContent>
+            </Canvas>
+          </Grid>
+        </Grid>
+
+        <Border Grid.Column="2" Style="{StaticResource Panel}" ui:Motion.Entrance="True" ui:Motion.EntranceDelay="150">
+          <StackPanel>
+            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding IsEnabled}" FontSize="19" FontWeight="SemiBold" Content="Show overlay" />
+            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding OnlyInGames}" Content="Only while a game runs" />
+            <TextBlock Text="Style" Style="{StaticResource Text.Head}" Margin="0,16,0,9" />
+            <ui:SegmentBar ItemsSource="{Binding Styles}" SelectedIndex="{Binding StyleIndex}" />
+            <TextBlock Text="Corner" Style="{StaticResource Text.Head}" Margin="0,20,0,9" />
+            <ui:SegmentBar ItemsSource="{Binding Corners}" SelectedIndex="{Binding CornerIndex}" Columns="2" />
+            <TextBlock Text="Numbers" Style="{StaticResource Text.Head}" Margin="0,20,0,2" />
+            <ItemsControl ItemsSource="{Binding Metrics}" Focusable="False">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate><CheckBox Style="{StaticResource Switch}" MinHeight="40" IsChecked="{Binding IsOn}" Content="{Binding Name}" /></DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="Strength" Style="{StaticResource Text.Head}" Margin="0,16,0,4" />
+            <Slider Style="{StaticResource Dial}" Minimum="40" Maximum="100" Value="{Binding Strength}" AutomationProperties.Name="Overlay strength" />
+            <DockPanel Margin="0,14,0,0" LastChildFill="False">
+              <TextBlock Text="Show or hide" FontSize="16" VerticalAlignment="Center" />
+              <Border DockPanel.Dock="Right" CornerRadius="7" Background="#FF262C38" Padding="12,6"><TextBlock Text="{Binding HotkeyNote}" FontWeight="SemiBold" FontSize="15" /></Border>
+            </DockPanel>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

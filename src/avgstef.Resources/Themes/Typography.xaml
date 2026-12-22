@@ -6,9 +6,9 @@
   </ResourceDictionary.MergedDictionaries>
 
   <!-- Segoe UI Variable ships with Windows 11; Segoe UI is the Windows 10 fallback. -->
-  <!-- SF Pro is used when installed; otherwise WPF falls back to Segoe UI. ThemeService swaps these per the Font setting. -->
-  <FontFamily x:Key="Font.UI">SF Pro Text, SF Pro, SF Pro Display, Segoe UI Variable Text, Segoe UI</FontFamily>
-  <FontFamily x:Key="Font.Display">SF Pro Display, SF Pro, SF Pro Text, Segoe UI Variable Display, Segoe UI</FontFamily>
+  <!-- Barlow ships with avgstef. ThemeService swaps these per the Font setting. -->
+  <FontFamily x:Key="Font.UI">/avgstef.Resources;component/Fonts/#Barlow, Segoe UI</FontFamily>
+  <FontFamily x:Key="Font.Display">/avgstef.Resources;component/Fonts/#Barlow Semi Condensed, Segoe UI</FontFamily>
   <FontFamily x:Key="Font.Mono">Cascadia Mono, Consolas</FontFamily>
 
   <Style x:Key="Text.PageTitle" TargetType="TextBlock">

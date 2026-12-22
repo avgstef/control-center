@@ -201,3 +201,39 @@ public sealed class PercentTextToFractionConverter : IValueConverter
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
         => Binding.DoNothing;
 }
+
+/// <summary>Turns 0…100 into 0…1, for scales.</summary>
+public sealed class PercentShareConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        => value is double percent && double.IsFinite(percent) ? Math.Clamp(percent / 100, 0, 1) : 0.0;
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
+}
+
+/// <summary>Finds a resource by the key it is given, for templates chosen by name.</summary>
+public sealed class ResourceByKeyConverter : IValueConverter
+{
+    public object? Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        => value is string key ? System.Windows.Application.Current?.TryFindResource(key) : null;
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
+}
+
+/// <summary>A colour as a brush.</summary>
+public sealed class ColorToBrushConverter : IValueConverter
+{
+    public object? Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (value is not System.Windows.Media.Color color)
+        {
+            return null;
+        }
+
+        var brush = new System.Windows.Media.SolidColorBrush(color);
+        brush.Freeze();
+        return brush;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
+}

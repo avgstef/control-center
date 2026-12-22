@@ -15,6 +15,8 @@
   <Geometry x:Key="Icon.Dashboard">M4,4 H10 V10 H4 Z M14,4 H20 V10 H14 Z M4,14 H10 V20 H4 Z M14,14 H20 V20 H14 Z</Geometry>
   <Geometry x:Key="Icon.Gamepad">M7,8 H17 C20,8 22,11.5 21.5,15.5 C21.2,18 19,18.8 17.5,17.2 L15.5,15 H8.5 L6.5,17.2 C5,18.8 2.8,18 2.5,15.5 C2,11.5 4,8 7,8 Z M8,10.5 V13.5 M6.5,12 H9.5 M15.5,11 A0.6,0.6 0 1 1 15.5,11.01 M17.5,13 A0.6,0.6 0 1 1 17.5,13.01</Geometry>
   <Geometry x:Key="Icon.Keyboard">M3,7 H21 V17 H3 Z M6,10 H7 M9,10 H10 M12,10 H13 M15,10 H16 M18,10 H18.5 M6,14 H18</Geometry>
+  <Geometry x:Key="Icon.Overlay">M3,4 H21 V16 H3 Z M6,7 H11 V10 H6 Z M9,20 H15</Geometry>
+  <Geometry x:Key="Icon.Blind">M3,12 C6,7 9,5.5 12,5.5 C15,5.5 18,7 21,12 C18,17 15,18.5 12,18.5 C9,18.5 6,17 3,12 Z M4,20 L20,4</Geometry>
   <Geometry x:Key="Icon.Play">M8,5 L19,12 L8,19 Z</Geometry>
   <Geometry x:Key="Icon.Package">M12,3 L20,7.5 V16.5 L12,21 L4,16.5 V7.5 Z M4,7.5 L12,12 L20,7.5 M12,12 V21</Geometry>
   <Geometry x:Key="Icon.Bolt">M13,2.5 L5,13.5 H11 L10,21.5 L19,9.5 H13 Z</Geometry>

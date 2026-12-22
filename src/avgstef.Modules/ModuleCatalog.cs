@@ -65,10 +65,40 @@ public sealed class ModuleCatalog : IModuleCatalog
 
     public static IReadOnlyList<ModuleDescriptor> CreateDefaultModules() =>
     [
-        new(ModuleIds.Home, "Home",
-            "Your PC at a glance and every avgstef module in one place.",
-            "Icon.Home", 1, ModuleAvailability.Available,
-            ["start", "hub", "launcher"],
+        new(ModuleIds.Home, "Play",
+            "Your games, a live look at your PC and what is worth fixing.",
+            "Icon.Play", 1, ModuleAvailability.Available,
+            ["home", "start", "hub", "launcher", "games", "library"],
+            []),
+
+        new(ModuleIds.Overlay, "Overlay",
+            "Live numbers on top of your game: graphics, processor, memory, ping and session time.",
+            "Icon.Overlay", 10, ModuleAvailability.Available,
+            ["hud", "in-game", "osd", "stats", "gpu", "cpu", "temperature", "hotkey"],
+            []),
+
+        new(ModuleIds.Widgets, "Widgets",
+            "Small live panels on your desktop: this PC, your last game, playtime, Game Boost, ping and storage.",
+            "Icon.Dashboard", 10, ModuleAvailability.Available,
+            ["desktop", "gadget", "panel", "playtime", "ping", "storage"],
+            []),
+
+        new(ModuleIds.BlindTest, "Blind test",
+            "Find out whether you can really tell two refresh rates apart while you play.",
+            "Icon.Blind", 10, ModuleAvailability.Available,
+            ["refresh rate", "hz", "144", "240", "placebo", "compare", "abx"],
+            []),
+
+        new(ModuleIds.Tune, "Tune",
+            "Choose how hard your PC should work, and review every change first.",
+            "Icon.Bolt", 10, ModuleAvailability.Available,
+            ["preset", "performance", "gaming", "power saver", "extreme", "tweaks"],
+            []),
+
+        new(ModuleIds.Care, "Care",
+            "One check for space, updates, drivers and startup.",
+            "Icon.Restore", 10, ModuleAvailability.Available,
+            ["check", "scan", "clean", "updates", "drivers", "startup", "health"],
             []),
 
         new(ModuleIds.Dashboard, "Overview",

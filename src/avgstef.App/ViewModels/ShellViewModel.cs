@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using avgstef.App.Hud;
 using avgstef.App.Services;
 using avgstef.Core.Modules;
 using avgstef.Core.SystemInfo;
@@ -40,8 +41,14 @@ public sealed class ShellViewModel : ObservableObject
         IUiDispatcher dispatcher,
         ConfirmationService confirmation,
         AppearanceState? appearance = null,
-        TimeProvider? time = null)
+        TimeProvider? time = null,
+        RoomLight? light = null,
+        LaunchShow? launch = null,
+        QuickLookViewModel? quickLook = null)
     {
+        QuickLook = quickLook;
+        Light = light ?? new RoomLight();
+        Launch = launch ?? new LaunchShow();
         _appearance = appearance ?? new AppearanceState();
         _time = time ?? TimeProvider.System;
         Confirmation = confirmation ?? throw new ArgumentNullException(nameof(confirmation));
@@ -54,6 +61,8 @@ public sealed class ShellViewModel : ObservableObject
 
         Modules = catalog.Modules;
         NavItems = catalog.Modules.Select(m => new NavItemViewModel(m)).ToList();
+        RailItems = ModuleSections.Rail.Select(catalog.Find).OfType<ModuleDescriptor>().Select(m => new NavItemViewModel(m)).ToList();
+        GoUpCommand = new RelayCommand(() => _navigation.NavigateTo(ModuleSections.SectionOf(_navigation.CurrentModule?.Id ?? ModuleIds.Home) ?? ModuleIds.Home));
         GoHomeCommand = new RelayCommand(() => _navigation.NavigateTo(ModuleIds.Home));
         OpenSettingsCommand = new RelayCommand(() => _navigation.NavigateTo(ModuleIds.Settings));
         OpenFirstSearchResultCommand = new RelayCommand(OpenFirstSearchResult);
@@ -92,11 +101,33 @@ public sealed class ShellViewModel : ObservableObject
     /// <summary>Buttons in the floating dock, one per module.</summary>
     public IReadOnlyList<NavItemViewModel> NavItems { get; }
 
+    /// <summary>The six places in the side rail.</summary>
+    public IReadOnlyList<NavItemViewModel> RailItems { get; }
+
+    /// <summary>Which place is lit, or -1 on the Settings page.</summary>
+    public int RailIndex => _navigation.CurrentModule is { } module && ModuleSections.SectionOf(module.Id) is { } section
+        ? RailItems.ToList().FindIndex(i => i.Id == section)
+        : -1;
+
+    /// <summary>True on a page inside a place, which shows a way back.</summary>
+    public bool IsDetailPage => _navigation.CurrentModule is { } module && !ModuleSections.IsPlace(module.Id);
+
+    public string ParentTitle => _navigation.CurrentModule is { } module && _catalog.Find(ModuleSections.SectionOf(module.Id) ?? ModuleIds.Home) is { } parent ? parent.Title : string.Empty;
+
+    /// <summary>Goes from a detail page to the place it belongs to.</summary>
+    public IRelayCommand GoUpCommand { get; }
+
+    public RoomLight Light { get; }
+
+    public LaunchShow Launch { get; }
+
+    public QuickLookViewModel? QuickLook { get; }
+
     public IRelayCommand GoHomeCommand { get; }
 
     public IRelayCommand OpenSettingsCommand { get; }
 
-    /// <summary>True on the home hub, which is itself the navigation, so the dock is hidden there.</summary>
+    /// <summary>True on the Play page, where avgstef starts.</summary>
     public bool IsHome => string.Equals(_navigation.CurrentModule?.Id, ModuleIds.Home, StringComparison.Ordinal);
 
     public NotificationCenterViewModel Notifications { get; }
@@ -278,7 +309,16 @@ public sealed class ShellViewModel : ObservableObject
             item.IsActive = string.Equals(item.Id, module?.Id, StringComparison.Ordinal);
         }
 
+        foreach (var item in RailItems)
+        {
+            item.IsActive = module is not null && string.Equals(item.Id, ModuleSections.SectionOf(module.Id), StringComparison.Ordinal);
+        }
+
+        Light.Place = module is null ? ModuleIds.Home : ModuleSections.SectionOf(module.Id) ?? ModuleIds.Home;
         OnPropertyChanged(nameof(IsHome));
+        OnPropertyChanged(nameof(RailIndex));
+        OnPropertyChanged(nameof(IsDetailPage));
+        OnPropertyChanged(nameof(ParentTitle));
         CurrentPage = _navigation.CurrentPage;
         CurrentTitle = module?.Title ?? string.Empty;
         CurrentSubtitle = module?.Summary ?? string.Empty;
@@ -309,7 +349,7 @@ public sealed class ShellViewModel : ObservableObject
     private void RebuildHero()
     {
         var module = _navigation.CurrentModule;
-        if (module is null || module.Id == ModuleIds.Home)
+        if (module is null || ModuleSections.IsPlace(module.Id))
         {
             Hero = null;
             return;

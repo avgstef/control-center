@@ -2,8 +2,13 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using avgstef.App.Hud;
 using avgstef.App.Services;
 using avgstef.App.ViewModels;
+using avgstef.Modules.Gaming;
+using avgstef.Resources.Controls;
 
 namespace avgstef.App;
 
@@ -14,14 +19,36 @@ namespace avgstef.App;
 public partial class MainWindow : Window
 {
 
-    private readonly LiveMonitorService _monitor;
+    private const double RailStep = 52;
 
-    public MainWindow(ShellViewModel viewModel, LiveMonitorService monitor)
+    private readonly MetricsHub _hub;
+    private readonly HudConfigStore _hud;
+    private readonly TrayService _tray;
+    private readonly GameBoostService _boost;
+    private readonly ShellViewModel _viewModel;
+    private bool _exiting;
+
+    public MainWindow(ShellViewModel viewModel, MetricsHub hub, HudConfigStore hud, TrayService tray, GameBoostService boost)
     {
-        ArgumentNullException.ThrowIfNull(viewModel);
-        _monitor = monitor ?? throw new ArgumentNullException(nameof(monitor));
+        _viewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
+        _hub = hub ?? throw new ArgumentNullException(nameof(hub));
+        _hud = hud ?? throw new ArgumentNullException(nameof(hud));
+        _tray = tray ?? throw new ArgumentNullException(nameof(tray));
+        _boost = boost ?? throw new ArgumentNullException(nameof(boost));
         InitializeComponent();
         DataContext = viewModel;
+        viewModel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ShellViewModel.RailIndex))
+            {
+                MovePill(true);
+            }
+        };
+        Loaded += (_, _) => MovePill(false);
+        Activated += (_, _) => SyncMotion();
+        Deactivated += (_, _) => SyncMotion();
+        IsVisibleChanged += (_, _) => UpdateForWindowState();
+        boost.StateChanged += (_, _) => SyncMotion();
         FitToWorkArea();
 
         SourceInitialized += (_, _) =>
@@ -33,7 +60,7 @@ public partial class MainWindow : Window
         PreviewKeyDown += OnPreviewKeyDown;
     }
 
-    /// <summary>Starts at 1366 × 768 but never larger than the screen's usable area (e.g. on 1366 × 768 laptops).</summary>
+    /// <summary>Starts at 1440 × 900 but never larger than the screen's usable area (e.g. on 1366 × 768 laptops).</summary>
     private void FitToWorkArea()
     {
         var area = SystemParameters.WorkArea;
@@ -45,14 +72,14 @@ public partial class MainWindow : Window
 
     private void UpdateForWindowState()
     {
-        // Live sampling stops while minimized, so avgstef uses no CPU when you are not looking at it.
-        if (WindowState == WindowState.Minimized)
+        // Sampling and motion stop while the window is not in use, unless the overlay or a widget needs readings.
+        _hub.WindowInUse = IsVisible && WindowState != WindowState.Minimized;
+        SyncMotion();
+        if (!_hub.WindowInUse)
         {
-            _monitor.Pause();
             return;
         }
 
-        _monitor.Resume();
         var maximized = WindowState == WindowState.Maximized;
 
         // WM_GETMINMAXINFO below makes a maximized window exactly fill the screen's usable area (taskbar excluded),
@@ -61,6 +88,68 @@ public partial class MainWindow : Window
         RootBorder.BorderThickness = maximized ? new Thickness(0) : new Thickness(1);
         MaximizeIcon.IconKey = maximized ? "Icon.RestoreWindow" : "Icon.Maximize";
         MaximizeButton.ToolTip = maximized ? "Restore" : "Maximize";
+    }
+
+    /// <summary>Closes for real, even when the overlay or a widget would keep avgstef in the notification area.</summary>
+    public void Exit()
+    {
+        _exiting = true;
+        Close();
+    }
+
+    /// <summary>Brings the window back from the notification area or from behind other windows.</summary>
+    public void Reopen()
+    {
+        Show();
+        if (WindowState == WindowState.Minimized)
+        {
+            SystemCommands.RestoreWindow(this);
+        }
+
+        Activate();
+    }
+
+    protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+    {
+        if (!_exiting && _hud.Current.NeedsBackground)
+        {
+            e.Cancel = true;
+            Hide();
+            _tray.ExplainHiding();
+        }
+
+        base.OnClosing(e);
+    }
+
+    /// <summary>Set by the screenshot tool, whose window never gets the focus.</summary>
+    internal bool AlwaysMove { get; set; }
+
+    /// <summary>Nothing moves by itself while you are in another window or a game runs.</summary>
+    private void SyncMotion() => Pulse.IsSuspended = !AlwaysMove && (!IsActive || !IsVisible || WindowState == WindowState.Minimized || _boost.IsGameRunning);
+
+    private void OnPointerMoved(object sender, MouseEventArgs e) => Ambient.PointTo(e.GetPosition(Ambient));
+
+    private void MovePill(bool animate)
+    {
+        var index = _viewModel.RailIndex;
+        var seen = index >= 0 ? 1.0 : 0.0;
+        if (!animate || !MotionSettings.AnimationsEnabled)
+        {
+            RailPill.BeginAnimation(OpacityProperty, null);
+            RailPill.Opacity = seen;
+            PillShift.BeginAnimation(TranslateTransform.YProperty, null);
+            PillShift.Y = Math.Max(0, index) * RailStep;
+            return;
+        }
+
+        RailPill.BeginAnimation(OpacityProperty, new DoubleAnimation(seen, TimeSpan.FromMilliseconds(200)));
+        if (index >= 0)
+        {
+            PillShift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(index * RailStep, MotionSettings.Scale(TimeSpan.FromMilliseconds(560)))
+            {
+                EasingFunction = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.4 },
+            });
+        }
     }
 
     private const int WmGetMinMaxInfo = 0x0024;

@@ -50,7 +50,7 @@ public enum DockPosition
     Left,
 }
 
-/// <summary>The interface typeface. Auto uses SF Pro when it is installed, otherwise Segoe UI Variable.</summary>
+/// <summary>The interface typeface. Auto uses Barlow, which ships with avgstef.</summary>
 public enum UiFont
 {
     Auto,

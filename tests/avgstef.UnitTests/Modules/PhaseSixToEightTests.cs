@@ -571,7 +571,7 @@ public class AppSettingsPhaseSevenTests
     [Fact]
     public void Fonts_prefer_sf_pro_and_fall_back_to_segoe()
     {
-        Assert.StartsWith("SF Pro", ThemeService.ResolveFont(UiFont.Auto).Text, StringComparison.Ordinal);
+        Assert.Contains("#Barlow", ThemeService.ResolveFont(UiFont.Auto).Text, StringComparison.Ordinal);
         Assert.EndsWith("Segoe UI", ThemeService.ResolveFont(UiFont.SanFrancisco).Text, StringComparison.Ordinal);
         Assert.StartsWith("Segoe", ThemeService.ResolveFont(UiFont.Segoe).Display, StringComparison.Ordinal);
     }

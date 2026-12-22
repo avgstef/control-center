@@ -175,7 +175,7 @@ public class PageHeroTests
 
         var hero = harness.Shell.Hero!;
         Assert.True(hero.HasStats);
-        Assert.Contains(hero.Stats, s => s.Label == "CPU");
+        Assert.Contains(hero.Stats, s => s.Label == "Health");
     }
 
     [Fact]

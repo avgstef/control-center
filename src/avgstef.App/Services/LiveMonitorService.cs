@@ -87,7 +87,19 @@ public sealed class LiveMonitorService : IDisposable
     }
 
     /// <summary>Stops sampling (e.g. while the window is minimized) so avgstef uses no CPU in the background.</summary>
-    public void Pause() => _timer?.Stop();
+    public void Pause()
+    {
+        if (!KeepRunning)
+        {
+            _timer?.Stop();
+        }
+    }
+
+    /// <summary>Set while the overlay or a widget needs readings, so sampling goes on behind a minimized or closed window.</summary>
+    public bool KeepRunning { get; set; }
+
+    /// <summary>Set while the overlay, a widget or the Play page shows graphics load.</summary>
+    public bool KeepGpu { get; set; }
 
     /// <summary>Resumes sampling and takes a reading immediately.</summary>
     public void Resume()
@@ -119,7 +131,7 @@ public sealed class LiveMonitorService : IDisposable
         _isSampling = true;
         try
         {
-            var withGpu = GpuSamplingEnabled && _gpu is not null;
+            var withGpu = (GpuSamplingEnabled || KeepGpu) && _gpu is not null;
             var (sample, gpu) = await Task.Run(() => (_source.Sample(), withGpu ? _gpu!.Sample() : null));
             _lastSampleFailed = false;
             LatestGpu = gpu;

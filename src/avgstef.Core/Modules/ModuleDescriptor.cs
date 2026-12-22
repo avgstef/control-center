@@ -26,6 +26,11 @@ public static class ModuleIds
     public const string Monitoring = "monitoring";
     public const string Maintenance = "maintenance";
     public const string Settings = "settings";
+    public const string Overlay = "overlay";
+    public const string Widgets = "widgets";
+    public const string BlindTest = "blindtest";
+    public const string Tune = "tune";
+    public const string Care = "care";
 }
 
 /// <summary>Describes one feature module for navigation, search and roadmap display.</summary>

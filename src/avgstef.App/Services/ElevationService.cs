@@ -33,6 +33,11 @@ public sealed class ElevationService : IElevationService
 
     public OperationResult RestartElevated()
     {
+        if (Demo.DemoMode.IsOn)
+        {
+            return OperationResult.Failure("The demo does not ask for administrator rights.");
+        }
+
         var path = Environment.ProcessPath;
         if (string.IsNullOrEmpty(path))
         {

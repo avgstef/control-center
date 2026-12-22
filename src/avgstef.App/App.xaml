@@ -9,6 +9,7 @@
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/avgstef.Resources;component/Themes/Theme.xaml" />
+        <ResourceDictionary Source="Views/WidgetTemplates.xaml" />
       </ResourceDictionary.MergedDictionaries>
 
       <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
@@ -20,6 +21,9 @@
       <conv:EqualsToVisibilityConverter x:Key="EqualsToVisibility" />
       <conv:FileToImageConverter x:Key="FileToImage" />
       <conv:FileToThumbnailConverter x:Key="FileToThumbnail" />
+      <conv:PercentShareConverter x:Key="PercentShare" />
+      <conv:ResourceByKeyConverter x:Key="ResourceByKey" />
+      <conv:ColorToBrushConverter x:Key="ColorToBrush" />
       <conv:PercentTextToFractionConverter x:Key="PercentToFraction" />
 
       <!-- Page view model → view mapping used by the shell's content host. -->
@@ -47,8 +51,31 @@
       <DataTemplate DataType="{x:Type vm:GameSessionsViewModel}">
         <views:GameSessionsView />
       </DataTemplate>
-      <DataTemplate DataType="{x:Type vm:HomeViewModel}">
-        <views:HomeView />
+      <DataTemplate DataType="{x:Type vm:PlayViewModel}">
+        <views:PlayView />
+      </DataTemplate>
+      <DataTemplate DataType="{x:Type vm:OverlayViewModel}">
+        <views:OverlayView />
+      </DataTemplate>
+      <DataTemplate DataType="{x:Type vm:WidgetsViewModel}">
+        <views:WidgetsView />
+      </DataTemplate>
+      <DataTemplate DataType="{x:Type vm:BlindTestViewModel}">
+        <views:BlindTestView />
+      </DataTemplate>
+      <DataTemplate DataType="{x:Type vm:TuneViewModel}">
+        <views:TuneView />
+      </DataTemplate>
+      <DataTemplate DataType="{x:Type vm:CareViewModel}">
+        <views:CareView />
+      </DataTemplate>
+      <DataTemplate DataType="{x:Type vm:DemoPageViewModel}">
+        <Border Style="{StaticResource Panel}" Margin="28,10" VerticalAlignment="Top">
+          <StackPanel>
+            <TextBlock Text="{Binding Title}" Style="{StaticResource Text.Place}" />
+            <TextBlock Text="This page works on your real PC, so the demo leaves it out. Start avgstef.exe normally to use it." Style="{StaticResource Text.PlaceNote}" />
+          </StackPanel>
+        </Border>
       </DataTemplate>
       <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
         <views:DashboardView />

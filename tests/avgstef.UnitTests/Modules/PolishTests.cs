@@ -93,16 +93,6 @@ public sealed class AppxLogoResolverTests : IDisposable
         => Assert.Equal(expected, AppxLogoResolver.FriendlyName(package));
 }
 
-public class HomeProcessorTests
-{
-    [Theory]
-    [InlineData("Intel(R) Core(TM) i7-12700K CPU @ 3.60GHz", "Intel Core i7-12700K @ 3.60GHz")]
-    [InlineData("AMD Ryzen 7 7800X3D 8-Core Processor   ", "AMD Ryzen 7 7800X3D 8-Core Processor")]
-    [InlineData("", "Processor not reported")]
-    public void Processor_names_are_tidied(string raw, string expected)
-        => Assert.Equal(expected, HomeViewModel.CleanProcessorName(raw));
-}
-
 public class TweakServiceKeyTests
 {
     [Fact]

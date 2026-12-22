@@ -357,24 +357,6 @@
               <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
             <StackPanel Margin="0,4,16,0">
-              <TextBlock Text="Dock" FontWeight="SemiBold" />
-              <TextBlock Text="Where module shortcuts sit on pages." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
-            </StackPanel>
-            <StackPanel Grid.Column="1">
-            <WrapPanel>
-              <RadioButton GroupName="Dock" Content="Bottom" Style="{StaticResource Segment}"
-                           IsChecked="{Binding DockPosition, Converter={StaticResource EqualsToBool}, ConverterParameter=Bottom}" />
-              <RadioButton GroupName="Dock" Content="Left side" Style="{StaticResource Segment}"
-                           IsChecked="{Binding DockPosition, Converter={StaticResource EqualsToBool}, ConverterParameter=Left}" />
-            </WrapPanel>
-            </StackPanel>
-          </Grid>
-          <Grid Margin="0,0,0,16">
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="200" />
-              <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <StackPanel Margin="0,4,16,0">
               <TextBlock Text="Background" FontWeight="SemiBold" />
               <TextBlock Text="A subtle texture behind everything." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
             </StackPanel>
@@ -387,21 +369,6 @@
               <RadioButton GroupName="Pattern" Content="Grid" Style="{StaticResource Segment}"
                            IsChecked="{Binding BackgroundPattern, Converter={StaticResource EqualsToBool}, ConverterParameter=Grid}" />
             </WrapPanel>
-            </StackPanel>
-          </Grid>
-          <Grid Margin="0,0,0,16">
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="200" />
-              <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <StackPanel Margin="0,4,16,0">
-              <TextBlock Text="Home hub" FontWeight="SemiBold" />
-              <TextBlock Text="The animated lines on the home screen." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
-            </StackPanel>
-            <StackPanel Grid.Column="1">
-              <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowHubConnectors}">
-                <TextBlock Text="Show flowing connectors" />
-              </CheckBox>
             </StackPanel>
           </Grid>
           <Grid Margin="0,0,0,16">

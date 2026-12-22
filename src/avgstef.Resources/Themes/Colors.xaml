@@ -85,6 +85,8 @@
     <GradientStop Color="#FF19E3FF" Offset="0" />
     <GradientStop Color="#0019E3FF" Offset="1" />
   </RadialGradientBrush>
+  <DropShadowEffect x:Key="Effect.GoGlow" Color="#FFFF7A1A" BlurRadius="40" ShadowDepth="0" Opacity="0.8" />
+  <DropShadowEffect x:Key="Effect.DataGlow" Color="#FF19E3FF" BlurRadius="18" ShadowDepth="0" Opacity="0.6" />
   <DropShadowEffect x:Key="Effect.AccentGlow" Color="#FFFF7A1A" BlurRadius="16" ShadowDepth="0" Opacity="0.6" />
 
   <!--
