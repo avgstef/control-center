@@ -145,7 +145,7 @@
               <ui:GeometryIcon IconKey="Icon.Monitor" Width="16" Height="16" Foreground="{DynamicResource Brush.TextSecondary}" VerticalAlignment="Center" />
               <Ellipse DockPanel.Dock="Right" Width="9" Height="9" VerticalAlignment="Center" ToolTip="{Binding StatusDetail}"
                        Fill="{Binding StatusLevel, Converter={StaticResource SeverityToBrush}}" />
-              <TextBlock Text="This pc" Style="{StaticResource Text.Overline}" Margin="10,0,0,0" VerticalAlignment="Center" />
+              <TextBlock Text="This PC" Style="{StaticResource Text.Overline}" Margin="10,0,0,0" VerticalAlignment="Center" />
             </DockPanel>
             <TextBlock Text="{Binding MachineName}" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
             <TextBlock Text="{Binding OsTitle}" Style="{StaticResource Text.Secondary}" TextTrimming="CharacterEllipsis" ToolTip="{Binding OsDetail}" />

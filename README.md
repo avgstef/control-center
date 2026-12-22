@@ -41,6 +41,16 @@
 <table>
 <tr>
 <td width="50%" valign="top">
+<h3>🎬 Home with real footage</h3>
+<p>Your last game with your own recording or the publisher's trailer, one Play button, live readings, the apps that use the most and quick settings. Covers and trailers come from Steam's public store, which receives only the game's number or name. One switch in Settings turns that off.</p>
+</td>
+<td width="50%" valign="top">
+<h3>🖥️ Settings per game</h3>
+<p>Refresh rate, graphics card, priority and scaling for each game. The refresh rate goes back when the game closes.</p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
 <h3>👁️ Blind test</h3>
 <p>Can you really tell 60 Hz from 165 Hz? avgstef secretly picks one for twelve rounds in your own game, you guess, and the result says how likely your score is by pure luck.</p>
 </td>
@@ -96,7 +106,7 @@
 </td>
 <td valign="top">
 <h3>🌙 Make it yours</h3>
-<p>7 looks, 8 accents or any custom colour, surfaces, glow, corners, size, motion and dock position. Quick search with <kbd>Ctrl</kbd>+<kbd>K</kbd>.</p>
+<p>3 looks, 8 accents or any custom colour, corners, size and motion. Quick search with <kbd>Ctrl</kbd>+<kbd>K</kbd>.</p>
 </td>
 </tr>
 </table>
