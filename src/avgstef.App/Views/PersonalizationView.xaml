@@ -44,7 +44,7 @@
           <StackPanel>
             <DockPanel Margin="0,0,0,12">
               <Border Style="{StaticResource IconBadge}"><ui:GeometryIcon IconKey="Icon.Monitor" /></Border>
-              <TextBlock Text="WALLPAPER" Style="{StaticResource Text.Overline}" Margin="12,0,0,0" VerticalAlignment="Center" />
+              <TextBlock Text="Wallpaper" Style="{StaticResource Text.Overline}" Margin="12,0,0,0" VerticalAlignment="Center" />
             </DockPanel>
             <Border Height="168" CornerRadius="{DynamicResource Radius.Control}" ClipToBounds="True" Background="{DynamicResource Brush.Surface}"
                     BorderBrush="{DynamicResource Brush.BorderStrong}" BorderThickness="1">
@@ -54,7 +54,7 @@
               </Grid>
             </Border>
             <TextBlock Text="{Binding WallpaperName}" Margin="0,10,0,10" TextTrimming="CharacterEllipsis" ToolTip="{Binding Wallpaper}" />
-            <Button Style="{StaticResource Button.Primary}" Padding="12,6" HorizontalAlignment="Left" Content="Choose image…" Command="{Binding ChooseWallpaperCommand}" />
+            <Button Style="{StaticResource Button.Secondary}" Padding="12,6" HorizontalAlignment="Left" Content="Choose image…" Command="{Binding ChooseWallpaperCommand}" />
           </StackPanel>
         </Border>
 
@@ -63,7 +63,7 @@
             <DockPanel Margin="0,0,0,12">
               <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Padding="10,5" FontSize="12" Content="Import…" Command="{Binding ImportProfileCommand}" />
               <Border Style="{StaticResource IconBadge}"><ui:GeometryIcon IconKey="Icon.Brush" /></Border>
-              <TextBlock Text="PROFILES" Style="{StaticResource Text.Overline}" Margin="12,0,0,0" VerticalAlignment="Center" />
+              <TextBlock Text="Profiles" Style="{StaticResource Text.Overline}" Margin="12,0,0,0" VerticalAlignment="Center" />
             </DockPanel>
             <DockPanel Margin="0,0,0,12">
               <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Padding="12,6" Content="Save current look" Command="{Binding SaveProfileCommand}" />
@@ -78,7 +78,7 @@
                             BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
                       <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                          <Button Style="{StaticResource Button.Primary}" Padding="10,4" FontSize="12" Margin="0,0,6,0" Content="Apply" Command="{Binding ApplyCommand}" />
+                          <Button Style="{StaticResource Button.Secondary}" Padding="10,4" FontSize="12" Margin="0,0,6,0" Content="Apply" Command="{Binding ApplyCommand}" />
                           <Button Style="{StaticResource Button.Icon}" ToolTip="Export to a file" Command="{Binding ExportCommand}" Margin="0,0,2,0">
                             <ui:GeometryIcon IconKey="Icon.Download" Width="14" Height="14" />
                           </Button>
@@ -87,7 +87,7 @@
                             <ui:GeometryIcon IconKey="Icon.Trash" Width="14" Height="14" />
                           </Button>
                         </StackPanel>
-                        <ui:GeometryIcon IconKey="{Binding IconKey}" Width="16" Height="16" Foreground="{DynamicResource Brush.Accent}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                        <ui:GeometryIcon IconKey="{Binding IconKey}" Width="16" Height="16" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,0,10,0" VerticalAlignment="Center" />
                         <StackPanel VerticalAlignment="Center">
                           <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
                           <TextBlock Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis">

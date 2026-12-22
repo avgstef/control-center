@@ -92,7 +92,7 @@
 
   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
     <StackPanel Margin="0,0,8,16">
-      <TextBlock Text="CONTROLLERS" Style="{StaticResource Text.Overline}" Margin="0,0,0,6" />
+      <TextBlock Text="Controllers" Style="{StaticResource Text.Overline}" Margin="0,0,0,6" />
       <TextBlock Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,8"
                  Text="Leave the sticks still for 3 seconds to check for drift." />
       <ItemsControl ItemsSource="{Binding Controllers}" Focusable="False">

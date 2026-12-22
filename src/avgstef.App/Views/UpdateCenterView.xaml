@@ -46,7 +46,7 @@
             </StackPanel>
             <Border Style="{StaticResource IconBadge}"><ui:GeometryIcon IconKey="Icon.Package" /></Border>
             <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-              <TextBlock Text="APPS" Style="{StaticResource Text.Overline}" />
+              <TextBlock Text="Apps" Style="{StaticResource Text.Overline}" />
               <TextBlock Text="{Binding AppStatus}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
             </StackPanel>
           </DockPanel>
@@ -106,7 +106,7 @@
             </StackPanel>
             <Border Style="{StaticResource IconBadge}"><ui:GeometryIcon IconKey="Icon.Download" /></Border>
             <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-              <TextBlock Text="WINDOWS" Style="{StaticResource Text.Overline}" />
+              <TextBlock Text="Windows" Style="{StaticResource Text.Overline}" />
               <TextBlock Text="{Binding WindowsStatus}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
             </StackPanel>
           </DockPanel>
@@ -114,7 +114,7 @@
             <ItemsControl.ItemTemplate>
               <DataTemplate DataType="{x:Type vm:WindowsUpdateRowViewModel}">
                 <DockPanel Margin="0,0,0,8">
-                  <ui:GeometryIcon DockPanel.Dock="Left" IconKey="{Binding IconKey}" Width="15" Height="15" Margin="2,0,12,0" Foreground="{DynamicResource Brush.Accent}" />
+                  <ui:GeometryIcon DockPanel.Dock="Left" IconKey="{Binding IconKey}" Width="15" Height="15" Margin="2,0,12,0" Foreground="{DynamicResource Brush.TextSecondary}" />
                   <StackPanel>
                     <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}" />
                     <TextBlock Text="{Binding Detail}" Style="{StaticResource Text.Caption}" />
@@ -138,7 +138,7 @@
           <StackPanel>
             <DockPanel Margin="0,0,0,12">
               <Border Style="{StaticResource IconBadge}"><ui:GeometryIcon IconKey="Icon.Clock" /></Border>
-              <TextBlock Text="SCHEDULE" Style="{StaticResource Text.Overline}" Margin="12,0,0,0" VerticalAlignment="Center" />
+              <TextBlock Text="Schedule" Style="{StaticResource Text.Overline}" Margin="12,0,0,0" VerticalAlignment="Center" />
             </DockPanel>
 
             <TextBlock Text="Check for updates" FontWeight="SemiBold" Margin="0,0,0,6" />
@@ -194,7 +194,7 @@
                 <Button Style="{StaticResource Button.Secondary}" Padding="10,5" FontSize="12" Content="In Windows" Command="{Binding OpenHistoryInWindowsCommand}" />
               </StackPanel>
               <Border Style="{StaticResource IconBadge}"><ui:GeometryIcon IconKey="Icon.Pulse" /></Border>
-              <TextBlock Text="HISTORY" Style="{StaticResource Text.Overline}" Margin="12,0,0,0" VerticalAlignment="Center" />
+              <TextBlock Text="History" Style="{StaticResource Text.Overline}" Margin="12,0,0,0" VerticalAlignment="Center" />
             </DockPanel>
             <ScrollViewer MaxHeight="320" VerticalScrollBarVisibility="Auto" Focusable="False">
               <ItemsControl ItemsSource="{Binding History}" Focusable="False">

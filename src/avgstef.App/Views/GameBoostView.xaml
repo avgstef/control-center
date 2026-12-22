@@ -59,7 +59,7 @@
             <ItemsControl.ItemTemplate>
               <DataTemplate>
                 <Border Margin="0,0,8,8" Padding="12,5,6,5" CornerRadius="{DynamicResource Radius.Control}" Background="{DynamicResource Brush.AccentSoft}"
-                        BorderBrush="{DynamicResource Brush.Accent}" BorderThickness="1">
+                        BorderBrush="{DynamicResource Brush.AccentBorderSoft}" BorderThickness="1">
                   <StackPanel Orientation="Horizontal">
                     <TextBlock Text="{Binding}" VerticalAlignment="Center" />
                     <Button Style="{StaticResource Button.Icon}" Width="22" Height="22" Margin="6,0,0,0" ToolTip="Remove"
@@ -86,7 +86,7 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate>
-                <Button Style="{StaticResource SegmentButton}" Content="{Binding}"
+                <Button Style="{StaticResource Button.Secondary}" Padding="12,6" Margin="0,0,6,6" Content="{Binding}"
                         Command="{Binding DataContext.AddAppCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
               </DataTemplate>
             </ItemsControl.ItemTemplate>

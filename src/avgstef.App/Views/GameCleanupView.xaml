@@ -17,7 +17,7 @@
         <TextBlock Text="{Binding Progress}" Style="{StaticResource Text.Caption}" Margin="2,0,0,8"
                    Visibility="{Binding Progress, Converter={StaticResource NullToCollapsed}}" />
 
-        <TextBlock Text="SHADER AND LAUNCHER CACHES" Style="{StaticResource Text.Overline}" Margin="0,0,0,8" />
+        <TextBlock Text="Shader and launcher caches" Style="{StaticResource Text.Overline}" Margin="0,0,0,8" />
         <ItemsControl ItemsSource="{Binding Categories}" Focusable="False">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
@@ -50,7 +50,7 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
 
-        <TextBlock Text="LAUNCHERS THAT START WITH WINDOWS" Style="{StaticResource Text.Overline}" Margin="0,12,0,4" />
+        <TextBlock Text="Launchers that start with Windows" Style="{StaticResource Text.Overline}" Margin="0,12,0,4" />
         <TextBlock Text="No game launchers start with Windows." Style="{StaticResource Text.Secondary}" Margin="2,0,0,8"
                    Visibility="{Binding HasNoLaunchers, Converter={StaticResource BoolToVisibility}}" />
         <ItemsControl ItemsSource="{Binding Launchers}" Focusable="False">
@@ -84,7 +84,7 @@
           <Button Style="{StaticResource Button.Primary}" Padding="14,7" Content="Clear selected" Command="{Binding CleanCommand}" />
         </StackPanel>
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-          <ui:GeometryIcon IconKey="Icon.Sparkle" Width="18" Height="18" Foreground="{DynamicResource Brush.Accent}" Margin="0,0,10,0" />
+          <ui:GeometryIcon IconKey="Icon.Sparkle" Width="18" Height="18" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,0,10,0" />
           <TextBlock Text="{Binding SelectedText}" FontWeight="SemiBold" VerticalAlignment="Center" />
         </StackPanel>
       </DockPanel>

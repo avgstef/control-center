@@ -65,14 +65,14 @@
         <TextBlock Text="{Binding Summary}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" />
       </Border>
 
-      <TextBlock Text="YOUR CONNECTION" Style="{StaticResource Text.Overline}" Margin="0,0,0,6" />
+      <TextBlock Text="Your connection" Style="{StaticResource Text.Overline}" Margin="0,0,0,6" />
       <ContentControl Content="{Binding Router}" Focusable="False" />
       <ContentControl Content="{Binding Internet}" Focusable="False" />
 
-      <TextBlock Text="GAME REGIONS" Style="{StaticResource Text.Overline}" Margin="0,12,0,6" />
+      <TextBlock Text="Game regions" Style="{StaticResource Text.Overline}" Margin="0,12,0,6" />
       <ItemsControl ItemsSource="{Binding Regions}" Focusable="False" />
 
-      <TextBlock Text="DNS SERVERS" Style="{StaticResource Text.Overline}" Margin="0,16,0,6" />
+      <TextBlock Text="DNS servers" Style="{StaticResource Text.Overline}" Margin="0,16,0,6" />
       <ItemsControl ItemsSource="{Binding DnsServers}" Focusable="False" />
     </StackPanel>
   </ScrollViewer>

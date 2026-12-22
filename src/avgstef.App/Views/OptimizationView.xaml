@@ -212,9 +212,9 @@
                   <StackPanel>
                     <TextBlock Text="{Binding Caution}" FontSize="12" Foreground="{StaticResource Brush.Warning}" TextWrapping="Wrap" Margin="0,0,0,8"
                                Visibility="{Binding HasCaution, Converter={StaticResource BoolToVisibility}}" />
-                    <TextBlock Text="BENEFIT" Style="{StaticResource Text.Overline}" />
+                    <TextBlock Text="Benefit" Style="{StaticResource Text.Overline}" />
                     <TextBlock Text="{Binding Benefit}" Style="{StaticResource Text.Body}" Margin="0,2,0,8" />
-                    <TextBlock Text="DRAWBACKS" Style="{StaticResource Text.Overline}" />
+                    <TextBlock Text="Drawbacks" Style="{StaticResource Text.Overline}" />
                     <TextBlock Text="{Binding Drawbacks}" Style="{StaticResource Text.Body}" Margin="0,2,0,8" />
                     <TextBlock Text="{Binding ReversibilityText}" Style="{StaticResource Text.Caption}" />
                   </StackPanel>
@@ -226,7 +226,7 @@
                             <TextBlock Text="{Binding Path}" Style="{StaticResource Text.Mono}" FontSize="11" TextWrapping="Wrap" />
                             <TextBlock Style="{StaticResource Text.Caption}" Margin="0,4,0,0">
                               <Run Text="{Binding Current, Mode=OneWay}" Foreground="{DynamicResource Brush.TextPrimary}" />
-                              <Run Text="  →  " /><Run Text="{Binding Proposed, Mode=OneWay}" Foreground="{DynamicResource Brush.Accent}" />
+                              <Run Text=" to " /><Run Text="{Binding Proposed, Mode=OneWay}" Foreground="{DynamicResource Brush.Accent}" />
                               <Run Text="   (default " /><Run Text="{Binding WindowsDefault, Mode=OneWay}" /><Run Text=")" />
                             </TextBlock>
                           </StackPanel>
@@ -242,7 +242,7 @@
                 <Setter TargetName="State" Property="Foreground" Value="{StaticResource Brush.Success}" />
               </DataTrigger>
               <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource Brush.AccentBorderSoft}" />
               </DataTrigger>
               <DataTrigger Binding="{Binding IsUnsupported}" Value="True">
                 <Setter TargetName="Card" Property="Opacity" Value="0.55" />

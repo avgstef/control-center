@@ -34,9 +34,9 @@
 
   <Style x:Key="Text.Overline" TargetType="TextBlock">
     <Setter Property="FontFamily" Value="{DynamicResource Font.UI}" />
-    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontSize" Value="14" />
     <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
   </Style>
 
   <Style x:Key="Text.Body" TargetType="TextBlock">

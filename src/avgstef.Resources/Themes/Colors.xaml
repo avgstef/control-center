@@ -51,8 +51,8 @@
   <Color x:Key="Color.Accent">#FFFF7A1A</Color>
   <SolidColorBrush x:Key="Brush.Accent" Color="#FFFF7A1A" />
   <SolidColorBrush x:Key="Brush.AccentSecondary" Color="#FF19E3FF" />
-  <SolidColorBrush x:Key="Brush.AccentSoft" Color="#26FF7A1A" />
-  <SolidColorBrush x:Key="Brush.AccentBorderSoft" Color="#66FF7A1A" />
+  <SolidColorBrush x:Key="Brush.AccentSoft" Color="#1CFFFFFF" />
+  <SolidColorBrush x:Key="Brush.AccentBorderSoft" Color="#38FFFFFF" />
   <SolidColorBrush x:Key="Brush.AccentGradient" Color="#FFFF7A1A" />
   <LinearGradientBrush x:Key="Brush.AccentFade" StartPoint="0,0" EndPoint="0,1">
     <GradientStop Color="#55FF7A1A" Offset="0" />

@@ -48,12 +48,12 @@
                     <ColumnDefinition Width="*" />
                   </Grid.ColumnDefinitions>
                   <StackPanel>
-                    <TextBlock Text="PROCESSOR" Style="{StaticResource Text.Overline}" />
+                    <TextBlock Text="Processor" Style="{StaticResource Text.Overline}" />
                     <ProgressBar Style="{StaticResource Meter}" Maximum="1" Value="{Binding CpuBar, Mode=OneWay}" Margin="0,6,0,4" />
                     <TextBlock Text="{Binding CpuText}" Style="{StaticResource Text.Caption}" />
                   </StackPanel>
                   <StackPanel Grid.Column="2">
-                    <TextBlock Text="GRAPHICS CARD" Style="{StaticResource Text.Overline}" />
+                    <TextBlock Text="Graphics card" Style="{StaticResource Text.Overline}" />
                     <ProgressBar Style="{StaticResource Meter}" Maximum="1" Value="{Binding GpuBar, Mode=OneWay}" Margin="0,6,0,4" />
                     <TextBlock Text="{Binding GpuText}" Style="{StaticResource Text.Caption}" />
                     <TextBlock Style="{StaticResource Text.Caption}" Visibility="{Binding HasTemperature, Converter={StaticResource BoolToVisibility}}">
@@ -61,7 +61,7 @@
                     </TextBlock>
                   </StackPanel>
                   <StackPanel Grid.Column="4">
-                    <TextBlock Text="MEMORY" Style="{StaticResource Text.Overline}" />
+                    <TextBlock Text="Memory" Style="{StaticResource Text.Overline}" />
                     <ProgressBar Style="{StaticResource Meter}" Maximum="1" Value="{Binding MemoryBar, Mode=OneWay}" Margin="0,6,0,4" />
                     <TextBlock Text="{Binding MemoryText}" Style="{StaticResource Text.Caption}" />
                   </StackPanel>
@@ -71,7 +71,7 @@
                   <ItemsControl.ItemTemplate>
                     <DataTemplate>
                       <DockPanel Margin="0,2,0,2">
-                        <ui:GeometryIcon DockPanel.Dock="Left" IconKey="Icon.Info" Width="13" Height="13" Margin="0,2,8,0" VerticalAlignment="Top" Foreground="{DynamicResource Brush.Accent}" />
+                        <ui:GeometryIcon DockPanel.Dock="Left" IconKey="Icon.Info" Width="13" Height="13" Margin="0,2,8,0" VerticalAlignment="Top" Foreground="{DynamicResource Brush.TextSecondary}" />
                         <TextBlock Text="{Binding}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" />
                       </DockPanel>
                     </DataTemplate>

@@ -31,7 +31,7 @@
         <StackPanel>
           <DockPanel Margin="0,0,0,8">
             <Border Style="{StaticResource IconBadge}"><ui:GeometryIcon IconKey="Icon.Warning" /></Border>
-            <TextBlock Text="DEVICE PROBLEMS" Style="{StaticResource Text.Overline}" Margin="12,0,0,0" VerticalAlignment="Center" />
+            <TextBlock Text="Device problems" Style="{StaticResource Text.Overline}" Margin="12,0,0,0" VerticalAlignment="Center" />
           </DockPanel>
           <TextBlock Text="{Binding ProblemSummary}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding ProblemSummary}" />
           <ScrollViewer MaxHeight="110" VerticalScrollBarVisibility="Auto" Focusable="False" Margin="0,6,0,0"
@@ -64,7 +64,7 @@
         <StackPanel>
           <DockPanel Margin="0,0,0,8">
             <Border Style="{StaticResource IconBadge}"><ui:GeometryIcon IconKey="Icon.Download" /></Border>
-            <TextBlock Text="DRIVER UPDATES" Style="{StaticResource Text.Overline}" Margin="12,0,0,0" VerticalAlignment="Center" />
+            <TextBlock Text="Driver updates" Style="{StaticResource Text.Overline}" Margin="12,0,0,0" VerticalAlignment="Center" />
           </DockPanel>
           <TextBlock Text="{Binding DriverUpdateSummary}" TextTrimming="CharacterEllipsis" ToolTip="{Binding DriverUpdateSummary}" />
           <ScrollViewer MaxHeight="90" VerticalScrollBarVisibility="Auto" Focusable="False" Margin="0,6,0,0">
@@ -77,7 +77,7 @@
             </ItemsControl>
           </ScrollViewer>
           <WrapPanel Margin="0,8,0,0">
-            <Button Style="{StaticResource Button.Primary}" Padding="10,5" FontSize="12" Margin="0,0,6,6" Content="Check" ToolTip="Ask Windows Update for driver updates" Command="{Binding CheckUpdatesCommand}" />
+            <Button Style="{StaticResource Button.Secondary}" Padding="10,5" FontSize="12" Margin="0,0,6,6" Content="Check" ToolTip="Ask Windows Update for driver updates" Command="{Binding CheckUpdatesCommand}" />
             <Button Style="{StaticResource Button.Secondary}" Padding="10,5" FontSize="12" Margin="0,0,6,6" Content="Optional" ToolTip="Open optional updates in Windows" Command="{Binding OpenOptionalUpdatesCommand}" />
           </WrapPanel>
         </StackPanel>
@@ -88,10 +88,10 @@
         <StackPanel>
           <DockPanel Margin="0,0,0,8">
             <Border Style="{StaticResource IconBadge}"><ui:GeometryIcon IconKey="Icon.Restore" /></Border>
-            <TextBlock Text="BACKUP" Style="{StaticResource Text.Overline}" Margin="12,0,0,0" VerticalAlignment="Center" />
+            <TextBlock Text="Backup" Style="{StaticResource Text.Overline}" Margin="12,0,0,0" VerticalAlignment="Center" />
           </DockPanel>
           <WrapPanel Margin="0,10,0,0">
-            <Button Style="{StaticResource Button.Primary}" Padding="10,5" FontSize="12" Margin="0,0,6,6" Content="Back up" ToolTip="Export your third-party drivers to a folder" Command="{Binding BackupCommand}" />
+            <Button Style="{StaticResource Button.Secondary}" Padding="10,5" FontSize="12" Margin="0,0,6,6" Content="Back up" ToolTip="Export your third-party drivers to a folder" Command="{Binding BackupCommand}" />
             <Button Style="{StaticResource Button.Secondary}" Padding="10,5" FontSize="12" Margin="0,0,6,6" Content="Recovery" Command="{Binding OpenRecoveryCommand}" />
           </WrapPanel>
           <Button Style="{StaticResource Button.Secondary}" Padding="10,5" FontSize="12" HorizontalAlignment="Left" Content="Run as admin" ToolTip="Restart avgstef with administrator rights"
@@ -135,7 +135,7 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
-              <ui:GeometryIcon IconKey="{Binding IconKey}" Width="16" Height="16" Margin="0,0,12,0" Foreground="{DynamicResource Brush.Accent}" />
+              <ui:GeometryIcon IconKey="{Binding IconKey}" Width="16" Height="16" Margin="0,0,12,0" Foreground="{DynamicResource Brush.TextSecondary}" />
               <StackPanel Grid.Column="1">
                 <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                 <TextBlock Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis">

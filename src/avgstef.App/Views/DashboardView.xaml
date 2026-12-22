@@ -30,18 +30,18 @@
         <Border Grid.Column="0" Style="{StaticResource Card}" Padding="18,16">
           <StackPanel>
             <DockPanel>
-              <ui:GeometryIcon IconKey="Icon.Cpu" Width="16" Height="16" Foreground="{DynamicResource Brush.Accent}" VerticalAlignment="Center" />
+              <ui:GeometryIcon IconKey="Icon.Cpu" Width="16" Height="16" Foreground="{DynamicResource Brush.TextSecondary}" VerticalAlignment="Center" />
               <Ellipse DockPanel.Dock="Right" Style="{StaticResource LiveDot}" VerticalAlignment="Center" ToolTip="Live" />
-              <TextBlock Text="PROCESSOR" Style="{StaticResource Text.Overline}" Margin="10,0,0,0" VerticalAlignment="Center" />
+              <TextBlock Text="Processor" Style="{StaticResource Text.Overline}" Margin="10,0,0,0" VerticalAlignment="Center" />
             </DockPanel>
             <Grid Margin="0,14,0,10">
               <TextBlock Text="{Binding CpuUsageText}" Style="{StaticResource Text.Metric}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding ProcessorName}" />
               <ui:RingGauge Width="54" Height="54" HorizontalAlignment="Right" Thickness="5"
                             Value="{Binding CpuUsageText, Converter={StaticResource PercentToFraction}}"
-                            Brush="{DynamicResource Brush.Accent}" TrackBrush="{DynamicResource Brush.Border}" />
+                            Brush="{DynamicResource Brush.TextPrimary}" TrackBrush="{DynamicResource Brush.Border}" />
             </Grid>
             <ui:Sparkline Height="44" Values="{Binding CpuHistory}" Maximum="100"
-                          Stroke="{DynamicResource Brush.Accent}" Fill="{DynamicResource Brush.AccentFade}"
+                          Stroke="{DynamicResource Brush.TextPrimary}" Fill="Transparent"
                           GridLineBrush="{DynamicResource Brush.Border}" />
           </StackPanel>
         </Border>
@@ -49,18 +49,18 @@
         <Border Grid.Column="2" Style="{StaticResource Card}" Padding="18,16">
           <StackPanel>
             <DockPanel>
-              <ui:GeometryIcon IconKey="Icon.Memory" Width="16" Height="16" Foreground="{DynamicResource Brush.Accent}" VerticalAlignment="Center" />
+              <ui:GeometryIcon IconKey="Icon.Memory" Width="16" Height="16" Foreground="{DynamicResource Brush.TextSecondary}" VerticalAlignment="Center" />
               <Ellipse DockPanel.Dock="Right" Style="{StaticResource LiveDot}" VerticalAlignment="Center" ToolTip="Live" />
-              <TextBlock Text="MEMORY" Style="{StaticResource Text.Overline}" Margin="10,0,0,0" VerticalAlignment="Center" />
+              <TextBlock Text="Memory" Style="{StaticResource Text.Overline}" Margin="10,0,0,0" VerticalAlignment="Center" />
             </DockPanel>
             <Grid Margin="0,14,0,10">
               <TextBlock Text="{Binding MemoryUsageText}" Style="{StaticResource Text.Metric}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding MemoryDetail}" />
               <ui:RingGauge Width="54" Height="54" HorizontalAlignment="Right" Thickness="5"
                             Value="{Binding MemoryUsageText, Converter={StaticResource PercentToFraction}}"
-                            Brush="{DynamicResource Brush.AccentSecondary}" TrackBrush="{DynamicResource Brush.Border}" />
+                            Brush="{DynamicResource Brush.TextPrimary}" TrackBrush="{DynamicResource Brush.Border}" />
             </Grid>
             <ui:Sparkline Height="44" Values="{Binding MemoryHistory}" Maximum="100"
-                          Stroke="{DynamicResource Brush.AccentSecondary}" Fill="{DynamicResource Brush.SecondaryFade}"
+                          Stroke="{DynamicResource Brush.TextPrimary}" Fill="Transparent"
                           GridLineBrush="{DynamicResource Brush.Border}" />
           </StackPanel>
         </Border>
@@ -68,9 +68,9 @@
         <Border Grid.Column="4" Style="{StaticResource Card}" Padding="18,16">
           <StackPanel>
             <DockPanel>
-              <ui:GeometryIcon IconKey="Icon.Network" Width="16" Height="16" Foreground="{DynamicResource Brush.Accent}" VerticalAlignment="Center" />
+              <ui:GeometryIcon IconKey="Icon.Network" Width="16" Height="16" Foreground="{DynamicResource Brush.TextSecondary}" VerticalAlignment="Center" />
               <Ellipse DockPanel.Dock="Right" Style="{StaticResource LiveDot}" VerticalAlignment="Center" ToolTip="Live" />
-              <TextBlock Text="NETWORK" Style="{StaticResource Text.Overline}" Margin="10,0,0,0" VerticalAlignment="Center" />
+              <TextBlock Text="Network" Style="{StaticResource Text.Overline}" Margin="10,0,0,0" VerticalAlignment="Center" />
             </DockPanel>
             <Grid Margin="0,14,0,10">
               <TextBlock Text="{Binding NetworkDownText}" Style="{StaticResource Text.Metric}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
@@ -80,7 +80,7 @@
               </TextBlock>
             </Grid>
             <ui:Sparkline Height="44" Values="{Binding NetworkHistory}" Maximum="NaN"
-                          Stroke="{DynamicResource Brush.Accent}" Fill="{DynamicResource Brush.AccentFade}"
+                          Stroke="{DynamicResource Brush.TextPrimary}" Fill="Transparent"
                           GridLineBrush="{DynamicResource Brush.Border}" />
           </StackPanel>
         </Border>
@@ -105,7 +105,7 @@
                       Command="{Binding RefreshStorageCommand}" ToolTip="Read drive usage again" AutomationProperties.Name="Refresh storage">
                 <ui:GeometryIcon IconKey="Icon.Refresh" Width="13" Height="13" />
               </Button>
-              <TextBlock Text="STORAGE" Style="{StaticResource Text.Overline}" Margin="12,0,0,0" VerticalAlignment="Center" ToolTip="{Binding StorageSummary}" />
+              <TextBlock Text="Storage" Style="{StaticResource Text.Overline}" Margin="12,0,0,0" VerticalAlignment="Center" ToolTip="{Binding StorageSummary}" />
             </DockPanel>
 
             <ItemsControl ItemsSource="{Binding Drives}">
@@ -142,10 +142,10 @@
         <Border Grid.Column="2" Style="{StaticResource Card}">
           <StackPanel>
             <DockPanel Margin="0,0,0,14">
-              <ui:GeometryIcon IconKey="Icon.Monitor" Width="16" Height="16" Foreground="{DynamicResource Brush.Accent}" VerticalAlignment="Center" />
+              <ui:GeometryIcon IconKey="Icon.Monitor" Width="16" Height="16" Foreground="{DynamicResource Brush.TextSecondary}" VerticalAlignment="Center" />
               <Ellipse DockPanel.Dock="Right" Width="9" Height="9" VerticalAlignment="Center" ToolTip="{Binding StatusDetail}"
                        Fill="{Binding StatusLevel, Converter={StaticResource SeverityToBrush}}" />
-              <TextBlock Text="THIS PC" Style="{StaticResource Text.Overline}" Margin="10,0,0,0" VerticalAlignment="Center" />
+              <TextBlock Text="This pc" Style="{StaticResource Text.Overline}" Margin="10,0,0,0" VerticalAlignment="Center" />
             </DockPanel>
             <TextBlock Text="{Binding MachineName}" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
             <TextBlock Text="{Binding OsTitle}" Style="{StaticResource Text.Secondary}" TextTrimming="CharacterEllipsis" ToolTip="{Binding OsDetail}" />
@@ -172,7 +172,7 @@
                 <ui:GeometryIcon IconKey="Icon.Bolt" />
               </Border>
               <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                <TextBlock Text="QUICK ACTIONS" Style="{StaticResource Text.Overline}" />
+                <TextBlock Text="Quick actions" Style="{StaticResource Text.Overline}" />
               </StackPanel>
             </DockPanel>
             <ItemsControl ItemsSource="{Binding QuickActions}">
@@ -191,7 +191,7 @@
                         <ColumnDefinition Width="*" />
                       </Grid.ColumnDefinitions>
                       <ui:GeometryIcon IconKey="{Binding IconKey}" Width="18" Height="18" VerticalAlignment="Top" Margin="0,1,10,0"
-                                       Foreground="{DynamicResource Brush.Accent}" />
+                                       Foreground="{DynamicResource Brush.TextSecondary}" />
                       <StackPanel Grid.Column="1">
                         <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                       </StackPanel>
@@ -209,7 +209,7 @@
               <Border Style="{StaticResource IconBadge}">
                 <ui:GeometryIcon IconKey="Icon.Clock" />
               </Border>
-              <TextBlock Text="RECENT ACTIVITY" Style="{StaticResource Text.Overline}" Margin="12,0,0,0" VerticalAlignment="Center" />
+              <TextBlock Text="Recent activity" Style="{StaticResource Text.Overline}" Margin="12,0,0,0" VerticalAlignment="Center" />
             </DockPanel>
             <TextBlock Text="Nothing yet."
                        Style="{StaticResource Text.Secondary}"

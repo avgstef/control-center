@@ -42,7 +42,7 @@
       </Border>
       <DataTemplate.Triggers>
         <DataTrigger Binding="{Binding IsSelected}" Value="True">
-          <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+          <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource Brush.AccentBorderSoft}" />
           <Setter TargetName="Row" Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
         </DataTrigger>
         <DataTrigger Binding="{Binding CanSelect}" Value="False">
@@ -98,7 +98,7 @@
 
       <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
         <StackPanel>
-          <TextBlock Text="RECOMMENDED FOR REMOVAL" Style="{StaticResource Text.Overline}" Margin="0,0,0,8" />
+          <TextBlock Text="Recommended for removal" Style="{StaticResource Text.Overline}" Margin="0,0,0,8" />
           <ItemsControl ItemsSource="{Binding Recommended}" Focusable="False" />
 
           <Button Style="{StaticResource SectionToggle}" Command="{Binding ToggleOthersCommand}" Content="{Binding OthersHeader}" />
@@ -113,7 +113,7 @@
 
       <Border Grid.Column="2" Style="{StaticResource Card}" Padding="16" VerticalAlignment="Top">
         <StackPanel>
-          <TextBlock Text="REMOVED BY AVGSTEF" Style="{StaticResource Text.Overline}" Margin="0,0,0,10" />
+          <TextBlock Text="Removed by avgstef" Style="{StaticResource Text.Overline}" Margin="0,0,0,10" />
           <TextBlock Text="Nothing removed yet." Style="{StaticResource Text.Secondary}"
                      Visibility="{Binding Removed.Count, Converter={StaticResource NullToCollapsed}, ConverterParameter=invert}" />
           <ItemsControl ItemsSource="{Binding Removed}" Focusable="False">

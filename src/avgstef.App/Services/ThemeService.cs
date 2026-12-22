@@ -129,8 +129,8 @@ public sealed class ThemeService
         resources["Color.Accent"] = primary;
         resources["Brush.Accent"] = Frozen(new SolidColorBrush(primary));
         resources["Brush.AccentSecondary"] = Frozen(new SolidColorBrush(secondary));
-        resources["Brush.AccentSoft"] = Frozen(new SolidColorBrush(WithAlpha(primary, 0x26)));
-        resources["Brush.AccentBorderSoft"] = Frozen(new SolidColorBrush(WithAlpha(primary, 0x66)));
+        resources["Brush.AccentSoft"] = Frozen(new SolidColorBrush(WithAlpha(Colors.White, 0x1C)));
+        resources["Brush.AccentBorderSoft"] = Frozen(new SolidColorBrush(WithAlpha(Colors.White, 0x38)));
         resources["Brush.AccentGradient"] = Frozen(new SolidColorBrush(primary));
         resources["Brush.AccentFade"] = Frozen(new LinearGradientBrush(WithAlpha(primary, 0x55), WithAlpha(primary, 0x00), new Point(0, 0), new Point(0, 1)));
         resources["Brush.SecondaryFade"] = Frozen(new LinearGradientBrush(WithAlpha(secondary, 0x44), WithAlpha(secondary, 0x00), new Point(0, 0), new Point(0, 1)));

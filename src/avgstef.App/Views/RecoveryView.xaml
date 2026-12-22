@@ -35,7 +35,7 @@
           <StackPanel>
             <DockPanel Margin="0,0,0,12">
               <Border Style="{StaticResource IconBadge}"><ui:GeometryIcon IconKey="Icon.Restore" /></Border>
-              <TextBlock Text="RESTORE POINTS" Style="{StaticResource Text.Overline}" Margin="12,0,0,0" VerticalAlignment="Center" />
+              <TextBlock Text="Restore points" Style="{StaticResource Text.Overline}" Margin="12,0,0,0" VerticalAlignment="Center" />
             </DockPanel>
             <TextBlock Text="{Binding RestorePointStatus}" FontWeight="SemiBold" TextWrapping="Wrap" ToolTip="A restore point is not a full backup: it covers Windows system files, drivers and the registry, not your documents or photos. Restoring happens in Windows' own System Restore and restarts the PC." />
             <TextBlock Text="{Binding LatestRestorePoint}" Style="{StaticResource Text.Caption}" Margin="0,2,0,12" />
@@ -54,7 +54,7 @@
           <StackPanel>
             <DockPanel Margin="0,0,0,12">
               <Border Style="{StaticResource IconBadge}"><ui:GeometryIcon IconKey="Icon.Check" /></Border>
-              <TextBlock Text="CAN BE UNDONE" Style="{StaticResource Text.Overline}" Margin="12,0,0,0" VerticalAlignment="Center" />
+              <TextBlock Text="Can be undone" Style="{StaticResource Text.Overline}" Margin="12,0,0,0" VerticalAlignment="Center" />
             </DockPanel>
             <DockPanel Margin="0,0,0,8">
               <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Padding="10,4" FontSize="12" Content="Open" Command="{Binding OpenOptimizationCommand}" />
@@ -79,7 +79,7 @@
             <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Padding="10,5" FontSize="12" Content="Open folder"
                     Command="{Binding OpenBackupFolderCommand}" />
             <Border Style="{StaticResource IconBadge}"><ui:GeometryIcon IconKey="Icon.Folder" /></Border>
-            <TextBlock Text="BACKUPS" Style="{StaticResource Text.Overline}" Margin="12,0,0,0" VerticalAlignment="Center" />
+            <TextBlock Text="Backups" Style="{StaticResource Text.Overline}" Margin="12,0,0,0" VerticalAlignment="Center" />
           </DockPanel>
 
           <UniformGrid Columns="3" Margin="0,0,0,14">
@@ -112,7 +112,7 @@
                         <ui:GeometryIcon IconKey="Icon.Trash" Width="13" Height="13" />
                       </Button>
                     </StackPanel>
-                    <ui:GeometryIcon IconKey="{Binding IconKey}" Width="18" Height="18" Margin="0,0,12,0" Foreground="{DynamicResource Brush.Accent}" />
+                    <ui:GeometryIcon IconKey="{Binding IconKey}" Width="18" Height="18" Margin="0,0,12,0" Foreground="{DynamicResource Brush.TextSecondary}" />
                     <StackPanel>
                       <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
                       <TextBlock Style="{StaticResource Text.Caption}">

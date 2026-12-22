@@ -49,20 +49,18 @@
     <Setter Property="TextElement.FontFamily" Value="{DynamicResource Font.UI}" />
   </Style>
 
-  <!-- Rounded square holding an icon in a card header. -->
+  <!-- Holds the plain icon in a card header. -->
   <Style x:Key="IconBadge" TargetType="Border">
-    <Setter Property="Width" Value="34" />
-    <Setter Property="Height" Value="34" />
-    <Setter Property="CornerRadius" Value="10" />
-    <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+    <Setter Property="Width" Value="20" />
+    <Setter Property="Height" Value="20" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderBrush" Value="Transparent" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.Accent}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.TextSecondary}" />
   </Style>
 
   <Style x:Key="IconBadge.Muted" TargetType="Border" BasedOn="{StaticResource IconBadge}">
-    <Setter Property="Background" Value="{DynamicResource Brush.SurfaceRaised}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
     <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.TextMuted}" />
   </Style>
 
@@ -80,7 +78,7 @@
   <Style x:Key="Chip.Accent" TargetType="Border" BasedOn="{StaticResource Chip}">
     <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentBorderSoft}" />
-    <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.Accent}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.TextPrimary}" />
   </Style>
 
   <!-- ============================== Buttons ============================== -->
@@ -261,7 +259,8 @@
               </ToggleButton.Template>
             </ToggleButton>
             <ContentPresenter Margin="12,0,30,0" VerticalAlignment="Center" IsHitTestVisible="False"
-                              Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" />
+                              Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" />
             <Popup x:Name="PART_Popup" Placement="Bottom" VerticalOffset="4" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade"
                    IsOpen="{TemplateBinding IsDropDownOpen}" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
               <Border Margin="0,0,8,8" Padding="4" CornerRadius="{DynamicResource Radius.Control}" MaxHeight="360"
@@ -606,7 +605,7 @@
   </Style>
 
   <!--
-    A section tab: icon and label in a quiet pill; the chosen one is filled with the accent.
+    A section tab: icon and label in a quiet pill; the chosen one is filled.
     <RadioButton Style="{StaticResource TabTile}" ui:Tile.Icon="Icon.Rocket" Content="Game Boost" />
   -->
   <Style x:Key="TabTile" TargetType="RadioButton">
@@ -634,7 +633,7 @@
             </Trigger>
             <Trigger Property="IsChecked" Value="True">
               <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
-              <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+              <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
               <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
             </Trigger>
           </ControlTemplate.Triggers>
@@ -666,7 +665,7 @@
             </Trigger>
             <Trigger Property="IsSelected" Value="True">
               <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
-              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.AccentBorderSoft}" />
               <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
@@ -727,7 +726,7 @@
             </Trigger>
             <DataTrigger Binding="{Binding IsSelected}" Value="True">
               <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
-              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.AccentBorderSoft}" />
               <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
             </DataTrigger>
             <Trigger Property="IsEnabled" Value="False">
@@ -871,7 +870,7 @@
     <Setter Property="Height" Value="6" />
     <Setter Property="Minimum" Value="0" />
     <Setter Property="Maximum" Value="100" />
-    <Setter Property="Foreground" Value="{DynamicResource Brush.AccentGradient}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
     <Setter Property="Background" Value="{DynamicResource Brush.SurfaceHover}" />
     <Setter Property="Template">
       <Setter.Value>

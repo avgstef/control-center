@@ -192,7 +192,7 @@
               <Setter Property="Template">
                 <Setter.Value>
                   <ControlTemplate TargetType="ListBoxItem">
-                    <Border x:Name="Pill" Margin="0,0,8,8" Padding="14,6" CornerRadius="15" Background="{DynamicResource Brush.Surface}"
+                    <Border x:Name="Pill" Margin="0,0,8,8" Padding="14,6" CornerRadius="{DynamicResource Radius.Control}" Background="{DynamicResource Brush.Surface}"
                             BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
                       <TextBlock x:Name="Text" Text="{Binding Title}" Foreground="{DynamicResource Brush.TextSecondary}" />
                     </Border>
@@ -203,7 +203,7 @@
                       </Trigger>
                       <Trigger Property="IsSelected" Value="True">
                         <Setter TargetName="Pill" Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
-                        <Setter TargetName="Pill" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                        <Setter TargetName="Pill" Property="BorderBrush" Value="{DynamicResource Brush.AccentBorderSoft}" />
                         <Setter TargetName="Text" Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
                       </Trigger>
                     </ControlTemplate.Triggers>
@@ -275,7 +275,7 @@
                     <Setter TargetName="InstalledChip" Property="Visibility" Value="Visible" />
                   </DataTrigger>
                   <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                    <Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                    <Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource Brush.AccentBorderSoft}" />
                   </DataTrigger>
                   <Trigger SourceName="Tile" Property="IsMouseOver" Value="True">
                     <Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource Brush.AccentBorderSoft}" />
@@ -346,7 +346,7 @@
           <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
             <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Padding="10,5" FontSize="12"
                     Content="Clear finished" Command="{Binding ClearFinishedCommand}" />
-            <TextBlock Text="QUEUE" Style="{StaticResource Text.Overline}" VerticalAlignment="Center" />
+            <TextBlock Text="Queue" Style="{StaticResource Text.Overline}" VerticalAlignment="Center" />
           </DockPanel>
           <Grid>
             <TextBlock Text="Nothing queued yet."
@@ -386,7 +386,7 @@
 
       <Border Grid.Column="2" Style="{StaticResource Card}" Padding="16">
         <DockPanel>
-          <TextBlock DockPanel.Dock="Top" Text="HISTORY" Style="{StaticResource Text.Overline}" Margin="0,0,0,12" />
+          <TextBlock DockPanel.Dock="Top" Text="History" Style="{StaticResource Text.Overline}" Margin="0,0,0,12" />
           <Grid>
             <TextBlock Text="No software operations recorded yet." Style="{StaticResource Text.Secondary}"
                        Visibility="{Binding History.Count, Converter={StaticResource NullToCollapsed}, ConverterParameter=invert}" />

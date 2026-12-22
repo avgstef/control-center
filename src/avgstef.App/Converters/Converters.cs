@@ -147,7 +147,7 @@ public sealed class SeverityToBrushConverter : IValueConverter
             "Success" or "Healthy" => "Brush.Success",
             "Warning" or "Attention" => "Brush.Warning",
             "Error" => "Brush.Danger",
-            _ => "Brush.AccentSecondary",
+            _ => "Brush.TextMuted",
         };
 
         return Application.Current?.TryFindResource(key) as Brush ?? Brushes.Gray;

@@ -101,10 +101,10 @@
             <DockPanel Margin="0,0,0,12">
               <Border Style="{StaticResource IconBadge}"><ui:GeometryIcon IconKey="Icon.Cpu" /></Border>
               <TextBlock DockPanel.Dock="Right" Text="{Binding CpuUsageText}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
-              <TextBlock Text="PROCESSOR" Style="{StaticResource SectionHeader}" />
+              <TextBlock Text="Processor" Style="{StaticResource SectionHeader}" />
             </DockPanel>
             <ui:Sparkline Height="48" Margin="0,0,0,14" Values="{Binding CpuHistory}" Maximum="100"
-                          Stroke="{DynamicResource Brush.Accent}" Fill="{DynamicResource Brush.AccentFade}"
+                          Stroke="{DynamicResource Brush.TextPrimary}" Fill="Transparent"
                           GridLineBrush="{DynamicResource Brush.Border}" />
             <ItemsControl ItemsSource="{Binding ProcessorRows}" />
           </StackPanel>
@@ -115,10 +115,10 @@
             <DockPanel Margin="0,0,0,12">
               <Border Style="{StaticResource IconBadge}"><ui:GeometryIcon IconKey="Icon.Memory" /></Border>
               <TextBlock DockPanel.Dock="Right" Text="{Binding MemoryUsageText}" FontWeight="SemiBold" VerticalAlignment="Center" />
-              <TextBlock Text="MEMORY" Style="{StaticResource SectionHeader}" />
+              <TextBlock Text="Memory" Style="{StaticResource SectionHeader}" />
             </DockPanel>
             <ui:Sparkline Height="48" Margin="0,0,0,14" Values="{Binding MemoryHistory}" Maximum="100"
-                          Stroke="{DynamicResource Brush.AccentSecondary}" Fill="{DynamicResource Brush.SecondaryFade}"
+                          Stroke="{DynamicResource Brush.TextPrimary}" Fill="Transparent"
                           GridLineBrush="{DynamicResource Brush.Border}" />
             <TextBlock Text="{Binding MemorySummary}" Style="{StaticResource Text.Secondary}" Margin="0,0,0,10" />
             <ItemsControl ItemsSource="{Binding MemoryModules}" />
@@ -138,14 +138,14 @@
           <StackPanel>
             <DockPanel Margin="0,0,0,12">
               <Border Style="{StaticResource IconBadge}"><ui:GeometryIcon IconKey="Icon.Gpu" /></Border>
-              <TextBlock Text="GRAPHICS" Style="{StaticResource SectionHeader}" />
+              <TextBlock Text="Graphics" Style="{StaticResource SectionHeader}" />
             </DockPanel>
             <DockPanel Margin="0,0,0,6">
               <TextBlock DockPanel.Dock="Right" Text="{Binding GpuUsageText}" FontSize="18" FontWeight="SemiBold" ToolTip="GPU load comes from Windows' GPU performance counters, the same numbers Task Manager shows. It is only measured while this page is open." />
               <TextBlock Text="3D load (busiest GPU)" Style="{StaticResource Text.Secondary}" VerticalAlignment="Center" />
             </DockPanel>
             <ui:Sparkline Height="48" Margin="0,0,0,14" Values="{Binding GpuHistory}" Maximum="100"
-                          Stroke="{DynamicResource Brush.Violet}" Fill="{DynamicResource Brush.AccentFade}"
+                          Stroke="{DynamicResource Brush.TextPrimary}" Fill="Transparent"
                           GridLineBrush="{DynamicResource Brush.Border}" />
             <ItemsControl ItemsSource="{Binding Graphics}" />
           </StackPanel>
@@ -155,7 +155,7 @@
           <StackPanel>
             <DockPanel Margin="0,0,0,12">
               <Border Style="{StaticResource IconBadge}"><ui:GeometryIcon IconKey="Icon.Storage" /></Border>
-              <TextBlock Text="PHYSICAL DISKS" Style="{StaticResource SectionHeader}" ToolTip="Health and drive counters (temperature, wear, power-on hours, read errors) are what the drive reports to Windows. Missing values are not estimated." />
+              <TextBlock Text="Physical disks" Style="{StaticResource SectionHeader}" ToolTip="Health and drive counters (temperature, wear, power-on hours, read errors) are what the drive reports to Windows. Missing values are not estimated." />
             </DockPanel>
             <ItemsControl ItemsSource="{Binding Disks}" />
           </StackPanel>
@@ -174,7 +174,7 @@
           <StackPanel>
             <DockPanel Margin="0,0,0,12">
               <Border Style="{StaticResource IconBadge}"><ui:GeometryIcon IconKey="Icon.Monitor" /></Border>
-              <TextBlock Text="SYSTEM" Style="{StaticResource SectionHeader}"
+              <TextBlock Text="System" Style="{StaticResource SectionHeader}"
                          ToolTip="CPU, GPU and fan temperatures need a kernel driver that security software flags, so avgstef does not show them. Drive temperatures appear under Physical disks." />
             </DockPanel>
             <ItemsControl ItemsSource="{Binding SystemRows}" />
