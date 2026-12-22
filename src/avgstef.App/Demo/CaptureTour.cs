@@ -379,6 +379,11 @@ internal sealed class CaptureTour
                 {
                     shell.Confirmation.CancelCommand.Execute(null);
                 }
+
+                // A new window makes WPF report at once when drawing has stopped, so the cause is named correctly.
+                var probe = new Popup { Width = 1, Height = 1, IsOpen = true };
+                await Task.Delay(30);
+                probe.IsOpen = false;
             }
         }
 

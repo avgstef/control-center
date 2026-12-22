@@ -73,7 +73,7 @@
           <DockPanel.LayoutTransform><ScaleTransform ScaleX="{Binding Appearance.Scale}" ScaleY="{Binding Appearance.Scale}" /></DockPanel.LayoutTransform>
           <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="9,4,0,18" IsHitTestVisible="False">
             <Grid Width="26" Height="28">
-              <Ellipse Fill="{DynamicResource Brush.Accent}" Opacity="{Binding Appearance.Glow}" Margin="-3"><Ellipse.Effect><BlurEffect Radius="26" RenderingBias="Performance" /></Ellipse.Effect><Ellipse.CacheMode><BitmapCache /></Ellipse.CacheMode></Ellipse>
+              <ui:SoftGlow Fill="{DynamicResource Brush.Accent}" Opacity="{Binding Appearance.Glow}" Radius="17" Margin="-2" />
               <Path Data="M13,1.5 L24,7.8 V20.2 L13,26.5 2,20.2 V7.8 Z" Stroke="{DynamicResource Brush.AccentGradient}" StrokeThickness="3.4" StrokeLineJoin="Round" Fill="#99100D0B" />
               <Path Data="M13,10.2 L16.4,12.1 V15.9 L13,17.8 9.6,15.9 V12.1 Z" Fill="{DynamicResource Brush.AccentGradient}" />
             </Grid>

@@ -130,7 +130,8 @@ public sealed class GlassBackdrop : FrameworkElement
         var pixels = new byte[width * height * 4];
         source.CopyPixels(pixels, width * 4, 0);
         SoftPicture.Blur(pixels, width, height, 13);
-        SoftPicture.Saturate(pixels, 1.35);
+        SoftPicture.Limit(pixels, 105);
+        SoftPicture.Saturate(pixels, 1.2);
         var result = BitmapSource.Create(width, height, 96, 96, PixelFormats.Bgr32, null, pixels, width * 4);
         result.Freeze();
         return result;

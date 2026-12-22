@@ -51,7 +51,7 @@
   </DataTemplate>
 
   <DataTemplate x:Key="Widget.play">
-    <Grid ui:Rounded.Corners="10" Background="#FF1C1C1C" TextElement.Foreground="White" TextElement.FontFamily="{DynamicResource Font.UI}">
+    <Grid ui:Rounded.Corners="16" Background="#FF1A1512" TextElement.Foreground="White" TextElement.FontFamily="{DynamicResource Font.UI}">
       <Image Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" Source="{Binding GamePicture, Converter={StaticResource Widget.Picture}, ConverterParameter=960}" />
       <Rectangle>
         <Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#26000000" Offset="0.2" /><GradientStop Color="#D9000000" Offset="1" /></LinearGradientBrush></Rectangle.Fill>
@@ -78,7 +78,7 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate>
               <StackPanel Margin="7,0" VerticalAlignment="Bottom" ToolTip="{Binding ToolTip}">
-                <Border Width="18" Height="{Binding Height}" CornerRadius="2" Background="White" />
+                <Border Width="18" Height="{Binding Height}" CornerRadius="3" Background="{DynamicResource Brush.AccentGradient}" />
                 <TextBlock Text="{Binding Label}" FontSize="12" Foreground="#B3FFFFFF" HorizontalAlignment="Center" Margin="0,7,0,0" />
               </StackPanel>
             </DataTemplate>
@@ -123,7 +123,7 @@
               </DockPanel>
               <Grid Height="5" Margin="0,9,0,0">
                 <Border CornerRadius="2" Background="#33FFFFFF" />
-                <Border x:Name="Used" CornerRadius="2" Background="White" RenderTransformOrigin="0,0.5"><Border.RenderTransform><ScaleTransform ScaleX="{Binding UsedPercent, Converter={StaticResource PercentShare}}" /></Border.RenderTransform></Border>
+                <Border x:Name="Used" CornerRadius="3" Background="{DynamicResource Brush.AccentGradient}" RenderTransformOrigin="0,0.5"><Border.RenderTransform><ScaleTransform ScaleX="{Binding UsedPercent, Converter={StaticResource PercentShare}}" /></Border.RenderTransform></Border>
               </Grid>
             </StackPanel>
             <DataTemplate.Triggers>

@@ -28,6 +28,24 @@ public static class SoftPicture
         }
     }
 
+    /// <summary>Darkens only what is brighter than <paramref name="most"/> (0–255) and keeps its colour.</summary>
+    public static void Limit(byte[] pixels, double most)
+    {
+        ArgumentNullException.ThrowIfNull(pixels);
+        for (var i = 0; i + 3 < pixels.Length; i += 4)
+        {
+            var light = (0.0722 * pixels[i]) + (0.7152 * pixels[i + 1]) + (0.2126 * pixels[i + 2]);
+            if (light > most)
+            {
+                var scale = most / light;
+                for (var c = 0; c < 3; c++)
+                {
+                    pixels[i + c] = (byte)(pixels[i + c] * scale);
+                }
+            }
+        }
+    }
+
     private static void Lines(byte[] from, byte[] to, int length, int count, int step, int next, int radius)
     {
         var window = (radius * 2) + 1;

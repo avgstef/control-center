@@ -11,8 +11,8 @@
   <Color x:Key="Color.Border">#17FFFFFF</Color>
   <Color x:Key="Color.BorderStrong">#2EFFFFFF</Color>
   <Color x:Key="Color.TextPrimary">#FFF7F4F1</Color>
-  <Color x:Key="Color.TextSecondary">#FFBDB6B0</Color>
-  <Color x:Key="Color.TextMuted">#FF938B85</Color>
+  <Color x:Key="Color.TextSecondary">#FFCDC7C1</Color>
+  <Color x:Key="Color.TextMuted">#FFA9A29B</Color>
   <Color x:Key="Color.TextOnAccent">#FF1A0D04</Color>
   <Color x:Key="Color.Orange">#FFFF7A1A</Color>
   <Color x:Key="Color.Cyan">#FF19E3FF</Color>

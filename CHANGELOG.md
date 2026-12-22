@@ -2,9 +2,15 @@
 
 ## 2.0.0 — Calm, native and built around your games
 
-A complete redesign: neutral greys, the Windows system font, one accent colour, and controls where you need them.
+A complete redesign: dark glass with your wallpaper behind it, light in your accent colour, and controls where you need them.
 
-- **Home.** Your last game with real footage and one Play button. Below it: live readings, the apps that use the most right now with a Close button, and quick settings for refresh rate, power mode, Game Boost, overlay and keeping the PC awake. Things that need attention show up as one line with one button.
+- **Home.** Your last game with real footage, its logo, what you played and one Play button. Below it: the covers of your games, your week, live readings with graphs, the apps that use the most right now, quick settings and storage. Things that need attention show up as one line with one button.
+- **Glass.** The blurred wallpaper shines through the window, also on PCs where Windows' own transparency is removed. Settings has four levels, and four for the light.
+- **Motion.** Pages, covers, numbers, rings, switches and buttons move. One switch in Settings turns all of it off.
+- **Videos play on every PC.** avgstef brings its own small decoder, so Windows Media Player is not needed.
+- **Play from everywhere.** The card at the bottom left starts your last game and switches Game Boost.
+- **More games found.** Epic games are found without the Epic launcher's own files, and Roblox is found too.
+- **New icon** in the taskbar, the window, the notification area and the installer.
 - **Games.** Your library as a list, with everything about the chosen game next to it: settings that apply while it runs, past sessions, size and folder.
 - **Refresh rate per game.** avgstef switches your main display when the game starts and back when it closes.
 - **Real footage.** avgstef shows your own recording of a game when there is one, and otherwise the publisher's trailer and pictures from Steam, the Microsoft Store or the game's own website. You can choose your own clip for each game, or turn the downloads off in Settings.

@@ -27,9 +27,23 @@ public partial class App : Application
     private SingleInstance? _instance;
     private CaptureTour? _capture;
 
+    /// <summary>Draw without the graphics card.</summary>
+    private const string SafeDrawingArgument = "--safe-drawing";
+
+    /// <summary>UCEERR_RENDERTHREADFAILURE: the part of WPF that draws has stopped for good.</summary>
+    private const int DrawingStopped = unchecked((int)0x88980406);
+
+    private bool _safeDrawing;
+
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        _safeDrawing = e.Args.Contains(SafeDrawingArgument, StringComparer.OrdinalIgnoreCase);
+        if (_safeDrawing)
+        {
+            System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
+        }
+
         WindowEffects.SetIdentity("avgstef.ControlCenter");
 
         var captureFolder = CaptureTour.FolderFrom(e.Args);
@@ -166,6 +180,11 @@ public partial class App : Application
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
         _logger?.LogError(e.Exception, "Unhandled exception on the UI thread");
+        if (e.Exception.HResult == DrawingStopped && _capture is null)
+        {
+            StartAgain();
+        }
+
         _notifications?.Post(
             NotificationSeverity.Error,
             "Something went wrong",
@@ -173,6 +192,36 @@ public partial class App : Application
 
         // Keep the application running: every system change is transactional (backup, write, verify, roll back).
         e.Handled = true;
+    }
+
+    /// <summary>
+    /// Windows gave up drawing this window, for example because the graphics driver crashed. WPF cannot recover from that,
+    /// so avgstef starts again and from then on draws without the graphics card.
+    /// </summary>
+    private void StartAgain()
+    {
+        var again = !_safeDrawing && Environment.ProcessPath is not null;
+        try
+        {
+            _services?.Dispose();
+            _fileLogger?.Dispose();
+            _instance?.Dispose();
+            if (again)
+            {
+                var start = new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = false };
+                start.ArgumentList.Add(SafeDrawingArgument);
+                if (DemoMode.IsOn)
+                {
+                    start.ArgumentList.Add(DemoMode.Argument);
+                }
+
+                System.Diagnostics.Process.Start(start)?.Dispose();
+            }
+        }
+        finally
+        {
+            Environment.Exit(3);
+        }
     }
 
     private void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)

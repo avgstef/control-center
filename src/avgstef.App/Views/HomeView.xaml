@@ -14,12 +14,12 @@
           <ControlTemplate TargetType="Button">
             <StackPanel>
               <Grid Height="186">
-                <Border x:Name="Light" Style="{StaticResource Halo}" Margin="8,14,8,-4" Opacity="0" />
+                <ui:SoftGlow x:Name="Light" Style="{StaticResource Halo}" Margin="8,14,8,-4" Opacity="0" />
                 <Grid Background="{DynamicResource Brush.SurfaceRaised}" ui:Rounded.Corners="11">
                   <TextBlock Text="{Binding Item.Initial}" FontFamily="{DynamicResource Font.Display}" FontSize="40" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextMuted}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding Item.ShowInitial, Converter={StaticResource BoolToVisibility}}" />
                   <Image Source="{Binding Item.Icon}" Width="48" Height="48" Visibility="{Binding Item.HasIcon, Converter={StaticResource BoolToVisibility}}" />
                   <Image Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" Source="{Binding Item.ArtPath, Converter={StaticResource FileToThumbnail}, ConverterParameter=360}" />
-                  <Rectangle x:Name="Shade" Fill="#59000000" />
+                  <Rectangle x:Name="Shade" Fill="#33000000" />
                 </Grid>
                 <Border x:Name="Edge" CornerRadius="11" BorderThickness="1" BorderBrush="#33FFFFFF" />
                 <Border x:Name="Ring" CornerRadius="13" BorderThickness="2" Margin="-3" BorderBrush="{DynamicResource Brush.Accent}" Opacity="0" />
@@ -69,7 +69,7 @@
 
       <!-- The chosen game: real footage, its title, one action -->
       <Grid Height="372">
-        <Border Style="{StaticResource Halo}" Margin="30,40,30,-10" Opacity="0.30" Visibility="{Binding HasGames, Converter={StaticResource BoolToVisibility}}" />
+        <ui:SoftGlow Style="{StaticResource Halo}" Margin="30,40,30,-10" Opacity="0.30" Visibility="{Binding HasGames, Converter={StaticResource BoolToVisibility}}" />
         <Grid ui:Rounded.Corners="16" Background="#B0100D0B">
           <views:FootageView x:Name="Footage" Media="{Binding Media}" />
           <Grid Visibility="{Binding HasGames, Converter={StaticResource BoolToVisibility}}">
@@ -144,15 +144,15 @@
       </ItemsControl>
 
       <!-- Games and the week -->
-      <Grid Margin="0,20,0,0">
+      <Grid Margin="0,20,0,0" Visibility="{Binding HasGames, Converter={StaticResource BoolToVisibility}}">
         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="6" /><ColumnDefinition Width="344" /></Grid.ColumnDefinitions>
-        <StackPanel Visibility="{Binding HasGames, Converter={StaticResource BoolToVisibility}}">
+        <StackPanel>
           <DockPanel Margin="0,0,14,10">
             <Button DockPanel.Dock="Right" Content="All games" Command="{Binding DetailsCommand}" Style="{StaticResource Button.Text}" MinHeight="30" Padding="10,0" FontSize="13" />
             <TextBlock Text="Your games" FontFamily="{DynamicResource Font.Display}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
           </DockPanel>
           <ItemsControl ItemsSource="{Binding Tiles}" Focusable="False" Margin="3,3,0,0">
-            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" Columns="{Binding Slots}" ui:Motion.Stagger="50" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><ui:CoverRow ui:Motion.Stagger="50" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
           </ItemsControl>
         </StackPanel>
         <Border Grid.Column="2" Style="{StaticResource Panel}">

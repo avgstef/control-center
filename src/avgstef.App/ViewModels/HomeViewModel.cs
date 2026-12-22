@@ -219,8 +219,6 @@ public sealed class HomeViewModel : ObservableObject, IPageLifecycle
 
     public ObservableCollection<HomeGame> Games { get; } = [];
 
-    /// <summary>Places in the row of games, so that one or two games do not spread over the whole width.</summary>
-    public int Slots => Math.Max(5, Tiles.Count);
 
     public IRelayCommand PlayCommand { get; }
 
@@ -449,7 +447,6 @@ public sealed class HomeViewModel : ObservableObject, IPageLifecycle
             Tiles.Add(new AddGameTile());
         }
 
-        OnPropertyChanged(nameof(Slots));
         if (Games.Count == 0)
         {
             _selected = null;

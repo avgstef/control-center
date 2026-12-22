@@ -40,14 +40,11 @@
     <Setter Property="CornerRadius" Value="{DynamicResource Radius.Card}" />
     <Setter Property="Padding" Value="20,16" />
   </Style>
-  <!-- Coloured light around something important. It is drawn once and kept as a picture, so it costs nothing afterwards. -->
-  <Style x:Key="Halo" TargetType="Border">
-    <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
-    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Card}" />
-    <Setter Property="IsHitTestVisible" Value="False" />
+  <!-- Coloured light around something important. -->
+  <Style x:Key="Halo" TargetType="{x:Type ui:SoftGlow}">
+    <Setter Property="Fill" Value="{DynamicResource Brush.Accent}" />
+    <Setter Property="Radius" Value="34" />
     <Setter Property="Opacity" Value="0.35" />
-    <Setter Property="Effect"><Setter.Value><BlurEffect Radius="34" RenderingBias="Performance" /></Setter.Value></Setter>
-    <Setter Property="CacheMode"><Setter.Value><BitmapCache RenderAtScale="0.5" /></Setter.Value></Setter>
   </Style>
   <Style x:Key="Row" TargetType="Border">
     <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
@@ -70,9 +67,7 @@
       <Setter.Value>
         <ControlTemplate TargetType="Button">
           <Grid>
-            <Border x:Name="Light" Style="{StaticResource Halo}" Margin="5,8,5,-3" Opacity="0.34" CornerRadius="{DynamicResource Radius.Control}">
-              <Border.Effect><BlurEffect Radius="20" RenderingBias="Performance" /></Border.Effect>
-            </Border>
+            <ui:SoftGlow x:Name="Light" Style="{StaticResource Halo}" Radius="20" Margin="5,8,5,-3" Opacity="0.34" />
             <Border Background="{TemplateBinding Background}" CornerRadius="{DynamicResource Radius.Control}" SnapsToDevicePixels="True" />
             <Border x:Name="Bright" Background="#2EFFFFFF" CornerRadius="{DynamicResource Radius.Control}" Opacity="0" />
             <Grid ui:Rounded.Corners="8" IsHitTestVisible="False">
@@ -206,7 +201,7 @@
             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
             <ContentPresenter VerticalAlignment="Center" Margin="0,0,14,0" />
             <Grid x:Name="Track" Grid.Column="1" Width="42" Height="22" VerticalAlignment="Center">
-              <Border x:Name="Light" Background="{DynamicResource Brush.Accent}" CornerRadius="11" Opacity="0" Margin="2,4,2,-2" IsHitTestVisible="False"><Border.Effect><BlurEffect Radius="12" RenderingBias="Performance" /></Border.Effect><Border.CacheMode><BitmapCache /></Border.CacheMode></Border>
+              <ui:SoftGlow x:Name="Light" Fill="{DynamicResource Brush.Accent}" Radius="12" Opacity="0" Margin="2,4,2,-2" />
               <Border x:Name="Off" CornerRadius="11" Background="{DynamicResource Brush.Well}" BorderThickness="1" BorderBrush="{DynamicResource Brush.TextMuted}" />
               <Border x:Name="On" CornerRadius="11" Background="{DynamicResource Brush.AccentGradient}" Opacity="0" />
               <Ellipse x:Name="Knob" Width="14" Height="14" Margin="4,0" HorizontalAlignment="Left" Fill="{DynamicResource Brush.TextPrimary}"><Ellipse.RenderTransform><TranslateTransform x:Name="Slide" /></Ellipse.RenderTransform></Ellipse>

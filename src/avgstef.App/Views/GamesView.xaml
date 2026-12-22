@@ -73,7 +73,7 @@
     <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Visibility="{Binding Library.HasSelection, Converter={StaticResource BoolToVisibility}}">
       <StackPanel>
         <Grid Height="300">
-          <Border Style="{StaticResource Halo}" Margin="26,34,26,-8" Opacity="0.26" />
+          <ui:SoftGlow Style="{StaticResource Halo}" Margin="26,34,26,-8" Opacity="0.26" />
           <Grid ui:Rounded.Corners="16" Background="#B0100D0B">
           <views:FootageView Media="{Binding Media}" />
           <Rectangle IsHitTestVisible="False">
