@@ -293,7 +293,7 @@ public sealed class HomeViewModel : ObservableObject, IPageLifecycle
 
     public LiveReading Memory { get; } = new("Memory", 100);
 
-    public LiveReading Temperature { get; } = new("Graphics temperature", 100);
+    public LiveReading Temperature { get; } = new("Temperature", 100);
 
     public IReadOnlyList<LiveReading> Readings => [Processor, Graphics, Memory, Temperature];
 

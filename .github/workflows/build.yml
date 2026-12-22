@@ -63,6 +63,10 @@ jobs:
           "Installed app runs: $(-not $app.HasExited)"
           $app.CloseMainWindow() | Out-Null
           if (-not $app.WaitForExit(15000)) { $app.Kill() }
+          $safe = Start-Process $installed -ArgumentList '--demo','--safe-drawing' -PassThru
+          Start-Sleep 10
+          "Runs without the graphics card: $(-not $safe.HasExited)"
+          if (-not $safe.HasExited) { $safe.Kill() }
       - name: Normal start
         shell: pwsh
         run: |

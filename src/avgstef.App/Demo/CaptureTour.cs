@@ -1,3 +1,4 @@
+using avgstef.Core.Configuration;
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
@@ -230,6 +231,35 @@ internal sealed class CaptureTour
             await Task.Delay(14000);
             Save("home later");
             SaveScreen("screen");
+            var page = Find<ScrollViewer>((DependencyObject)_window.FindName("PageHost")).First();
+            page.ScrollToEnd();
+            await Task.Delay(1500);
+            Save("home lower half");
+            page.ScrollToHome();
+            _window.MaxWidth = double.PositiveInfinity;
+            _window.WindowState = WindowState.Maximized;
+            await Task.Delay(3000);
+            Save("home maximized");
+            shell.SearchQuery = "driver";
+            await Task.Delay(900);
+            SaveScreen("search");
+            shell.ClearSearchCommand.Execute(null);
+            var settings = _services.GetRequiredService<ISettingsService>();
+            foreach (var transparency in new[] { 0, 90, 60 })
+            {
+                var changed = settings.Current;
+                changed.Appearance.Transparency = transparency;
+                await settings.SaveAsync(changed);
+                await Task.Delay(1500);
+                if (transparency != 60)
+                {
+                    Save($"home transparency {transparency}");
+                }
+            }
+
+            _window.WindowState = WindowState.Normal;
+            (_window.MaxWidth, _window.Width, _window.Height) = (1440, 1440, 900);
+            await Task.Delay(500);
             await CheckRepairsAsync(shell, home);
             await ClickEverythingAsync(shell);
             _services.GetRequiredService<HudConfigStore>().Update(c => c.Overlay.Enabled = false);
