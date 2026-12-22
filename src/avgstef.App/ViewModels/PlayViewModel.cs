@@ -52,7 +52,7 @@ public sealed class WorthFixing(string text, string action, Action run)
 public sealed class LiveReading(string name, double maximum) : ObservableObject
 {
     private string _value = "–";
-    private string _unit = string.Empty;
+    private string _unit = "reading";
     private double _graph = double.NaN;
 
     public string Name { get; } = name;
@@ -348,6 +348,12 @@ public sealed class PlayViewModel : ObservableObject, IPageLifecycle
     private void RefreshReadings()
     {
         var now = _hub.Latest;
+        if (now.Cpu is null)
+        {
+            // The first load figures need two samples; until then nothing is claimed.
+            return;
+        }
+
         Processor.Set(now.Cpu, "%");
         Graphics.Set(now.Gpu, "%");
         Memory.Set(now.MemoryUsedGb, now.MemoryTotalGb is { } total ? string.Create(CultureInfo.CurrentCulture, $"of {total:0} GB") : string.Empty, now.MemoryPercent, "0.0");

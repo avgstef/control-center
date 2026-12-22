@@ -129,7 +129,7 @@ internal sealed class CaptureTour
             Save("blind test result");
 
             shell.NavigateCommand.Execute(ModuleIds.Tune);
-            await Task.Delay(4000);
+            await Task.Delay(9000);
             Save("tune");
             _services.GetRequiredService<TuneViewModel>().Level = 3;
             await Task.Delay(1500);

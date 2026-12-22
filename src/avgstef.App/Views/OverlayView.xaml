@@ -4,20 +4,17 @@
              xmlns:ui="clr-namespace:avgstef.Resources.Controls;assembly=avgstef.Resources"
              xmlns:vm="clr-namespace:avgstef.App.ViewModels"
              xmlns:views="clr-namespace:avgstef.App.Views">
-  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-    <StackPanel Margin="28,6,28,30">
-      <StackPanel ui:Motion.Entrance="True">
+    <DockPanel Margin="28,6,18,24">
+      <StackPanel DockPanel.Dock="Top" ui:Motion.Entrance="True">
         <TextBlock Text="Overlay" Style="{StaticResource Text.Place}" />
         <TextBlock Text="Sits on top of your game in borderless or windowed mode. Nothing is loaded into the game itself." Style="{StaticResource Text.PlaceNote}" />
       </StackPanel>
       <Grid Margin="0,20,0,0">
-        <Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="20" /><ColumnDefinition Width="1.15*" MinWidth="310" /></Grid.ColumnDefinitions>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="20" /><ColumnDefinition Width="1.15*" MinWidth="320" MaxWidth="400" /></Grid.ColumnDefinitions>
 
-        <Grid ui:Motion.Entrance="True" ui:Motion.EntranceDelay="70" MinHeight="560">
+        <Grid ui:Motion.Entrance="True" ui:Motion.EntranceDelay="70">
           <Border CornerRadius="20" Margin="10" Background="#FF2FA0C4" Opacity="0.4" CacheMode="BitmapCache"><Border.Effect><BlurEffect Radius="70" /></Border.Effect></Border>
-          <Border x:Name="Shape" CornerRadius="20" Background="#FF0E1F2C" />
-          <Grid x:Name="Stage" SizeChanged="OnStageSizeChanged">
-            <Grid.OpacityMask><VisualBrush Visual="{Binding ElementName=Shape}" /></Grid.OpacityMask>
+          <Grid x:Name="Stage" SizeChanged="OnStageSizeChanged" ui:Rounded.Corners="20">
             <ui:GameScene Scene="1" Sky="#FF14324A" Back="#FF2A5E78" Front="#FFCFE6EA" IsAnimated="True" />
             <Rectangle>
               <Rectangle.Fill>
@@ -30,7 +27,8 @@
           </Grid>
         </Grid>
 
-        <Border Grid.Column="2" Style="{StaticResource Panel}" ui:Motion.Entrance="True" ui:Motion.EntranceDelay="150">
+        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <Border Style="{StaticResource Panel}" Margin="0,0,10,0" VerticalAlignment="Top" ui:Motion.Entrance="True" ui:Motion.EntranceDelay="150">
           <StackPanel>
             <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding IsEnabled}" FontSize="19" FontWeight="SemiBold" Content="Show overlay" />
             <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding OnlyInGames}" Content="Only while a game runs" />
@@ -52,7 +50,7 @@
             </DockPanel>
           </StackPanel>
         </Border>
+        </ScrollViewer>
       </Grid>
-    </StackPanel>
-  </ScrollViewer>
+    </DockPanel>
 </UserControl>

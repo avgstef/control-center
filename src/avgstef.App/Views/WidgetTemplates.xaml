@@ -49,9 +49,7 @@
 
   <DataTemplate x:Key="Widget.play">
     <Grid TextElement.Foreground="{DynamicResource Brush.TextPrimary}" TextElement.FontFamily="{DynamicResource Font.UI}">
-      <Border x:Name="Shape" CornerRadius="18" Background="Black" />
-      <Grid>
-        <Grid.OpacityMask><VisualBrush Visual="{Binding ElementName=Shape}" /></Grid.OpacityMask>
+      <Grid ui:Rounded.Corners="18">
         <ui:GameScene Scene="{Binding GameLook.Scene}" Sky="{Binding GameLook.Sky}" Back="{Binding GameLook.Back}" Front="{Binding GameLook.Front}" />
         <Rectangle>
           <Rectangle.Fill>
@@ -75,7 +73,7 @@
     <Border Style="{StaticResource Widget.Card}">
       <DockPanel>
         <DockPanel DockPanel.Dock="Left" LastChildFill="False" Width="150">
-          <TextBlock DockPanel.Dock="Top" Text="Played this week" Foreground="{StaticResource Brush.Quiet}" FontSize="16" />
+          <TextBlock DockPanel.Dock="Top" Text="Last 7 days" Foreground="{StaticResource Brush.Quiet}" FontSize="16" />
           <TextBlock DockPanel.Dock="Bottom" Text="{Binding WeekText}" Style="{StaticResource Text.Number}" FontSize="48" FontWeight="Bold" />
         </DockPanel>
         <ItemsControl ItemsSource="{Binding Days}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Focusable="False">

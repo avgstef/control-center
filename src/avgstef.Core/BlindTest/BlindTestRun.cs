@@ -175,5 +175,5 @@ public static class BlindTestPlanner
     }
 
     private static BlindTestDefinition Rate(int a, int b, string question)
-        => new($"hz-{a}-{b}", $"{a} Hz", $"{b} Hz", question, a, b);
+        => new($"hz-{a}-{b}", $"{a}\u00A0Hz", $"{b}\u00A0Hz", question, a, b);
 }

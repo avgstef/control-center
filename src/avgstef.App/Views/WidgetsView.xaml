@@ -6,12 +6,13 @@
   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
     <Grid Margin="28,6,28,30">
       <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="20" /><ColumnDefinition Width="330" /></Grid.ColumnDefinitions>
-      <StackPanel>
+      <StackPanel SizeChanged="OnRoomChanged">
         <StackPanel ui:Motion.Entrance="True">
           <TextBlock Text="Widgets" Style="{StaticResource Text.Place}" />
           <TextBlock Text="Turn one on and it lands on your desktop. Drag it there to move it; it springs to a tidy grid." Style="{StaticResource Text.PlaceNote}" />
         </StackPanel>
-        <ItemsControl ItemsSource="{Binding Widgets}" Focusable="False" Margin="-10,14,-10,0">
+        <Viewbox x:Name="Fit" StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="-10,14,-10,0">
+        <ItemsControl x:Name="Cards" ItemsSource="{Binding Widgets}" Focusable="False" Width="968">
           <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
             <DataTemplate>
@@ -34,6 +35,7 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
+        </Viewbox>
       </StackPanel>
 
       <Border Grid.Column="2" Style="{StaticResource Panel}" VerticalAlignment="Top" ui:Motion.Entrance="True" ui:Motion.EntranceDelay="160">

@@ -41,9 +41,7 @@
           <Border x:Name="HeroLight" CornerRadius="20" Margin="10" Background="{Binding Selected.Look.Edge, Converter={StaticResource ColorToBrush}, FallbackValue=#FFFF7A1A}" Opacity="0.5" CacheMode="BitmapCache">
             <Border.Effect><BlurEffect Radius="70" RenderingBias="Performance" /></Border.Effect>
           </Border>
-          <Border x:Name="HeroShape" CornerRadius="20" Background="#FF0C0A10" />
-          <Grid>
-            <Grid.OpacityMask><VisualBrush Visual="{Binding ElementName=HeroShape}" /></Grid.OpacityMask>
+          <Grid ui:Rounded.Corners="20" Background="#FF0C0A10">
             <ui:CrossFade Content="{Binding Selected}" ContentTemplate="{StaticResource HeroArt}" Zoom="1.14" Margin="-16">
               <ui:CrossFade.RenderTransform><TranslateTransform x:Name="ArtShift" /></ui:CrossFade.RenderTransform>
             </ui:CrossFade>
@@ -81,15 +79,16 @@
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
                   <Grid VerticalAlignment="Center">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="118" /></Grid.ColumnDefinitions>
-                    <StackPanel>
-                      <TextBlock Text="{Binding Name}" FontSize="14" Foreground="{StaticResource Brush.Quiet}" />
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="130" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <TextBlock Grid.ColumnSpan="2" Text="{Binding Name}" FontSize="14" Foreground="{StaticResource Brush.Quiet}" />
+                    <StackPanel Grid.Row="1">
                       <StackPanel Orientation="Horizontal">
                         <TextBlock Text="{Binding Value}" Style="{StaticResource Text.Number}" />
                         <TextBlock Text="{Binding Unit}" FontSize="16" FontWeight="Medium" Foreground="{StaticResource Brush.Quiet}" VerticalAlignment="Bottom" Margin="6,0,0,6" />
                       </StackPanel>
                     </StackPanel>
-                    <ui:LiveGraph Grid.Column="1" Height="52" Value="{Binding Graph}" Maximum="{Binding Maximum}" />
+                    <ui:LiveGraph Grid.Column="1" Grid.RowSpan="2" Height="52" Margin="14,0,0,0" Value="{Binding Graph}" Maximum="{Binding Maximum}" />
                   </Grid>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
@@ -115,9 +114,7 @@
                     <Border x:Name="Light" CornerRadius="14" Margin="3" Background="{Binding Look.Edge, Converter={StaticResource ColorToBrush}}" Opacity="0" CacheMode="BitmapCache">
                       <Border.Effect><BlurEffect Radius="30" RenderingBias="Performance" /></Border.Effect>
                     </Border>
-                    <Border x:Name="Shape" CornerRadius="13" Background="#FF161A23" />
-                    <Grid>
-                      <Grid.OpacityMask><VisualBrush Visual="{Binding ElementName=Shape}" /></Grid.OpacityMask>
+                    <Grid ui:Rounded.Corners="13" Background="#FF161A23">
                       <Grid RenderTransformOrigin="0.5,0.5">
                         <Grid.RenderTransform><ScaleTransform x:Name="Zoom" /></Grid.RenderTransform>
                         <ui:GameScene Scene="{Binding Look.Scene}" Sky="{Binding Look.Sky}" Back="{Binding Look.Back}" Front="{Binding Look.Front}" />

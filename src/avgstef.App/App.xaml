@@ -72,7 +72,7 @@
       <DataTemplate DataType="{x:Type vm:DemoPageViewModel}">
         <Border Style="{StaticResource Panel}" Margin="28,10" VerticalAlignment="Top">
           <StackPanel>
-            <TextBlock Text="{Binding Title}" Style="{StaticResource Text.Place}" />
+            <TextBlock Text="Not in the demo" Style="{StaticResource Text.Head}" />
             <TextBlock Text="This page works on your real PC, so the demo leaves it out. Start avgstef.exe normally to use it." Style="{StaticResource Text.PlaceNote}" />
           </StackPanel>
         </Border>

@@ -56,12 +56,13 @@ public sealed class TuneViewModel : ObservableObject, IPageLifecycle
             if (e.PropertyName is nameof(OptimizationViewModel.SelectedCount) or nameof(OptimizationViewModel.IsBusy))
             {
                 OnPropertyChanged(nameof(CountText));
+                OnPropertyChanged(nameof(ApplyText));
                 ApplyCommand.NotifyCanExecuteChanged();
             }
         };
     }
 
-    public IReadOnlyList<string> LevelNames { get; } = ["Power Saver", "Balanced", "Gaming", "Extreme"];
+    public IReadOnlyList<string> LevelNames { get; } = ["Eco", "Balanced", "Gaming", "Extreme"];
 
     public IReadOnlyList<ModuleLink> Links { get; }
 
@@ -87,7 +88,7 @@ public sealed class TuneViewModel : ObservableObject, IPageLifecycle
 
     public string LevelText => _level switch
     {
-        0 => "Quiet, cool and easy on the battery.",
+        0 => "Cool, silent and easy on the battery.",
         1 => "Safe changes for everyday use.",
         2 => "Steadier frames and sharper input.",
         _ => "Everything on. More heat, more noise.",
@@ -99,6 +100,8 @@ public sealed class TuneViewModel : ObservableObject, IPageLifecycle
         1 => "1 change ready",
         var count => $"{count.ToString(CultureInfo.CurrentCulture)} changes ready",
     };
+
+    public string ApplyText => _optimization.IsBusy ? "Reading your settings" : "Review and apply";
 
     public string AlreadyText
     {

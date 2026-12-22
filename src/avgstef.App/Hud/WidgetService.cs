@@ -131,13 +131,13 @@ public sealed class WidgetData : ObservableObject
         GameLook = _lastGame is null ? GameLook.Default : GameLook.For(_lastGame.Name);
 
         var today = _time.GetLocalNow().Date;
-        var monday = today.AddDays(-(((int)today.DayOfWeek + 6) % 7));
-        var minutes = Enumerable.Range(0, 7).Select(i => reports.Where(r => r.Started.LocalDateTime.Date == monday.AddDays(i)).Sum(r => (r.Ended - r.Started).TotalMinutes)).ToList();
+        var first = today.AddDays(-6);
+        var minutes = Enumerable.Range(0, 7).Select(i => reports.Where(r => r.Started.LocalDateTime.Date == first.AddDays(i)).Sum(r => (r.Ended - r.Started).TotalMinutes)).ToList();
         var most = Math.Max(60, minutes.Max());
         Days.Clear();
         for (var i = 0; i < 7; i++)
         {
-            var name = CultureInfo.CurrentCulture.DateTimeFormat.GetShortestDayName(monday.AddDays(i).DayOfWeek);
+            var name = CultureInfo.InvariantCulture.DateTimeFormat.GetShortestDayName(first.AddDays(i).DayOfWeek);
             Days.Add(new WidgetDay(name, 4 + (minutes[i] / most * 100), GameBoostService.FormatDuration(TimeSpan.FromMinutes(minutes[i]))));
         }
 

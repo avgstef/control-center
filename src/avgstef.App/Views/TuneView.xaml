@@ -35,7 +35,7 @@
             <StackPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
               <TextBlock Text="{Binding Message}" FontSize="15" Foreground="{StaticResource Brush.Look}" TextWrapping="Wrap" Margin="0,0,0,10" Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
               <Button Content="Restart as administrator for the locked ones" Command="{Binding RestartAsAdminCommand}" Style="{StaticResource Button.Ghost}" Margin="0,0,0,12" Visibility="{Binding NeedsAdmin, Converter={StaticResource BoolToVisibility}}" />
-              <Button Content="Review and apply" Command="{Binding ApplyCommand}" Style="{StaticResource Button.Go}" />
+              <Button Content="{Binding ApplyText}" Command="{Binding ApplyCommand}" Style="{StaticResource Button.Go}" />
             </StackPanel>
             <ListBox ItemsSource="{Binding Tweaks}" Style="{StaticResource VirtualList}" ItemContainerStyle="{StaticResource PlainListItem}" MaxHeight="370" Focusable="False">
               <ListBox.ItemTemplate>

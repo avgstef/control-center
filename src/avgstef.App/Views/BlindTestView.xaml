@@ -55,7 +55,7 @@
       </StackPanel>
 
       <!-- Play and guess -->
-      <Border Style="{StaticResource Panel}" Margin="0,20,0,0" MinHeight="560" ClipToBounds="True" Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}">
+      <Border Style="{StaticResource Panel}" Margin="0,20,0,0" MinHeight="560" ui:Rounded.Corners="20" Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}">
         <Grid>
           <StackPanel VerticalAlignment="Center">
             <views:MotionSample Height="150" HalfFrames="{Binding ShowHalfFrames}" Margin="-26,0,-26,26" Visibility="{Binding IsPractice, Converter={StaticResource BoolToVisibility}}" />
