@@ -206,8 +206,10 @@ public sealed class OverlayService : IDisposable
         var corner = _config.Current.Overlay.Corner;
         // The window has an 18 px border for the glow, so it moves that much closer to the edge.
         const double edge = Margin - 18;
-        var left = corner is OverlayCorner.TopLeft or OverlayCorner.BottomLeft ? edge : SystemParameters.PrimaryScreenWidth - _window.ActualWidth - edge;
-        var top = corner is OverlayCorner.TopLeft or OverlayCorner.TopRight ? edge : SystemParameters.PrimaryScreenHeight - _window.ActualHeight - edge;
+        // A game covers the whole screen; on the desktop the overlay stays clear of the taskbar.
+        var area = _boost.IsGameRunning ? new Rect(0, 0, SystemParameters.PrimaryScreenWidth, SystemParameters.PrimaryScreenHeight) : SystemParameters.WorkArea;
+        var left = corner is OverlayCorner.TopLeft or OverlayCorner.BottomLeft ? area.Left + edge : area.Right - _window.ActualWidth - edge;
+        var top = corner is OverlayCorner.TopLeft or OverlayCorner.TopRight ? area.Top + edge : area.Bottom - _window.ActualHeight - edge;
         WindowMotion.MoveTo(_window, left, top, animate);
     }
 

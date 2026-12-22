@@ -127,7 +127,7 @@ public sealed class WidgetsViewModel : ObservableObject, IPageLifecycle
         _widgets = widgets ?? throw new ArgumentNullException(nameof(widgets));
         _hub = hub ?? throw new ArgumentNullException(nameof(hub));
         Widgets = WidgetIds.All.Select((id, i) => new WidgetChoice(id, widgets.Data, new SwitchItem(id, Name(id), Describe(id),
-            () => _config.Current.Widget(id).Enabled, on => _config.Update(c => c.Widget(id).Enabled = on)), i)).ToList();
+            () => _config.Current.Widget(id).Enabled, on => _config.Update(c => Turn(c, id, on))), i)).ToList();
         Lock = new SwitchItem("lock", "Lock positions", null, () => _config.Current.LockWidgets, on => _config.Update(c => c.LockWidgets = on));
         HideInGame = new SwitchItem("hide", "Hide while a game runs", null, () => _config.Current.HideWidgetsInGame, on => _config.Update(c => c.HideWidgetsInGame = on));
         Tray = new SwitchItem("tray", "Keep running when I close the window", null, () => _config.Current.KeepInTray, on => _config.Update(c => c.KeepInTray = on));
@@ -140,6 +140,19 @@ public sealed class WidgetsViewModel : ObservableObject, IPageLifecycle
 
             OnPropertyChanged(nameof(Summary));
         };
+    }
+
+    /// <summary>A widget that was never used starts on the right side of the desktop, away from the icons.</summary>
+    private static void Turn(HudConfig config, string id, bool on)
+    {
+        const double blockWidth = 1068;
+        var isNew = !config.Widgets.ContainsKey(id);
+        var widget = config.Widget(id);
+        widget.Enabled = on;
+        if (isNew)
+        {
+            widget.Left += Math.Max(0, Math.Floor((System.Windows.SystemParameters.WorkArea.Width - blockWidth) / WidgetGrid.StepX)) * WidgetGrid.StepX;
+        }
     }
 
     public IReadOnlyList<WidgetChoice> Widgets { get; }

@@ -42,6 +42,8 @@
             <Border.Effect><BlurEffect Radius="70" RenderingBias="Performance" /></Border.Effect>
           </Border>
           <Grid ui:Rounded.Corners="20" Background="#FF0C0A10">
+            <ui:GameScene Scene="0" Sky="#FF2A1524" Back="#FF7A2C2A" Front="#FFFFB067" IsAnimated="True"
+                          Visibility="{Binding HasGames, Converter={StaticResource InverseBoolToVisibility}}" />
             <ui:CrossFade Content="{Binding Selected}" ContentTemplate="{StaticResource HeroArt}" Zoom="1.14" Margin="-16">
               <ui:CrossFade.RenderTransform><TranslateTransform x:Name="ArtShift" /></ui:CrossFade.RenderTransform>
             </ui:CrossFade>

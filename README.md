@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><img alt="Version" src="https://img.shields.io/badge/version-1.3.0-FF7A1A?style=for-the-badge&labelColor=0B0E1A"></a>
+  <a href="../../releases/latest"><img alt="Version" src="https://img.shields.io/badge/version-2.0.0-FF7A1A?style=for-the-badge&labelColor=0B0E1A"></a>
   <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-19E3FF?style=for-the-badge&logo=windows11&logoColor=white&labelColor=0B0E1A">
   <img alt=".NET 10" src="https://img.shields.io/badge/.NET-10%20LTS-9B6BFF?style=for-the-badge&logo=dotnet&logoColor=white&labelColor=0B0E1A">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-2EE59D?style=for-the-badge&labelColor=0B0E1A"></a>
@@ -39,6 +39,16 @@
 ## 🚀 Features
 
 <table>
+<tr>
+<td width="50%" valign="top">
+<h3>👁️ Blind test</h3>
+<p>Can you really tell 60 Hz from 165 Hz? avgstef secretly picks one for twelve rounds in your own game, you guess, and the result says how likely your score is by pure luck.</p>
+</td>
+<td width="50%" valign="top">
+<h3>🖥️ Overlay & widgets</h3>
+<p>Live readings on top of borderless and windowed games (Alt+O), and six cards for your desktop. The overlay is an ordinary window: nothing is loaded into the game.</p>
+</td>
+</tr>
 <tr>
 <td width="50%" valign="top">
 <h3>⚡ Optimization</h3>
@@ -199,6 +209,8 @@ No account or internet connection is required.
 Issues and pull requests are welcome. Please run `build.cmd` (build + tests) before opening a PR, and keep the [safety principles](#-safe-by-design) intact — changes must be previewed, confirmed, verified and reversible.
 
 ## 📄 License
+
+The Barlow typeface is included under the [SIL Open Font License](src/avgstef.Resources/Fonts/OFL.txt).
 
 [MIT](LICENSE) © 2026 avgstef contributors
 
