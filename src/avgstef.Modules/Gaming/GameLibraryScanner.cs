@@ -160,7 +160,8 @@ public sealed class GameLibraryScanner : IGameLibraryScanner
             $"steam://rungameid/{appId}",
             $"https://store.steampowered.com/app/{appId}",
             FindSteamArt(steamFolder, appId),
-            FindSteamHero(steamFolder, appId));
+            FindSteamHero(steamFolder, appId),
+            FindSteamLogo(steamFolder, appId));
     }
 
     private string? FindSteamFolder()
@@ -186,10 +187,15 @@ public sealed class GameLibraryScanner : IGameLibraryScanner
     }
 
     /// <summary>The wide picture Steam shows at the top of a game's library page.</summary>
-    internal static string? FindSteamHero(string steamFolder, string appId)
+    internal static string? FindSteamHero(string steamFolder, string appId) => FindSteamPicture(steamFolder, appId, "library_hero.jpg");
+
+    /// <summary>The game's title as Steam draws it over the wide picture.</summary>
+    internal static string? FindSteamLogo(string steamFolder, string appId) => FindSteamPicture(steamFolder, appId, "logo.png");
+
+    private static string? FindSteamPicture(string steamFolder, string appId, string name)
     {
         var cache = Path.Combine(steamFolder, "appcache", "librarycache");
-        var flat = Path.Combine(cache, $"{appId}_library_hero.jpg");
+        var flat = Path.Combine(cache, $"{appId}_{name}");
         if (File.Exists(flat))
         {
             return flat;
@@ -198,7 +204,7 @@ public sealed class GameLibraryScanner : IGameLibraryScanner
         try
         {
             var folder = Path.Combine(cache, appId);
-            return Directory.Exists(folder) ? Directory.EnumerateFiles(folder, "library_hero.jpg", SearchOption.AllDirectories).FirstOrDefault() : null;
+            return Directory.Exists(folder) ? Directory.EnumerateFiles(folder, name, SearchOption.AllDirectories).FirstOrDefault() : null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -256,14 +262,8 @@ public sealed class GameLibraryScanner : IGameLibraryScanner
 
     internal IEnumerable<GameInfo> ScanEpic()
     {
-        var folder = Path.Combine(_locations.ProgramData, "Epic", "EpicGamesLauncher", "Data", "Manifests");
-        if (!Directory.Exists(folder))
-        {
-            return [];
-        }
-
         var games = new List<GameInfo>();
-        foreach (var file in SafeFiles(folder, "*.item"))
+        foreach (var file in SafeFiles(Path.Combine(_locations.ProgramData, "Epic", "EpicGamesLauncher", "Data", "Manifests"), "*.item"))
         {
             try
             {
@@ -278,7 +278,39 @@ public sealed class GameLibraryScanner : IGameLibraryScanner
             }
         }
 
+        // The launcher's own list can be missing, for example after a cleanup or a reinstall. Every game folder still has
+        // a build record, so those games are found as well.
+        var known = games.Select(g => NormalizeFolder(g.InstallPath)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        games.AddRange(EpicFolders().Where(f => !known.Contains(NormalizeFolder(f))).Select(ReadEpicFolder).OfType<GameInfo>());
         return games;
+    }
+
+    private static readonly string[] EpicPlaces = [@"Program Files\Epic Games", @"Program Files (x86)\Epic Games", "Epic Games", "EpicGames", @"Games\Epic Games", "Games"];
+
+    private IEnumerable<string> EpicFolders()
+        => _locations.Drives.SelectMany(d => EpicPlaces.Select(p => Path.Combine(d, p))).SelectMany(SafeDirectories).Where(f => Directory.Exists(Path.Combine(f, ".egstore")));
+
+    private GameInfo? ReadEpicFolder(string folder)
+    {
+        foreach (var file in SafeFiles(Path.Combine(folder, ".egstore"), "*.manifest").OrderByDescending(File.GetLastWriteTimeUtc))
+        {
+            try
+            {
+                using var stream = File.OpenRead(file);
+                if (EpicBuildRecord.Read(stream) is { } record && EpicBuildRecord.Describe(record, folder) is var (app, name) && app is not null)
+                {
+                    var program = string.IsNullOrWhiteSpace(record.LaunchExe) ? null : Path.Combine(folder, record.LaunchExe.Replace('/', '\\'));
+                    var game = ExecutableGuess.Pick(folder, name) ?? (File.Exists(program) ? program : null);
+                    return new GameInfo("epic:" + app, name, GameLauncher.Epic, folder, game, null, $"com.epicgames.launcher://apps/{Uri.EscapeDataString(app)}?action=launch&silent=true", null);
+                }
+            }
+            catch (Exception ex) when (IsReadError(ex) || ex is InvalidDataException)
+            {
+                _logger.LogDebug(ex, "Skipped Epic build record {File}", file);
+            }
+        }
+
+        return null;
     }
 
     internal static GameInfo? ParseEpicManifest(string json)
@@ -485,6 +517,7 @@ public sealed class GameLibraryScanner : IGameLibraryScanner
         ("Blizzard Entertainment", GameLauncher.BattleNet, ["Battle.net"]),
         ("Electronic Arts", GameLauncher.EA, ["EA app", "Origin", "EA Desktop"]),
         ("Riot Games", GameLauncher.Riot, ["Riot Client", "Riot Vanguard"]),
+        ("Roblox Corporation", GameLauncher.Roblox, ["Roblox Studio"]),
     ];
 
     internal IEnumerable<GameInfo> ScanUninstallEntries()
@@ -511,6 +544,11 @@ public sealed class GameLibraryScanner : IGameLibraryScanner
                 if (match.Publisher is null || match.Excluded.Any(x => name.StartsWith(x, StringComparison.OrdinalIgnoreCase)))
                 {
                     continue;
+                }
+
+                if (match.Launcher == GameLauncher.Roblox)
+                {
+                    name = "Roblox";
                 }
 
                 var icon = CleanIconPath(ReadString(hive, key, "DisplayIcon"));

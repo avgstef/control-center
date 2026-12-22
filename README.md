@@ -220,6 +220,7 @@ Issues and pull requests are welcome. Please run `build.cmd` (build + tests) bef
 
 ## 📄 License
 
+Videos are played with parts of [FFmpeg](https://ffmpeg.org) under the [LGPL 2.1](native/COPYING.LGPLv2.1); see [native](native/README.md).
 Covers and trailers shown in the app belong to their publishers. They are loaded from Steam, the Microsoft Store or the game's own website for games in your library and are not part of this repository.
 
 [MIT](LICENSE) © 2026 avgstef contributors

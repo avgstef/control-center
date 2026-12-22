@@ -36,10 +36,10 @@
             <Setter Property="Template">
               <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
-                  <Border x:Name="Bd" Background="Transparent" CornerRadius="{DynamicResource Radius.Control}" Padding="6,5"><ContentPresenter /></Border>
+                  <Border x:Name="Bd" Background="Transparent" CornerRadius="{DynamicResource Radius.Control}" Padding="8,6"><ContentPresenter /></Border>
                   <ControlTemplate.Triggers>
                     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.Surface}" /></Trigger>
-                    <Trigger Property="IsSelected" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.SurfaceRaised}" /></Trigger>
+                    <Trigger Property="IsSelected" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.AccentRail}" /></Trigger>
                   </ControlTemplate.Triggers>
                 </ControlTemplate>
               </Setter.Value>
@@ -49,8 +49,8 @@
         <ListBox.ItemTemplate>
           <DataTemplate DataType="{x:Type vm:GameItemViewModel}">
             <DockPanel>
-              <Border Width="30" Height="40">
-                      <Grid Background="{DynamicResource Brush.SurfaceRaised}" ui:Rounded.Corners="4">
+              <Border Width="34" Height="45">
+                      <Grid Background="{DynamicResource Brush.SurfaceRaised}" ui:Rounded.Corners="6">
                         <Image Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" Source="{Binding ArtPath, Converter={StaticResource FileToThumbnail}, ConverterParameter=80}" />
                         <Image Source="{Binding Icon}" Width="22" Height="22" Visibility="{Binding HasIcon, Converter={StaticResource BoolToVisibility}}" />
                         <TextBlock Text="{Binding Initial}" FontSize="14" Foreground="{DynamicResource Brush.TextMuted}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding ShowInitial, Converter={StaticResource BoolToVisibility}}" />
@@ -72,7 +72,9 @@
     <!-- The chosen game -->
     <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Visibility="{Binding Library.HasSelection, Converter={StaticResource BoolToVisibility}}">
       <StackPanel>
-        <Grid Height="280" ui:Rounded.Corners="8" Background="{DynamicResource Brush.Surface}">
+        <Grid Height="300">
+          <Border Style="{StaticResource Halo}" Margin="26,34,26,-8" Opacity="0.26" />
+          <Grid ui:Rounded.Corners="16" Background="#B0100D0B">
           <views:FootageView Media="{Binding Media}" />
           <Rectangle IsHitTestVisible="False">
               <Rectangle.Fill>
@@ -82,12 +84,14 @@
               </Rectangle.Fill>
             </Rectangle>
           <DockPanel VerticalAlignment="Bottom" Margin="22,0,22,18" TextElement.Foreground="White">
-            <Button DockPanel.Dock="Right" Content="Play" Command="{Binding Library.LaunchCommand}" CommandParameter="{Binding Library.SelectedGame}" Style="{StaticResource Button.Go}" FontSize="15" MinHeight="40" MinWidth="110" VerticalAlignment="Bottom" />
+            <Button DockPanel.Dock="Right" Content="Play" Command="{Binding Library.LaunchCommand}" CommandParameter="{Binding Library.SelectedGame}" Style="{StaticResource Button.Go}" FontSize="16" MinHeight="46" MinWidth="140" VerticalAlignment="Bottom" />
             <StackPanel>
-              <TextBlock Text="{Binding Library.SelectedGame.Name}" FontFamily="{DynamicResource Font.Display}" FontSize="28" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding Library.SelectedGame.Name}" FontFamily="{DynamicResource Font.Display}" FontSize="34" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
               <TextBlock Text="{Binding PlayedText}" FontSize="14" Foreground="#D9FFFFFF" TextTrimming="CharacterEllipsis" />
             </StackPanel>
           </DockPanel>
+          </Grid>
+          <Border CornerRadius="16" BorderThickness="1" BorderBrush="{DynamicResource Brush.PanelEdge}" IsHitTestVisible="False" />
         </Grid>
 
         <Grid Margin="0,14,0,0" SizeChanged="OnDetailsSizeChanged">

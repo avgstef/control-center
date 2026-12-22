@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 
 namespace avgstef.Resources.Controls;
 
@@ -23,6 +24,30 @@ public sealed class RingGauge : FrameworkElement
 
     public static readonly DependencyProperty TrackBrushProperty = DependencyProperty.Register(
         nameof(TrackBrush), typeof(Brush), typeof(RingGauge), new FrameworkPropertyMetadata(DefaultTrack, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    public static readonly DependencyProperty TargetProperty = DependencyProperty.Register(
+        nameof(Target), typeof(double), typeof(RingGauge), new PropertyMetadata(0.0, (d, e) => ((RingGauge)d).Follow((double)e.NewValue)));
+
+    /// <summary>Like <see cref="Value"/>, but the arc glides to it.</summary>
+    public double Target
+    {
+        get => (double)GetValue(TargetProperty);
+        set => SetValue(TargetProperty, value);
+    }
+
+    private void Follow(double value)
+    {
+        value = double.IsFinite(value) ? Math.Clamp(value, 0, 1) : 0;
+        if (MotionSettings.AnimationsEnabled)
+        {
+            BeginAnimation(ValueProperty, new DoubleAnimation(value, MotionSettings.Scale(TimeSpan.FromMilliseconds(900))) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+        }
+        else
+        {
+            BeginAnimation(ValueProperty, null);
+            Value = value;
+        }
+    }
 
     public double Value
     {

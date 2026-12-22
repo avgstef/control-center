@@ -25,7 +25,8 @@ public enum FootageSource
 /// <param name="Cover">Portrait cover, or null.</param>
 /// <param name="Hero">Wide picture, shown until the video plays and when motion is off.</param>
 /// <param name="Video">A short clip without sound that can be looped.</param>
-public sealed record GameMedia(string? Cover, string? Hero, string? Video, FootageSource Source)
+/// <param name="Logo">The game's title as a transparent picture, or null.</param>
+public sealed record GameMedia(string? Cover, string? Hero, string? Video, FootageSource Source, string? Logo = null)
 {
     public static GameMedia Empty { get; } = new(null, null, null, FootageSource.None);
 }
@@ -198,18 +199,18 @@ public static class TrailerPicker
 /// <summary>Finds the clips on a game's own website.</summary>
 public static partial class WebClips
 {
-    /// <summary>The full address of the clip whose address contains <paramref name="marker"/>, else the last MP4 on the page: sites open with artwork and show the game further down.</summary>
+    /// <summary>The full address of the clip whose address contains <paramref name="marker"/>, else the last MP4 on the page (a WebM only when there is no MP4): sites open with artwork and show the game further down.</summary>
     public static Uri? Pick(string html, Uri page, string? marker)
     {
         ArgumentNullException.ThrowIfNull(html);
         var text = html.Replace("\\u002F", "/", StringComparison.OrdinalIgnoreCase).Replace("\\/", "/", StringComparison.Ordinal).Replace("&amp;", "&", StringComparison.Ordinal).Replace("&#34;", "\"", StringComparison.Ordinal).Replace("&quot;", "\"", StringComparison.Ordinal);
-        var all = Mp4().Matches(text).Select(m => m.Value).Distinct(StringComparer.Ordinal).ToList();
-        var clip = (marker is null ? null : all.FirstOrDefault(u => u.Contains(marker, StringComparison.OrdinalIgnoreCase))) ?? all.LastOrDefault();
+        var all = Address().Matches(text).Select(m => m.Value).Distinct(StringComparer.Ordinal).ToList();
+        var clip = (marker is null ? null : all.FirstOrDefault(u => u.Contains(marker, StringComparison.OrdinalIgnoreCase))) ?? all.LastOrDefault(u => u.EndsWith(".mp4", StringComparison.OrdinalIgnoreCase)) ?? all.LastOrDefault();
         return clip is not null && Uri.TryCreate(page, clip, out var address) ? address : null;
     }
 
-    [GeneratedRegex("(?:https:/)?/[^\"'\\\\\\s)<>]+?\\.mp4", RegexOptions.IgnoreCase)]
-    private static partial Regex Mp4();
+    [GeneratedRegex("(?:https:/)?/[^\"'\\\\\\s)<>]+?\\.(?:mp4|webm)", RegexOptions.IgnoreCase)]
+    private static partial Regex Address();
 }
 
 /// <summary>

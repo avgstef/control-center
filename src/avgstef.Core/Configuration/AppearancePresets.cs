@@ -30,8 +30,8 @@ public static class AppearancePresets
 {
     public static IReadOnlyList<AppearancePreset> All { get; } =
     [
-        new("graphite", "Graphite", "Neutral greys and one accent colour.", AccentTheme.Orange, SurfaceStyle.Graphite, GlowLevel.Off, CornerStyle.Rounded, BackgroundPattern.None),
-        new("black", "Black", "Pure black, easy on OLED screens.", AccentTheme.Orange, SurfaceStyle.Oled, GlowLevel.Off, CornerStyle.Rounded, BackgroundPattern.None),
-        new("midnight", "Midnight", "Dark greys with a hint of blue.", AccentTheme.Cyan, SurfaceStyle.Midnight, GlowLevel.Off, CornerStyle.Rounded, BackgroundPattern.None),
+        new("graphite", "Graphite", "Smoked glass with orange light.", AccentTheme.Orange, SurfaceStyle.Graphite, GlowLevel.Normal, CornerStyle.Rounded, BackgroundPattern.None),
+        new("black", "Black", "Black glass, easy on OLED screens.", AccentTheme.Orange, SurfaceStyle.Oled, GlowLevel.Normal, CornerStyle.Rounded, BackgroundPattern.None),
+        new("midnight", "Midnight", "Blue glass with cyan light.", AccentTheme.Cyan, SurfaceStyle.Midnight, GlowLevel.Normal, CornerStyle.Rounded, BackgroundPattern.None),
     ];
 }

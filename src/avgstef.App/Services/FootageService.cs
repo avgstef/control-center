@@ -27,12 +27,12 @@ public sealed class FootageService : ObservableObject
     [
         ".steamstatic.com", ".steampowered.com", ".epicgames.com", ".unrealengine.com",
         "displaycatalog.mp.microsoft.com", "store-images.s-microsoft.com", "cdn-dynmedia-1.microsoft.com", ".xboxservices.com",
-        "playvalorant.com", "www.leagueoflegends.com", "cmsassets.rgpub.io", "hearthstone.blizzard.com", "blz-contentstack-assets.akamaized.net", "www.minecraft.net",
+        "playvalorant.com", "www.leagueoflegends.com", "teamfighttactics.leagueoflegends.com", "cmsassets.rgpub.io", "hearthstone.blizzard.com", "blz-contentstack-assets.akamaized.net", "www.minecraft.net",
     ];
-    private static readonly string[] VideoTypes = [".mp4", ".wmv", ".mov", ".m4v"];
+    private static readonly string[] VideoTypes = [".mp4", ".mov", ".m4v", ".mkv", ".webm"];
 
     /// <summary>Games sold elsewhere whose Steam page still exists but no longer shows up in Steam's search.</summary>
-    private static readonly Dictionary<string, string> Unlisted = new() { ["Rocket League"] = "252950", ["Fall Guys"] = "1097150", ["Overwatch 2"] = "2357570", ["Overwatch"] = "2357570" };
+    private static readonly Dictionary<string, string> Unlisted = new() { ["Rocket League"] = "252950", ["Fall Guys"] = "1097150", ["Overwatch 2"] = "2357570", ["Overwatch"] = "2357570", ["PUBG: BATTLEGROUNDS"] = "578080" };
 
     /// <summary>Games whose own website shows the game better than any store does.</summary>
     private static readonly Dictionary<string, (string Page, string? Marker)> Websites = new()
@@ -41,6 +41,7 @@ public sealed class FootageService : ObservableObject
         ["League of Legends"] = ("https://www.leagueoflegends.com/en-us/", null),
         ["Hearthstone"] = ("https://hearthstone.blizzard.com/en-us", "PlayFlipModes"),
         ["Minecraft"] = ("https://www.minecraft.net/en-us", "Gameplay-Trailer_MC-OV"),
+        ["Teamfight Tactics"] = ("https://teamfighttactics.leagueoflegends.com/en-us/", null),
         ["Minecraft Launcher"] = ("https://www.minecraft.net/en-us", "Gameplay-Trailer_MC-OV"),
     };
 
@@ -96,7 +97,7 @@ public sealed class FootageService : ObservableObject
     public event EventHandler? Replaced;
 
     /// <summary>
-    /// Leaves out a video that Windows cannot play. A downloaded one is deleted; the user's own file is only skipped.
+    /// Leaves out a video that cannot be played. A downloaded one is deleted; the user's own file is only skipped.
     /// </summary>
     public void ReportBroken(string path)
     {
@@ -105,7 +106,7 @@ public sealed class FootageService : ObservableObject
             return;
         }
 
-        _logger.LogInformation("Windows cannot play {Video}", path);
+        _logger.LogWarning("The video {Video} could not be played", path);
         if (path.StartsWith(_folder, StringComparison.OrdinalIgnoreCase))
         {
             try
@@ -137,7 +138,7 @@ public sealed class FootageService : ObservableObject
 
     private async Task<GameMedia> LoadAsync(GameInfo game, bool video)
     {
-        var local = new GameMedia(game.ArtPath, game.HeroPath, null, FootageSource.None);
+        var local = new GameMedia(game.ArtPath, game.HeroPath, null, FootageSource.None, game.LogoPath);
         try
         {
             if (video)
@@ -147,7 +148,7 @@ public sealed class FootageService : ObservableObject
             }
 
             var cache = Path.Combine(_folder, SafeName(game.Id));
-            var media = local with { Cover = local.Cover ?? Existing(cache, "cover.jpg"), Hero = Existing(cache, "hero.jpg") ?? local.Hero };
+            var media = local with { Cover = local.Cover ?? Existing(cache, "cover.jpg"), Hero = Existing(cache, "hero.jpg") ?? local.Hero, Logo = local.Logo ?? Existing(cache, "logo.png") };
             var clip = video ? OwnClip(game) : null;
             if (clip is not null)
             {
@@ -160,7 +161,7 @@ public sealed class FootageService : ObservableObject
             }
 
             var complete = media.Cover is not null && media.Hero is not null && (!video || media.Video is not null);
-            var asked = Path.Combine(cache, video ? "asked-video.txt" : "asked-pictures.txt");
+            var asked = Path.Combine(cache, video ? "asked-video-2.txt" : "asked-pictures.txt");
             if (complete || !_settings.Current.ShowGameFootage || DateTime.UtcNow - File.GetLastWriteTimeUtc(asked) < AskAgainAfter)
             {
                 return media;
@@ -261,6 +262,11 @@ public sealed class FootageService : ObservableObject
             var cover = await SaveAsync(new Uri($"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{id}/library_600x900.jpg"), Path.Combine(cache, "cover.jpg"))
                 ?? (Text(data, "header_image") is { } header ? await SaveAsync(new Uri(header), Path.Combine(cache, "cover.jpg")) : null);
             media = media with { Cover = cover };
+        }
+
+        if (media.Logo is null)
+        {
+            media = media with { Logo = await SaveAsync(new Uri($"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{id}/logo.png"), Path.Combine(cache, "logo.png")) };
         }
 
         if (Existing(cache, "hero.jpg") is null && data.TryGetProperty("screenshots", out var shots) && shots.ValueKind == JsonValueKind.Array && shots.GetArrayLength() > 0

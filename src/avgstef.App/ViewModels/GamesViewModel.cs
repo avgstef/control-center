@@ -183,7 +183,7 @@ public sealed class GamesViewModel : ObservableObject, IPageLifecycle
         if (!string.Equals(_shownFor, game.Id, StringComparison.OrdinalIgnoreCase))
         {
             _shownFor = game.Id;
-            Media = new GameMedia(game.ArtPath, game.Game.HeroPath, null, FootageSource.None);
+            Media = new GameMedia(game.ArtPath, game.Game.HeroPath, null, FootageSource.None, game.Game.LogoPath);
         }
 
         var media = await _footage.VideoAsync(game.Game);
@@ -196,7 +196,7 @@ public sealed class GamesViewModel : ObservableObject, IPageLifecycle
 
     private void ChooseClip()
     {
-        if (_files.PickFile("Choose a video of this game", "Videos (*.mp4;*.wmv;*.mov;*.m4v)|*.mp4;*.wmv;*.mov;*.m4v") is { } path)
+        if (_files.PickFile("Choose a video of this game", "Videos (*.mp4;*.mov;*.m4v;*.mkv;*.webm)|*.mp4;*.mov;*.m4v;*.mkv;*.webm") is { } path)
         {
             UseClip(path);
         }

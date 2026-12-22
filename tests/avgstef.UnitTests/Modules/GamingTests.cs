@@ -65,6 +65,65 @@ public class VdfAndLauncherParsingTests
         Assert.Null(GameLibraryScanner.ParseSteamManifest("\"AppState\" { \"appid\" \"6\" \"name\" \"Half done\" \"installdir\" \"x\" \"StateFlags\" \"2\" }", temp.Path, temp.Path));
     }
 
+    /// <summary>The same layout as a real record: header, then packed fields.</summary>
+    private static byte[] EpicRecord(string app, string exe)
+    {
+        using var body = new MemoryStream();
+        using (var packed = new System.IO.Compression.ZLibStream(body, System.IO.Compression.CompressionMode.Compress, leaveOpen: true))
+        using (var data = new BinaryWriter(packed))
+        {
+            data.Write(new byte[14]);
+            foreach (var text in new[] { app, "1.0", exe })
+            {
+                data.Write(text.Length + 1);
+                data.Write(System.Text.Encoding.Latin1.GetBytes(text + "\0"));
+            }
+        }
+
+        using var file = new MemoryStream();
+        using var header = new BinaryWriter(file);
+        header.Write(0x44BEC00Cu);
+        header.Write(41);
+        header.Write(new byte[28]);
+        header.Write((byte)1);
+        header.Write(21);
+        header.Write(body.ToArray());
+        return file.ToArray();
+    }
+
+    [Theory]
+    [InlineData("SugarStaging", "Binaries/Win64/Launcher.exe", "Sugar", "Rocket League")]
+    [InlineData("FortniteReleaseBuilds", "FortniteGame/Binaries/Win64/FortniteBootstrapper.exe", "Fortnite", "Fortnite")]
+    [InlineData("c8b945ab", "TslGame/Binaries/Win64/ExecPubg.exe", "c8b945ab", "PUBG: BATTLEGROUNDS")]
+    [InlineData("abc123", "Game.exe", "abc123", "Red Dead Redemption 2")]
+    public void Epic_build_records_name_the_game(string app, string exe, string expectedApp, string expectedName)
+    {
+        var record = EpicBuildRecord.Read(new MemoryStream(EpicRecord(app, exe)));
+        Assert.NotNull(record);
+        Assert.Equal((expectedApp, expectedName), EpicBuildRecord.Describe(record, @"C:\Games\RedDeadRedemption2"));
+        Assert.Null(EpicBuildRecord.Read(new MemoryStream([1, 2, 3, 4, 5])));
+        Assert.Null(EpicBuildRecord.Describe(new EpicBuildRecord("UE_5.6", "", ""), "UE_5.6").App);
+    }
+
+    [Fact]
+    public void Epic_games_are_found_without_the_launcher_files()
+    {
+        var root = Directory.CreateTempSubdirectory("avgstef epic").FullName;
+        try
+        {
+            var store = Directory.CreateDirectory(Path.Combine(root, "Program Files", "Epic Games", "rocketleague", ".egstore")).FullName;
+            File.WriteAllBytes(Path.Combine(store, "A.manifest"), EpicRecord("SugarStaging", "Binaries/Win64/Launcher.exe"));
+            var scanner = new GameLibraryScanner(new FakeRegistry(), Microsoft.Extensions.Logging.Abstractions.NullLogger<GameLibraryScanner>.Instance, new GameScanLocations(Path.Combine(root, "ProgramData"), [root]));
+            var game = Assert.Single(scanner.ScanEpic());
+            Assert.Equal(("epic:Sugar", "Rocket League"), (game.Id, game.Name));
+            Assert.Equal("com.epicgames.launcher://apps/Sugar?action=launch&silent=true", game.LaunchUri);
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
     [Fact]
     public void Epic_manifests_skip_dlc_non_games_and_incomplete_installs()
     {

@@ -27,7 +27,7 @@ public partial class MainWindow : Window
     private readonly string _placeFile;
     private bool _exiting;
 
-    public MainWindow(ShellViewModel viewModel, MetricsHub hub, HudConfigStore hud, TrayService tray, GameBoostService boost, IAppPaths paths)
+    public MainWindow(ShellViewModel viewModel, MetricsHub hub, HudConfigStore hud, TrayService tray, GameBoostService boost, IAppPaths paths, WidgetData quick)
     {
         ArgumentNullException.ThrowIfNull(viewModel);
         _hub = hub ?? throw new ArgumentNullException(nameof(hub));
@@ -36,8 +36,20 @@ public partial class MainWindow : Window
         _boost = boost ?? throw new ArgumentNullException(nameof(boost));
         InitializeComponent();
         DataContext = viewModel;
-        Activated += (_, _) => SyncMotion();
-        Deactivated += (_, _) => SyncMotion();
+        QuickPlay.DataContext = quick;
+        viewModel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ShellViewModel.RailIndex))
+            {
+                MoveMarks(viewModel.RailIndex, true);
+            }
+        };
+        MoveMarks(viewModel.RailIndex, false);
+        var clock = new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(10) };
+        clock.Tick += (_, _) => quick.Tick();
+        clock.Start();
+        Activated += (_, _) => { SyncMotion(); WindowEffects.SetEdge(this, true); };
+        Deactivated += (_, _) => { SyncMotion(); WindowEffects.SetEdge(this, false); };
         IsVisibleChanged += (_, _) => UpdateForWindowState();
         boost.StateChanged += (_, _) => SyncMotion();
         FitToWorkArea();
@@ -168,8 +180,23 @@ public partial class MainWindow : Window
     /// <summary>Set by the screenshot tool, whose window never gets the focus.</summary>
     internal bool AlwaysMove { get; set; }
 
-    /// <summary>Nothing moves by itself while you are in another window or a game runs.</summary>
-    private void SyncMotion() => Pulse.IsSuspended = !AlwaysMove && (!IsActive || !IsVisible || WindowState == WindowState.Minimized || _boost.IsGameRunning);
+    /// <summary>The light behind the chosen place glides to the next one.</summary>
+    private void MoveMarks(int index, bool animate)
+    {
+        const double step = 42;
+        var time = MotionSettings.Scale(TimeSpan.FromMilliseconds(animate && MotionSettings.AnimationsEnabled ? 340 : 1));
+        var ease = new System.Windows.Media.Animation.QuinticEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut };
+        if (index >= 0)
+        {
+            RailMark.RenderTransform.BeginAnimation(TranslateTransform.YProperty, new System.Windows.Media.Animation.DoubleAnimation(index * step, time) { EasingFunction = ease });
+        }
+
+        RailMark.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(index >= 0 ? 1 : 0, time));
+        SettingsMark.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(index >= 0 ? 0 : 1, time));
+    }
+
+    /// <summary>Nothing moves by itself while the window is minimized or closed, or while a game runs.</summary>
+    private void SyncMotion() => Pulse.IsSuspended = !AlwaysMove && (!IsVisible || WindowState == WindowState.Minimized || _boost.IsGameRunning);
 
     private const int WmGetMinMaxInfo = 0x0024;
     private const uint MonitorDefaultToNearest = 0x2;

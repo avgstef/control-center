@@ -2,7 +2,7 @@
 ; Installs per user by default (no administrator prompt); choose "Install for all users" to install to Program Files.
 
 #ifndef AppVersion
-  #define AppVersion "1.3.0"
+  #define AppVersion "2.0.0"
 #endif
 
 [Setup]
@@ -40,8 +40,8 @@ Source: "..\artifacts\publish\win-x64\avgstef.exe"; DestDir: "{app}"; Flags: ign
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\avgstef"; Filename: "{app}\avgstef.exe"
-Name: "{autodesktop}\avgstef"; Filename: "{app}\avgstef.exe"; Tasks: desktopicon
+Name: "{group}\avgstef"; Filename: "{app}\avgstef.exe"; AppUserModelID: "avgstef.ControlCenter"
+Name: "{autodesktop}\avgstef"; Filename: "{app}\avgstef.exe"; AppUserModelID: "avgstef.ControlCenter"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\avgstef.exe"; Description: "Start avgstef"; Flags: nowait postinstall skipifsilent

@@ -466,7 +466,7 @@ public class SettingsViewModelTests
         Assert.True(black.IsSelected);
         Assert.Equal("Black", vm.ActivePresetName);
         Assert.Equal(SurfaceStyle.Oled, settings.Current.Surface);
-        Assert.Equal(GlowLevel.Off, settings.Current.Glow);
+        Assert.Equal(GlowLevel.Normal, settings.Current.Glow);
         Assert.Equal(CornerStyle.Rounded, settings.Current.Corners);
         Assert.Single(vm.Presets, p => p.IsSelected);
     }

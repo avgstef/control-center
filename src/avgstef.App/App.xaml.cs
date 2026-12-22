@@ -30,6 +30,7 @@ public partial class App : Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        WindowEffects.SetIdentity("avgstef.ControlCenter");
 
         var captureFolder = CaptureTour.FolderFrom(e.Args);
         if ((captureFolder is not null && !CaptureTour.IsReal(e.Args)) || e.Args.Contains(DemoMode.Argument, StringComparer.OrdinalIgnoreCase))

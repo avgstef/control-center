@@ -64,7 +64,7 @@ public sealed class SegmentBar : Grid
         }
 
         var track = new Border { CornerRadius = new CornerRadius(5) };
-        track.SetResourceReference(Border.BackgroundProperty, "Brush.Background");
+        track.SetResourceReference(Border.BackgroundProperty, "Brush.Well");
         SetColumnSpan(track, _columns);
         SetRowSpan(track, rows);
         Children.Add(track);

@@ -79,7 +79,7 @@ public class FootageTests
     {
         var settings = new AppSettings { SchemaVersion = 3, Accent = AccentTheme.Violet, Surface = SurfaceStyle.Aurora, Glow = GlowLevel.Vivid, BackgroundPattern = BackgroundPattern.Grid };
         Assert.True(AppSettingsMigrator.Migrate(settings));
-        Assert.Equal((AccentTheme.Violet, SurfaceStyle.Graphite, GlowLevel.Off, BackgroundPattern.None), (settings.Accent, settings.Surface, settings.Glow, settings.BackgroundPattern));
+        Assert.Equal((AccentTheme.Violet, SurfaceStyle.Graphite, GlowLevel.Normal, BackgroundPattern.None), (settings.Accent, settings.Surface, settings.Glow, settings.BackgroundPattern));
     }
 
     private static byte[] Part(ulong time)

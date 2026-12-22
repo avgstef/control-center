@@ -208,6 +208,50 @@
               <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
             <StackPanel Margin="0,4,16,0">
+              <TextBlock Text="Transparency" FontWeight="SemiBold" />
+              <TextBlock Text="How much of your wallpaper shows through." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Column="1">
+            <WrapPanel>
+              <RadioButton GroupName="Glass" Content="Solid" Style="{StaticResource Segment}"
+                           IsChecked="{Binding Transparency, Converter={StaticResource EqualsToBool}, ConverterParameter=0}" />
+              <RadioButton GroupName="Glass" Content="Light" Style="{StaticResource Segment}"
+                           IsChecked="{Binding Transparency, Converter={StaticResource EqualsToBool}, ConverterParameter=30}" />
+              <RadioButton GroupName="Glass" Content="Normal" Style="{StaticResource Segment}"
+                           IsChecked="{Binding Transparency, Converter={StaticResource EqualsToBool}, ConverterParameter=60}" />
+              <RadioButton GroupName="Glass" Content="Clear" Style="{StaticResource Segment}"
+                           IsChecked="{Binding Transparency, Converter={StaticResource EqualsToBool}, ConverterParameter=90}" />
+            </WrapPanel>
+            </StackPanel>
+          </Grid>
+          <Grid Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="200" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Margin="0,4,16,0">
+              <TextBlock Text="Light" FontWeight="SemiBold" />
+              <TextBlock Text="The glow in your accent colour." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Column="1">
+            <WrapPanel>
+              <RadioButton GroupName="Glow" Content="Off" Style="{StaticResource Segment}"
+                           IsChecked="{Binding Glow, Converter={StaticResource EqualsToBool}, ConverterParameter=Off}" />
+              <RadioButton GroupName="Glow" Content="Soft" Style="{StaticResource Segment}"
+                           IsChecked="{Binding Glow, Converter={StaticResource EqualsToBool}, ConverterParameter=Soft}" />
+              <RadioButton GroupName="Glow" Content="Normal" Style="{StaticResource Segment}"
+                           IsChecked="{Binding Glow, Converter={StaticResource EqualsToBool}, ConverterParameter=Normal}" />
+              <RadioButton GroupName="Glow" Content="Vivid" Style="{StaticResource Segment}"
+                           IsChecked="{Binding Glow, Converter={StaticResource EqualsToBool}, ConverterParameter=Vivid}" />
+            </WrapPanel>
+            </StackPanel>
+          </Grid>
+          <Grid Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="200" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Margin="0,4,16,0">
               <TextBlock Text="Font" FontWeight="SemiBold" />
               <TextBlock Text="The typeface of the whole app." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
             </StackPanel>
@@ -272,7 +316,7 @@
             </Grid.ColumnDefinitions>
             <StackPanel Margin="0,4,16,0">
               <TextBlock Text="Motion" FontWeight="SemiBold" />
-              <TextBlock Text="Speed of transitions and effects." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+              <TextBlock Text="Speed of transitions. Animations also play the game videos." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
             </StackPanel>
             <StackPanel Grid.Column="1">
             <WrapPanel>

@@ -23,11 +23,16 @@ public static class AppSettingsMigrator
             settings.Accent = AccentTheme.Orange;
         }
 
-        settings.Surface = SurfaceStyle.Graphite;
-        settings.Glow = GlowLevel.Off;
-        settings.Corners = CornerStyle.Rounded;
-        settings.BackgroundPattern = BackgroundPattern.None;
-        settings.Font = UiFont.Auto;
+        if (settings.SchemaVersion < 4)
+        {
+            settings.Surface = SurfaceStyle.Graphite;
+            settings.Corners = CornerStyle.Rounded;
+            settings.BackgroundPattern = BackgroundPattern.None;
+            settings.Font = UiFont.Auto;
+        }
+
+        // Schema 5 brought the light and the see-through window; both were off before because they did not exist.
+        settings.Glow = GlowLevel.Normal;
 
         settings.SchemaVersion = AppSettings.CurrentSchemaVersion;
         return true;
@@ -90,7 +95,13 @@ public static class AppSettingsValidator
         if (!Enum.IsDefined(settings.Glow))
         {
             issues.Add("Unknown glow level was reset.");
-            settings.Glow = GlowLevel.Off;
+            settings.Glow = GlowLevel.Normal;
+        }
+
+        if (settings.Transparency is < 0 or > 100)
+        {
+            issues.Add("Transparency was reset.");
+            settings.Transparency = 60;
         }
 
         if (!Enum.IsDefined(settings.Corners))

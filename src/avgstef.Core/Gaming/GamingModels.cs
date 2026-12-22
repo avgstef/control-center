@@ -13,6 +13,7 @@ public enum GameLauncher
     EA,
     Ubisoft,
     Riot,
+    Roblox,
     Custom,
 }
 
@@ -21,6 +22,7 @@ public enum GameLauncher
 /// <param name="ExecutablePath">The game's main program, when known. Used for per-game settings and session detection.</param>
 /// <param name="LaunchUri">The launcher's own start link (steam://…), or null to start <see cref="ExecutablePath"/>.</param>
 /// <param name="HeroPath">A wide local picture from the launcher's cache, when one exists.</param>
+/// <param name="LogoPath">The game's title as a transparent picture, when one exists.</param>
 /// <param name="ArtPath">A local cover or logo image from the launcher's cache, when one exists.</param>
 public sealed record GameInfo(
     string Id,
@@ -32,7 +34,8 @@ public sealed record GameInfo(
     string? LaunchUri,
     string? StoreUri,
     string? ArtPath = null,
-    string? HeroPath = null)
+    string? HeroPath = null,
+    string? LogoPath = null)
 {
     public string LauncherName => GameLaunchers.DisplayName(Launcher);
 
@@ -54,6 +57,7 @@ public static class GameLaunchers
         GameLauncher.EA => "EA app",
         GameLauncher.Ubisoft => "Ubisoft Connect",
         GameLauncher.Riot => "Riot Games",
+        GameLauncher.Roblox => "Roblox",
         _ => "Added by you",
     };
 }

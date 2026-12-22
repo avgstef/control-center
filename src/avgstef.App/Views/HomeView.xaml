@@ -3,153 +3,292 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="clr-namespace:avgstef.Resources.Controls;assembly=avgstef.Resources"
              xmlns:vm="clr-namespace:avgstef.App.ViewModels"
+             xmlns:hud="clr-namespace:avgstef.App.Hud"
              xmlns:views="clr-namespace:avgstef.App.Views">
-  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-    <StackPanel Margin="24,4,24,24">
-
-      <!-- Last game: real footage, one action -->
-      <Grid Height="320" ui:Rounded.Corners="8" Background="{DynamicResource Brush.Surface}">
-        <views:FootageView Media="{Binding Media}" />
-        <Grid Visibility="{Binding HasGames, Converter={StaticResource BoolToVisibility}}">
-          <Rectangle IsHitTestVisible="False">
-              <Rectangle.Fill>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                  <GradientStop Color="#00000000" Offset="0.35" /><GradientStop Color="#D9000000" Offset="1" />
-                </LinearGradientBrush>
-              </Rectangle.Fill>
-            </Rectangle>
-          <DockPanel VerticalAlignment="Bottom" Margin="24,0,24,20" LastChildFill="True" TextElement.Foreground="White">
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
-              <Button Content="Details" Command="{Binding DetailsCommand}" Style="{StaticResource Button.Ghost}" MinHeight="40" Margin="0,0,8,0" />
-              <Button Content="{Binding PlayLabel}" Command="{Binding PlayCommand}" Style="{StaticResource Button.Go}" FontSize="15" MinHeight="40" MinWidth="120" />
+  <UserControl.Resources>
+    <!-- A cover: grows under the mouse; the chosen one glows. -->
+    <DataTemplate DataType="{x:Type vm:HomeGame}">
+      <Button Margin="0,0,14,0" Cursor="Hand" FocusVisualStyle="{x:Null}" ToolTip="{Binding Name}" AutomationProperties.Name="{Binding Name}" ui:Motion.Lift="1.035"
+              Command="{Binding DataContext.SelectCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+        <Button.Template>
+          <ControlTemplate TargetType="Button">
+            <StackPanel>
+              <Grid Height="186">
+                <Border x:Name="Light" Style="{StaticResource Halo}" Margin="8,14,8,-4" Opacity="0" />
+                <Grid Background="{DynamicResource Brush.SurfaceRaised}" ui:Rounded.Corners="11">
+                  <TextBlock Text="{Binding Item.Initial}" FontFamily="{DynamicResource Font.Display}" FontSize="40" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextMuted}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding Item.ShowInitial, Converter={StaticResource BoolToVisibility}}" />
+                  <Image Source="{Binding Item.Icon}" Width="48" Height="48" Visibility="{Binding Item.HasIcon, Converter={StaticResource BoolToVisibility}}" />
+                  <Image Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" Source="{Binding Item.ArtPath, Converter={StaticResource FileToThumbnail}, ConverterParameter=360}" />
+                  <Rectangle x:Name="Shade" Fill="#59000000" />
+                </Grid>
+                <Border x:Name="Edge" CornerRadius="11" BorderThickness="1" BorderBrush="#33FFFFFF" />
+                <Border x:Name="Ring" CornerRadius="13" BorderThickness="2" Margin="-3" BorderBrush="{DynamicResource Brush.Accent}" Opacity="0" />
+              </Grid>
+              <TextBlock x:Name="Title" Text="{Binding Name}" FontSize="13" Margin="2,10,0,0" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.TextSecondary}" />
             </StackPanel>
-            <StackPanel VerticalAlignment="Bottom">
-              <TextBlock Text="{Binding Selected.Name}" FontFamily="{DynamicResource Font.Display}" FontSize="32" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-              <TextBlock FontSize="14" Foreground="#D9FFFFFF" Text="{Binding Selected.Note}" TextTrimming="CharacterEllipsis" />
-            </StackPanel>
-          </DockPanel>
-          <Border Background="#80000000" CornerRadius="4" Padding="8,3" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,12,0" Visibility="{Binding MediaNote, Converter={StaticResource NullToCollapsed}}">
-            <TextBlock Text="{Binding MediaNote}" FontSize="12" Foreground="#E6FFFFFF" />
-          </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Title" Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+                <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Shade" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.18" /></Storyboard></BeginStoryboard></Trigger.EnterActions>
+                <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Shade" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.3" /></Storyboard></BeginStoryboard></Trigger.ExitActions>
+              </Trigger>
+              <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                <Setter TargetName="Title" Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+                <Setter TargetName="Title" Property="FontWeight" Value="SemiBold" />
+                <Setter TargetName="Shade" Property="Visibility" Value="Collapsed" />
+                <DataTrigger.EnterActions><BeginStoryboard><Storyboard>
+                  <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.22" />
+                  <DoubleAnimation Storyboard.TargetName="Light" Storyboard.TargetProperty="Opacity" To="0.6" Duration="0:0:0.4" />
+                </Storyboard></BeginStoryboard></DataTrigger.EnterActions>
+                <DataTrigger.ExitActions><BeginStoryboard><Storyboard>
+                  <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.22" />
+                  <DoubleAnimation Storyboard.TargetName="Light" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.3" />
+                </Storyboard></BeginStoryboard></DataTrigger.ExitActions>
+              </DataTrigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource Brush.TextPrimary}" /></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Button.Template>
+      </Button>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:AddGameTile}">
+      <Button Margin="0,0,14,0" VerticalAlignment="Top" Height="186" Style="{StaticResource Button.Bare}" ui:Motion.Lift="1.035" Command="{Binding DataContext.AddGameCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" ToolTip="Add a game by choosing its program" AutomationProperties.Name="Add a game">
+        <Grid>
+          <Rectangle Stroke="{DynamicResource Brush.BorderStrong}" StrokeThickness="1.5" StrokeDashArray="4 4" RadiusX="11" RadiusY="11" />
+          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+            <Path Data="M10,0 V20 M0,10 H20" Stroke="{DynamicResource Brush.TextSecondary}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" />
+            <TextBlock Text="Add a game" Style="{StaticResource Text.Note}" Margin="0,12,0,0" />
+          </StackPanel>
         </Grid>
-        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding HasGames, Converter={StaticResource InverseBoolToVisibility}}">
-          <TextBlock Text="{Binding EmptyTitle}" FontFamily="{DynamicResource Font.Display}" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center" />
-          <TextBlock Text="{Binding EmptyText}" Style="{StaticResource Text.Note}" Margin="0,4,0,16" HorizontalAlignment="Center" />
-          <Button Content="Add a game" Command="{Binding AddGameCommand}" Style="{StaticResource Button.Go}" HorizontalAlignment="Center" />
-        </StackPanel>
+      </Button>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <StackPanel Margin="24,2,24,28">
+
+      <!-- The chosen game: real footage, its title, one action -->
+      <Grid Height="372">
+        <Border Style="{StaticResource Halo}" Margin="30,40,30,-10" Opacity="0.30" Visibility="{Binding HasGames, Converter={StaticResource BoolToVisibility}}" />
+        <Grid ui:Rounded.Corners="16" Background="#B0100D0B">
+          <views:FootageView x:Name="Footage" Media="{Binding Media}" />
+          <Grid Visibility="{Binding HasGames, Converter={StaticResource BoolToVisibility}}">
+            <Rectangle IsHitTestVisible="False">
+              <Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#D90B0807" Offset="0" /><GradientStop Color="#8C0B0807" Offset="0.32" /><GradientStop Color="#000B0807" Offset="0.66" /></LinearGradientBrush></Rectangle.Fill>
+            </Rectangle>
+            <Rectangle IsHitTestVisible="False">
+              <Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#000B0807" Offset="0.45" /><GradientStop Color="#BF0B0807" Offset="1" /></LinearGradientBrush></Rectangle.Fill>
+            </Rectangle>
+
+            <!-- Moves in again for every game -->
+            <ui:TransitionContentControl Content="{Binding Selected}" Focusable="False" Step="70" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="32,0,32,30" TextElement.Foreground="White">
+              <ui:TransitionContentControl.ContentTemplate>
+                <DataTemplate>
+                  <StackPanel>
+                    <Image Source="{Binding DataContext.Media.Logo, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource FileToImage}}" MaxHeight="104" MaxWidth="340" StretchDirection="DownOnly" HorizontalAlignment="Left" RenderOptions.BitmapScalingMode="HighQuality"
+                           Visibility="{Binding DataContext.Media.Logo, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource NullToCollapsed}}" />
+                    <TextBlock Text="{Binding Name}" FontFamily="{DynamicResource Font.Display}" FontSize="44" FontWeight="Bold" MaxWidth="640" TextTrimming="CharacterEllipsis"
+                               Visibility="{Binding DataContext.Media.Logo, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource NullToCollapsed}, ConverterParameter=invert}" />
+                    <TextBlock Text="{Binding Note}" FontSize="14" Foreground="#D9FFFFFF" Margin="1,8,0,0" />
+                    <ItemsControl ItemsSource="{Binding DataContext.Facts, RelativeSource={RelativeSource AncestorType=UserControl}}" Focusable="False" Margin="0,18,0,0">
+                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <StackPanel Margin="0,0,30,0">
+                            <TextBlock Text="{Binding Name}" FontSize="12" Foreground="#A6FFFFFF" />
+                            <TextBlock Text="{Binding Value}" FontSize="17" FontWeight="SemiBold" Margin="0,2,0,0" />
+                          </StackPanel>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Orientation="Horizontal" Margin="0,22,0,0">
+                      <Button Command="{Binding DataContext.PlayCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" Style="{StaticResource Button.Go}" FontSize="16" MinHeight="46" MinWidth="156">
+                        <StackPanel Orientation="Horizontal">
+                          <Path Data="M0,0 L11,6.5 0,13 Z" Fill="{DynamicResource Brush.TextOnAccent}" VerticalAlignment="Center" Margin="0,1,11,0" />
+                          <TextBlock Text="{Binding DataContext.PlayLabel, RelativeSource={RelativeSource AncestorType=UserControl}}" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Button>
+                      <Button Content="Details" Command="{Binding DataContext.DetailsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" Style="{StaticResource Button.Ghost}" Background="#66000000" Foreground="White" MinHeight="46" MinWidth="104" FontSize="15" Margin="12,0,0,0" />
+                    </StackPanel>
+                  </StackPanel>
+                </DataTemplate>
+              </ui:TransitionContentControl.ContentTemplate>
+            </ui:TransitionContentControl>
+
+            <Border Background="#80000000" BorderBrush="#26FFFFFF" BorderThickness="1" CornerRadius="7" Padding="10,4" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,16,16,0" Visibility="{Binding MediaNote, Converter={StaticResource NullToCollapsed}}">
+              <TextBlock Text="{Binding MediaNote}" FontSize="12" Foreground="#E6FFFFFF" />
+            </Border>
+          </Grid>
+          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding HasGames, Converter={StaticResource InverseBoolToVisibility}}">
+            <TextBlock Text="{Binding EmptyTitle}" FontFamily="{DynamicResource Font.Display}" FontSize="28" FontWeight="SemiBold" HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding EmptyText}" Style="{StaticResource Text.Note}" Margin="0,6,0,18" HorizontalAlignment="Center" />
+            <Button Content="Add a game" Command="{Binding AddGameCommand}" Style="{StaticResource Button.Go}" HorizontalAlignment="Center" />
+          </StackPanel>
+        </Grid>
+        <Border CornerRadius="16" BorderThickness="1" BorderBrush="{DynamicResource Brush.PanelEdge}" IsHitTestVisible="False" />
       </Grid>
 
-      <!-- Other recent games -->
-      <ItemsControl ItemsSource="{Binding Games}" Focusable="False" Margin="-6,10,-6,0">
-        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" Columns="{Binding Slots}" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+      <!-- Needs attention -->
+      <ItemsControl ItemsSource="{Binding Fixes}" Focusable="False" Margin="0,16,0,0" Visibility="{Binding HasFixes, Converter={StaticResource BoolToVisibility}}">
         <ItemsControl.ItemTemplate>
           <DataTemplate>
-            <Button Style="{StaticResource Button.Bare}" ToolTip="{Binding Name}" AutomationProperties.Name="{Binding Name}"
-                    Command="{Binding DataContext.SelectCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
-              <Border x:Name="Tile" Padding="5" CornerRadius="5">
-                <DockPanel>
-                  <Border Width="36" Height="48">
-                      <Grid Background="{DynamicResource Brush.SurfaceRaised}" ui:Rounded.Corners="4">
-                        <Image Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" Source="{Binding Item.ArtPath, Converter={StaticResource FileToThumbnail}, ConverterParameter=90}" />
-                        <Image Source="{Binding Item.Icon}" Width="24" Height="24" Visibility="{Binding Item.HasIcon, Converter={StaticResource BoolToVisibility}}" />
-                        <TextBlock Text="{Binding Item.Initial}" FontSize="16" Foreground="{DynamicResource Brush.TextMuted}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding Item.ShowInitial, Converter={StaticResource BoolToVisibility}}" />
-                      </Grid>
-                  </Border>
-                  <TextBlock Text="{Binding Name}" FontSize="13" VerticalAlignment="Center" Margin="10,0,4,0" TextWrapping="WrapWithOverflow" MaxHeight="36" TextTrimming="CharacterEllipsis" />
-                </DockPanel>
-              </Border>
-            </Button>
-            <DataTemplate.Triggers>
-              <DataTrigger Binding="{Binding IsSelected}" Value="True"><Setter TargetName="Tile" Property="Background" Value="{DynamicResource Brush.SurfaceRaised}" /></DataTrigger>
-            </DataTemplate.Triggers>
+            <Border ui:Motion.Enter="0" Background="{DynamicResource Brush.AccentRail}" BorderBrush="{DynamicResource Brush.PanelEdge}" BorderThickness="1" CornerRadius="{DynamicResource Radius.Card}" Padding="18,9,10,9" Margin="0,0,0,8">
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Content="{Binding Action}" Command="{Binding Command}" Style="{StaticResource Button.Ghost}" VerticalAlignment="Center" Margin="16,0,0,0" />
+                <ui:GeometryIcon IconKey="Icon.Bolt" Width="17" Height="17" Foreground="{DynamicResource Brush.Accent}" Margin="0,0,13,0" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Text}" FontSize="14" VerticalAlignment="Center" TextWrapping="Wrap" />
+              </DockPanel>
+            </Border>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
 
-      <!-- Needs attention -->
-      <Border Style="{StaticResource Panel}" Padding="18,4" Margin="0,14,0,0" Visibility="{Binding HasFixes, Converter={StaticResource BoolToVisibility}}">
-        <ItemsControl ItemsSource="{Binding Fixes}" Focusable="False">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate>
-              <DockPanel MinHeight="46">
-                <Ellipse Width="8" Height="8" Fill="{StaticResource Brush.Attention}" Margin="0,0,12,0" VerticalAlignment="Center" />
-                <Button DockPanel.Dock="Right" Content="{Binding Action}" Command="{Binding Command}" Style="{StaticResource Button.Ghost}" VerticalAlignment="Center" Margin="16,0,0,0" />
-                <TextBlock Text="{Binding Text}" FontSize="14" VerticalAlignment="Center" TextWrapping="Wrap" />
-              </DockPanel>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-      </Border>
-
-      <Grid Margin="0,14,0,0">
-        <Grid.ColumnDefinitions><ColumnDefinition Width="1.5*" /><ColumnDefinition Width="14" /><ColumnDefinition Width="*" MinWidth="330" /></Grid.ColumnDefinitions>
-
-        <!-- What the PC is doing -->
-        <Border Style="{StaticResource Panel}">
-          <StackPanel>
-            <ItemsControl ItemsSource="{Binding Readings}" Focusable="False" Margin="0,0,0,14">
-              <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-              <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                  <StackPanel Margin="0,0,16,0">
-                    <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Note}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
-                    <StackPanel Orientation="Horizontal">
-                      <TextBlock Text="{Binding Value}" Style="{StaticResource Text.Number}" />
-                      <TextBlock Text="{Binding Unit}" Style="{StaticResource Text.Note}" TextWrapping="NoWrap" VerticalAlignment="Bottom" Margin="4,0,0,4" />
-                    </StackPanel>
-                    <ui:LiveGraph Height="26" Margin="0,4,0,0" Value="{Binding Graph}" Maximum="{Binding Maximum}" />
-                  </StackPanel>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-            <DockPanel Margin="0,0,0,8">
-              <TextBlock DockPanel.Dock="Right" Text="" Width="64" />
-              <TextBlock DockPanel.Dock="Right" Text="Memory" Style="{StaticResource Text.Note}" Width="80" TextAlignment="Right" />
-              <TextBlock DockPanel.Dock="Right" Text="Processor" Style="{StaticResource Text.Note}" Width="80" TextAlignment="Right" />
-              <TextBlock Text="Using the most right now" Style="{StaticResource Text.Head}" />
+      <!-- Games and the week -->
+      <Grid Margin="0,20,0,0">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="6" /><ColumnDefinition Width="344" /></Grid.ColumnDefinitions>
+        <StackPanel Visibility="{Binding HasGames, Converter={StaticResource BoolToVisibility}}">
+          <DockPanel Margin="0,0,14,10">
+            <Button DockPanel.Dock="Right" Content="All games" Command="{Binding DetailsCommand}" Style="{StaticResource Button.Text}" MinHeight="30" Padding="10,0" FontSize="13" />
+            <TextBlock Text="Your games" FontFamily="{DynamicResource Font.Display}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+          </DockPanel>
+          <ItemsControl ItemsSource="{Binding Tiles}" Focusable="False" Margin="3,3,0,0">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" Columns="{Binding Slots}" ui:Motion.Stagger="50" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          </ItemsControl>
+        </StackPanel>
+        <Border Grid.Column="2" Style="{StaticResource Panel}">
+          <DockPanel>
+            <DockPanel DockPanel.Dock="Top">
+              <TextBlock DockPanel.Dock="Right" Text="{Binding Extras.WeekText}" Style="{StaticResource Text.Number}" FontSize="26" VerticalAlignment="Center" />
+              <StackPanel>
+                <TextBlock Text="This week" Style="{StaticResource Text.Head}" FontSize="15" />
+                <TextBlock Text="Time played, last 7 days" Style="{StaticResource Text.Note}" FontSize="12" Margin="0,2,0,0" />
+              </StackPanel>
             </DockPanel>
-            <ItemsControl ItemsSource="{Binding Apps}" Focusable="False" MinHeight="228">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                  <Border Style="{StaticResource Row}" MinHeight="38">
-                    <DockPanel>
-                      <Border DockPanel.Dock="Right" Width="64">
-                        <Button Content="Close" Command="{Binding CloseCommand}" Style="{StaticResource Button.Text}" FontSize="13" MinHeight="28" Padding="8,0" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                Visibility="{Binding CanClose, Converter={StaticResource BoolToVisibility}}" />
-                      </Border>
-                      <TextBlock DockPanel.Dock="Right" Text="{Binding Memory}" Width="80" TextAlignment="Right" VerticalAlignment="Center" FontSize="14" />
-                      <TextBlock DockPanel.Dock="Right" Text="{Binding Cpu}" Width="80" TextAlignment="Right" VerticalAlignment="Center" FontSize="14" />
-                      <TextBlock Text="{Binding Name}" FontSize="14" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            <Grid Margin="0,14,0,0">
+              <ItemsControl ItemsSource="{Binding Extras.Days}" Focusable="False">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="{x:Type hud:WidgetDay}">
+                    <DockPanel ToolTip="{Binding ToolTip}" Background="Transparent">
+                      <TextBlock DockPanel.Dock="Bottom" Text="{Binding Label}" Style="{StaticResource Text.Note}" FontSize="12" HorizontalAlignment="Center" Margin="0,8,0,0" />
+                      <Grid Width="22" VerticalAlignment="Bottom" Height="104">
+                        <Border CornerRadius="6" Background="{DynamicResource Brush.Surface}" />
+                        <Border CornerRadius="6" Height="{Binding Height}" VerticalAlignment="Bottom" Background="{DynamicResource Brush.AccentGradient}" RenderTransformOrigin="0.5,1">
+                          <Border.RenderTransform><ScaleTransform /></Border.RenderTransform>
+                          <Border.Triggers><EventTrigger RoutedEvent="Loaded"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" From="0" To="1" Duration="0:0:0.8"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></EventTrigger></Border.Triggers>
+                        </Border>
+                      </Grid>
                     </DockPanel>
-                  </Border>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-          </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Text="Play with avgstef open and your week shows up here." Style="{StaticResource Text.Note}" TextAlignment="Center" VerticalAlignment="Center" Margin="24,0,24,28"
+                         Visibility="{Binding Extras.HasWeek, Converter={StaticResource InverseBoolToVisibility}}" />
+            </Grid>
+          </DockPanel>
         </Border>
+      </Grid>
 
-        <!-- Switches people reach for -->
-        <Border Grid.Column="2" Style="{StaticResource Panel}" VerticalAlignment="Stretch">
-          <StackPanel>
-            <TextBlock Text="Quick settings" Style="{StaticResource Text.Head}" Margin="0,0,0,8" />
-            <Border Style="{StaticResource Row}" Visibility="{Binding HasRefreshRates, Converter={StaticResource BoolToVisibility}}">
-              <DockPanel>
-                <ComboBox DockPanel.Dock="Right" Style="{StaticResource DropDown}" ItemContainerStyle="{StaticResource DropDownItem}" ItemsSource="{Binding RefreshRates}" SelectedItem="{Binding RefreshRate}" DisplayMemberPath="Name" MinWidth="110" VerticalAlignment="Center" AutomationProperties.Name="Refresh rate" />
-                <TextBlock Text="Refresh rate" FontSize="14" VerticalAlignment="Center" />
+      <!-- This PC and the switches -->
+      <Grid Margin="0,20,0,0">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="20" /><ColumnDefinition Width="344" /></Grid.ColumnDefinitions>
+        <StackPanel>
+          <Border Style="{StaticResource Panel}">
+            <StackPanel>
+              <TextBlock Text="This PC" Style="{StaticResource Text.Head}" FontSize="15" Margin="0,0,0,14" />
+              <ItemsControl ItemsSource="{Binding Readings}" Focusable="False">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <StackPanel Margin="0,0,20,0">
+                      <StackPanel Orientation="Horizontal">
+                        <ui:RingGauge Width="54" Height="54" Thickness="5" Target="{Binding Share}" Brush="{DynamicResource Brush.Accent}" TrackBrush="{DynamicResource Brush.SurfaceHover}" />
+                        <StackPanel Margin="13,0,0,0" VerticalAlignment="Center">
+                          <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Value}" Style="{StaticResource Text.Number}" />
+                            <TextBlock Text="{Binding Unit}" Style="{StaticResource Text.Note}" FontSize="12" TextWrapping="NoWrap" VerticalAlignment="Bottom" Margin="4,0,0,4" />
+                          </StackPanel>
+                          <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Note}" FontSize="12" TextWrapping="NoWrap" />
+                        </StackPanel>
+                      </StackPanel>
+                      <ui:LiveGraph Height="38" Margin="0,12,0,0" Value="{Binding Graph}" Maximum="{Binding Maximum}" Color="{DynamicResource Color.Accent}" Fills="True" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+
+          <Border Style="{StaticResource Panel}" Margin="0,16,0,0">
+            <StackPanel>
+              <DockPanel Margin="0,0,0,8">
+                <TextBlock DockPanel.Dock="Right" Text="" Width="64" />
+                <TextBlock DockPanel.Dock="Right" Text="Memory" Style="{StaticResource Text.Note}" FontSize="12" Width="84" TextAlignment="Right" VerticalAlignment="Bottom" />
+                <TextBlock DockPanel.Dock="Right" Text="Processor" Style="{StaticResource Text.Note}" FontSize="12" Width="84" TextAlignment="Right" VerticalAlignment="Bottom" />
+                <TextBlock Text="Using the most right now" Style="{StaticResource Text.Head}" FontSize="15" />
               </DockPanel>
-            </Border>
-            <Border Style="{StaticResource Row}" Visibility="{Binding HasPowerMode, Converter={StaticResource BoolToVisibility}}">
-              <DockPanel ToolTip="The Windows power mode">
-                <ui:SegmentBar DockPanel.Dock="Right" ItemsSource="{Binding PowerModes}" SelectedIndex="{Binding PowerIndex}" ItemHeight="30" Width="210" VerticalAlignment="Center" />
-                <TextBlock Text="Power" FontSize="14" VerticalAlignment="Center" />
-              </DockPanel>
-            </Border>
-            <Border Style="{StaticResource Row}"><CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BoostOn}" Content="Game Boost" ToolTip="Closes chosen apps and uses a fast power plan while a game runs, then puts everything back" /></Border>
-            <Border Style="{StaticResource Row}"><CheckBox Style="{StaticResource Switch}" IsChecked="{Binding OverlayOn}" Content="Overlay" ToolTip="Live numbers on top of your game (Alt+O)" /></Border>
-            <Border Style="{StaticResource Row}"><CheckBox Style="{StaticResource Switch}" IsChecked="{Binding KeepAwake}" Content="Keep PC awake" ToolTip="No sleep and no screen off until you turn this off or close avgstef" /></Border>
-            <TextBlock Text="{Binding Message}" Style="{StaticResource Text.Note}" Foreground="{StaticResource Brush.Attention}" Margin="0,10,0,0" Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
-          </StackPanel>
-        </Border>
+              <ItemsControl ItemsSource="{Binding Apps}" Focusable="False" MinHeight="240">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border Style="{StaticResource Row}" MinHeight="40">
+                      <DockPanel>
+                        <Border DockPanel.Dock="Right" Width="64">
+                          <Button Content="Close" Command="{Binding CloseCommand}" Style="{StaticResource Button.Text}" FontSize="13" MinHeight="28" Padding="8,0" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                  Visibility="{Binding CanClose, Converter={StaticResource BoolToVisibility}}" />
+                        </Border>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Memory}" Width="84" TextAlignment="Right" VerticalAlignment="Center" FontSize="14" Typography.NumeralAlignment="Tabular" />
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Cpu}" Width="84" TextAlignment="Right" VerticalAlignment="Center" FontSize="14" Typography.NumeralAlignment="Tabular" />
+                        <TextBlock Text="{Binding Name}" FontSize="14" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                      </DockPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <StackPanel Grid.Column="2">
+          <Border Style="{StaticResource Panel}">
+            <StackPanel>
+              <TextBlock Text="Quick settings" Style="{StaticResource Text.Head}" FontSize="15" Margin="0,0,0,8" />
+              <Border Style="{StaticResource Row}" Visibility="{Binding HasRefreshRates, Converter={StaticResource BoolToVisibility}}">
+                <DockPanel>
+                  <ComboBox DockPanel.Dock="Right" Style="{StaticResource DropDown}" ItemContainerStyle="{StaticResource DropDownItem}" ItemsSource="{Binding RefreshRates}" SelectedItem="{Binding RefreshRate}" DisplayMemberPath="Name" MinWidth="110" VerticalAlignment="Center" AutomationProperties.Name="Refresh rate" />
+                  <TextBlock Text="Refresh rate" FontSize="14" VerticalAlignment="Center" />
+                </DockPanel>
+              </Border>
+              <Border Style="{StaticResource Row}" Visibility="{Binding HasPowerMode, Converter={StaticResource BoolToVisibility}}">
+                <DockPanel ToolTip="The Windows power mode">
+                  <ui:SegmentBar DockPanel.Dock="Right" ItemsSource="{Binding PowerModes}" SelectedIndex="{Binding PowerIndex}" ItemHeight="30" Width="208" VerticalAlignment="Center" />
+                  <TextBlock Text="Power" FontSize="14" VerticalAlignment="Center" />
+                </DockPanel>
+              </Border>
+              <Border Style="{StaticResource Row}"><CheckBox Style="{StaticResource Switch}" IsChecked="{Binding OverlayOn}" Content="Overlay" ToolTip="Live numbers on top of your game (Alt+O)" /></Border>
+              <Border Style="{StaticResource Row}"><CheckBox Style="{StaticResource Switch}" IsChecked="{Binding KeepAwake}" Content="Keep PC awake" ToolTip="No sleep and no screen off until you turn this off or close avgstef" /></Border>
+              <TextBlock Text="{Binding Message}" Style="{StaticResource Text.Note}" Foreground="{StaticResource Brush.Attention}" Margin="0,10,0,0" Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
+            </StackPanel>
+          </Border>
+
+          <Border Style="{StaticResource Panel}" Margin="0,16,0,0">
+            <StackPanel>
+              <TextBlock Text="Storage" Style="{StaticResource Text.Head}" FontSize="15" />
+              <ItemsControl ItemsSource="{Binding Extras.Drives}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="{x:Type hud:WidgetDrive}">
+                    <StackPanel Margin="0,14,0,0">
+                      <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding FreeText}" Style="{StaticResource Text.Note}" />
+                        <TextBlock Text="{Binding Name}" FontSize="14" TextTrimming="CharacterEllipsis" />
+                      </DockPanel>
+                      <ProgressBar Style="{StaticResource Meter}" Value="{Binding UsedPercent, Mode=OneWay}" Margin="0,8,0,0" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+        </StackPanel>
       </Grid>
     </StackPanel>
   </ScrollViewer>

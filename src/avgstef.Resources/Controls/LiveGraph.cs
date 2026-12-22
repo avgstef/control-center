@@ -34,6 +34,9 @@ public sealed class LiveGraph : LiveElement
 
     public Color Color { get => (Color)GetValue(ColorProperty); set => SetValue(ColorProperty, value); }
 
+    /// <summary>Fills the space under the line with a fading shade of its colour.</summary>
+    public bool Fills { get; set; }
+
     /// <summary>Starts the line with known history, oldest first.</summary>
     public void Seed(IEnumerable<double> values)
     {
@@ -93,6 +96,28 @@ public sealed class LiveGraph : LiveElement
         }
 
         line.Freeze();
+        if (Fills)
+        {
+            var area = new StreamGeometry();
+            using (var context = area.Open())
+            {
+                context.BeginFigure(new Point(At(0).X, height), true, true);
+                context.LineTo(At(0), false, false);
+                for (var i = 1; i < _points.Count - 1; i++)
+                {
+                    var (a, b) = (At(i), At(i + 1));
+                    context.QuadraticBezierTo(a, new Point((a.X + b.X) / 2, (a.Y + b.Y) / 2), false, false);
+                }
+
+                context.LineTo(new Point(At(_points.Count - 1).X, height), false, false);
+            }
+
+            area.Freeze();
+            var fade = new LinearGradientBrush(Color.FromArgb(0x55, Color.R, Color.G, Color.B), Color.FromArgb(0, Color.R, Color.G, Color.B), 90);
+            fade.Freeze();
+            drawingContext.DrawGeometry(fade, null, area);
+        }
+
         drawingContext.DrawGeometry(null, new Pen(Solid(Color), 1.5) { LineJoin = PenLineJoin.Round }, line);
     }
 }

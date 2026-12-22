@@ -38,7 +38,6 @@ jobs:
       - name: Pictures of every page
         shell: pwsh
         run: |
-          try { Install-WindowsFeature Server-Media-Foundation | Select-Object Success, RestartNeeded } catch { $_ }
           Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction SilentlyContinue
           Start-Sleep 2
           $app = Start-Process artifacts/publish/win-x64/avgstef.exe -ArgumentList '--capture','shots' -PassThru
@@ -50,7 +49,20 @@ jobs:
           Copy-Item "$env:TEMP/avgstef demo/config/logs/*" shots -ErrorAction SilentlyContinue
           Get-ChildItem shots | Select-Object Name, Length
           if (Test-Path shots/error.txt) { Get-Content shots/error.txt }
-          Get-Content shots/footage.txt, 'shots/footage games.txt', shots/robot.txt, 'shots/robot real.txt' -ErrorAction SilentlyContinue
+          Get-Content shots/footage.txt, 'shots/footage games.txt', shots/checks.txt, shots/robot.txt, 'shots/robot real.txt' -ErrorAction SilentlyContinue
+      - name: Installer
+        shell: pwsh
+        run: |
+          & 'C:/Program Files (x86)/Inno Setup 6/ISCC.exe' /Q installer/avgstef.iss
+          $setup = Get-ChildItem artifacts/installer/*.exe
+          "Installer: $($setup.Name), $([Math]::Round($setup.Length / 1MB)) MB"
+          Start-Process $setup.FullName -ArgumentList '/VERYSILENT','/CURRENTUSER','/SUPPRESSMSGBOXES','/NORESTART' -Wait
+          $installed = "$env:LOCALAPPDATA/Programs/avgstef/avgstef.exe"
+          $app = Start-Process $installed -PassThru
+          Start-Sleep 12
+          "Installed app runs: $(-not $app.HasExited)"
+          $app.CloseMainWindow() | Out-Null
+          if (-not $app.WaitForExit(15000)) { $app.Kill() }
       - name: Normal start
         shell: pwsh
         run: |
@@ -89,4 +101,5 @@ jobs:
           path: |
             artifacts/publish/win-x64/avgstef.exe
             artifacts/publish/win-x64/Start demo.cmd
+            artifacts/installer/*.exe
           if-no-files-found: error

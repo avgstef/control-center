@@ -219,6 +219,13 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
         set => EditLook(_look.DockPosition != value, () => _look.DockPosition = value);
     }
 
+    /// <summary>How much of the wallpaper shows through the window.</summary>
+    public int Transparency
+    {
+        get => _look.Transparency;
+        set => EditLook(_look.Transparency != value, () => _look.Transparency = value);
+    }
+
     public BackgroundPattern BackgroundPattern
     {
         get => _look.BackgroundPattern;
@@ -296,6 +303,7 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
         OnPropertyChanged(nameof(CustomAccentPreview));
         OnPropertyChanged(nameof(Surface));
         OnPropertyChanged(nameof(Glow));
+        OnPropertyChanged(nameof(Transparency));
         OnPropertyChanged(nameof(Corners));
         OnPropertyChanged(nameof(InterfaceScale));
         OnPropertyChanged(nameof(AnimationSpeed));

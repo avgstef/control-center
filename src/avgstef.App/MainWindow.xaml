@@ -7,6 +7,7 @@
         xmlns:views="clr-namespace:avgstef.App.Views"
         Title="avgstef"
         Width="1440" Height="900"
+        Icon="pack://application:,,,/avgstef.ico"
         MinWidth="1100" MinHeight="640"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
@@ -61,13 +62,22 @@
         <ColumnDefinition Width="*" />
       </Grid.ColumnDefinitions>
 
+      <!-- Glass: blurred wallpaper, a dark tint and slowly wandering light in the accent colour -->
+      <views:GlassBackdrop x:Name="Glass" Grid.ColumnSpan="2" />
+      <Rectangle Grid.ColumnSpan="2" Fill="{DynamicResource Brush.WindowTint}" IsHitTestVisible="False" />
+      <ui:AmbientLight Grid.ColumnSpan="2" Color="{DynamicResource Color.Accent}" Strength="{Binding Appearance.Glow}" />
+
       <!-- ============================== Sidebar ============================== -->
-      <Border Background="{DynamicResource Brush.Sidebar}">
-        <DockPanel Width="216" Margin="10,12,10,10" LastChildFill="False">
+      <Border Background="{DynamicResource Brush.Sidebar}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,0">
+        <DockPanel Width="228" Margin="12,12,12,12" LastChildFill="False">
           <DockPanel.LayoutTransform><ScaleTransform ScaleX="{Binding Appearance.Scale}" ScaleY="{Binding Appearance.Scale}" /></DockPanel.LayoutTransform>
-          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="9,2,0,16" IsHitTestVisible="False">
-            <Path Data="M9,1 L16.8,5.5 V14.5 L9,19 1.2,14.5 V5.5 Z" Stroke="{DynamicResource Brush.Accent}" StrokeThickness="2" StrokeLineJoin="Round" VerticalAlignment="Center" />
-            <TextBlock Text="avgstef" FontSize="15" FontWeight="SemiBold" Margin="10,0,0,1" VerticalAlignment="Center" />
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="9,4,0,18" IsHitTestVisible="False">
+            <Grid Width="26" Height="28">
+              <Ellipse Fill="{DynamicResource Brush.Accent}" Opacity="{Binding Appearance.Glow}" Margin="-3"><Ellipse.Effect><BlurEffect Radius="26" RenderingBias="Performance" /></Ellipse.Effect><Ellipse.CacheMode><BitmapCache /></Ellipse.CacheMode></Ellipse>
+              <Path Data="M13,1.5 L24,7.8 V20.2 L13,26.5 2,20.2 V7.8 Z" Stroke="{DynamicResource Brush.AccentGradient}" StrokeThickness="3.4" StrokeLineJoin="Round" Fill="#99100D0B" />
+              <Path Data="M13,10.2 L16.4,12.1 V15.9 L13,17.8 9.6,15.9 V12.1 Z" Fill="{DynamicResource Brush.AccentGradient}" />
+            </Grid>
+            <TextBlock Text="avgstef" FontFamily="{DynamicResource Font.Display}" FontSize="17" FontWeight="Bold" Margin="11,0,0,1" VerticalAlignment="Center" />
           </StackPanel>
           <Grid DockPanel.Dock="Top" Margin="0,0,0,12" WindowChrome.IsHitTestVisibleInChrome="True">
           <TextBox x:Name="SearchBox"
@@ -123,31 +133,70 @@
             </Border>
           </Popup>
           </Grid>
-          <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding RailItems}" Focusable="False" WindowChrome.IsHitTestVisibleInChrome="True">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate DataType="{x:Type vm:NavItemViewModel}">
-                <Button Style="{StaticResource Button.Rail}" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}" CommandParameter="{Binding Id}"
-                        Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-          <ContentControl DockPanel.Dock="Bottom" Content="{Binding SettingsItem}" Focusable="False">
-            <ContentControl.ContentTemplate>
-              <DataTemplate DataType="{x:Type vm:NavItemViewModel}">
-                <Button Style="{StaticResource Button.Rail}" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}" CommandParameter="{Binding Id}"
-                        Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
-              </DataTemplate>
-            </ContentControl.ContentTemplate>
-          </ContentControl>
-          <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Text.Note}" FontSize="12" Margin="11,0,0,8" ToolTip="Processor and memory in use">
-            <Run Text="CPU " /><Run Text="{Binding CpuStatus, Mode=OneWay}" /><Run Text="    RAM " /><Run Text="{Binding MemoryStatus, Mode=OneWay}" />
-          </TextBlock>
+          <Grid DockPanel.Dock="Top" WindowChrome.IsHitTestVisibleInChrome="True">
+              <Border x:Name="RailMark" Height="40" VerticalAlignment="Top" CornerRadius="{DynamicResource Radius.Control}" Background="{DynamicResource Brush.AccentRail}" IsHitTestVisible="False">
+                <Border.RenderTransform><TranslateTransform /></Border.RenderTransform>
+                <Rectangle Width="3" Height="18" RadiusX="1.5" RadiusY="1.5" HorizontalAlignment="Left" Fill="{DynamicResource Brush.Accent}" />
+              </Border>
+              <ItemsControl ItemsSource="{Binding RailItems}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type vm:NavItemViewModel}">
+                  <Button Style="{StaticResource Button.Rail}" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}" CommandParameter="{Binding Id}"
+                          Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+          </Grid>
+          <Grid DockPanel.Dock="Bottom">
+              <Border x:Name="SettingsMark" Height="40" VerticalAlignment="Top" CornerRadius="{DynamicResource Radius.Control}" Background="{DynamicResource Brush.AccentRail}" IsHitTestVisible="False">
+                <Border.RenderTransform><TranslateTransform /></Border.RenderTransform>
+                <Rectangle Width="3" Height="18" RadiusX="1.5" RadiusY="1.5" HorizontalAlignment="Left" Fill="{DynamicResource Brush.Accent}" />
+              </Border>
+              <ContentControl Content="{Binding SettingsItem}" Focusable="False">
+                <ContentControl.ContentTemplate>
+                <DataTemplate DataType="{x:Type vm:NavItemViewModel}">
+                  <Button Style="{StaticResource Button.Rail}" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}" CommandParameter="{Binding Id}"
+                          Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                </DataTemplate>
+                </ContentControl.ContentTemplate>
+              </ContentControl>
+          </Grid>
+
+          <!-- The last game, one click away from every page -->
+          <Border x:Name="QuickPlay" DockPanel.Dock="Bottom" Style="{StaticResource Panel}" Padding="12" Margin="0,0,0,10">
+            <StackPanel>
+              <DockPanel Visibility="{Binding LastGame, Converter={StaticResource NullToCollapsed}}">
+                <Border Width="40" Height="54" VerticalAlignment="Center">
+                  <Grid Background="{DynamicResource Brush.SurfaceRaised}" ui:Rounded.Corners="6">
+                    <Image Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" Source="{Binding LastGame.ArtPath, Converter={StaticResource FileToThumbnail}, ConverterParameter=100}" />
+                    <Image Source="{Binding LastGame.Icon}" Width="24" Height="24" Visibility="{Binding LastGame.HasIcon, Converter={StaticResource BoolToVisibility}}" />
+                  </Grid>
+                </Border>
+                <Button x:Name="QuickPlayButton" DockPanel.Dock="Right" Width="36" Height="36" MinHeight="0" Padding="0" Margin="8,0,0,0" Style="{StaticResource Button.Go}" Command="{Binding PlayCommand}" ToolTip="{Binding PlayHint}" AutomationProperties.Name="{Binding PlayHint}">
+                  <Path Data="M0,0 L10,6 0,12 Z" Fill="{DynamicResource Brush.TextOnAccent}" StrokeLineJoin="Round" Margin="3,0,0,0" />
+                </Button>
+                <StackPanel VerticalAlignment="Center" Margin="11,0,0,0">
+                  <TextBlock Text="{Binding GameName}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                    <Ellipse Width="7" Height="7" Fill="{DynamicResource Brush.Success}" Margin="0,1,6,0" VerticalAlignment="Center" Visibility="{Binding IsPlaying, Converter={StaticResource BoolToVisibility}}">
+                      <Ellipse.Triggers><EventTrigger RoutedEvent="Loaded"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.25" Duration="0:0:0.9" AutoReverse="True" RepeatBehavior="Forever" Timeline.DesiredFrameRate="20" /></Storyboard></BeginStoryboard></EventTrigger></Ellipse.Triggers>
+                    </Ellipse>
+                    <TextBlock Text="{Binding ShortNote}" Style="{StaticResource Text.Note}" FontSize="12" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxWidth="104" />
+                  </StackPanel>
+                </StackPanel>
+              </DockPanel>
+              <Rectangle Height="1" Fill="{DynamicResource Brush.Border}" Margin="0,12,0,0" Visibility="{Binding LastGame, Converter={StaticResource NullToCollapsed}}" />
+              <CheckBox Style="{StaticResource Switch}" MinHeight="0" Height="30" Margin="0,8,0,-4" IsChecked="{Binding BoostOn}" ToolTip="Closes chosen apps and uses a fast power plan while a game runs, then puts everything back">
+                <StackPanel Orientation="Horizontal"><ui:GeometryIcon IconKey="Icon.Rocket" Width="15" Height="15" Foreground="{DynamicResource Brush.TextSecondary}" /><TextBlock Text="Game Boost" FontSize="13" Margin="9,0,0,0" /></StackPanel>
+              </CheckBox>
+            </StackPanel>
+          </Border>
         </DockPanel>
       </Border>
 
       <Grid Grid.Column="1">
         <Grid.RowDefinitions>
-          <RowDefinition Height="52" />
+          <RowDefinition Height="56" />
           <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
@@ -239,7 +288,9 @@
             <Button Content="{Binding ParentTitle}" Command="{Binding GoUpCommand}" Style="{StaticResource Button.Text}" FontSize="18" Padding="6,0" Margin="-6,0,0,0" WindowChrome.IsHitTestVisibleInChrome="True"
                     Visibility="{Binding HasParent, Converter={StaticResource BoolToVisibility}}" />
             <TextBlock Text="/" FontSize="18" Foreground="{DynamicResource Brush.TextMuted}" Margin="4,0,10,0" VerticalAlignment="Center" Visibility="{Binding HasParent, Converter={StaticResource BoolToVisibility}}" />
-            <TextBlock Text="{Binding CurrentTitle}" FontFamily="{DynamicResource Font.Display}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <ui:TransitionContentControl Content="{Binding CurrentTitle}" Step="0" Focusable="False" VerticalAlignment="Center">
+              <ui:TransitionContentControl.ContentTemplate><DataTemplate><TextBlock Text="{Binding}" FontFamily="{DynamicResource Font.Display}" FontSize="20" FontWeight="SemiBold" /></DataTemplate></ui:TransitionContentControl.ContentTemplate>
+            </ui:TransitionContentControl>
           </StackPanel>
         </DockPanel>
 
@@ -257,8 +308,9 @@
             WindowChrome.IsHitTestVisibleInChrome="True" Panel.ZIndex="10" KeyboardNavigation.TabNavigation="Cycle" IsVisibleChanged="OnConfirmationVisibleChanged">
         <Rectangle Fill="#99000000" />
         <Border Width="460" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="26,24" CornerRadius="{DynamicResource Radius.Card}"
-                Background="{DynamicResource Brush.SurfaceRaised}" BorderBrush="{DynamicResource Brush.BorderStrong}" BorderThickness="1"
-                Effect="{StaticResource Effect.Elevation}">
+                Background="{DynamicResource Brush.Popup}" BorderBrush="{DynamicResource Brush.PanelEdge}" BorderThickness="1"
+                Effect="{StaticResource Effect.Elevation}" RenderTransformOrigin="0.5,0.5">
+          <Border.RenderTransform><ScaleTransform /></Border.RenderTransform>
           <Border.Style>
             <Style TargetType="Border">
               <Style.Triggers>
@@ -267,6 +319,8 @@
                     <BeginStoryboard>
                       <Storyboard>
                         <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.18" />
+                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" From="0.94" To="1" Duration="0:0:0.24"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation>
+                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" From="0.94" To="1" Duration="0:0:0.24"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation>
                       </Storyboard>
                     </BeginStoryboard>
                   </DataTrigger.EnterActions>

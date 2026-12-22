@@ -29,6 +29,12 @@ public sealed class HomeGame(GameItemViewModel item, string note) : ObservableOb
     public bool IsSelected { get => _isSelected; set => SetProperty(ref _isSelected, value); }
 }
 
+/// <summary>The last place in the row of games, which adds one.</summary>
+public sealed class AddGameTile;
+
+/// <summary>A figure about the chosen game.</summary>
+public sealed record GameFact(string Name, string Value);
+
 /// <summary>Something avgstef noticed that takes one click to deal with.</summary>
 public sealed class WorthFixing(string text, string action, Action run) : ObservableObject
 {
@@ -47,6 +53,7 @@ public sealed class LiveReading(string name, double maximum) : ObservableObject
     private string _value = "–";
     private string _unit = string.Empty;
     private double _graph = double.NaN;
+    private double _share;
 
     public string Name { get; } = name;
 
@@ -58,11 +65,15 @@ public sealed class LiveReading(string name, double maximum) : ObservableObject
 
     public double Graph { get => _graph; private set => SetProperty(ref _graph, value); }
 
+    /// <summary>The reading as 0…1 for the ring.</summary>
+    public double Share { get => _share; private set => SetProperty(ref _share, value); }
+
     public void Set(double? value, string unit, double? graph = null, string format = "0")
     {
         Value = value?.ToString(format, CultureInfo.CurrentCulture) ?? "–";
         Unit = value is null ? "not reported" : unit;
         Graph = graph ?? value ?? double.NaN;
+        Share = double.IsNaN(Graph) || Maximum <= 0 ? 0 : Math.Clamp(Graph / Maximum, 0, 1);
     }
 }
 
@@ -157,8 +168,10 @@ public sealed class HomeViewModel : ObservableObject, IPageLifecycle
         IRunningProcesses processes,
         IPowerModeSwitcher power,
         IConfirmationService confirm,
-        TimeProvider time)
+        TimeProvider time,
+        WidgetData extras)
     {
+        Extras = extras ?? throw new ArgumentNullException(nameof(extras));
         _library = library ?? throw new ArgumentNullException(nameof(library));
         _boost = boost ?? throw new ArgumentNullException(nameof(boost));
         _gaming = gaming ?? throw new ArgumentNullException(nameof(gaming));
@@ -207,7 +220,7 @@ public sealed class HomeViewModel : ObservableObject, IPageLifecycle
     public ObservableCollection<HomeGame> Games { get; } = [];
 
     /// <summary>Places in the row of games, so that one or two games do not spread over the whole width.</summary>
-    public int Slots => Math.Max(6, Games.Count);
+    public int Slots => Math.Max(5, Tiles.Count);
 
     public IRelayCommand PlayCommand { get; }
 
@@ -216,6 +229,15 @@ public sealed class HomeViewModel : ObservableObject, IPageLifecycle
     public IAsyncRelayCommand AddGameCommand { get; }
 
     public IRelayCommand DetailsCommand { get; }
+
+    /// <summary>The games and, while there is room, a place to add one.</summary>
+    public ObservableCollection<object> Tiles { get; } = [];
+
+    /// <summary>Playtime of the week, drives and the last game; the desktop widgets show the same.</summary>
+    public WidgetData Extras { get; }
+
+    /// <summary>What avgstef knows about the chosen game.</summary>
+    public IReadOnlyList<GameFact> Facts { get; private set; } = [];
 
     public HomeGame? Selected
     {
@@ -238,6 +260,7 @@ public sealed class HomeViewModel : ObservableObject, IPageLifecycle
             OnPropertyChanged(nameof(HasGames));
             PlayCommand.NotifyCanExecuteChanged();
             RefreshPlay();
+            RefreshFacts();
             _ = LoadMediaAsync(value);
         }
     }
@@ -359,6 +382,7 @@ public sealed class HomeViewModel : ObservableObject, IPageLifecycle
         ReadDisplay();
         RefreshFixes();
         OnPropertyChanged(nameof(PowerIndex));
+        Extras.RefreshDrives();
         _readings ??= _hub.Use(inBackground: false, ping: false);
         RefreshReadings();
         _ticks = 0;
@@ -404,6 +428,7 @@ public sealed class HomeViewModel : ObservableObject, IPageLifecycle
                 game.Note = NoteOf(game.Item);
             }
 
+            RefreshFacts();
             return;
         }
 
@@ -411,6 +436,17 @@ public sealed class HomeViewModel : ObservableObject, IPageLifecycle
         foreach (var item in items)
         {
             Games.Add(new HomeGame(item, NoteOf(item)));
+        }
+
+        Tiles.Clear();
+        foreach (var game in Games)
+        {
+            Tiles.Add(game);
+        }
+
+        if (Games.Count is > 0 and < RecentGames)
+        {
+            Tiles.Add(new AddGameTile());
         }
 
         OnPropertyChanged(nameof(Slots));
@@ -431,12 +467,40 @@ public sealed class HomeViewModel : ObservableObject, IPageLifecycle
         RefreshPlay();
     }
 
+    private void RefreshFacts()
+    {
+        var reports = _selected is { } game ? _sessions.All.Where(r => string.Equals(r.GameId, game.Item.Id, StringComparison.OrdinalIgnoreCase)).ToList() : [];
+        var facts = new List<GameFact>();
+        if (reports.Count > 0)
+        {
+            facts.Add(new GameFact("Played", GameBoostService.FormatDuration(TimeSpan.FromMinutes(reports.Sum(r => r.Duration.TotalMinutes)))));
+            facts.Add(new GameFact(reports.Count == 1 ? "Session" : "Sessions", reports.Count.ToString(CultureInfo.CurrentCulture)));
+            if (reports.Select(r => r.GpuAverage).FirstOrDefault(g => g is not null) is { } load)
+            {
+                facts.Add(new GameFact("Graphics load", load.ToString("0", CultureInfo.CurrentCulture) + "%"));
+            }
+        }
+
+        if (_selected?.Item.SizeBytes is { } bytes)
+        {
+            facts.Add(new GameFact("Size", ByteFormatter.Format(bytes)));
+        }
+
+        if (_selected is not null)
+        {
+            facts.Add(new GameFact("From", _selected.Item.LauncherName));
+        }
+
+        Facts = facts;
+        OnPropertyChanged(nameof(Facts));
+    }
+
     private async Task LoadMediaAsync(HomeGame game)
     {
         if (!string.Equals(_shownFor, game.Item.Id, StringComparison.OrdinalIgnoreCase))
         {
             _shownFor = game.Item.Id;
-            Media = new GameMedia(game.Item.ArtPath, game.Item.Game.HeroPath, null, FootageSource.None);
+            Media = new GameMedia(game.Item.ArtPath, game.Item.Game.HeroPath, null, FootageSource.None, game.Item.Game.LogoPath);
         }
 
         var media = await _footage.VideoAsync(game.Item.Game);

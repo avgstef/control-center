@@ -85,7 +85,7 @@ public sealed class AppSettings
     /// 2 → 3: neon orange is the default again; files from schema 1–2 are moved to orange once.
     /// 3 → 4: the calm look (neutral greys, no glow, system font) becomes the default; older files are moved to it once.
     /// </summary>
-    public const int CurrentSchemaVersion = 4;
+    public const int CurrentSchemaVersion = 5;
 
     public int SchemaVersion { get; set; } = CurrentSchemaVersion;
 
@@ -126,7 +126,10 @@ public sealed class AppSettings
 
     public SurfaceStyle Surface { get; set; } = SurfaceStyle.Graphite;
 
-    public GlowLevel Glow { get; set; } = GlowLevel.Off;
+    public GlowLevel Glow { get; set; } = GlowLevel.Normal;
+
+    /// <summary>How much of the blurred wallpaper shows through the window: 0 is solid, 100 very clear.</summary>
+    public int Transparency { get; set; } = 60;
 
     public CornerStyle Corners { get; set; } = CornerStyle.Rounded;
 
@@ -198,6 +201,7 @@ public sealed class AppSettings
             && string.Equals(CustomAccentColor, other.CustomAccentColor, StringComparison.OrdinalIgnoreCase)
             && Surface == other.Surface
             && Glow == other.Glow
+            && Transparency == other.Transparency
             && Corners == other.Corners
             && InterfaceScale == other.InterfaceScale
             && EnableAnimations == other.EnableAnimations
@@ -217,6 +221,7 @@ public sealed class AppSettings
         CustomAccentColor = source.CustomAccentColor;
         Surface = source.Surface;
         Glow = source.Glow;
+        Transparency = source.Transparency;
         Corners = source.Corners;
         InterfaceScale = source.InterfaceScale;
         EnableAnimations = source.EnableAnimations;

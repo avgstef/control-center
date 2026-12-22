@@ -67,14 +67,16 @@ public sealed class ThemeService
         [AccentTheme.Ice] = (Rgb(0x8FD3FF), Rgb(0xB8A6FF), "Ice"),
     };
 
-    private sealed record Palette(uint Background, uint Sidebar, uint Surface, uint Raised, uint Hover, uint Border, uint BorderStrong);
+    /// <param name="Base">The colour of the window behind its glass.</param>
+    /// <param name="Popup">Menus and dialogs, which are not see-through.</param>
+    private sealed record Palette(uint Base, uint Popup);
 
     private static readonly IReadOnlyDictionary<SurfaceStyle, Palette> Palettes = new Dictionary<SurfaceStyle, Palette>
     {
-        [SurfaceStyle.Midnight] = new(0xFF14171C, 0xFF101318, 0xFF1C2027, 0xFF232831, 0xFF2B313C, 0xFF282E38, 0xFF3B4350),
-        [SurfaceStyle.Graphite] = new(0xFF1B1B1B, 0xFF161616, 0xFF242424, 0xFF2B2B2B, 0xFF333333, 0xFF303030, 0xFF424242),
-        [SurfaceStyle.Oled] = new(0xFF000000, 0xFF000000, 0xFF0F0F0F, 0xFF181818, 0xFF222222, 0xFF232323, 0xFF383838),
-        [SurfaceStyle.Aurora] = new(0xFF18161D, 0xFF131118, 0xFF211E28, 0xFF292532, 0xFF322D3D, 0xFF2E2A38, 0xFF433D52),
+        [SurfaceStyle.Midnight] = new(0xFF0A0E16, 0xFF18202C),
+        [SurfaceStyle.Graphite] = new(0xFF100D0B, 0xFF231D19),
+        [SurfaceStyle.Oled] = new(0xFF000000, 0xFF141210),
+        [SurfaceStyle.Aurora] = new(0xFF100B19, 0xFF221A31),
     };
 
     public static (Color Primary, Color Secondary) ResolveAccent(AppSettings settings)
@@ -131,7 +133,10 @@ public sealed class ThemeService
         resources["Brush.AccentSecondary"] = Frozen(new SolidColorBrush(secondary));
         resources["Brush.AccentSoft"] = Frozen(new SolidColorBrush(WithAlpha(Colors.White, 0x1C)));
         resources["Brush.AccentBorderSoft"] = Frozen(new SolidColorBrush(WithAlpha(Colors.White, 0x38)));
-        resources["Brush.AccentGradient"] = Frozen(new SolidColorBrush(primary));
+        resources["Brush.AccentGradient"] = Frozen(new LinearGradientBrush(Blend(primary, Colors.White, 0.22), Blend(primary, Colors.Black, 0.06), 65));
+        resources["Brush.AccentTint"] = Frozen(new SolidColorBrush(WithAlpha(primary, 0x26)));
+        resources["Brush.AccentEdge"] = Frozen(new SolidColorBrush(WithAlpha(primary, 0x8C)));
+        resources["Brush.AccentRail"] = Frozen(new LinearGradientBrush(WithAlpha(primary, 0x3D), WithAlpha(primary, 0x0A), 0));
         resources["Brush.AccentFade"] = Frozen(new LinearGradientBrush(WithAlpha(primary, 0x55), WithAlpha(primary, 0x00), new Point(0, 0), new Point(0, 1)));
         resources["Brush.SecondaryFade"] = Frozen(new LinearGradientBrush(WithAlpha(secondary, 0x44), WithAlpha(secondary, 0x00), new Point(0, 0), new Point(0, 1)));
         resources["Brush.TextOnAccent"] = Frozen(new SolidColorBrush(Luminance(primary) > 0.45 ? Color.FromRgb(0x0A, 0x0B, 0x0E) : Colors.White));
@@ -140,20 +145,11 @@ public sealed class ThemeService
     private static void ApplySurfaces(ResourceDictionary resources, AppSettings settings)
     {
         var p = Palettes[settings.Surface];
-        resources["Brush.Background"] = Solid(p.Background);
-        resources["Brush.Sidebar"] = Solid(p.Sidebar);
-        resources["Brush.Surface"] = Solid(p.Surface);
-        resources["Brush.SurfaceRaised"] = Solid(p.Raised);
-        resources["Brush.SurfaceHover"] = Solid(p.Hover);
-        resources["Brush.Border"] = Solid(p.Border);
-        resources["Brush.BorderStrong"] = Solid(p.BorderStrong);
-        resources["Brush.Card"] = Solid(p.Surface);
-        resources["Brush.Hero"] = Solid(p.Surface);
-        resources["Brush.NodeFill"] = Solid(p.Raised);
-        resources["Brush.GlassFill"] = Solid(p.Surface);
-        resources["Brush.GlassBorder"] = Solid(p.Border);
-        resources["Brush.GlassBorderStrong"] = Solid(p.BorderStrong);
-        resources["Brush.GlassTile"] = Solid(p.Raised);
+        var glass = Math.Clamp(settings.Transparency, 0, 100);
+        resources["Brush.Background"] = Solid(p.Base);
+        resources["Brush.WindowTint"] = Frozen(new SolidColorBrush(WithAlpha(Argb(p.Base), (byte)(255 - (glass * 1.05)))));
+        resources["Brush.Popup"] = Solid(p.Popup);
+        resources["Brush.NodeFill"] = Solid(p.Popup);
     }
 
     private static void ApplyCorners(ResourceDictionary resources, CornerStyle corners)
@@ -161,8 +157,8 @@ public sealed class ThemeService
         var (card, hero, control) = corners switch
         {
             CornerStyle.Sharp => (2.0, 2.0, 2.0),
-            CornerStyle.Soft => (12.0, 12.0, 9.0),
-            _ => (8.0, 8.0, 5.0),
+            CornerStyle.Soft => (18.0, 20.0, 12.0),
+            _ => (13.0, 15.0, 8.0),
         };
         resources["Radius.Card"] = new CornerRadius(card);
         resources["Radius.Hero"] = new CornerRadius(hero);
@@ -303,6 +299,9 @@ public sealed class ThemeService
             (byte)Math.Round(Hue(p2, q2, hk) * 255),
             (byte)Math.Round(Hue(p2, q2, hk - (1.0 / 3)) * 255));
     }
+
+    private static Color Blend(Color a, Color b, double share) => Color.FromRgb(
+        (byte)(a.R + ((b.R - a.R) * share)), (byte)(a.G + ((b.G - a.G) * share)), (byte)(a.B + ((b.B - a.B) * share)));
 
     private static Color Rgb(uint rgb) => Color.FromRgb((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
 

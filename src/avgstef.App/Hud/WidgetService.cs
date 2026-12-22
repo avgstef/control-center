@@ -57,6 +57,30 @@ public sealed class WidgetData : ObservableObject
 
     public IRelayCommand PlayCommand { get; }
 
+    /// <summary>The game played last, or the first one in the library.</summary>
+    public GameItemViewModel? LastGame => _lastGame;
+
+    public bool IsPlaying => _boost.IsGameRunning;
+
+    /// <summary>A few words under the name in the sidebar.</summary>
+    public string ShortNote => _boost.ActiveSince is { } since
+        ? string.Create(CultureInfo.CurrentCulture, $"Playing {(int)(_time.GetLocalNow() - since).TotalHours}:{(_time.GetLocalNow() - since).Minutes:00}")
+        : _lastGame is null ? string.Empty
+        : GameNote.StartsWith("Last played ", StringComparison.Ordinal) && GameNote["Last played ".Length..].Split(',')[0] is { Length: > 1 } day ? char.ToUpperInvariant(day[0]) + day[1..]
+        : _lastGame.LauncherName;
+
+    public string PlayHint => _lastGame is null ? "No game yet" : $"Play {_lastGame.Name}";
+
+    /// <summary>True once something was played in the last seven days.</summary>
+    public bool HasWeek { get; private set; }
+
+    /// <summary>Keeps the time of a running game up to date.</summary>
+    public void Tick()
+    {
+        OnPropertyChanged(nameof(ShortNote));
+        OnPropertyChanged(nameof(IsPlaying));
+    }
+
     public ObservableCollection<WidgetDay> Days { get; } = [];
 
     public ObservableCollection<WidgetDrive> Drives { get; } = [];
@@ -127,7 +151,8 @@ public sealed class WidgetData : ObservableObject
         var reports = _sessions.All;
         var games = _library.AllGames;
         var last = reports.Select(r => (Report: r, Item: games.FirstOrDefault(g => string.Equals(g.Id, r.GameId, StringComparison.OrdinalIgnoreCase)))).FirstOrDefault(p => p.Item is not null);
-        _lastGame = last.Item ?? games.FirstOrDefault(g => !g.IsIgnored);
+        _lastGame = _boost.ActiveGame is { } active ? games.FirstOrDefault(g => g.Id == active.Id) : null;
+        _lastGame ??= last.Item ?? games.FirstOrDefault(g => !g.IsIgnored);
         GameNote = _lastGame is null ? "Games you play show up here"
             : last.Item is null ? $"Ready to play from {_lastGame.LauncherName}"
             : PlayText.LastPlayed(last.Report, _time.GetLocalNow());
@@ -146,9 +171,14 @@ public sealed class WidgetData : ObservableObject
 
         var total = minutes.Sum();
         WeekText = total >= 60 ? string.Create(CultureInfo.CurrentCulture, $"{total / 60:0} h") : string.Create(CultureInfo.CurrentCulture, $"{total:0} min");
+        HasWeek = total > 0;
+        OnPropertyChanged(nameof(HasWeek));
+        OnPropertyChanged(nameof(LastGame));
+        OnPropertyChanged(nameof(PlayHint));
         OnPropertyChanged(nameof(GameName));
         OnPropertyChanged(nameof(GameNote));
         OnPropertyChanged(nameof(WeekText));
+        Tick();
         PlayCommand.NotifyCanExecuteChanged();
     }
 

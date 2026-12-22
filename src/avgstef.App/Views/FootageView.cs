@@ -1,17 +1,19 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using avgstef.App.Converters;
+using avgstef.App.Services;
 using avgstef.Core.Gaming;
 using avgstef.Resources.Controls;
 
 namespace avgstef.App.Views;
 
 /// <summary>
-/// Shows a game's real footage: its wide picture first, then the silent video loop fades in once it is ready. The video
-/// pauses when avgstef is not the window in use, and only the picture is shown when motion is turned off.
+/// Shows a game's real footage: its wide picture first, which slowly moves, then the silent video fades in. Changing the
+/// game fades from one to the other. The video pauses while a game runs or the window is minimized.
 /// </summary>
 public sealed class FootageView : Grid
 {
@@ -23,28 +25,27 @@ public sealed class FootageView : Grid
 
     private static readonly FileToThumbnailConverter Pictures = new();
 
-    private readonly Image _still = new() { Stretch = Stretch.UniformToFill, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
     private readonly DispatcherTimer _watch = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(300) };
-    private MediaElement? _video;
+    private Image? _still;
+    private string? _stillPath;
+    private Image? _screen;
+    private ClipPlayer? _clip;
     private string? _playing;
-    private bool _paused;
 
     public FootageView()
     {
         ClipToBounds = true;
-        RenderOptions.SetBitmapScalingMode(_still, BitmapScalingMode.HighQuality);
-        Children.Add(_still);
         _watch.Tick += (_, _) => FollowWindow();
         Loaded += (_, _) => Show();
-        Unloaded += (_, _) => StopVideo();
+        Unloaded += (_, _) => StopVideo(false);
         IsVisibleChanged += (_, _) => Show();
     }
 
+    /// <summary>Raised with the file when it could not be played.</summary>
+    public static event EventHandler<string>? VideoFailed;
+
     /// <summary>Why the last video could not be played, for the log and the screenshot tool.</summary>
     public static string? LastProblem { get; private set; }
-
-    /// <summary>Raised with the file when Windows could not play it.</summary>
-    public static event EventHandler<string>? VideoFailed;
 
     /// <summary>The file that started last.</summary>
     public static string? NowPlaying { get; private set; }
@@ -52,93 +53,153 @@ public sealed class FootageView : Grid
     /// <summary>True once a video has really started.</summary>
     public static bool HasPlayed { get; private set; }
 
+    /// <summary>Pictures of the current video that were really shown.</summary>
+    public int ShownPictures => _clip?.Shown ?? 0;
+
     public GameMedia? Media { get => (GameMedia?)GetValue(MediaProperty); set => SetValue(MediaProperty, value); }
 
     public bool PlaysVideo { get => (bool)GetValue(PlaysVideoProperty); set => SetValue(PlaysVideoProperty, value); }
 
+    private static Image Layer() => new()
+    {
+        Stretch = Stretch.UniformToFill,
+        HorizontalAlignment = HorizontalAlignment.Center,
+        VerticalAlignment = VerticalAlignment.Center,
+    };
+
     private void Show()
     {
         var media = Media ?? GameMedia.Empty;
-        var picture = media.Hero ?? media.Cover;
-        _still.Source = picture is null ? null : Pictures.Convert(picture, typeof(ImageSource), "1600", System.Globalization.CultureInfo.InvariantCulture) as ImageSource;
+        ShowStill(media.Hero ?? media.Cover);
         var wanted = PlaysVideo && IsLoaded && IsVisible && MotionSettings.AnimationsEnabled ? media.Video : null;
         if (wanted == _playing)
         {
             return;
         }
 
-        StopVideo();
-        if (wanted is null)
+        StopVideo(IsVisible);
+        if (wanted is not null)
+        {
+            StartVideo(wanted);
+        }
+    }
+
+    private void ShowStill(string? path)
+    {
+        if (path == _stillPath && (_still is not null || path is null))
         {
             return;
         }
 
-        _playing = wanted;
-        var video = new MediaElement
+        _stillPath = path;
+        var old = _still;
+        _still = null;
+        if (path is not null && Pictures.Convert(path, typeof(ImageSource), "1920", CultureInfo.InvariantCulture) is ImageSource picture)
         {
-            Source = new Uri(wanted, UriKind.Absolute),
-            LoadedBehavior = MediaState.Manual,
-            UnloadedBehavior = MediaState.Close,
-            IsMuted = true,
-            ScrubbingEnabled = false,
-            Stretch = Stretch.UniformToFill,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
-            Opacity = 0,
-        };
-        video.MediaOpened += (_, _) =>
+            _still = Layer();
+            _still.Source = picture;
+            RenderOptions.SetBitmapScalingMode(_still, BitmapScalingMode.HighQuality);
+            Children.Insert(old is null ? 0 : Children.IndexOf(old) + 1, _still);
+            Drift(_still);
+            if (old is not null && MotionSettings.AnimationsEnabled)
+            {
+                _still.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(520)));
+            }
+        }
+
+        if (old is not null)
         {
+            // Stays underneath until the new picture covers it.
+            FadeAway(old, _still is null ? 300 : 620, keepOpaque: _still is not null);
+        }
+    }
+
+    /// <summary>A very slow camera move, so a game without a video does not look frozen.</summary>
+    private static void Drift(UIElement picture)
+    {
+        if (!MotionSettings.AnimationsEnabled)
+        {
+            return;
+        }
+
+        var zoom = new ScaleTransform(1, 1);
+        picture.RenderTransformOrigin = new Point(0.5, 0.4);
+        picture.RenderTransform = zoom;
+        var move = new DoubleAnimation(1.0, 1.07, TimeSpan.FromSeconds(16)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+        Timeline.SetDesiredFrameRate(move, 30);
+        zoom.BeginAnimation(ScaleTransform.ScaleXProperty, move);
+        zoom.BeginAnimation(ScaleTransform.ScaleYProperty, move);
+    }
+
+    private void StartVideo(string path)
+    {
+        _playing = path;
+        var dpi = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        var clip = new ClipPlayer(path, (int)Math.Max(960, ActualWidth * dpi), 1080, Dispatcher) { IsPaused = Pulse.IsSuspended };
+        _clip = clip;
+        clip.Started += (_, _) =>
+        {
+            if (_clip != clip)
+            {
+                return;
+            }
+
             HasPlayed = true;
-            NowPlaying = wanted;
-            video.BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(500)));
+            NowPlaying = path;
+            _screen = Layer();
+            _screen.Source = clip.Picture;
+            RenderOptions.SetBitmapScalingMode(_screen, BitmapScalingMode.Linear);
+            Children.Add(_screen);
+            _screen.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(700)));
         };
-        video.MediaEnded += (_, _) =>
+        clip.Failed += (_, reason) =>
         {
-            video.Position = TimeSpan.Zero;
-            video.Play();
-        };
-        video.MediaFailed += (_, e) =>
-        {
+            if (_clip != clip)
+            {
+                return;
+            }
+
             // The picture stays, so nothing is missing on screen.
-            LastProblem = $"{wanted}: {e.ErrorException?.Message}";
-            StopVideo();
-            _playing = wanted;
-            VideoFailed?.Invoke(this, wanted);
+            LastProblem = $"{path}: {reason}";
+            StopVideo(true);
+            _playing = path;
+            VideoFailed?.Invoke(this, path);
         };
-        _video = video;
-        _paused = false;
-        Children.Add(video);
-        video.Play();
+        clip.Play();
         _watch.Start();
     }
 
     private void FollowWindow()
     {
-        if (_video is null || _paused == Pulse.IsSuspended)
+        if (_clip is not null && _clip.IsPaused != Pulse.IsSuspended)
         {
-            return;
-        }
-
-        _paused = Pulse.IsSuspended;
-        if (_paused)
-        {
-            _video.Pause();
-        }
-        else
-        {
-            _video.Play();
+            _clip.IsPaused = Pulse.IsSuspended;
         }
     }
 
-    private void StopVideo()
+    private void StopVideo(bool fade)
     {
         _watch.Stop();
         _playing = null;
-        if (_video is { } video)
+        _clip?.Dispose();
+        _clip = null;
+        if (_screen is { } screen)
         {
-            _video = null;
-            video.Close();
-            Children.Remove(video);
+            _screen = null;
+            FadeAway(screen, fade ? 420 : 0, keepOpaque: false);
         }
+    }
+
+    private void FadeAway(UIElement layer, double milliseconds, bool keepOpaque)
+    {
+        if (milliseconds <= 0 || !MotionSettings.AnimationsEnabled)
+        {
+            Children.Remove(layer);
+            return;
+        }
+
+        var fade = new DoubleAnimation(keepOpaque ? 1 : 0, TimeSpan.FromMilliseconds(milliseconds));
+        fade.Completed += (_, _) => Children.Remove(layer);
+        layer.BeginAnimation(OpacityProperty, fade);
     }
 }

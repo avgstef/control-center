@@ -302,6 +302,13 @@ internal sealed class CaptureTour
         Check("stopping a blind test between two rounds restores the refresh rate", blind.IsReady && displays.List()[0].CurrentRefreshRate == 60);
 
         shell.NavigateCommand.Execute(ModuleIds.Home);
+        Check("the window has its own icon", _window.Icon is not null);
+        Check("the wallpaper shines through the window", Find<GlassBackdrop>(_window).Any(g => g.HasWallpaper));
+        await Task.Delay(3000);
+        var view = Find<FootageView>(_window).First();
+        var before = view.ShownPictures;
+        await Task.Delay(2000);
+        Check($"the video keeps running ({view.ShownPictures - before} pictures in 2 s)", view.ShownPictures - before > 15);
         Check("nothing failed on the way", _problems.Count == 0);
         await File.WriteAllLinesAsync(Path.Combine(_folder, "checks.txt"), lines);
     }
