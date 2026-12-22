@@ -248,7 +248,7 @@ internal sealed class CaptureTour
             foreach (var transparency in new[] { 0, 90, 60 })
             {
                 var changed = settings.Current;
-                changed.Appearance.Transparency = transparency;
+                changed.Transparency = transparency;
                 await settings.SaveAsync(changed);
                 await Task.Delay(1500);
                 if (transparency != 60)
