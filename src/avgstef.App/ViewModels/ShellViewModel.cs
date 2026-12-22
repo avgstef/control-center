@@ -347,7 +347,7 @@ public sealed class ShellViewModel : ObservableObject
     private void RebuildHero()
     {
         var module = _navigation.CurrentModule;
-        if (module is null || ModuleSections.IsPlace(module.Id))
+        if (module is null || ModuleSections.IsPlace(module.Id) || module.Id == ModuleIds.Settings)
         {
             Hero = null;
             return;

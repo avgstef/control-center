@@ -30,9 +30,6 @@
       <DataTemplate DataType="{x:Type vm:GamingViewModel}">
         <views:GamingView />
       </DataTemplate>
-      <DataTemplate DataType="{x:Type vm:GameLibraryViewModel}">
-        <views:GameLibraryView />
-      </DataTemplate>
       <DataTemplate DataType="{x:Type vm:GameBoostViewModel}">
         <views:GameBoostView />
       </DataTemplate>

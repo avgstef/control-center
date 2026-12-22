@@ -5,7 +5,7 @@
              xmlns:vm="clr-namespace:avgstef.App.ViewModels"
              xmlns:views="clr-namespace:avgstef.App.Views">
   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-    <StackPanel Margin="24,4,24,24" MaxWidth="880" HorizontalAlignment="Stretch">
+    <Grid Margin="24,4,24,24"><Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="880" /></Grid.ColumnDefinitions><StackPanel>
 
       <!-- Choose -->
       <StackPanel Visibility="{Binding IsReady, Converter={StaticResource BoolToVisibility}}">
@@ -109,6 +109,6 @@
           <Button Content="Save as picture" Click="OnSaveCard" Style="{StaticResource Button.Ghost}" Margin="8,0,0,0" />
         </StackPanel>
       </StackPanel>
-    </StackPanel>
+    </StackPanel></Grid>
   </ScrollViewer>
 </UserControl>

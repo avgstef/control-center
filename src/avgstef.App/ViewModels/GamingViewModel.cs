@@ -284,7 +284,7 @@ public sealed class GamingViewModel : ObservableObject, IPageLifecycle, IHasHero
 {
     private readonly GameBoostService _boost;
     private readonly HeroStat[] _heroStats;
-    private GamingTab _selectedTab = GamingTab.Library;
+    private GamingTab _selectedTab = GamingTab.Boost;
     private GamingTab? _shownTab;
     private bool _isActive;
 

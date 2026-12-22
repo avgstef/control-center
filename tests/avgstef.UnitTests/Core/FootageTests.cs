@@ -102,7 +102,7 @@ public class FootageTests
     private static List<ulong> Times(byte[] file)
     {
         var found = new List<ulong>();
-        for (var i = 0; i < file.Length - 16; i++)
+        for (var i = 0; i <= file.Length - 16; i++)
         {
             if (file.AsSpan(i, 4).SequenceEqual("tfdt"u8))
             {

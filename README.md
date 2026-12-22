@@ -210,7 +210,7 @@ Issues and pull requests are welcome. Please run `build.cmd` (build + tests) bef
 
 ## 📄 License
 
-The Barlow typeface is included under the [SIL Open Font License](src/avgstef.Resources/Fonts/OFL.txt).
+Covers and trailers shown in the app belong to their publishers. They are loaded from Steam's public store for games in your library and are not part of this repository.
 
 [MIT](LICENSE) © 2026 avgstef contributors
 

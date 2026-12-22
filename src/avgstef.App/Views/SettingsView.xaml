@@ -46,14 +46,7 @@
           <ControlTemplate TargetType="Button">
             <Grid Background="Transparent">
               <Ellipse x:Name="Ring" Stroke="{DynamicResource Brush.TextPrimary}" StrokeThickness="2" Opacity="0" />
-              <Ellipse Margin="5">
-                <Ellipse.Fill>
-                  <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                    <GradientStop Color="{Binding PrimaryColor}" Offset="0.45" />
-                    <GradientStop Color="{Binding SecondaryColor}" Offset="1" />
-                  </LinearGradientBrush>
-                </Ellipse.Fill>
-              </Ellipse>
+              <Ellipse Margin="5"><Ellipse.Fill><SolidColorBrush Color="{Binding PrimaryColor}" /></Ellipse.Fill></Ellipse>
             </Grid>
             <ControlTemplate.Triggers>
               <Trigger Property="IsKeyboardFocused" Value="True">
@@ -116,7 +109,7 @@
     </Border>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-      <StackPanel Margin="28,6,24,20" MaxWidth="980" HorizontalAlignment="Stretch">
+      <Grid Margin="24,4,24,20"><Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="980" /></Grid.ColumnDefinitions><StackPanel>
 
         <!-- ============================== Personalize avgstef ============================== -->
         <Border Style="{StaticResource Card}" Margin="0,0,0,16">
@@ -146,18 +139,13 @@
               </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="{x:Type vm:AppearanceChoice}">
-                  <Button Style="{StaticResource ChoiceTile}" Width="176" Height="104" Command="{Binding SelectCommand}"
+                  <Button Style="{StaticResource ChoiceTile}" Width="230" Height="74" Command="{Binding SelectCommand}"
                           ToolTip="{Binding Description}" AutomationProperties.Name="{Binding Name}">
                     <Grid>
-                      <Border Height="38" VerticalAlignment="Top" CornerRadius="8" Margin="0,0,0,0">
-                        <Border.Background>
-                          <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="{Binding PrimaryColor}" Offset="0" />
-                            <GradientStop Color="{Binding SecondaryColor}" Offset="1" />
-                          </LinearGradientBrush>
-                        </Border.Background>
+                      <Border Height="4" VerticalAlignment="Top" CornerRadius="2" Margin="0,2,0,0">
+                        <Border.Background><SolidColorBrush Color="{Binding PrimaryColor}" /></Border.Background>
                       </Border>
-                      <Ellipse Width="10" Height="10" Fill="White" Opacity="0.9" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,8,0"
+                      <Ellipse Width="10" Height="10" Fill="{DynamicResource Brush.Accent}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,2,22"
                                Visibility="{Binding IsSelected, Converter={StaticResource BoolToVisibility}}" />
                       <StackPanel VerticalAlignment="Bottom">
                         <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
@@ -262,7 +250,7 @@
             </Grid.ColumnDefinitions>
             <StackPanel Margin="0,4,16,0">
               <TextBlock Text="Interface size" FontWeight="SemiBold" />
-              <TextBlock Text="Scales pages and the dock." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+              <TextBlock Text="Scales the whole app." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
             </StackPanel>
             <StackPanel Grid.Column="1">
             <WrapPanel>
@@ -509,7 +497,7 @@
             </StackPanel>
           </Grid>
         </Border>
-      </StackPanel>
+      </StackPanel></Grid>
     </ScrollViewer>
   </DockPanel>
 

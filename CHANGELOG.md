@@ -1,18 +1,20 @@
 # Changelog
 
-## 2.0.0 — Play first, with an overlay, widgets and a blind test
+## 2.0.0 — Calm, native and built around your games
 
-avgstef opens on your games now, and everything else is grouped into six places in a side rail.
+A complete redesign: neutral greys, the Windows system font, one accent colour, and controls where you need them.
 
-- **Play.** Your last game with one big Play button, live readings, your library and what is worth fixing. The light in the window takes the colour of the chosen game.
-- **Overlay.** Graphics, processor, memory, temperature, ping, play time and clock on top of a borderless or windowed game, in three styles and four corners. Alt+O shows or hides it. It is an ordinary window: nothing is loaded into the game.
-- **Widgets.** Six cards for your desktop. Drag them and they settle on a grid.
-- **Blind test.** Find out if you can really tell two refresh rates apart in your own game. avgstef picks one secretly for twelve rounds, you guess, and the result says how likely the same score is by pure luck. The refresh rate is changed only for the test and put back afterwards.
-- **Tune and Care.** Four performance levels with every change listed first, and one check for space, updates, drivers and startup apps. The detailed pages are still there, one click further in.
-- **Glow and motion** can be changed or turned off from every page. Nothing moves while you are in another window or in a game.
+- **Home.** Your last game with real footage and one Play button. Below it: live readings, the apps that use the most right now with a Close button, and quick settings for refresh rate, power mode, Game Boost, overlay and keeping the PC awake. Things that need attention show up as one line with one button.
+- **Games.** Your library as a list, with everything about the chosen game next to it: settings that apply while it runs, past sessions, size and folder.
+- **Refresh rate per game.** avgstef switches your main display when the game starts and back when it closes.
+- **Real footage.** avgstef shows your own recording of a game when there is one, and otherwise the publisher's trailer and pictures from Steam's public store. You can choose your own clip for each game, or turn the downloads off in Settings.
+- **Overlay.** Live numbers on top of borderless and windowed games, in three styles and four corners. Alt+O shows or hides it. Nothing is loaded into the game.
+- **Widgets.** Six cards for your desktop that line up by themselves.
+- **Blind test.** Find out if you can really tell two refresh rates apart in your own game.
+- **Tune and Care.** Four performance levels with every change listed first, and one check for space, updates, drivers and startup apps.
 - Closing the window keeps avgstef in the notification area while the overlay or a widget is on. Starting avgstef twice opens the running window.
-- `avgstef.exe --demo` shows the app with sample games and changes nothing on your PC.
-- New typeface: Barlow, under the SIL Open Font License.
+- `avgstef.exe --demo` shows the app with a sample library and changes nothing on your PC.
+- Older settings are moved to the new look once. Your accent colour stays.
 - Safety is unchanged: everything is still confirmed before it happens, backed up and undoable.
 
 ## 1.3.0 — Cleaner, simpler pages

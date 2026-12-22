@@ -9,6 +9,7 @@ public static class ModuleRelations
         [ModuleIds.Monitoring] = [ModuleIds.Dashboard, ModuleIds.Drivers, ModuleIds.Gaming],
         [ModuleIds.Software] = [ModuleIds.Drivers, ModuleIds.Debloat, ModuleIds.Recovery],
         [ModuleIds.Gaming] = [ModuleIds.Optimization, ModuleIds.Drivers, ModuleIds.Monitoring],
+        [ModuleIds.Games] = [ModuleIds.Gaming, ModuleIds.Overlay, ModuleIds.Tune],
         [ModuleIds.Optimization] = [ModuleIds.Gaming, ModuleIds.Recovery, ModuleIds.Debloat],
         [ModuleIds.Debloat] = [ModuleIds.Software, ModuleIds.Optimization, ModuleIds.Recovery],
         [ModuleIds.Drivers] = [ModuleIds.Software, ModuleIds.Recovery, ModuleIds.Monitoring],

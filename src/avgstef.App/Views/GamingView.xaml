@@ -13,8 +13,6 @@
 
     <!-- Tabs -->
     <WrapPanel Margin="0,0,0,6">
-      <RadioButton GroupName="GamingTab" Style="{StaticResource TabTile}" ui:Tile.Icon="Icon.Gamepad" Content="Library" ToolTip="All your games in one place, with per-game settings"
-                   IsChecked="{Binding SelectedTab, Converter={StaticResource EqualsToBool}, ConverterParameter=Library}" />
       <RadioButton GroupName="GamingTab" Style="{StaticResource TabTile}" ui:Tile.Icon="Icon.Rocket" Content="Game Boost" ToolTip="Tunes the PC while a game runs, then puts it back"
                    IsChecked="{Binding SelectedTab, Converter={StaticResource EqualsToBool}, ConverterParameter=Boost}" />
       <RadioButton GroupName="GamingTab" Style="{StaticResource TabTile}" ui:Tile.Icon="Icon.Monitor" Content="Display" ToolTip="Refresh rate and HDR, and fix a monitor stuck at 60 Hz"
@@ -45,8 +43,6 @@
       </DockPanel>
     </Border>
 
-    <ContentControl Grid.Row="2" Content="{Binding Library}" Focusable="False"
-                    Visibility="{Binding SelectedTab, Converter={StaticResource EqualsToVisibility}, ConverterParameter=Library}" />
     <ContentControl Grid.Row="2" Content="{Binding Boost}" Focusable="False"
                     Visibility="{Binding SelectedTab, Converter={StaticResource EqualsToVisibility}, ConverterParameter=Boost}" />
     <ContentControl Grid.Row="2" Content="{Binding Display}" Focusable="False"

@@ -131,7 +131,7 @@ public sealed class JsonSettingsServiceTests : IDisposable
         using var service = CreateService();
         Assert.Equal(SettingsLoadOutcome.Loaded, (await service.LoadAsync()).Outcome);
         Assert.Equal(AccentTheme.Orange, service.Current.Accent);
-        Assert.Contains("\"schemaVersion\": 3", await File.ReadAllTextAsync(_paths.SettingsFilePath), StringComparison.Ordinal);
+        Assert.Contains("\"schemaVersion\": 4", await File.ReadAllTextAsync(_paths.SettingsFilePath), StringComparison.Ordinal);
     }
 
     [Fact]

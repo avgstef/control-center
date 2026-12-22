@@ -25,6 +25,9 @@ public sealed class FootageService : ObservableObject
     private static readonly string[] AllowedHosts = [".steamstatic.com", ".steampowered.com", ".epicgames.com", ".unrealengine.com"];
     private static readonly string[] VideoTypes = [".mp4", ".wmv", ".mov", ".m4v"];
 
+    /// <summary>Games sold elsewhere whose Steam page still exists but no longer shows up in Steam's search.</summary>
+    private static readonly Dictionary<string, string> Unlisted = new() { ["Rocket League"] = "252950", ["Fall Guys"] = "1097150" };
+
     private readonly HttpClient _http;
     private readonly ISettingsService _settings;
     private readonly GamingConfigStore _config;
@@ -87,6 +90,12 @@ public sealed class FootageService : ObservableObject
         var local = new GameMedia(game.ArtPath, game.HeroPath, null, FootageSource.None);
         try
         {
+            if (video)
+            {
+                // The pictures come first, so both never write the same files at the same time.
+                await PicturesAsync(game);
+            }
+
             var cache = Path.Combine(_folder, SafeName(game.Id));
             var media = local with { Cover = local.Cover ?? Existing(cache, "cover.jpg"), Hero = Existing(cache, "hero.jpg") ?? local.Hero };
             var clip = video ? OwnClip(game) : null;
@@ -127,9 +136,15 @@ public sealed class FootageService : ObservableObject
 
     private async Task<GameMedia> FromStoreAsync(GameInfo game, GameMedia media, string cache, bool video)
     {
-        if (media.Cover is null && EpicCover(game) is { } epic)
+        var epic = media.Cover is null || media.Hero is null ? EpicPictures(game) : (null, null);
+        if (media.Cover is null && epic.Cover is { } tall)
         {
-            media = media with { Cover = await SaveAsync(epic, Path.Combine(cache, "cover.jpg")) };
+            media = media with { Cover = await SaveAsync(tall, Path.Combine(cache, "cover.jpg")) };
+        }
+
+        if (media.Hero is null && epic.Hero is { } wide)
+        {
+            media = media with { Hero = await SaveAsync(wide, Path.Combine(cache, "hero.jpg")) };
         }
 
         if (await SteamIdAsync(game, cache) is not { } id)
@@ -179,6 +194,11 @@ public sealed class FootageService : ObservableObject
             return game.Id["steam:".Length..].All(char.IsAsciiDigit) ? game.Id["steam:".Length..] : null;
         }
 
+        if (Unlisted.FirstOrDefault(u => TrailerPicker.SameGame(u.Key, game.Name)).Value is { } unlisted)
+        {
+            return unlisted;
+        }
+
         var note = Path.Combine(cache, "steam.txt");
         if (File.Exists(note))
         {
@@ -204,19 +224,19 @@ public sealed class FootageService : ObservableObject
         return id;
     }
 
-    /// <summary>The cover the Epic launcher itself shows, from the launcher's own catalog file.</summary>
-    private Uri? EpicCover(GameInfo game)
+    /// <summary>The pictures the Epic launcher itself shows, from the launcher's own catalog file.</summary>
+    private static (Uri? Cover, Uri? Hero) EpicPictures(GameInfo game)
     {
         if (game.Launcher != GameLauncher.Epic || game.LaunchUri is not { } link)
         {
-            return null;
+            return (null, null);
         }
 
         var parts = Uri.UnescapeDataString(link.Split('?')[0].Split("apps/").Last()).Split(':');
         var file = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Epic", "EpicGamesLauncher", "Data", "Catalog", "catcache.bin");
         if (parts.Length < 2 || !File.Exists(file))
         {
-            return null;
+            return (null, null);
         }
 
         using var catalog = JsonDocument.Parse(Encoding.UTF8.GetString(Convert.FromBase64String(File.ReadAllText(file))));
@@ -224,12 +244,13 @@ public sealed class FootageService : ObservableObject
         {
             if (Text(item, "id") == parts[1] && item.TryGetProperty("keyImages", out var images) && images.ValueKind == JsonValueKind.Array)
             {
-                var url = images.EnumerateArray().Where(i => Text(i, "type") is "DieselGameBoxTall" or "OfferImageTall").Select(i => Text(i, "url")).FirstOrDefault(u => u is not null);
-                return url is null ? null : new Uri(url);
+                Uri? Find(params string[] types)
+                    => images.EnumerateArray().Where(i => types.Contains(Text(i, "type"))).Select(i => Text(i, "url")).FirstOrDefault(u => u is not null) is { } url ? new Uri(url) : null;
+                return (Find("DieselGameBoxTall", "OfferImageTall"), Find("DieselGameBox", "OfferImageWide"));
             }
         }
 
-        return null;
+        return (null, null);
     }
 
     private async Task<string?> SaveLoopAsync(Uri master, string path)

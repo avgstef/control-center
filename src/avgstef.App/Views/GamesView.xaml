@@ -90,9 +90,10 @@
           </DockPanel>
         </Grid>
 
-        <Grid Margin="0,14,0,0">
-          <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="14" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-          <Border Style="{StaticResource Panel}">
+        <Grid Margin="0,14,0,0" SizeChanged="OnDetailsSizeChanged">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition x:Name="Gap" Width="14" /><ColumnDefinition x:Name="Second" Width="*" /></Grid.ColumnDefinitions>
+          <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+          <Border Style="{StaticResource Panel}" VerticalAlignment="Top">
             <StackPanel>
               <TextBlock Text="While it runs" Style="{StaticResource Text.Head}" Margin="0,0,0,8" />
               <Border Style="{StaticResource Row}"><DockPanel ToolTip="Switches your main display when the game starts and back when it closes"><ComboBox DockPanel.Dock="Right" Style="{StaticResource DropDown}" ItemContainerStyle="{StaticResource DropDownItem}" ItemsSource="{Binding RefreshRates}" SelectedItem="{Binding RefreshRate}" DisplayMemberPath="Name" Width="190" VerticalAlignment="Center" AutomationProperties.Name="Refresh rate while the game runs" /><TextBlock Text="Refresh rate" FontSize="14" VerticalAlignment="Center" /></DockPanel></Border>
@@ -113,7 +114,7 @@
             </StackPanel>
           </Border>
 
-          <StackPanel Grid.Column="2">
+          <StackPanel x:Name="Side" Grid.Column="2">
             <Border Style="{StaticResource Panel}">
               <StackPanel>
                 <TextBlock Text="Last sessions" Style="{StaticResource Text.Head}" Margin="0,0,0,8" />

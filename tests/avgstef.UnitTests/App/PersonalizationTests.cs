@@ -10,10 +10,10 @@ namespace avgstef.UnitTests.App;
 public class AppearanceSettingsTests
 {
     [Fact]
-    public void Defaults_match_the_neon_night_look()
+    public void Defaults_match_the_graphite_look()
     {
         var settings = new AppSettings();
-        Assert.True(AppearancePresets.All.Single(p => p.Id == "neon-night").Matches(settings));
+        Assert.True(AppearancePresets.All.Single(p => p.Id == "graphite").Matches(settings));
         Assert.Equal(100, settings.InterfaceScale);
         Assert.Equal(DockPosition.Bottom, settings.DockPosition);
         Assert.True(settings.ShowHubConnectors);

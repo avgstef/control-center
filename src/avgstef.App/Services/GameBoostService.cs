@@ -452,7 +452,7 @@ public sealed class GameBoostService : IGameSessionState, IDisposable
             if (report.Duration >= TimeSpan.FromMinutes(2))
             {
                 _notifications.Post(NotificationSeverity.Info, $"Session report: {session.Game.Name}",
-                    $"{FormatDuration(report.Duration)} played. {report.Findings.FirstOrDefault()} Details are in Gaming › Sessions.");
+                    $"{FormatDuration(report.Duration)} played. {report.Findings.FirstOrDefault()} Details are on the Games page.");
             }
         }
 

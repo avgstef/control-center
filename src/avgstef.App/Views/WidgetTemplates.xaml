@@ -13,7 +13,9 @@
   <!-- One card per widget. The desktop and the previews on the Widgets page use the same ones. -->
   <Style x:Key="Widget.Card" TargetType="Border">
     <Setter Property="CornerRadius" Value="10" />
-    <Setter Property="Background" Value="#F01C1C1C" />
+    <Setter Property="Background" Value="#F0242424" />
+    <Setter Property="BorderBrush" Value="#1FFFFFFF" />
+    <Setter Property="BorderThickness" Value="1" />
     <Setter Property="Padding" Value="22,16" />
     <Setter Property="TextElement.Foreground" Value="White" />
     <Setter Property="TextElement.FontFamily" Value="{DynamicResource Font.UI}" />

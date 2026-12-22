@@ -121,7 +121,7 @@ public class NavigationTests
 
         harness.Shell.SelectedModule = harness.Catalog.Find(ModuleIds.Gaming);
         Assert.Equal(1, software.NavigatedFrom);
-        Assert.Equal("Gaming", harness.Shell.CurrentTitle);
+        Assert.Equal("Game tools", harness.Shell.CurrentTitle);
     }
 
     [Fact]
