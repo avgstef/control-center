@@ -555,9 +555,6 @@
               <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right" />
               <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource Brush.TextOnAccent}" />
             </Trigger>
-            <Trigger Property="IsKeyboardFocused" Value="True">
-              <Setter TargetName="Bd" Property="Opacity" Value="0.8" />
-            </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource Brush.AccentBorderSoft}" />
             </Trigger>
