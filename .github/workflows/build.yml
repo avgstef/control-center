@@ -1,0 +1,35 @@
+name: Build
+
+# Builds, tests and publishes avgstef on a real Windows machine for every push to a work branch.
+on:
+  push:
+    branches: ["avgstef-2.0"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build
+        run: dotnet build avgstef.sln -c Release
+      - name: Unit tests
+        run: dotnet test tests/avgstef.UnitTests/avgstef.UnitTests.csproj -c Release --no-build
+      - name: Publish
+        run: dotnet publish src/avgstef.App/avgstef.App.csproj -p:PublishProfile=win-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: avgstef-demo
+          path: artifacts/publish/win-x64/avgstef.exe
+          if-no-files-found: error
