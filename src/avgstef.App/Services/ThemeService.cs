@@ -221,7 +221,7 @@ public sealed class ThemeService
     public const string BarlowDisplay = "./Fonts/#Barlow Semi Condensed, Segoe UI Variable Display, Segoe UI";
 
     /// <summary>Where the fonts that ship with avgstef live; other names in the lists are looked up on the PC.</summary>
-    private static readonly Uri FontBase = new("pack://application:,,,/avgstef.Resources;component/");
+    private static Uri FontBase => new("pack://application:,,,/avgstef.Resources;component/");
 
     private static bool? _sanFranciscoInstalled;
 

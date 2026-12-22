@@ -57,7 +57,7 @@ internal sealed class CaptureTour
         {
             _window.AlwaysMove = true;
             _window.WindowState = WindowState.Normal;
-            (_window.Width, _window.Height) = (1440, 900);
+            (_window.MaxWidth, _window.Width, _window.Height) = (1440, 1440, 900);
             _window.Activate();
             var shell = _services.GetRequiredService<ShellViewModel>();
 
@@ -181,9 +181,9 @@ internal sealed class CaptureTour
         }
 
         picture.Render(drawing);
-        var encoder = new PngBitmapEncoder();
+        var encoder = new JpegBitmapEncoder { QualityLevel = 86 };
         encoder.Frames.Add(BitmapFrame.Create(picture));
-        using var file = File.Create(Path.Combine(_folder, $"{++_number:00} {name}.png"));
+        using var file = File.Create(Path.Combine(_folder, $"{++_number:00} {name}.jpg"));
         encoder.Save(file);
     }
 }
