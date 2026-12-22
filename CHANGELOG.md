@@ -7,13 +7,15 @@ A complete redesign: neutral greys, the Windows system font, one accent colour, 
 - **Home.** Your last game with real footage and one Play button. Below it: live readings, the apps that use the most right now with a Close button, and quick settings for refresh rate, power mode, Game Boost, overlay and keeping the PC awake. Things that need attention show up as one line with one button.
 - **Games.** Your library as a list, with everything about the chosen game next to it: settings that apply while it runs, past sessions, size and folder.
 - **Refresh rate per game.** avgstef switches your main display when the game starts and back when it closes.
-- **Real footage.** avgstef shows your own recording of a game when there is one, and otherwise the publisher's trailer and pictures from Steam's public store. You can choose your own clip for each game, or turn the downloads off in Settings.
+- **Real footage.** avgstef shows your own recording of a game when there is one, and otherwise the publisher's trailer and pictures from Steam, the Microsoft Store or the game's own website. You can choose your own clip for each game, or turn the downloads off in Settings.
 - **Overlay.** Live numbers on top of borderless and windowed games, in three styles and four corners. Alt+O shows or hides it. Nothing is loaded into the game.
 - **Widgets.** Six cards for your desktop that line up by themselves.
 - **Blind test.** Find out if you can really tell two refresh rates apart in your own game.
 - **Tune and Care.** Four performance levels with every change listed first, and one check for space, updates, drivers and startup apps.
 - Closing the window keeps avgstef in the notification area while the overlay or a widget is on. Starting avgstef twice opens the running window.
 - `avgstef.exe --demo` shows the app with a sample library and changes nothing on your PC.
+- A refresh rate changed on Home goes back by itself after 15 seconds unless you keep it.
+- avgstef opens where you closed it.
 - Older settings are moved to the new look once. Your accent colour stays.
 - Safety is unchanged: everything is still confirmed before it happens, backed up and undoable.
 

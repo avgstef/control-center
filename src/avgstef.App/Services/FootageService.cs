@@ -27,12 +27,12 @@ public sealed class FootageService : ObservableObject
     [
         ".steamstatic.com", ".steampowered.com", ".epicgames.com", ".unrealengine.com",
         "displaycatalog.mp.microsoft.com", "store-images.s-microsoft.com", "cdn-dynmedia-1.microsoft.com", ".xboxservices.com",
-        "playvalorant.com", "www.leagueoflegends.com", "cmsassets.rgpub.io", "hearthstone.blizzard.com", "blz-contentstack-assets.akamaized.net",
+        "playvalorant.com", "www.leagueoflegends.com", "cmsassets.rgpub.io", "hearthstone.blizzard.com", "blz-contentstack-assets.akamaized.net", "www.minecraft.net",
     ];
     private static readonly string[] VideoTypes = [".mp4", ".wmv", ".mov", ".m4v"];
 
     /// <summary>Games sold elsewhere whose Steam page still exists but no longer shows up in Steam's search.</summary>
-    private static readonly Dictionary<string, string> Unlisted = new() { ["Rocket League"] = "252950", ["Fall Guys"] = "1097150" };
+    private static readonly Dictionary<string, string> Unlisted = new() { ["Rocket League"] = "252950", ["Fall Guys"] = "1097150", ["Overwatch 2"] = "2357570", ["Overwatch"] = "2357570" };
 
     /// <summary>Games whose own website shows the game better than any store does.</summary>
     private static readonly Dictionary<string, (string Page, string? Marker)> Websites = new()
@@ -40,6 +40,8 @@ public sealed class FootageService : ObservableObject
         ["VALORANT"] = ("https://playvalorant.com/en-us/", null),
         ["League of Legends"] = ("https://www.leagueoflegends.com/en-us/", null),
         ["Hearthstone"] = ("https://hearthstone.blizzard.com/en-us", "MidGameCombat"),
+        ["Minecraft"] = ("https://www.minecraft.net/en-us", "Gameplay-Trailer_MC-OV"),
+        ["Minecraft Launcher"] = ("https://www.minecraft.net/en-us", "Gameplay-Trailer_MC-OV"),
     };
 
     private const long LargestClip = 80L * 1024 * 1024;
@@ -279,18 +281,34 @@ public sealed class FootageService : ObservableObject
     private async Task<GameMedia> FromWebsiteAsync(GameInfo game, GameMedia media, string cache)
     {
         var site = Websites.FirstOrDefault(w => TrailerPicker.SameTitle(w.Key, game.Name)).Value;
-        if (media.Video is not null || site.Page is null || WebClips.Pick(await TextAsync(new Uri(site.Page)), site.Marker) is not { } clip)
+        if (media.Video is not null || site.Page is null)
         {
             return media;
         }
 
-        using var response = await _http.GetAsync(Checked(new Uri(clip)), HttpCompletionOption.ResponseHeadersRead);
-        if (!response.IsSuccessStatusCode || response.Content.Headers.ContentLength is null or > LargestClip)
+        var page = new Uri(site.Page);
+        if (WebClips.Pick(await TextAsync(page), page, site.Marker) is not { } clip)
         {
+            _logger.LogInformation("No clip on {Page}", site.Page);
             return media;
         }
 
-        return await KeepAsync(media, await response.Content.ReadAsByteArrayAsync(), cache, FootageSource.Website);
+        using var response = await _http.GetAsync(Checked(clip), HttpCompletionOption.ResponseHeadersRead);
+        response.EnsureSuccessStatusCode();
+        using var whole = new MemoryStream();
+        await using var stream = await response.Content.ReadAsStreamAsync();
+        var buffer = new byte[81920];
+        int read;
+        while ((read = await stream.ReadAsync(buffer)) > 0)
+        {
+            whole.Write(buffer, 0, read);
+            if (whole.Length > LargestClip)
+            {
+                return media;
+            }
+        }
+
+        return await KeepAsync(media, whole.ToArray(), cache, FootageSource.Website);
     }
 
     /// <summary>The Microsoft Store lists many games that Steam does not sell, such as Fortnite, VALORANT and Minecraft.</summary>

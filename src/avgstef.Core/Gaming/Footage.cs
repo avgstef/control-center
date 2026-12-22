@@ -96,20 +96,22 @@ public static partial class HlsPlaylist
         return new HlsMedia(init, segments);
     }
 
+    private const double ShortTrailer = 50;
+
     /// <summary>
-    /// Chooses the parts of a loop: about <paramref name="wanted"/> seconds from the first half of the trailer, after the
-    /// logos and age ratings that open most of them.
+    /// Chooses the parts of a loop: up to about <paramref name="wanted"/> seconds. Long trailers open with logos and age
+    /// ratings, so their loop starts later; short ones show the game at once and end with logos.
     /// </summary>
     public static IReadOnlyList<string> PickLoop(HlsMedia media, double wanted)
     {
         ArgumentNullException.ThrowIfNull(media);
         var total = media.Segments.Sum(s => s.Seconds);
-        var from = Math.Clamp(total * 0.3, 0, Math.Max(0, total - wanted));
+        var from = total < ShortTrailer ? 0 : Math.Clamp(total * 0.3, 0, Math.Max(0, total - wanted));
         var chosen = new List<string>();
         double at = 0, taken = 0;
         foreach (var (uri, seconds) in media.Segments)
         {
-            if (at >= from - 0.01 && taken < wanted)
+            if (at >= from - 0.01 && (chosen.Count == 0 || taken + seconds <= wanted + 1))
             {
                 chosen.Add(uri);
                 taken += seconds;
@@ -191,16 +193,17 @@ public static class TrailerPicker
 /// <summary>Finds the clips on a game's own website.</summary>
 public static partial class WebClips
 {
-    /// <summary>The clip whose address contains <paramref name="marker"/>, else the last MP4 on the page: sites open with artwork and show the game further down.</summary>
-    public static string? Pick(string html, string? marker)
+    /// <summary>The full address of the clip whose address contains <paramref name="marker"/>, else the last MP4 on the page: sites open with artwork and show the game further down.</summary>
+    public static Uri? Pick(string html, Uri page, string? marker)
     {
         ArgumentNullException.ThrowIfNull(html);
-        var text = html.Replace("\\u002F", "/", StringComparison.OrdinalIgnoreCase).Replace("\\/", "/", StringComparison.Ordinal).Replace("&amp;", "&", StringComparison.Ordinal);
+        var text = html.Replace("\\u002F", "/", StringComparison.OrdinalIgnoreCase).Replace("\\/", "/", StringComparison.Ordinal).Replace("&amp;", "&", StringComparison.Ordinal).Replace("&#34;", "\"", StringComparison.Ordinal).Replace("&quot;", "\"", StringComparison.Ordinal);
         var all = Mp4().Matches(text).Select(m => m.Value).Distinct(StringComparer.Ordinal).ToList();
-        return (marker is null ? null : all.FirstOrDefault(u => u.Contains(marker, StringComparison.OrdinalIgnoreCase))) ?? all.LastOrDefault();
+        var clip = (marker is null ? null : all.FirstOrDefault(u => u.Contains(marker, StringComparison.OrdinalIgnoreCase))) ?? all.LastOrDefault();
+        return clip is not null && Uri.TryCreate(page, clip, out var address) ? address : null;
     }
 
-    [GeneratedRegex("https://[^\"'\\\\\\s)<>]+?\\.mp4", RegexOptions.IgnoreCase)]
+    [GeneratedRegex("(?:https:/)?/[^\"'\\\\\\s)<>]+?\\.mp4", RegexOptions.IgnoreCase)]
     private static partial Regex Mp4();
 }
 

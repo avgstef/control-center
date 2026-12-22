@@ -28,7 +28,9 @@
               <TextBlock FontSize="14" Foreground="#D9FFFFFF" Text="{Binding Selected.Note}" TextTrimming="CharacterEllipsis" />
             </StackPanel>
           </DockPanel>
-          <TextBlock Text="{Binding MediaNote}" FontSize="12" Foreground="#A6FFFFFF" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,16,0" />
+          <Border Background="#80000000" CornerRadius="4" Padding="8,3" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,12,0" Visibility="{Binding MediaNote, Converter={StaticResource NullToCollapsed}}">
+            <TextBlock Text="{Binding MediaNote}" FontSize="12" Foreground="#E6FFFFFF" />
+          </Border>
         </Grid>
         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding HasGames, Converter={StaticResource InverseBoolToVisibility}}">
           <TextBlock Text="{Binding EmptyTitle}" FontFamily="{DynamicResource Font.Display}" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center" />

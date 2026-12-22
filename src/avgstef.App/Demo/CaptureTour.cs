@@ -218,9 +218,16 @@ internal sealed class CaptureTour
                 Save("small " + id);
             }
 
+            _ = shell.Confirmation.ConfirmAsync("Apply 37 tweaks?", string.Join("\n", Enumerable.Range(1, 37).Select(i => $"• Sample change number {i}")) + "\n\navgstef saves the current values first, checks each change after writing it, and you can undo every tweak here.", "Apply");
+            await Task.Delay(700);
+            Save("small question");
+            shell.Confirmation.CancelCommand.Execute(null);
             (_window.Width, _window.Height) = (1440, 900);
             shell.NavigateCommand.Execute(ModuleIds.Home);
-            await Task.Delay(8000);
+            home.RefreshRate = home.RefreshRates[0];
+            await Task.Delay(3000);
+            Save("home refresh rate trial");
+            await Task.Delay(14000);
             Save("home later");
             SaveScreen("screen");
             await ClickEverythingAsync(shell);

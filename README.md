@@ -42,7 +42,7 @@
 <tr>
 <td width="50%" valign="top">
 <h3>🎬 Home with real footage</h3>
-<p>Your last game with your own recording or the publisher's trailer, one Play button, live readings, the apps that use the most and quick settings. Covers and trailers come from Steam's public store, which receives only the game's number or name. One switch in Settings turns that off.</p>
+<p>Your last game with your own recording or the publisher's trailer, one Play button, live readings, the apps that use the most and quick settings. Covers and trailers come from Steam, the Microsoft Store or the game's own website, which receive only the game's number or name. One switch in Settings turns that off.</p>
 </td>
 <td width="50%" valign="top">
 <h3>🖥️ Settings per game</h3>
@@ -220,7 +220,7 @@ Issues and pull requests are welcome. Please run `build.cmd` (build + tests) bef
 
 ## 📄 License
 
-Covers and trailers shown in the app belong to their publishers. They are loaded from Steam's public store for games in your library and are not part of this repository.
+Covers and trailers shown in the app belong to their publishers. They are loaded from Steam, the Microsoft Store or the game's own website for games in your library and are not part of this repository.
 
 [MIT](LICENSE) © 2026 avgstef contributors
 

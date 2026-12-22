@@ -131,8 +131,17 @@ public class FootageTests
     public void Website_clips_are_found_in_escaped_pages()
     {
         const string page = """<script>{"a":"https:\/\/cdn.example.com\/art.mp4","b":"https://cdn.example.com/play.mp4?tag=1"}</script><img src="https://cdn.example.com/x.jpg">""";
-        Assert.Equal("https://cdn.example.com/play.mp4", WebClips.Pick(page, null));
-        Assert.Equal("https://cdn.example.com/art.mp4", WebClips.Pick(page, "ART"));
-        Assert.Null(WebClips.Pick("<p>nothing</p>", null));
+        var site = new Uri("https://www.example.com/en/");
+        Assert.Equal("https://cdn.example.com/play.mp4", WebClips.Pick(page, site, null)?.ToString());
+        Assert.Equal("https://cdn.example.com/art.mp4", WebClips.Pick(page, site, "ART")?.ToString());
+        Assert.Equal("https://www.example.com/dam/loop.mp4", WebClips.Pick("{&#34;src&#34;:&#34;/dam/loop.mp4&#34;}", site, null)?.ToString());
+        Assert.Null(WebClips.Pick("<p>nothing</p>", site, null));
+    }
+
+    [Fact]
+    public void Short_trailers_start_at_the_beginning_and_leave_out_the_end()
+    {
+        var segments = Enumerable.Range(1, 6).Select(i => ($"s{i}", 7.0)).Append(("s7", 2.75)).ToList();
+        Assert.Equal(["s1", "s2"], HlsPlaylist.PickLoop(new HlsMedia("init", segments), 18));
     }
 }

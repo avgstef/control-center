@@ -307,7 +307,7 @@
         <!-- Monitoring and notifications -->
         <Border Style="{StaticResource Card}" Margin="0,0,0,16">
           <StackPanel>
-            <TextBlock Text="Monitoring &amp; notifications" Style="{StaticResource Text.SectionTitle}" ToolTip="How often live readings refresh, and which messages reach the notification center." />
+            <TextBlock Text="Monitoring &amp; notifications" Style="{StaticResource Text.SectionTitle}" Margin="0,0,0,12" ToolTip="How often live readings refresh, and which messages reach the notification center." />
 
             <TextBlock Text="Hardware monitoring refresh rate" FontWeight="SemiBold" Margin="0,0,0,8" />
             <WrapPanel>
@@ -369,7 +369,7 @@
         <!-- Startup -->
         <Border Style="{StaticResource Card}" Margin="0,0,0,16">
           <StackPanel>
-            <TextBlock Text="Startup" Style="{StaticResource Text.SectionTitle}" ToolTip="Have avgstef ready when you sign in, so alerts, update checks and maintenance reminders keep working." />
+            <TextBlock Text="Startup" Style="{StaticResource Text.SectionTitle}" Margin="0,0,0,12" ToolTip="Have avgstef ready when you sign in, so alerts, update checks and maintenance reminders keep working." />
             <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding StartWithWindows}">
               <StackPanel>
                 <TextBlock Text="Start avgstef with Windows" FontWeight="SemiBold" ToolTip="Adds avgstef to your own startup list (no administrator rights). You can also turn it off in Maintenance › Startup apps." />
@@ -386,7 +386,7 @@
         <!-- Privacy and safety -->
         <Border Style="{StaticResource Card}" Margin="0,0,0,16">
           <StackPanel>
-            <TextBlock Text="Privacy &amp; safety" Style="{StaticResource Text.SectionTitle}" ToolTip="What avgstef may download, and what it does before changing your system." />
+            <TextBlock Text="Privacy &amp; safety" Style="{StaticResource Text.SectionTitle}" Margin="0,0,0,12" ToolTip="What avgstef may download, and what it does before changing your system." />
             <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding DownloadAppIcons}">
               <StackPanel>
                 <TextBlock Text="Download app icons" FontWeight="SemiBold" ToolTip="Fetches each catalog app's icon from its publisher's official website and caches it. Turn off to keep letter tiles and make no requests." />
@@ -408,7 +408,7 @@
         <!-- Diagnostics -->
         <Border Style="{StaticResource Card}" Margin="0,0,0,16">
           <StackPanel>
-            <TextBlock Text="Logging" Style="{StaticResource Text.SectionTitle}" ToolTip="avgstef writes structured JSON logs to help diagnose problems. Logs stay on this PC." />
+            <TextBlock Text="Logging" Style="{StaticResource Text.SectionTitle}" Margin="0,0,0,12" ToolTip="avgstef writes structured JSON logs to help diagnose problems. Logs stay on this PC." />
 
             <TextBlock Text="Minimum log level" FontWeight="SemiBold" Margin="0,0,0,8" />
             <WrapPanel>
@@ -439,7 +439,7 @@
         <!-- Storage locations -->
         <Border Style="{StaticResource Card}" Margin="0,0,0,16">
           <StackPanel>
-            <TextBlock Text="Storage locations" Style="{StaticResource Text.SectionTitle}" ToolTip="Where avgstef keeps its files. No account or internet connection is required." />
+            <TextBlock Text="Storage locations" Style="{StaticResource Text.SectionTitle}" Margin="0,0,0,12" ToolTip="Where avgstef keeps its files. No account or internet connection is required." />
 
             <Grid Margin="0,0,0,10">
               <Grid.ColumnDefinitions>

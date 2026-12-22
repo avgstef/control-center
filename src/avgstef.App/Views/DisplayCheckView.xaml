@@ -70,7 +70,7 @@
 
       <Border Style="{StaticResource Card}" Margin="0,0,0,12">
         <StackPanel>
-          <TextBlock Text="Windows graphics options for games" Style="{StaticResource Text.SectionTitle}" ToolTip="The same switches as Settings › Display › Graphics › Default graphics settings." />
+          <TextBlock Text="Windows graphics options for games" Style="{StaticResource Text.SectionTitle}" Margin="0,0,0,12" ToolTip="The same switches as Settings › Display › Graphics › Default graphics settings." />
           <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding WindowedOptimizations}">
             <StackPanel>
               <TextBlock Text="Optimizations for windowed games" FontWeight="SemiBold" ToolTip="Lower latency and Auto HDR / VRR support for DirectX 10 and 11 games running in a window or borderless." />
