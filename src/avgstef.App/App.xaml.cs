@@ -32,7 +32,7 @@ public partial class App : Application
         base.OnStartup(e);
 
         var captureFolder = CaptureTour.FolderFrom(e.Args);
-        if (captureFolder is not null || e.Args.Contains(DemoMode.Argument, StringComparer.OrdinalIgnoreCase))
+        if ((captureFolder is not null && !CaptureTour.IsReal(e.Args)) || e.Args.Contains(DemoMode.Argument, StringComparer.OrdinalIgnoreCase))
         {
             DemoMode.TurnOn();
         }
@@ -112,7 +112,7 @@ public partial class App : Application
             if (captureFolder is not null)
             {
                 _capture = new CaptureTour(captureFolder, window, _services);
-                await _capture.RunAsync();
+                await (DemoMode.IsOn ? _capture.RunAsync() : _capture.RunRealAsync());
                 window.Exit();
                 return;
             }

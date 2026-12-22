@@ -53,7 +53,7 @@
                         <TextBlock Text="{Binding Item.Initial}" FontSize="16" Foreground="{DynamicResource Brush.TextMuted}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding Item.ShowInitial, Converter={StaticResource BoolToVisibility}}" />
                       </Grid>
                   </Border>
-                  <TextBlock Text="{Binding Name}" FontSize="13" VerticalAlignment="Center" Margin="10,0,4,0" TextWrapping="Wrap" MaxHeight="36" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding Name}" FontSize="13" VerticalAlignment="Center" Margin="10,0,4,0" TextWrapping="WrapWithOverflow" MaxHeight="36" TextTrimming="CharacterEllipsis" />
                 </DockPanel>
               </Border>
             </Button>

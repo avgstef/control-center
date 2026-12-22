@@ -84,13 +84,13 @@ public static class AppSettingsValidator
         if (!Enum.IsDefined(settings.Surface))
         {
             issues.Add("Unknown surface style was reset.");
-            settings.Surface = SurfaceStyle.Midnight;
+            settings.Surface = SurfaceStyle.Graphite;
         }
 
         if (!Enum.IsDefined(settings.Glow))
         {
             issues.Add("Unknown glow level was reset.");
-            settings.Glow = GlowLevel.Normal;
+            settings.Glow = GlowLevel.Off;
         }
 
         if (!Enum.IsDefined(settings.Corners))

@@ -16,11 +16,14 @@ namespace avgstef.App.Demo;
 
 /// <summary>
 /// "avgstef.exe --capture folder" walks through the demo and saves a picture of every page, plus every binding error
-/// it met on the way. The build uses it to check the look on a real Windows machine.
+/// it met on the way. The build uses it to check the look on a real Windows machine. With "--real" it opens the
+/// detail pages of the normal app instead, which only read from the PC until something is confirmed.
 /// </summary>
 internal sealed class CaptureTour
 {
     private const string Argument = "--capture";
+
+    private const string RealArgument = "--real";
 
     private readonly string _folder;
     private readonly MainWindow _window;
@@ -50,6 +53,33 @@ internal sealed class CaptureTour
         PresentationTraceSources.DataBindingSource.Switch.Level = SourceLevels.Warning;
         Trace.AutoFlush = true;
         return folder;
+    }
+
+    public static bool IsReal(string[] args) => args.Contains(RealArgument, StringComparer.OrdinalIgnoreCase);
+
+    public async Task RunRealAsync()
+    {
+        try
+        {
+            _number = 40;
+            _window.WindowState = WindowState.Normal;
+            (_window.MaxWidth, _window.Width, _window.Height) = (1440, 1440, 900);
+            var shell = _services.GetRequiredService<ShellViewModel>();
+            foreach (var id in new[]
+            {
+                ModuleIds.Gaming, ModuleIds.Software, ModuleIds.Maintenance, ModuleIds.Drivers, ModuleIds.Recovery, ModuleIds.Monitoring,
+                ModuleIds.Dashboard, ModuleIds.Optimization, ModuleIds.Debloat, ModuleIds.Personalization,
+            })
+            {
+                shell.NavigateCommand.Execute(id);
+                await Task.Delay(9000);
+                Save("real " + id);
+            }
+        }
+        catch (Exception ex)
+        {
+            await File.WriteAllTextAsync(Path.Combine(_folder, "error real.txt"), ex.ToString());
+        }
     }
 
     public async Task RunAsync()
