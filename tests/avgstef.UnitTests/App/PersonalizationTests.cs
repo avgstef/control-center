@@ -37,8 +37,8 @@ public class AppearanceSettingsTests
 
         var issues = AppSettingsValidator.Normalize(settings);
 
-        Assert.Equal(SurfaceStyle.Midnight, settings.Surface);
-        Assert.Equal(GlowLevel.Normal, settings.Glow);
+        Assert.Equal(SurfaceStyle.Graphite, settings.Surface);
+        Assert.Equal(GlowLevel.Off, settings.Glow);
         Assert.Equal(CornerStyle.Rounded, settings.Corners);
         Assert.Equal(AnimationSpeed.Normal, settings.AnimationSpeed);
         Assert.Equal(DockPosition.Bottom, settings.DockPosition);

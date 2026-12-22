@@ -176,9 +176,9 @@ public sealed class CompositionTests : IDisposable
         var shell = services.GetRequiredService<ShellViewModel>();
         shell.Initialize();
 
-        var play = Assert.IsType<PlayViewModel>(shell.CurrentPage);
+        var play = Assert.IsType<HomeViewModel>(shell.CurrentPage);
         Assert.False(string.IsNullOrWhiteSpace(play.EmptyTitle));
-        Assert.Equal(17, shell.Modules.Count);
+        Assert.Equal(18, shell.Modules.Count);
 
         shell.NavigateCommand.Execute("dashboard");
         var dashboard = Assert.IsType<DashboardViewModel>(shell.CurrentPage);

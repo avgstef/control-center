@@ -3,17 +3,17 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="clr-namespace:avgstef.Resources.Controls;assembly=avgstef.Resources"
              xmlns:vm="clr-namespace:avgstef.App.ViewModels"
-             FontFamily="{DynamicResource Font.UI}" Foreground="{DynamicResource Brush.TextPrimary}">
+             xmlns:views="clr-namespace:avgstef.App.Views"
+             FontFamily="{DynamicResource Font.UI}" Foreground="White">
   <!-- Shown over the game during a round. DataContext is the BlindTestRun. -->
-  <Grid>
-    <Border CornerRadius="12" Background="#FF080A0F" Effect="{DynamicResource Effect.AccentGlow}" />
-    <StackPanel Orientation="Horizontal" Margin="20,10">
-      <TextBlock FontSize="16" VerticalAlignment="Center" Foreground="#FFC3CAD5"><Run Text="Round " /><Run Text="{Binding CurrentRound, Mode=OneWay}" /><Run Text=" of " /><Run Text="{Binding TotalRounds, Mode=OneWay}" /></TextBlock>
-      <Border CornerRadius="6" Background="{DynamicResource Brush.Accent}" Padding="9,2" Margin="22,0,8,0"><TextBlock Text="F9" FontWeight="Bold" FontSize="15" Foreground="{DynamicResource Brush.TextOnAccent}" /></Border>
-      <TextBlock Text="{Binding Definition.NameA}" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
-      <Border CornerRadius="6" Background="{DynamicResource Brush.Accent}" Padding="9,2" Margin="20,0,8,0"><TextBlock Text="F10" FontWeight="Bold" FontSize="15" Foreground="{DynamicResource Brush.TextOnAccent}" /></Border>
-      <TextBlock Text="{Binding Definition.NameB}" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
-      <TextBlock Text="F8 stops" FontSize="15" Foreground="{StaticResource Brush.Quiet}" VerticalAlignment="Center" Margin="22,0,0,0" />
+  <Border CornerRadius="6" Background="#F0101010" Padding="16,8">
+    <StackPanel Orientation="Horizontal">
+      <TextBlock FontSize="14" VerticalAlignment="Center" Foreground="#B3FFFFFF"><Run Text="Round " /><Run Text="{Binding CurrentRound, Mode=OneWay}" /><Run Text=" of " /><Run Text="{Binding TotalRounds, Mode=OneWay}" /></TextBlock>
+      <TextBlock Text="F9" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Accent}" Margin="22,0,7,0" />
+      <TextBlock Text="{Binding Definition.NameA}" FontSize="14" VerticalAlignment="Center" />
+      <TextBlock Text="F10" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Accent}" Margin="20,0,7,0" />
+      <TextBlock Text="{Binding Definition.NameB}" FontSize="14" VerticalAlignment="Center" />
+      <TextBlock Text="F8 stops" FontSize="13" Foreground="#B3FFFFFF" VerticalAlignment="Center" Margin="22,0,0,0" />
     </StackPanel>
-  </Grid>
+  </Border>
 </UserControl>

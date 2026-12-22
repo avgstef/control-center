@@ -105,6 +105,7 @@ public partial class App : Application
             tray.ExitRequested += (_, _) => window.Exit();
             tray.Start();
             _instance.OpenRequested += (_, _) => Dispatcher.BeginInvoke(window.Reopen);
+            _services.GetRequiredService<GameProfileService>().Start();
             _services.GetRequiredService<OverlayService>().Start();
             _services.GetRequiredService<WidgetService>().Start();
 

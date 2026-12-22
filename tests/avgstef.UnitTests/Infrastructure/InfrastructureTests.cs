@@ -291,7 +291,7 @@ public class ModuleCatalogTests
     public void Every_module_is_implemented_and_available()
     {
         Assert.All(_catalog.Modules, m => Assert.True(m.IsAvailable, m.Id));
-        Assert.Equal(17, _catalog.Modules.Count);
+        Assert.Equal(18, _catalog.Modules.Count);
     }
 
     [Fact]

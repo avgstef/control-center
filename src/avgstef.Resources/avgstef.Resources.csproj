@@ -7,9 +7,5 @@
     <RootNamespace>avgstef.Resources</RootNamespace>
   </PropertyGroup>
 
-  <!-- Barlow, SIL Open Font License 1.1 (see Fonts/OFL.txt). -->
-  <ItemGroup>
-    <Resource Include="Fonts\*.ttf" />
-  </ItemGroup>
 
 </Project>

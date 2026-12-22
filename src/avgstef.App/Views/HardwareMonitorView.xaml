@@ -89,7 +89,7 @@
       </Border>
 
       <!-- Processor and memory -->
-      <Grid ui:Motion.Entrance="True" ui:Motion.EntranceDelay="70">
+      <Grid>
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*" />
           <ColumnDefinition Width="16" />
@@ -127,7 +127,7 @@
       </Grid>
 
       <!-- Graphics and storage -->
-      <Grid Margin="0,16,0,0" ui:Motion.Entrance="True" ui:Motion.EntranceDelay="140">
+      <Grid Margin="0,16,0,0">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*" />
           <ColumnDefinition Width="16" />
@@ -163,7 +163,7 @@
       </Grid>
 
       <!-- System and sensors -->
-      <Grid Margin="0,16,0,0" ui:Motion.Entrance="True" ui:Motion.EntranceDelay="210">
+      <Grid Margin="0,16,0,0">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*" />
           <ColumnDefinition Width="16" />

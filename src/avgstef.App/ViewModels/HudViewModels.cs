@@ -1,6 +1,5 @@
 using avgstef.App.Hud;
 using avgstef.App.Services;
-using avgstef.Core.Configuration;
 using avgstef.Core.Hud;
 using avgstef.Modules.Gaming;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -40,8 +39,9 @@ public sealed class OverlayViewModel : ObservableObject, IPageLifecycle
     private readonly MetricsHub _hub;
     private IDisposable? _readings;
 
-    public OverlayViewModel(HudConfigStore config, OverlayService overlay, MetricsHub hub)
+    public OverlayViewModel(HudConfigStore config, OverlayService overlay, MetricsHub hub, FootageService footage)
     {
+        Footage = footage ?? throw new ArgumentNullException(nameof(footage));
         _config = config ?? throw new ArgumentNullException(nameof(config));
         _overlay = overlay ?? throw new ArgumentNullException(nameof(overlay));
         _hub = hub ?? throw new ArgumentNullException(nameof(hub));
@@ -60,6 +60,9 @@ public sealed class OverlayViewModel : ObservableObject, IPageLifecycle
     }
 
     public OverlayData Data => _overlay.Data;
+
+    /// <summary>Real footage behind the preview.</summary>
+    public FootageService Footage { get; }
 
     public IReadOnlyList<SwitchItem> Metrics { get; }
 
@@ -208,45 +211,4 @@ public sealed class WidgetsViewModel : ObservableObject, IPageLifecycle
         WidgetIds.Ping => "Delay to the internet",
         _ => "Free space per drive",
     };
-}
-
-/// <summary>Glow and motion within reach from every page. The Settings page has the same choices and more.</summary>
-public sealed class QuickLookViewModel : ObservableObject
-{
-    private readonly ISettingsService _settings;
-
-    public QuickLookViewModel(ISettingsService settings)
-    {
-        _settings = settings ?? throw new ArgumentNullException(nameof(settings));
-        _settings.SettingsChanged += (_, _) => OnPropertyChanged(string.Empty);
-    }
-
-    public IReadOnlyList<string> GlowNames { get; } = ["Off", "Soft", "Normal", "Vivid"];
-
-    public IReadOnlyList<string> MotionNames { get; } = ["Off", "Calm", "Normal", "Fast"];
-
-    public int GlowIndex { get => (int)_settings.Current.Glow; set => Change(GlowIndex != value, s => s.Glow = (GlowLevel)value); }
-
-    public int MotionIndex
-    {
-        get => _settings.Current.EnableAnimations ? (int)_settings.Current.AnimationSpeed + 1 : 0;
-        set => Change(MotionIndex != value, s =>
-        {
-            s.EnableAnimations = value > 0;
-            if (value > 0)
-            {
-                s.AnimationSpeed = (AnimationSpeed)(value - 1);
-            }
-        });
-    }
-
-    private void Change(bool differs, Action<AppSettings> change)
-    {
-        if (differs)
-        {
-            var copy = _settings.Current.Clone();
-            change(copy);
-            _ = _settings.SaveAsync(copy);
-        }
-    }
 }

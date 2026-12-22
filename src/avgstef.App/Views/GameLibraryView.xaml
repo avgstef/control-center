@@ -25,7 +25,7 @@
               <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
                   <Border x:Name="Tile" Width="150" CornerRadius="{DynamicResource Radius.Card}" Background="{DynamicResource Brush.Card}"
-                          BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" ui:Motion.HoverScale="1.03">
+                          BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
                     <ContentPresenter />
                   </Border>
                   <ControlTemplate.Triggers>

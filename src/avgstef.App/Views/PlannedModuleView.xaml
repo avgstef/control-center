@@ -6,7 +6,7 @@
   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
     <StackPanel Margin="28,6,24,32" MaxWidth="900" HorizontalAlignment="Left">
 
-      <Border Style="{StaticResource Card}" Margin="0,0,0,0" ui:Motion.Entrance="True" ui:Motion.EntranceDelay="90">
+      <Border Style="{StaticResource Card}" Margin="0,0,0,0">
         <StackPanel>
           <TextBlock Text="What this module will do" Style="{StaticResource Text.SectionTitle}" Margin="0,0,0,12" />
           <ItemsControl ItemsSource="{Binding PlannedCapabilities}">

@@ -32,7 +32,7 @@
     </Grid.RowDefinitions>
 
     <!-- Presets: one quiet row; the description is in the tooltip -->
-    <StackPanel ui:Motion.Entrance="True" Margin="0,0,8,12">
+    <StackPanel Margin="0,0,8,12">
       <ItemsControl ItemsSource="{Binding Presets}" Focusable="False">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>

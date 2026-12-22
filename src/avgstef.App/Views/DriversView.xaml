@@ -17,7 +17,7 @@
     </Grid.RowDefinitions>
 
     <!-- Status cards -->
-    <Grid ui:Motion.Entrance="True" Margin="0,0,0,12">
+    <Grid Margin="0,0,0,12">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" />
         <ColumnDefinition Width="16" />
@@ -104,7 +104,7 @@
                Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
 
     <!-- Search and class filters -->
-    <StackPanel Grid.Row="2" Margin="0,0,0,10" ui:Motion.Entrance="True" ui:Motion.EntranceDelay="60">
+    <StackPanel Grid.Row="2" Margin="0,0,0,10">
       <DockPanel>
         <Button DockPanel.Dock="Right" Margin="8,0,0,0" Command="{Binding RefreshCommand}" VerticalAlignment="Center" ToolTip="Refresh" AutomationProperties.Name="Refresh" Style="{StaticResource Button.Icon}"><ui:GeometryIcon IconKey="Icon.Refresh" Width="15" Height="15" /></Button>
         <ComboBox DockPanel.Dock="Right" Style="{StaticResource DropDown}" Width="220" Margin="10,0,0,0" ToolTip="{Binding ResultText}"

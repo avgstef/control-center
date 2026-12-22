@@ -5,6 +5,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using avgstef.App.Hud;
 using avgstef.App.ViewModels;
+using avgstef.App.Views;
 using avgstef.Core.BlindTest;
 using avgstef.Core.Hud;
 using avgstef.Core.Modules;
@@ -61,17 +62,23 @@ internal sealed class CaptureTour
             _window.Activate();
             var shell = _services.GetRequiredService<ShellViewModel>();
 
-            await Task.Delay(3500);
-            Save("play");
-            var play = _services.GetRequiredService<PlayViewModel>();
-            play.Selected = play.Games.ElementAtOrDefault(1);
-            await Task.Delay(1800);
-            Save("play second game");
-            var launching = play.PlayCommand.ExecuteAsync(null);
-            await Task.Delay(1700);
-            Save("launch");
-            await launching;
-            await Task.Delay(1200);
+            var home = _services.GetRequiredService<HomeViewModel>();
+            for (var i = 0; i < 40 && !FootageView.HasPlayed && FootageView.LastProblem is null; i++)
+            {
+                await Task.Delay(1000);
+            }
+
+            await File.WriteAllTextAsync(Path.Combine(_folder, "footage.txt"),
+                $"played: {FootageView.HasPlayed}\nproblem: {FootageView.LastProblem}\nmedia: {home.Media}\n");
+            await Task.Delay(3000);
+            Save("home");
+            SaveScreen("home on screen");
+            home.Selected = home.Games.ElementAtOrDefault(1);
+            await Task.Delay(9000);
+            Save("home second game");
+            shell.NavigateCommand.Execute(ModuleIds.Games);
+            await Task.Delay(3000);
+            Save("games");
 
             shell.NavigateCommand.Execute(ModuleIds.Overlay);
             await Task.Delay(1800);
@@ -158,7 +165,7 @@ internal sealed class CaptureTour
             Save("detail page");
 
             (_window.Width, _window.Height) = (1100, 680);
-            foreach (var id in new[] { ModuleIds.Home, ModuleIds.Overlay, ModuleIds.Widgets, ModuleIds.BlindTest, ModuleIds.Tune, ModuleIds.Care })
+            foreach (var id in new[] { ModuleIds.Home, ModuleIds.Games, ModuleIds.Overlay, ModuleIds.Widgets, ModuleIds.BlindTest, ModuleIds.Tune, ModuleIds.Care })
             {
                 shell.NavigateCommand.Execute(id);
                 await Task.Delay(1500);
@@ -167,8 +174,8 @@ internal sealed class CaptureTour
 
             (_window.Width, _window.Height) = (1440, 900);
             shell.NavigateCommand.Execute(ModuleIds.Home);
-            await Task.Delay(20000);
-            Save("play after a while");
+            await Task.Delay(8000);
+            Save("home later");
             SaveScreen("screen");
             _services.GetRequiredService<HudConfigStore>().Update(c => c.Overlay.Enabled = false);
         }

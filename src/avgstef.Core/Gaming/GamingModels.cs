@@ -20,6 +20,7 @@ public enum GameLauncher
 /// <param name="Id">Stable id, "launcher:appid".</param>
 /// <param name="ExecutablePath">The game's main program, when known. Used for per-game settings and session detection.</param>
 /// <param name="LaunchUri">The launcher's own start link (steam://…), or null to start <see cref="ExecutablePath"/>.</param>
+/// <param name="HeroPath">A wide local picture from the launcher's cache, when one exists.</param>
 /// <param name="ArtPath">A local cover or logo image from the launcher's cache, when one exists.</param>
 public sealed record GameInfo(
     string Id,
@@ -30,7 +31,8 @@ public sealed record GameInfo(
     long? SizeBytes,
     string? LaunchUri,
     string? StoreUri,
-    string? ArtPath = null)
+    string? ArtPath = null,
+    string? HeroPath = null)
 {
     public string LauncherName => GameLaunchers.DisplayName(Launcher);
 
@@ -280,8 +282,16 @@ public sealed class GamingConfig
     /// <summary>Executable chosen by the user for library games whose main program was guessed wrongly.</summary>
     public Dictionary<string, string> ExecutableOverrides { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Refresh rate to use while a game runs, by game id. It is put back when the game closes.</summary>
+    public Dictionary<string, int> RefreshRates { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Video chosen by the user for a game's picture, by game id.</summary>
+    public Dictionary<string, string> Clips { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
     public GamingConfig Clone() => new()
     {
+        RefreshRates = new Dictionary<string, int>(RefreshRates, StringComparer.OrdinalIgnoreCase),
+        Clips = new Dictionary<string, string>(Clips, StringComparer.OrdinalIgnoreCase),
         BoostEnabled = BoostEnabled,
         BoostAllGames = BoostAllGames,
         BoostGameIds = [.. BoostGameIds],
@@ -323,6 +333,8 @@ public sealed class GamingConfig
         }
 
         ExecutableOverrides = overrides;
+        RefreshRates = (RefreshRates ?? []).Where(p => !string.IsNullOrWhiteSpace(p.Key) && p.Value is >= 24 and <= 1000).ToDictionary(p => p.Key, p => p.Value, StringComparer.OrdinalIgnoreCase);
+        Clips = (Clips ?? []).Where(p => !string.IsNullOrWhiteSpace(p.Key) && !string.IsNullOrWhiteSpace(p.Value)).ToDictionary(p => p.Key, p => p.Value, StringComparer.OrdinalIgnoreCase);
     }
 }
 

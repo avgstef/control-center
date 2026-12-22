@@ -86,7 +86,7 @@ public static class ServiceRegistration
         services.AddSingleton<SqliteChangeJournal>();
         services.AddSingleton(_ =>
         {
-            var http = new HttpClient { Timeout = TimeSpan.FromSeconds(8) };
+            var http = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
             http.DefaultRequestHeaders.UserAgent.ParseAdd("avgstef/" + AppInfo.Version.Split('-')[0]);
             return http;
         });
@@ -122,11 +122,13 @@ public static class ServiceRegistration
         {
             services.AddSingleton<IDisplayService, DemoDisplayService>();
             services.AddSingleton<IStartupRegistration, DemoStartupRegistration>();
+            services.AddSingleton<IPowerModeSwitcher, DemoPowerMode>();
         }
         else
         {
             services.AddSingleton<IDisplayService, WindowsDisplayService>();
             services.AddSingleton<IStartupRegistration, StartupRegistration>();
+            services.AddSingleton<IPowerModeSwitcher, WindowsPowerMode>();
         }
 
         // Feature modules
@@ -163,8 +165,9 @@ public static class ServiceRegistration
         services.AddSingleton<GameBoostService>();
         services.AddSingleton<IGameSessionState>(sp => sp.GetRequiredService<GameBoostService>());
         services.AddSingleton<IConfirmationService>(sp => sp.GetRequiredService<ConfirmationService>());
-        services.AddSingleton<RoomLight>();
-        services.AddSingleton<LaunchShow>();
+        services.AddSingleton<FootageService>();
+        services.AddSingleton<GameProfileService>();
+        services.AddSingleton<AppUsageService>();
         services.AddSingleton<MetricsHub>();
         services.AddSingleton<HotkeyService>();
         services.AddSingleton<OverlayService>();
@@ -180,8 +183,8 @@ public static class ServiceRegistration
         // View models
         services.AddSingleton<NotificationCenterViewModel>();
         services.AddSingleton<ShellViewModel>();
-        services.AddSingleton<QuickLookViewModel>();
-        services.AddSingleton<PlayViewModel>();
+        services.AddSingleton<HomeViewModel>();
+        services.AddSingleton<GamesViewModel>();
         services.AddSingleton<OverlayViewModel>();
         services.AddSingleton<WidgetsViewModel>();
         services.AddSingleton<BlindTestViewModel>();

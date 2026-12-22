@@ -104,7 +104,7 @@ public class NavigationTests
 
         Assert.Equal(ModuleIds.Home, harness.Shell.SelectedModule?.Id);
         Assert.True(harness.Shell.IsHome);
-        Assert.Equal("Play", harness.Shell.CurrentTitle);
+        Assert.Equal("Home", harness.Shell.CurrentTitle);
         Assert.Equal("Windows 11 Pro · 26100.2605", harness.Shell.WindowsLabel);
         Assert.Equal("Administrator", harness.Shell.PrivilegeLabel);
     }
@@ -458,16 +458,16 @@ public class SettingsViewModelTests
     public async Task Presets_apply_together_and_are_marked_selected()
     {
         var (vm, settings, _) = Create();
-        var stealth = vm.Presets.Single(p => p.Name == "Stealth");
+        var black = vm.Presets.Single(p => p.Name == "Black");
 
-        stealth.SelectCommand.Execute(null);
+        black.SelectCommand.Execute(null);
         await vm.FlushAppearanceAsync();
 
-        Assert.True(stealth.IsSelected);
-        Assert.Equal("Stealth", vm.ActivePresetName);
+        Assert.True(black.IsSelected);
+        Assert.Equal("Black", vm.ActivePresetName);
         Assert.Equal(SurfaceStyle.Oled, settings.Current.Surface);
         Assert.Equal(GlowLevel.Off, settings.Current.Glow);
-        Assert.Equal(CornerStyle.Sharp, settings.Current.Corners);
+        Assert.Equal(CornerStyle.Rounded, settings.Current.Corners);
         Assert.Single(vm.Presets, p => p.IsSelected);
     }
 
@@ -502,7 +502,7 @@ public class SettingsViewModelTests
         vm.InterfaceScale = 125;
         vm.AnimationSpeed = AnimationSpeed.Snappy;
 
-        Assert.Equal("Neon Night", vm.HeroStats[0].Value);
+        Assert.Equal("Graphite", vm.HeroStats[0].Value);
         Assert.Equal("125%", vm.HeroStats[2].Value);
         Assert.Equal("Snappy", vm.HeroStats[3].Value);
     }

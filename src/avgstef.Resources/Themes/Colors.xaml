@@ -2,24 +2,24 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=System.Runtime">
 
-  <!-- Palette: deep black and graphite surfaces, neon orange and electric cyan accents. -->
-  <Color x:Key="Color.Background">#FF060812</Color>
-  <Color x:Key="Color.Sidebar">#FF080B16</Color>
-  <Color x:Key="Color.Surface">#FF0D111E</Color>
-  <Color x:Key="Color.SurfaceRaised">#FF131829</Color>
-  <Color x:Key="Color.SurfaceHover">#FF1A2034</Color>
-  <Color x:Key="Color.Border">#FF1F2640</Color>
-  <Color x:Key="Color.BorderStrong">#FF2C3556</Color>
-  <Color x:Key="Color.TextPrimary">#FFE9EDF3</Color>
-  <Color x:Key="Color.TextSecondary">#FF9AA4BF</Color>
-  <Color x:Key="Color.TextMuted">#FF5E6886</Color>
-  <Color x:Key="Color.TextOnAccent">#FF0A0B0E</Color>
+  <!-- Palette: neutral greys and one accent colour. -->
+  <Color x:Key="Color.Background">#FF1B1B1B</Color>
+  <Color x:Key="Color.Sidebar">#FF161616</Color>
+  <Color x:Key="Color.Surface">#FF242424</Color>
+  <Color x:Key="Color.SurfaceRaised">#FF2B2B2B</Color>
+  <Color x:Key="Color.SurfaceHover">#FF333333</Color>
+  <Color x:Key="Color.Border">#FF303030</Color>
+  <Color x:Key="Color.BorderStrong">#FF424242</Color>
+  <Color x:Key="Color.TextPrimary">#FFF2F2F2</Color>
+  <Color x:Key="Color.TextSecondary">#FFB4B4B4</Color>
+  <Color x:Key="Color.TextMuted">#FF8E8E8E</Color>
+  <Color x:Key="Color.TextOnAccent">#FF141414</Color>
   <Color x:Key="Color.Orange">#FFFF7A1A</Color>
   <Color x:Key="Color.Cyan">#FF19E3FF</Color>
-  <Color x:Key="Color.Success">#FF2EE59D</Color>
-  <Color x:Key="Color.Warning">#FFFFC145</Color>
-  <Color x:Key="Color.Danger">#FFFF4D6A</Color>
-  <Color x:Key="Color.Violet">#FF9B6BFF</Color>
+  <Color x:Key="Color.Success">#FF6CCB8B</Color>
+  <Color x:Key="Color.Warning">#FFE8B04C</Color>
+  <Color x:Key="Color.Danger">#FFEF6A6A</Color>
+  <Color x:Key="Color.Violet">#FFB79CF2</Color>
 
   <SolidColorBrush x:Key="Brush.Background" Color="{StaticResource Color.Background}" />
   <SolidColorBrush x:Key="Brush.Sidebar" Color="{StaticResource Color.Sidebar}" />
@@ -39,22 +39,10 @@
   <SolidColorBrush x:Key="Brush.Danger" Color="{StaticResource Color.Danger}" />
   <SolidColorBrush x:Key="Brush.Violet" Color="{StaticResource Color.Violet}" />
 
-  <!-- Glass-like card surface: a faint vertical gradient over graphite. -->
-  <LinearGradientBrush x:Key="Brush.Card" StartPoint="0,0" EndPoint="0,1">
-    <GradientStop Color="#E6121729" Offset="0" />
-    <GradientStop Color="#E60B0F1B" Offset="1" />
-  </LinearGradientBrush>
+  <SolidColorBrush x:Key="Brush.Card" Color="{StaticResource Color.Surface}" />
 
-  <LinearGradientBrush x:Key="Brush.Hero" StartPoint="0,0" EndPoint="1,1">
-    <GradientStop Color="#FF141A2E" Offset="0" />
-    <GradientStop Color="#FF0B0F1C" Offset="0.65" />
-    <GradientStop Color="#FF090C17" Offset="1" />
-  </LinearGradientBrush>
+  <SolidColorBrush x:Key="Brush.Hero" Color="{StaticResource Color.Surface}" />
 
-  <LinearGradientBrush x:Key="Brush.SidebarGlass" StartPoint="0,0" EndPoint="0,1">
-    <GradientStop Color="#E60A0D19" Offset="0" />
-    <GradientStop Color="#E6070912" Offset="1" />
-  </LinearGradientBrush>
 
   <!--
     Accent resources. These defaults match the Orange theme; ThemeService replaces them at runtime,
@@ -65,10 +53,7 @@
   <SolidColorBrush x:Key="Brush.AccentSecondary" Color="#FF19E3FF" />
   <SolidColorBrush x:Key="Brush.AccentSoft" Color="#26FF7A1A" />
   <SolidColorBrush x:Key="Brush.AccentBorderSoft" Color="#66FF7A1A" />
-  <LinearGradientBrush x:Key="Brush.AccentGradient" StartPoint="0,0" EndPoint="1,0">
-    <GradientStop Color="#FFFF7A1A" Offset="0" />
-    <GradientStop Color="#FF19E3FF" Offset="1" />
-  </LinearGradientBrush>
+  <SolidColorBrush x:Key="Brush.AccentGradient" Color="#FFFF7A1A" />
   <LinearGradientBrush x:Key="Brush.AccentFade" StartPoint="0,0" EndPoint="0,1">
     <GradientStop Color="#55FF7A1A" Offset="0" />
     <GradientStop Color="#00FF7A1A" Offset="1" />
@@ -77,57 +62,24 @@
     <GradientStop Color="#4419E3FF" Offset="0" />
     <GradientStop Color="#0019E3FF" Offset="1" />
   </LinearGradientBrush>
-  <RadialGradientBrush x:Key="Brush.AmbientPrimary">
-    <GradientStop Color="#FFFF7A1A" Offset="0" />
-    <GradientStop Color="#00FF7A1A" Offset="1" />
-  </RadialGradientBrush>
-  <RadialGradientBrush x:Key="Brush.AmbientSecondary">
-    <GradientStop Color="#FF19E3FF" Offset="0" />
-    <GradientStop Color="#0019E3FF" Offset="1" />
-  </RadialGradientBrush>
-  <DropShadowEffect x:Key="Effect.GoGlow" Color="#FFFF7A1A" BlurRadius="40" ShadowDepth="0" Opacity="0.8" />
-  <DropShadowEffect x:Key="Effect.DataGlow" Color="#FF19E3FF" BlurRadius="18" ShadowDepth="0" Opacity="0.6" />
-  <DropShadowEffect x:Key="Effect.AccentGlow" Color="#FFFF7A1A" BlurRadius="16" ShadowDepth="0" Opacity="0.6" />
 
   <!--
     Personalization resources, replaced at runtime by ThemeService (reference them with DynamicResource).
   -->
-  <CornerRadius x:Key="Radius.Card">14</CornerRadius>
-  <CornerRadius x:Key="Radius.Hero">18</CornerRadius>
-  <CornerRadius x:Key="Radius.Control">10</CornerRadius>
-  <sys:Double x:Key="Ambient.Primary">0.09</sys:Double>
-  <sys:Double x:Key="Ambient.Secondary">0.08</sys:Double>
+  <CornerRadius x:Key="Radius.Card">8</CornerRadius>
+  <CornerRadius x:Key="Radius.Hero">8</CornerRadius>
+  <CornerRadius x:Key="Radius.Control">5</CornerRadius>
   <SolidColorBrush x:Key="Brush.Pattern" Color="Transparent" />
   <RadialGradientBrush x:Key="Brush.NodeFill" GradientOrigin="0.35,0.3">
     <GradientStop Color="#FF1C2747" Offset="0" />
     <GradientStop Color="#FF0B1022" Offset="1" />
   </RadialGradientBrush>
 
-  <!--
-    Glass design (2.0): luminous gradient edges, a top sheen and a soft accent glow, like floating holographic panels.
-    ThemeService rebuilds these from the chosen accent and surface.
-  -->
-  <LinearGradientBrush x:Key="Brush.GlassBorder" StartPoint="0,0" EndPoint="1,1">
-    <GradientStop Color="#88FF7A1A" Offset="0" />
-    <GradientStop Color="#1EFFFFFF" Offset="0.45" />
-    <GradientStop Color="#2A19E3FF" Offset="1" />
-  </LinearGradientBrush>
-  <LinearGradientBrush x:Key="Brush.GlassBorderStrong" StartPoint="0,0" EndPoint="1,1">
-    <GradientStop Color="#FFFF7A1A" Offset="0" />
-    <GradientStop Color="#40FFFFFF" Offset="0.5" />
-    <GradientStop Color="#AA19E3FF" Offset="1" />
-  </LinearGradientBrush>
-  <LinearGradientBrush x:Key="Brush.GlassFill" StartPoint="0,0" EndPoint="0.4,1">
-    <GradientStop Color="#E61A2038" Offset="0" />
-    <GradientStop Color="#E6111628" Offset="0.35" />
-    <GradientStop Color="#E60B0F1C" Offset="1" />
-  </LinearGradientBrush>
-  <LinearGradientBrush x:Key="Brush.GlassTile" StartPoint="0,0" EndPoint="1,1">
-    <GradientStop Color="#40FF7A1A" Offset="0" />
-    <GradientStop Color="#1419E3FF" Offset="1" />
-  </LinearGradientBrush>
-  <DropShadowEffect x:Key="Effect.CardGlow" Color="#FFFF7A1A" BlurRadius="26" ShadowDepth="0" Opacity="0.28" />
+  <SolidColorBrush x:Key="Brush.GlassBorder" Color="{StaticResource Color.Border}" />
+  <SolidColorBrush x:Key="Brush.GlassBorderStrong" Color="{StaticResource Color.BorderStrong}" />
+  <SolidColorBrush x:Key="Brush.GlassFill" Color="{StaticResource Color.Surface}" />
+  <SolidColorBrush x:Key="Brush.GlassTile" Color="{StaticResource Color.SurfaceRaised}" />
 
-  <DropShadowEffect x:Key="Effect.Elevation" Color="#FF000000" BlurRadius="28" ShadowDepth="6" Direction="270" Opacity="0.55" />
+  <DropShadowEffect x:Key="Effect.Elevation" Color="#FF000000" BlurRadius="24" ShadowDepth="4" Direction="270" Opacity="0.4" />
 
 </ResourceDictionary>

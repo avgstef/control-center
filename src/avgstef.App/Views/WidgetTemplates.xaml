@@ -8,63 +8,58 @@
   </ResourceDictionary.MergedDictionaries>
 
   <conv:PercentShareConverter x:Key="PercentShare" />
+  <conv:FileToThumbnailConverter x:Key="Widget.Picture" />
 
   <!-- One card per widget. The desktop and the previews on the Widgets page use the same ones. -->
   <Style x:Key="Widget.Card" TargetType="Border">
-    <Setter Property="CornerRadius" Value="18" />
-    <Setter Property="Background" Value="#EE0C0F16" />
-    <Setter Property="Padding" Value="24,18" />
-    <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Background" Value="#F01C1C1C" />
+    <Setter Property="Padding" Value="22,16" />
+    <Setter Property="TextElement.Foreground" Value="White" />
     <Setter Property="TextElement.FontFamily" Value="{DynamicResource Font.UI}" />
-    <Setter Property="TextElement.FontSize" Value="15" />
+    <Setter Property="TextElement.FontSize" Value="14" />
   </Style>
 
   <DataTemplate x:Key="Widget.pc">
     <Border Style="{StaticResource Widget.Card}">
       <UniformGrid Columns="3">
         <StackPanel VerticalAlignment="Center">
-          <Grid Width="108" Height="108">
-            <ui:RingGauge Value="{Binding Cpu}" Thickness="9" Brush="{StaticResource Brush.Data}" TrackBrush="#FF262C38" Effect="{DynamicResource Effect.DataGlow}" />
-            <TextBlock Text="{Binding CpuText}" Style="{StaticResource Text.Number}" FontSize="28" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          <Grid Width="96" Height="96">
+            <ui:RingGauge Value="{Binding Cpu}" Thickness="5" Brush="White" TrackBrush="#33FFFFFF" />
+            <TextBlock Text="{Binding CpuText}" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
           </Grid>
-          <TextBlock Text="Processor" Foreground="{StaticResource Brush.Quiet}" HorizontalAlignment="Center" Margin="0,8,0,0" />
+          <TextBlock Text="Processor" FontSize="14" Foreground="#B3FFFFFF" HorizontalAlignment="Center" Margin="0,8,0,0" />
         </StackPanel>
         <StackPanel VerticalAlignment="Center">
-          <Grid Width="108" Height="108">
-            <ui:RingGauge Value="{Binding Gpu}" Thickness="9" Brush="{StaticResource Brush.Data}" TrackBrush="#FF262C38" Effect="{DynamicResource Effect.DataGlow}" />
-            <TextBlock Text="{Binding GpuText}" Style="{StaticResource Text.Number}" FontSize="28" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          <Grid Width="96" Height="96">
+            <ui:RingGauge Value="{Binding Gpu}" Thickness="5" Brush="White" TrackBrush="#33FFFFFF" />
+            <TextBlock Text="{Binding GpuText}" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
           </Grid>
-          <TextBlock Text="Graphics" Foreground="{StaticResource Brush.Quiet}" HorizontalAlignment="Center" Margin="0,8,0,0" />
+          <TextBlock Text="Graphics" FontSize="14" Foreground="#B3FFFFFF" HorizontalAlignment="Center" Margin="0,8,0,0" />
         </StackPanel>
         <StackPanel VerticalAlignment="Center">
-          <Grid Width="108" Height="108">
-            <ui:RingGauge Value="{Binding Memory}" Thickness="9" Brush="{StaticResource Brush.Data}" TrackBrush="#FF262C38" Effect="{DynamicResource Effect.DataGlow}" />
-            <TextBlock Text="{Binding MemoryText}" Style="{StaticResource Text.Number}" FontSize="28" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          <Grid Width="96" Height="96">
+            <ui:RingGauge Value="{Binding Memory}" Thickness="5" Brush="White" TrackBrush="#33FFFFFF" />
+            <TextBlock Text="{Binding MemoryText}" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
           </Grid>
-          <TextBlock Text="Memory" Foreground="{StaticResource Brush.Quiet}" HorizontalAlignment="Center" Margin="0,8,0,0" />
+          <TextBlock Text="Memory" FontSize="14" Foreground="#B3FFFFFF" HorizontalAlignment="Center" Margin="0,8,0,0" />
         </StackPanel>
       </UniformGrid>
     </Border>
   </DataTemplate>
 
   <DataTemplate x:Key="Widget.play">
-    <Grid TextElement.Foreground="{DynamicResource Brush.TextPrimary}" TextElement.FontFamily="{DynamicResource Font.UI}">
-      <Grid ui:Rounded.Corners="18">
-        <ui:GameScene Scene="{Binding GameLook.Scene}" Sky="{Binding GameLook.Sky}" Back="{Binding GameLook.Back}" Front="{Binding GameLook.Front}" />
-        <Rectangle>
-          <Rectangle.Fill>
-            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-              <GradientStop Color="#E608070B" Offset="0" />
-              <GradientStop Color="#B008070B" Offset="0.45" />
-              <GradientStop Color="#0008070B" Offset="0.9" />
-            </LinearGradientBrush>
-          </Rectangle.Fill>
-        </Rectangle>
-      </Grid>
-      <DockPanel Margin="26,20,26,22" LastChildFill="False">
-        <TextBlock DockPanel.Dock="Top" Text="{Binding GameName}" Style="{StaticResource Text.Number}" FontSize="34" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
-        <TextBlock DockPanel.Dock="Top" Text="{Binding GameNote}" FontSize="15" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
-        <Button DockPanel.Dock="Bottom" Content="Play" Command="{Binding PlayCommand}" Style="{StaticResource Button.Go}" FontSize="17" MinHeight="46" HorizontalAlignment="Left" />
+    <Grid ui:Rounded.Corners="10" Background="#FF1C1C1C" TextElement.Foreground="White" TextElement.FontFamily="{DynamicResource Font.UI}">
+      <Image Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" Source="{Binding GamePicture, Converter={StaticResource Widget.Picture}, ConverterParameter=960}" />
+      <Rectangle>
+        <Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#26000000" Offset="0.2" /><GradientStop Color="#D9000000" Offset="1" /></LinearGradientBrush></Rectangle.Fill>
+      </Rectangle>
+      <DockPanel Margin="20,0,20,16" VerticalAlignment="Bottom">
+        <Button DockPanel.Dock="Right" Content="Play" Command="{Binding PlayCommand}" Style="{StaticResource Button.Go}" MinHeight="38" MinWidth="84" VerticalAlignment="Bottom" />
+        <StackPanel>
+          <TextBlock Text="{Binding GameName}" FontSize="22" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+          <TextBlock Text="{Binding GameNote}" FontSize="13" Foreground="#D9FFFFFF" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
       </DockPanel>
     </Grid>
   </DataTemplate>
@@ -72,17 +67,17 @@
   <DataTemplate x:Key="Widget.week">
     <Border Style="{StaticResource Widget.Card}">
       <DockPanel>
-        <DockPanel DockPanel.Dock="Left" LastChildFill="False" Width="150">
-          <TextBlock DockPanel.Dock="Top" Text="Last 7 days" Foreground="{StaticResource Brush.Quiet}" FontSize="16" />
-          <TextBlock DockPanel.Dock="Bottom" Text="{Binding WeekText}" Style="{StaticResource Text.Number}" FontSize="48" FontWeight="Bold" />
+        <DockPanel DockPanel.Dock="Left" LastChildFill="False" Width="140">
+          <TextBlock DockPanel.Dock="Top" Text="Last 7 days" Foreground="#B3FFFFFF" />
+          <TextBlock DockPanel.Dock="Bottom" Text="{Binding WeekText}" FontSize="34" FontWeight="SemiBold" />
         </DockPanel>
         <ItemsControl ItemsSource="{Binding Days}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Focusable="False">
           <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
             <DataTemplate>
-              <StackPanel Margin="5,0" VerticalAlignment="Bottom" ToolTip="{Binding ToolTip}">
-                <Border Width="24" Height="{Binding Height}" CornerRadius="5" Background="{StaticResource Brush.Data}" Effect="{DynamicResource Effect.DataGlow}" />
-                <TextBlock Text="{Binding Label}" FontSize="14" Foreground="{StaticResource Brush.Quiet}" HorizontalAlignment="Center" Margin="0,8,0,0" />
+              <StackPanel Margin="7,0" VerticalAlignment="Bottom" ToolTip="{Binding ToolTip}">
+                <Border Width="18" Height="{Binding Height}" CornerRadius="2" Background="White" />
+                <TextBlock Text="{Binding Label}" FontSize="12" Foreground="#B3FFFFFF" HorizontalAlignment="Center" Margin="0,7,0,0" />
               </StackPanel>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
@@ -92,42 +87,24 @@
   </DataTemplate>
 
   <DataTemplate x:Key="Widget.boost">
-    <Grid>
-      <Border Style="{StaticResource Widget.Card}" />
-      <Border x:Name="On" CornerRadius="18" Background="{DynamicResource Brush.Accent}" Opacity="0" />
-      <DockPanel x:Name="Words" Margin="22,18,20,18" LastChildFill="False" TextElement.Foreground="{DynamicResource Brush.TextPrimary}" TextElement.FontFamily="{DynamicResource Font.UI}">
-        <DockPanel DockPanel.Dock="Top" LastChildFill="False">
-          <ui:GeometryIcon IconKey="Icon.Bolt" Width="34" Height="34" StrokeThickness="2.2" />
-          <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" MinHeight="34" IsChecked="{Binding BoostOn}" AutomationProperties.Name="Game Boost">
-            <CheckBox.Resources><SolidColorBrush x:Key="Brush.Accent" Color="#FF7A3406" /></CheckBox.Resources>
-          </CheckBox>
-        </DockPanel>
-        <TextBlock DockPanel.Dock="Bottom" Text="{Binding BoostText}" FontSize="15" TextWrapping="Wrap" />
-        <TextBlock DockPanel.Dock="Bottom" Text="Game Boost" FontSize="21" FontWeight="SemiBold" />
+    <Border Style="{StaticResource Widget.Card}">
+      <DockPanel LastChildFill="False">
+        <CheckBox DockPanel.Dock="Top" Style="{StaticResource Switch}" MinHeight="28" IsChecked="{Binding BoostOn}" AutomationProperties.Name="Game Boost" />
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding BoostText}" FontSize="13" Foreground="#B3FFFFFF" TextWrapping="Wrap" />
+        <TextBlock DockPanel.Dock="Bottom" Text="Game Boost" FontSize="18" FontWeight="SemiBold" />
       </DockPanel>
-    </Grid>
-    <DataTemplate.Triggers>
-      <DataTrigger Binding="{Binding BoostOn}" Value="True">
-        <Setter TargetName="Words" Property="TextElement.Foreground" Value="{DynamicResource Brush.TextOnAccent}" />
-        <DataTrigger.EnterActions>
-          <BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="On" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.3" /></Storyboard></BeginStoryboard>
-        </DataTrigger.EnterActions>
-        <DataTrigger.ExitActions>
-          <BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="On" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.3" /></Storyboard></BeginStoryboard>
-        </DataTrigger.ExitActions>
-      </DataTrigger>
-    </DataTemplate.Triggers>
+    </Border>
   </DataTemplate>
 
   <DataTemplate x:Key="Widget.ping">
     <Border Style="{StaticResource Widget.Card}">
-      <DockPanel LastChildFill="True">
-        <TextBlock DockPanel.Dock="Top" Text="Ping" FontSize="16" Foreground="{StaticResource Brush.Quiet}" />
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Ping" Foreground="#B3FFFFFF" />
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal">
-          <TextBlock Text="{Binding PingText}" Style="{StaticResource Text.Number}" FontSize="42" FontWeight="Bold" />
-          <TextBlock Text="ms" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Bottom" Margin="7,0,0,7" />
+          <TextBlock Text="{Binding PingText}" FontSize="34" FontWeight="SemiBold" />
+          <TextBlock Text="ms" FontSize="16" Foreground="#B3FFFFFF" VerticalAlignment="Bottom" Margin="6,0,0,7" />
         </StackPanel>
-        <ui:LiveGraph Value="{Binding PingValue}" Maximum="120" Height="50" VerticalAlignment="Center" />
+        <ui:LiveGraph Value="{Binding PingValue}" Maximum="120" Height="40" VerticalAlignment="Center" />
       </DockPanel>
     </Border>
   </DataTemplate>
@@ -139,22 +116,16 @@
           <DataTemplate>
             <StackPanel Margin="0,9">
               <DockPanel LastChildFill="False">
-                <TextBlock Text="{Binding Name}" FontSize="16" />
-                <TextBlock x:Name="Free" DockPanel.Dock="Right" Text="{Binding FreeText}" FontSize="16" Foreground="{StaticResource Brush.Quiet}" />
+                <TextBlock Text="{Binding Name}" />
+                <TextBlock x:Name="Free" DockPanel.Dock="Right" Text="{Binding FreeText}" Foreground="#B3FFFFFF" />
               </DockPanel>
-              <Grid Height="12" Margin="0,10,0,0">
-                <Border CornerRadius="5" Background="#FF262C38" />
-                <Border x:Name="Used" CornerRadius="5" Background="{StaticResource Brush.Data}" Effect="{DynamicResource Effect.DataGlow}" HorizontalAlignment="Stretch" RenderTransformOrigin="0,0.5">
-                  <Border.RenderTransform><ScaleTransform ScaleX="{Binding UsedPercent, Converter={StaticResource PercentShare}}" /></Border.RenderTransform>
-                </Border>
+              <Grid Height="5" Margin="0,9,0,0">
+                <Border CornerRadius="2" Background="#33FFFFFF" />
+                <Border x:Name="Used" CornerRadius="2" Background="White" RenderTransformOrigin="0,0.5"><Border.RenderTransform><ScaleTransform ScaleX="{Binding UsedPercent, Converter={StaticResource PercentShare}}" /></Border.RenderTransform></Border>
               </Grid>
             </StackPanel>
             <DataTemplate.Triggers>
-              <DataTrigger Binding="{Binding IsLow}" Value="True">
-                <Setter TargetName="Used" Property="Background" Value="{DynamicResource Brush.Accent}" />
-                <Setter TargetName="Used" Property="Effect" Value="{DynamicResource Effect.AccentGlow}" />
-                <Setter TargetName="Free" Property="Foreground" Value="{StaticResource Brush.Look}" />
-              </DataTrigger>
+              <DataTrigger Binding="{Binding IsLow}" Value="True"><Setter TargetName="Used" Property="Background" Value="{StaticResource Brush.Attention}" /><Setter TargetName="Free" Property="Foreground" Value="{StaticResource Brush.Attention}" /></DataTrigger>
             </DataTemplate.Triggers>
           </DataTemplate>
         </ItemsControl.ItemTemplate>

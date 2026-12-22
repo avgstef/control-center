@@ -1,13 +1,13 @@
 namespace avgstef.Core.Modules;
 
 /// <summary>
-/// The six places in the side rail. Every module belongs to one of them, so the rail always shows where you are,
+/// The places in the side rail. Every module belongs to one of them, so the rail always shows where you are,
 /// even on a detail page.
 /// </summary>
 public static class ModuleSections
 {
     public static IReadOnlyList<string> Rail { get; } =
-        [ModuleIds.Home, ModuleIds.Overlay, ModuleIds.Widgets, ModuleIds.BlindTest, ModuleIds.Tune, ModuleIds.Care];
+        [ModuleIds.Home, ModuleIds.Games, ModuleIds.Tune, ModuleIds.Care, ModuleIds.Overlay, ModuleIds.Widgets, ModuleIds.BlindTest];
 
     public static IReadOnlyList<string> TuneModules { get; } = [ModuleIds.Optimization, ModuleIds.Debloat, ModuleIds.Personalization];
 
@@ -22,7 +22,7 @@ public static class ModuleSections
             return moduleId;
         }
 
-        return moduleId == ModuleIds.Gaming ? ModuleIds.Home
+        return moduleId == ModuleIds.Gaming ? ModuleIds.Games
             : TuneModules.Contains(moduleId, StringComparer.Ordinal) ? ModuleIds.Tune
             : CareModules.Contains(moduleId, StringComparer.Ordinal) ? ModuleIds.Care
             : null;

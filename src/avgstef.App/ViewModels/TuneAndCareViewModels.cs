@@ -260,17 +260,14 @@ public sealed class CareViewModel : ObservableObject
 
     public int Findings => Checks.Count(c => c.State == CareState.Attention);
 
-    public string BigText => _isScanning ? $"{Checks.Count(c => c.State is CareState.Good or CareState.Attention)}/{Checks.Count}"
-        : _hasResult ? Findings.ToString(CultureInfo.CurrentCulture) : "Ready";
-
-    public string SmallText => _isScanning ? "Checking" : !_hasResult ? "Nothing checked yet" : Findings switch
+    public string Headline => _isScanning ? "Checking your PC" : !_hasResult ? "Check your PC" : Findings switch
     {
-        0 => "All good",
-        1 => "thing to review",
-        _ => "things to review",
+        0 => "Everything looks good",
+        1 => "1 thing to review",
+        var count => $"{count} things to review",
     };
 
-    public string ButtonText => _isScanning ? "Checking your PC" : _hasResult ? "Check again" : "Check my PC";
+    public string ButtonText => _isScanning ? "Checking" : _hasResult ? "Check again" : "Check now";
 
     internal async Task ScanAsync()
     {
@@ -328,8 +325,7 @@ public sealed class CareViewModel : ObservableObject
     private void Refresh()
     {
         OnPropertyChanged(nameof(Findings));
-        OnPropertyChanged(nameof(BigText));
-        OnPropertyChanged(nameof(SmallText));
+        OnPropertyChanged(nameof(Headline));
         OnPropertyChanged(nameof(ButtonText));
     }
 }

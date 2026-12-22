@@ -27,7 +27,6 @@
               </Trigger>
               <DataTrigger Binding="{Binding IsSelected}" Value="True">
                 <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
-                <Setter TargetName="Frame" Property="Effect" Value="{DynamicResource Effect.AccentGlow}" />
               </DataTrigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -120,11 +119,11 @@
       <StackPanel Margin="28,6,24,20" MaxWidth="980" HorizontalAlignment="Stretch">
 
         <!-- ============================== Personalize avgstef ============================== -->
-        <Border Style="{StaticResource Card}" ui:Motion.Entrance="True" ui:Motion.EntranceDelay="0" Margin="0,0,0,16">
+        <Border Style="{StaticResource Card}" Margin="0,0,0,16">
           <StackPanel>
             <DockPanel Margin="0,0,0,16">
               <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Padding="12,6" VerticalAlignment="Top"
-                      Content="Reset look" Command="{Binding ResetAppearanceCommand}" ToolTip="Back to the default Neon Night look" />
+                      Content="Reset look" Command="{Binding ResetAppearanceCommand}" ToolTip="Back to the default look" />
               <StackPanel>
                 <StackPanel Orientation="Horizontal">
                   <ui:GeometryIcon IconKey="Icon.Brush" Width="18" Height="18" Foreground="{DynamicResource Brush.Accent}" Margin="0,0,8,0" />
@@ -148,8 +147,7 @@
               <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="{x:Type vm:AppearanceChoice}">
                   <Button Style="{StaticResource ChoiceTile}" Width="176" Height="104" Command="{Binding SelectCommand}"
-                          ToolTip="{Binding Description}" AutomationProperties.Name="{Binding Name}"
-                          ui:Motion.HoverScale="1.04" ui:Motion.Entrance="True">
+                          ToolTip="{Binding Description}" AutomationProperties.Name="{Binding Name}">
                     <Grid>
                       <Border Height="38" VerticalAlignment="Top" CornerRadius="8" Margin="0,0,0,0">
                         <Border.Background>
@@ -162,8 +160,8 @@
                       <Ellipse Width="10" Height="10" Fill="White" Opacity="0.9" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,8,0"
                                Visibility="{Binding IsSelected, Converter={StaticResource BoolToVisibility}}" />
                       <StackPanel VerticalAlignment="Bottom">
-                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="White" />
-                        <TextBlock Text="{Binding Description}" FontSize="11" Foreground="#B3FFFFFF" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding Description}" FontSize="12" Foreground="{DynamicResource Brush.TextSecondary}" TextTrimming="CharacterEllipsis" />
                       </StackPanel>
                     </Grid>
                   </Button>
@@ -183,7 +181,7 @@
                 <ItemsControl.ItemTemplate>
                   <DataTemplate DataType="{x:Type vm:AppearanceChoice}">
                     <Button Style="{StaticResource Swatch}" Command="{Binding SelectCommand}" ToolTip="{Binding Name}"
-                            AutomationProperties.Name="{Binding Name}" ui:Motion.HoverScale="1.15" />
+                            AutomationProperties.Name="{Binding Name}" />
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
@@ -215,33 +213,6 @@
               </Border>
             </WrapPanel>
 
-            <!-- Surfaces -->
-            <TextBlock Text="Surface" FontWeight="SemiBold" Margin="0,0,0,8" />
-            <ItemsControl ItemsSource="{Binding SurfaceChoices}" Focusable="False" Margin="0,0,0,20">
-              <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                  <WrapPanel />
-                </ItemsPanelTemplate>
-              </ItemsControl.ItemsPanel>
-              <ItemsControl.ItemTemplate>
-                <DataTemplate DataType="{x:Type vm:AppearanceChoice}">
-                  <Button Style="{StaticResource ChoiceTile}" Width="176" Height="104" Command="{Binding SelectCommand}"
-                          ToolTip="{Binding Description}" AutomationProperties.Name="{Binding Name}" ui:Motion.HoverScale="1.04">
-                    <Grid>
-                      <Border CornerRadius="8" Background="{Binding SurfaceColor}" BorderBrush="{Binding SecondaryColor}" BorderThickness="1" Height="44" VerticalAlignment="Top">
-                        <Border Margin="8" CornerRadius="5" Background="{Binding PrimaryColor}" BorderBrush="{DynamicResource Brush.AccentBorderSoft}" BorderThickness="1">
-                          <Border Width="26" Height="4" CornerRadius="2" Background="{DynamicResource Brush.Accent}" HorizontalAlignment="Left" Margin="8,0" />
-                        </Border>
-                      </Border>
-                      <StackPanel VerticalAlignment="Bottom">
-                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                        <TextBlock Text="{Binding Description}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
-                      </StackPanel>
-                    </Grid>
-                  </Button>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
 
           <Grid Margin="0,0,0,16">
             <Grid.ColumnDefinitions>
@@ -254,7 +225,7 @@
             </StackPanel>
             <StackPanel Grid.Column="1">
               <WrapPanel>
-                <RadioButton GroupName="Font" Content="Auto" Style="{StaticResource Segment}" ToolTip="SF Pro when installed, otherwise Segoe UI"
+                <RadioButton GroupName="Font" Content="Auto" Style="{StaticResource Segment}" ToolTip="The Windows system font"
                              IsChecked="{Binding Font, Converter={StaticResource EqualsToBool}, ConverterParameter=Auto}" />
                 <RadioButton GroupName="Font" Content="San Francisco" Style="{StaticResource Segment}" FontFamily="SF Pro Text, SF Pro, Segoe UI"
                              IsChecked="{Binding Font, Converter={StaticResource EqualsToBool}, ConverterParameter=SanFrancisco}" />
@@ -262,28 +233,6 @@
                              IsChecked="{Binding Font, Converter={StaticResource EqualsToBool}, ConverterParameter=Segoe}" />
               </WrapPanel>
               <TextBlock Text="{Binding FontNote}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
-            </StackPanel>
-          </Grid>
-          <Grid Margin="0,0,0,16">
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="200" />
-              <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <StackPanel Margin="0,4,16,0">
-              <TextBlock Text="Glow" FontWeight="SemiBold" />
-              <TextBlock Text="How strongly the accent shines." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
-            </StackPanel>
-            <StackPanel Grid.Column="1">
-            <WrapPanel>
-              <RadioButton GroupName="Glow" Content="Off" Style="{StaticResource Segment}"
-                           IsChecked="{Binding Glow, Converter={StaticResource EqualsToBool}, ConverterParameter=Off}" />
-              <RadioButton GroupName="Glow" Content="Soft" Style="{StaticResource Segment}"
-                           IsChecked="{Binding Glow, Converter={StaticResource EqualsToBool}, ConverterParameter=Soft}" />
-              <RadioButton GroupName="Glow" Content="Normal" Style="{StaticResource Segment}"
-                           IsChecked="{Binding Glow, Converter={StaticResource EqualsToBool}, ConverterParameter=Normal}" />
-              <RadioButton GroupName="Glow" Content="Vivid" Style="{StaticResource Segment}"
-                           IsChecked="{Binding Glow, Converter={StaticResource EqualsToBool}, ConverterParameter=Vivid}" />
-            </WrapPanel>
             </StackPanel>
           </Grid>
           <Grid Margin="0,0,0,16">
@@ -357,26 +306,6 @@
               <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
             <StackPanel Margin="0,4,16,0">
-              <TextBlock Text="Background" FontWeight="SemiBold" />
-              <TextBlock Text="A subtle texture behind everything." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
-            </StackPanel>
-            <StackPanel Grid.Column="1">
-            <WrapPanel>
-              <RadioButton GroupName="Pattern" Content="Plain" Style="{StaticResource Segment}"
-                           IsChecked="{Binding BackgroundPattern, Converter={StaticResource EqualsToBool}, ConverterParameter=None}" />
-              <RadioButton GroupName="Pattern" Content="Dots" Style="{StaticResource Segment}"
-                           IsChecked="{Binding BackgroundPattern, Converter={StaticResource EqualsToBool}, ConverterParameter=Dots}" />
-              <RadioButton GroupName="Pattern" Content="Grid" Style="{StaticResource Segment}"
-                           IsChecked="{Binding BackgroundPattern, Converter={StaticResource EqualsToBool}, ConverterParameter=Grid}" />
-            </WrapPanel>
-            </StackPanel>
-          </Grid>
-          <Grid Margin="0,0,0,16">
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="200" />
-              <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <StackPanel Margin="0,4,16,0">
               <TextBlock Text="Your name" FontWeight="SemiBold" ToolTip="Used in greetings. Leave empty to use the PC name." />
             </StackPanel>
             <StackPanel Grid.Column="1">
@@ -388,7 +317,7 @@
         </Border>
 
         <!-- Monitoring and notifications -->
-        <Border Style="{StaticResource Card}" ui:Motion.Entrance="True" ui:Motion.EntranceDelay="60" Margin="0,0,0,16">
+        <Border Style="{StaticResource Card}" Margin="0,0,0,16">
           <StackPanel>
             <TextBlock Text="Monitoring &amp; notifications" Style="{StaticResource Text.SectionTitle}" ToolTip="How often live readings refresh, and which messages reach the notification center." />
 
@@ -450,7 +379,7 @@
         </Border>
 
         <!-- Startup -->
-        <Border Style="{StaticResource Card}" Margin="0,0,0,16" ui:Motion.Entrance="True" ui:Motion.EntranceDelay="60">
+        <Border Style="{StaticResource Card}" Margin="0,0,0,16">
           <StackPanel>
             <TextBlock Text="Startup" Style="{StaticResource Text.SectionTitle}" ToolTip="Have avgstef ready when you sign in, so alerts, update checks and maintenance reminders keep working." />
             <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding StartWithWindows}">
@@ -467,12 +396,17 @@
         </Border>
 
         <!-- Privacy and safety -->
-        <Border Style="{StaticResource Card}" Margin="0,0,0,16" ui:Motion.Entrance="True" ui:Motion.EntranceDelay="90">
+        <Border Style="{StaticResource Card}" Margin="0,0,0,16">
           <StackPanel>
             <TextBlock Text="Privacy &amp; safety" Style="{StaticResource Text.SectionTitle}" ToolTip="What avgstef may download, and what it does before changing your system." />
             <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding DownloadAppIcons}">
               <StackPanel>
                 <TextBlock Text="Download app icons" FontWeight="SemiBold" ToolTip="Fetches each catalog app's icon from its publisher's official website and caches it. Turn off to keep letter tiles and make no requests." />
+              </StackPanel>
+            </CheckBox>
+            <CheckBox Style="{StaticResource ToggleSwitch}" Margin="0,14,0,0" IsChecked="{Binding ShowGameFootage}">
+              <StackPanel>
+                <TextBlock Text="Show covers and trailers from Steam" FontWeight="SemiBold" ToolTip="Asks Steam's public store for the cover, a screenshot and a short trailer loop of games in your library, and keeps them on this PC. Turn off to make no requests." />
               </StackPanel>
             </CheckBox>
             <CheckBox Style="{StaticResource ToggleSwitch}" Margin="0,14,0,0" IsChecked="{Binding CreateRestorePointBeforeChanges}">
@@ -484,7 +418,7 @@
         </Border>
 
         <!-- Diagnostics -->
-        <Border Style="{StaticResource Card}" ui:Motion.Entrance="True" ui:Motion.EntranceDelay="120" Margin="0,0,0,16">
+        <Border Style="{StaticResource Card}" Margin="0,0,0,16">
           <StackPanel>
             <TextBlock Text="Logging" Style="{StaticResource Text.SectionTitle}" ToolTip="avgstef writes structured JSON logs to help diagnose problems. Logs stay on this PC." />
 
@@ -515,7 +449,7 @@
         </Border>
 
         <!-- Storage locations -->
-        <Border Style="{StaticResource Card}" ui:Motion.Entrance="True" ui:Motion.EntranceDelay="180" Margin="0,0,0,16">
+        <Border Style="{StaticResource Card}" Margin="0,0,0,16">
           <StackPanel>
             <TextBlock Text="Storage locations" Style="{StaticResource Text.SectionTitle}" ToolTip="Where avgstef keeps its files. No account or internet connection is required." />
 
@@ -553,14 +487,14 @@
         </Border>
 
         <!-- About -->
-        <Border Style="{StaticResource Card}" ui:Motion.Entrance="True" ui:Motion.EntranceDelay="300">
+        <Border Style="{StaticResource Card}">
           <Grid>
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="Auto" />
               <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
             <ui:GeometryIcon IconKey="Icon.Logo" Width="44" Height="44" StrokeThickness="2.4" VerticalAlignment="Top"
-                             Foreground="{DynamicResource Brush.Accent}" Effect="{DynamicResource Effect.AccentGlow}" />
+                             Foreground="{DynamicResource Brush.Accent}" />
             <StackPanel Grid.Column="1" Margin="18,0,0,0">
               <TextBlock Text="About avgstef" Style="{StaticResource Text.SectionTitle}" ToolTip="An all-in-one Windows setup, management, optimization and maintenance suite. Every change avgstef makes is reviewed by you first, recorded in the activity log and can be undone." />
               <TextBlock Style="{StaticResource Text.Mono}">

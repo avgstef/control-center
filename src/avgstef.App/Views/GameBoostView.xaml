@@ -7,7 +7,7 @@
     <StackPanel Margin="0,0,8,16">
 
       <!-- Status and main switch -->
-      <Border Style="{StaticResource Card}" Margin="0,0,0,16" ui:Motion.Entrance="True">
+      <Border Style="{StaticResource Card}" Margin="0,0,0,16">
         <DockPanel>
           <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" IsChecked="{Binding BoostEnabled}"
                     AutomationProperties.Name="Game Boost">
@@ -25,7 +25,7 @@
                  Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
 
       <!-- Which games -->
-      <Border Style="{StaticResource Card}" Margin="0,0,0,16" ui:Motion.Entrance="True" ui:Motion.EntranceDelay="40">
+      <Border Style="{StaticResource Card}" Margin="0,0,0,16">
         <StackPanel>
           <StackPanel Orientation="Horizontal">
             <TextBlock Text="Which games" Style="{StaticResource Text.SectionTitle}" ToolTip="Games are recognised when a program from their install folder runs. Turn off “Detect as a game” in the library for apps that are not games." />
@@ -41,7 +41,7 @@
       </Border>
 
       <!-- What Boost does -->
-      <Border Style="{StaticResource Card}" Margin="0,0,0,16" ui:Motion.Entrance="True" ui:Motion.EntranceDelay="80">
+      <Border Style="{StaticResource Card}" Margin="0,0,0,16">
         <StackPanel>
           <TextBlock Text="While a game runs" Style="{StaticResource Text.SectionTitle}" />
 

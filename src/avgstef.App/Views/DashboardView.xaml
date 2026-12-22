@@ -17,7 +17,7 @@
       </Border>
 
       <!-- ============================== Live metrics ============================== -->
-      <Grid ui:Motion.Entrance="True" ui:Motion.EntranceDelay="40">
+      <Grid>
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*" />
           <ColumnDefinition Width="14" />
@@ -87,7 +87,7 @@
       </Grid>
 
       <!-- ============================== Storage and system ============================== -->
-      <Grid Margin="0,16,0,0" ui:Motion.Entrance="True" ui:Motion.EntranceDelay="140">
+      <Grid Margin="0,16,0,0">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="2*" />
           <ColumnDefinition Width="16" />
@@ -158,7 +158,7 @@
       </Grid>
 
       <!-- ============================== Quick actions and activity ============================== -->
-      <Grid Margin="0,16,0,0" ui:Motion.Entrance="True" ui:Motion.EntranceDelay="210">
+      <Grid Margin="0,16,0,0">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="2*" />
           <ColumnDefinition Width="16" />

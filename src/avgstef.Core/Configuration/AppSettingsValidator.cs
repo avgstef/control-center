@@ -18,7 +18,16 @@ public static class AppSettingsMigrator
         }
 
         // Earlier schemas forced the accent during the default changes, so a stored value is not a deliberate choice.
-        settings.Accent = AccentTheme.Orange;
+        if (settings.SchemaVersion < 3)
+        {
+            settings.Accent = AccentTheme.Orange;
+        }
+
+        settings.Surface = SurfaceStyle.Graphite;
+        settings.Glow = GlowLevel.Off;
+        settings.Corners = CornerStyle.Rounded;
+        settings.BackgroundPattern = BackgroundPattern.None;
+        settings.Font = UiFont.Auto;
 
         settings.SchemaVersion = AppSettings.CurrentSchemaVersion;
         return true;

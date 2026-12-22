@@ -150,10 +150,10 @@
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Bd" Property="Effect" Value="{DynamicResource Effect.AccentGlow}" />
+              <Setter TargetName="Bd" Property="Opacity" Value="0.9" />
             </Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True">
-              <Setter TargetName="Bd" Property="Effect" Value="{DynamicResource Effect.AccentGlow}" />
+              <Setter TargetName="Bd" Property="Opacity" Value="0.8" />
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
               <Setter TargetName="Bd" Property="Opacity" Value="0.85" />
@@ -179,7 +179,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
-          <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="10" BorderThickness="1" BorderBrush="Transparent">
+          <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource Radius.Control}" BorderThickness="1" BorderBrush="Transparent">
             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
           </Border>
           <ControlTemplate.Triggers>
@@ -293,7 +293,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ToggleButton">
-          <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="10" BorderThickness="1" BorderBrush="Transparent">
+          <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource Radius.Control}" BorderThickness="1" BorderBrush="Transparent">
             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
           </Border>
           <ControlTemplate.Triggers>
@@ -421,7 +421,7 @@
       <Setter.Value>
         <ControlTemplate TargetType="ListBoxItem">
           <Grid Margin="12,2" Background="Transparent">
-            <Border x:Name="Bg" CornerRadius="10" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" />
+            <Border x:Name="Bg" CornerRadius="{DynamicResource Radius.Control}" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" />
             <Border x:Name="Indicator"
                     Width="3" Height="18"
                     CornerRadius="1.5"
@@ -442,7 +442,6 @@
               <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
               <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource Brush.AccentBorderSoft}" />
               <Setter TargetName="Indicator" Property="Opacity" Value="1" />
-              <Setter TargetName="Indicator" Property="Effect" Value="{DynamicResource Effect.AccentGlow}" />
               <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
             </Trigger>
           </ControlTemplate.Triggers>
@@ -459,7 +458,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ListBoxItem">
-          <Border x:Name="Bd" CornerRadius="10" Padding="10,8" Background="Transparent">
+          <Border x:Name="Bd" CornerRadius="{DynamicResource Radius.Control}" Padding="10,8" Background="Transparent">
             <ContentPresenter />
           </Border>
           <ControlTemplate.Triggers>
@@ -516,7 +515,6 @@
             </Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True">
               <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
-              <Setter TargetName="Bd" Property="Effect" Value="{DynamicResource Effect.AccentGlow}" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -542,7 +540,7 @@
             <Border x:Name="Track"
                     Grid.Column="1"
                     Width="44" Height="24"
-                    CornerRadius="12"
+                    CornerRadius="{DynamicResource Radius.Control}"
                     Background="{DynamicResource Brush.SurfaceHover}"
                     BorderBrush="{DynamicResource Brush.BorderStrong}"
                     BorderThickness="1">
@@ -558,7 +556,7 @@
               <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource Brush.TextOnAccent}" />
             </Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True">
-              <Setter TargetName="Track" Property="Effect" Value="{DynamicResource Effect.AccentGlow}" />
+              <Setter TargetName="Bd" Property="Opacity" Value="0.8" />
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource Brush.AccentBorderSoft}" />
@@ -583,7 +581,7 @@
         <ControlTemplate TargetType="RadioButton">
           <Grid>
             <Border x:Name="Bd"
-                    CornerRadius="16"
+                    CornerRadius="{DynamicResource Radius.Control}"
                     Padding="15,7"
                     Background="{DynamicResource Brush.Surface}"
                     BorderBrush="{DynamicResource Brush.Border}"
@@ -986,7 +984,7 @@
           <Border Background="{TemplateBinding Background}"
                   BorderBrush="{TemplateBinding BorderBrush}"
                   BorderThickness="1"
-                  CornerRadius="10"
+                  CornerRadius="{DynamicResource Radius.Control}"
                   Padding="12,8"
                   MaxWidth="340"
                   Margin="6"
@@ -1024,7 +1022,6 @@
                   <ControlTemplate.Triggers>
                     <Trigger Property="IsMouseOver" Value="True">
                       <Setter TargetName="Dot" Property="Stroke" Value="{DynamicResource Brush.Accent}" />
-                      <Setter TargetName="Dot" Property="Effect" Value="{DynamicResource Effect.AccentGlow}" />
                     </Trigger>
                     <Trigger Property="IsChecked" Value="True">
                       <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource Brush.Accent}" />
@@ -1039,7 +1036,7 @@
             <Popup x:Name="PART_Popup" PlacementTarget="{Binding ElementName=PART_Toggle}" Placement="Bottom" HorizontalOffset="-12" VerticalOffset="6"
                    StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade"
                    IsOpen="{Binding IsChecked, ElementName=PART_Toggle, Mode=TwoWay}">
-              <Border Margin="8" Padding="14,12" MaxWidth="320" CornerRadius="12"
+              <Border Margin="8" Padding="14,12" MaxWidth="320" CornerRadius="{DynamicResource Radius.Control}"
                       Background="{DynamicResource Brush.SurfaceRaised}" BorderBrush="{DynamicResource Brush.GlassBorderStrong}" BorderThickness="1"
                       Effect="{DynamicResource Effect.Elevation}">
                 <StackPanel>

@@ -11,8 +11,7 @@ public sealed class MotionSample : FrameworkElement
 
     public static readonly DependencyProperty HalfFramesProperty = DependencyProperty.Register(nameof(HalfFrames), typeof(bool), typeof(MotionSample), new PropertyMetadata(false));
 
-    private static readonly Brush Bar = Fill(0xFF, 0x19, 0xE3, 0xFF);
-    private static readonly Brush Halo = Fill(0x38, 0x19, 0xE3, 0xFF);
+    private static readonly Brush Bar = Fill(0xFF, 0xF2, 0xF2, 0xF2);
     private static readonly Brush Mark = Fill(0xFF, 0xFF, 0x7A, 0x1A);
 
     private TimeSpan _last;
@@ -35,8 +34,7 @@ public sealed class MotionSample : FrameworkElement
     {
         for (var x = (_drawn % Spacing) - Spacing; x < ActualWidth + Spacing; x += Spacing)
         {
-            drawingContext.DrawRoundedRectangle(Halo, null, new Rect(x - 8, 14, 32, ActualHeight - 28), 12, 12);
-            drawingContext.DrawRoundedRectangle(Bar, null, new Rect(x, 22, 16, ActualHeight - 44), 6, 6);
+            drawingContext.DrawRoundedRectangle(Bar, null, new Rect(x, 22, 16, ActualHeight - 44), 2, 2);
             drawingContext.DrawEllipse(Mark, null, new Point(x + 138, ActualHeight / 2), 15, 15);
         }
     }

@@ -3,25 +3,25 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="clr-namespace:avgstef.Resources.Controls;assembly=avgstef.Resources"
              xmlns:vm="clr-namespace:avgstef.App.ViewModels"
-             FontFamily="{DynamicResource Font.Display}" Foreground="{DynamicResource Brush.TextPrimary}">
+             xmlns:views="clr-namespace:avgstef.App.Views"
+             FontFamily="{DynamicResource Font.UI}" Foreground="White">
   <!-- What the overlay looks like. Used by the real overlay and by the preview. -->
-  <Grid>
-    <Border CornerRadius="10" Background="#FF080A0F" Effect="{DynamicResource Effect.DataGlow}" />
+  <Border CornerRadius="6" Background="#E6101010">
     <ContentControl Content="{Binding}" Focusable="False">
       <ContentControl.Style>
         <Style TargetType="ContentControl">
           <Setter Property="ContentTemplate">
             <Setter.Value>
               <DataTemplate>
-                <ItemsControl ItemsSource="{Binding Items}" Margin="18,9" Focusable="False" ui:Motion.Entrance="True">
+                <ItemsControl ItemsSource="{Binding Items}" Margin="8,6" Focusable="False">
                   <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                      <StackPanel Orientation="Horizontal" Margin="9,0">
-                        <TextBlock Text="{Binding Short}" FontSize="19" FontWeight="SemiBold" Foreground="{StaticResource Brush.Data}" />
-                        <TextBlock x:Name="Value" Text="{Binding Value}" FontSize="19" FontWeight="SemiBold" Margin="6,0,0,0" Typography.NumeralAlignment="Tabular" />
+                      <StackPanel Orientation="Horizontal" Margin="8,0">
+                        <TextBlock Text="{Binding Short}" FontSize="14" Foreground="#A6FFFFFF" />
+                        <TextBlock x:Name="Value" Text="{Binding Value}" FontSize="14" FontWeight="SemiBold" Margin="6,0,0,0" Typography.NumeralAlignment="Tabular" />
                       </StackPanel>
-                      <DataTemplate.Triggers><DataTrigger Binding="{Binding IsHot}" Value="True"><Setter TargetName="Value" Property="Foreground" Value="{StaticResource Brush.Look}" /></DataTrigger></DataTemplate.Triggers>
+                      <DataTemplate.Triggers><DataTrigger Binding="{Binding IsHot}" Value="True"><Setter TargetName="Value" Property="Foreground" Value="{StaticResource Brush.Attention}" /></DataTrigger></DataTemplate.Triggers>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
@@ -33,16 +33,16 @@
               <Setter Property="ContentTemplate">
                 <Setter.Value>
                   <DataTemplate>
-                    <StackPanel Width="244" Margin="20,16" ui:Motion.Entrance="True">
-                      <ui:LiveGraph Value="{Binding Graph}" Height="46" Margin="0,0,0,8" />
+                    <StackPanel Width="210" Margin="14,10">
+                      <ui:LiveGraph Value="{Binding Graph}" Height="30" Margin="0,0,0,6" />
                       <ItemsControl ItemsSource="{Binding Items}" Focusable="False">
                         <ItemsControl.ItemTemplate>
                           <DataTemplate>
-                            <DockPanel Margin="0,3" LastChildFill="False">
-                              <TextBlock Text="{Binding Name}" FontFamily="{DynamicResource Font.UI}" FontSize="15" Foreground="#FFC3CAD5" VerticalAlignment="Center" />
-                              <TextBlock x:Name="Value" DockPanel.Dock="Right" Text="{Binding Value}" FontSize="22" FontWeight="SemiBold" Typography.NumeralAlignment="Tabular" />
+                            <DockPanel Margin="0,2" LastChildFill="False">
+                              <TextBlock Text="{Binding Name}" FontSize="13" Foreground="#A6FFFFFF" VerticalAlignment="Center" />
+                              <TextBlock x:Name="Value" DockPanel.Dock="Right" Text="{Binding Value}" FontSize="15" FontWeight="SemiBold" Typography.NumeralAlignment="Tabular" />
                             </DockPanel>
-                            <DataTemplate.Triggers><DataTrigger Binding="{Binding IsHot}" Value="True"><Setter TargetName="Value" Property="Foreground" Value="{StaticResource Brush.Look}" /></DataTrigger></DataTemplate.Triggers>
+                            <DataTemplate.Triggers><DataTrigger Binding="{Binding IsHot}" Value="True"><Setter TargetName="Value" Property="Foreground" Value="{StaticResource Brush.Attention}" /></DataTrigger></DataTemplate.Triggers>
                           </DataTemplate>
                         </ItemsControl.ItemTemplate>
                       </ItemsControl>
@@ -55,24 +55,19 @@
               <Setter Property="ContentTemplate">
                 <Setter.Value>
                   <DataTemplate>
-                    <ItemsControl ItemsSource="{Binding Items}" Margin="14,16" Focusable="False" ui:Motion.Entrance="True">
+                    <ItemsControl ItemsSource="{Binding Items}" Margin="8,12" Focusable="False">
                       <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                       <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                          <StackPanel Width="58">
-                            <Grid Width="13" Height="98">
-                              <Border CornerRadius="5" Background="#FF262C38" />
-                              <Border x:Name="Bar" CornerRadius="5" VerticalAlignment="Bottom" Height="{Binding BarHeight}" Background="{StaticResource Brush.Data}" Effect="{DynamicResource Effect.DataGlow}" />
+                          <StackPanel Width="50">
+                            <Grid Width="6" Height="98">
+                              <Border CornerRadius="3" Background="#33FFFFFF" />
+                              <Border x:Name="Bar" CornerRadius="3" VerticalAlignment="Bottom" Height="{Binding BarHeight}" Background="White" />
                             </Grid>
-                            <TextBlock Text="{Binding Value}" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,8,0,0" />
-                            <TextBlock Text="{Binding Short}" FontFamily="{DynamicResource Font.UI}" FontSize="13" Foreground="#FFC3CAD5" HorizontalAlignment="Center" />
+                            <TextBlock Text="{Binding Value}" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,6,0,0" />
+                            <TextBlock Text="{Binding Short}" FontSize="12" Foreground="#A6FFFFFF" HorizontalAlignment="Center" />
                           </StackPanel>
-                          <DataTemplate.Triggers>
-                            <DataTrigger Binding="{Binding IsHot}" Value="True">
-                              <Setter TargetName="Bar" Property="Background" Value="{DynamicResource Brush.Accent}" />
-                              <Setter TargetName="Bar" Property="Effect" Value="{DynamicResource Effect.AccentGlow}" />
-                            </DataTrigger>
-                          </DataTemplate.Triggers>
+                          <DataTemplate.Triggers><DataTrigger Binding="{Binding IsHot}" Value="True"><Setter TargetName="Bar" Property="Background" Value="{StaticResource Brush.Attention}" /></DataTrigger></DataTemplate.Triggers>
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
@@ -84,5 +79,5 @@
         </Style>
       </ContentControl.Style>
     </ContentControl>
-  </Grid>
+  </Border>
 </UserControl>

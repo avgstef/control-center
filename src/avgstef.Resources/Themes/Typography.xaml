@@ -6,9 +6,9 @@
   </ResourceDictionary.MergedDictionaries>
 
   <!-- Segoe UI Variable ships with Windows 11; Segoe UI is the Windows 10 fallback. -->
-  <!-- Barlow ships with avgstef. ThemeService swaps these per the Font setting. -->
-  <FontFamily x:Key="Font.UI">/avgstef.Resources;component/Fonts/#Barlow, Segoe UI</FontFamily>
-  <FontFamily x:Key="Font.Display">/avgstef.Resources;component/Fonts/#Barlow Semi Condensed, Segoe UI</FontFamily>
+  <!-- ThemeService swaps these per the Font setting. -->
+  <FontFamily x:Key="Font.UI">Segoe UI Variable Text, Segoe UI</FontFamily>
+  <FontFamily x:Key="Font.Display">Segoe UI Variable Display, Segoe UI</FontFamily>
   <FontFamily x:Key="Font.Mono">Cascadia Mono, Consolas</FontFamily>
 
   <Style x:Key="Text.PageTitle" TargetType="TextBlock">
@@ -52,7 +52,7 @@
 
   <Style x:Key="Text.Caption" TargetType="TextBlock">
     <Setter Property="FontFamily" Value="{DynamicResource Font.UI}" />
-    <Setter Property="FontSize" Value="11.5" />
+    <Setter Property="FontSize" Value="12" />
     <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}" />
     <Setter Property="TextWrapping" Value="Wrap" />
   </Style>

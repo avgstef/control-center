@@ -26,6 +26,7 @@ public sealed class GameItemViewModel : ObservableObject
 {
     private GameInfo _game;
     private ImageSource? _icon;
+    private string? _cover;
     private long? _sizeBytes;
     private bool _isRunning;
     private bool _isIgnored;
@@ -55,9 +56,25 @@ public sealed class GameItemViewModel : ObservableObject
 
     public string LauncherName => _game.LauncherName;
 
-    public string? ArtPath => _game.ArtPath;
+    /// <summary>Set when a cover was found somewhere else than in the launcher's own files.</summary>
+    public string? Cover
+    {
+        get => _cover;
+        set
+        {
+            if (SetProperty(ref _cover, value))
+            {
+                OnPropertyChanged(nameof(ArtPath));
+                OnPropertyChanged(nameof(HasArt));
+                OnPropertyChanged(nameof(HasIcon));
+                OnPropertyChanged(nameof(ShowInitial));
+            }
+        }
+    }
 
-    public bool HasArt => _game.ArtPath is not null;
+    public string? ArtPath => _cover ?? _game.ArtPath;
+
+    public bool HasArt => ArtPath is not null;
 
     public ImageSource? Icon { get => _icon; set { if (SetProperty(ref _icon, value)) { OnPropertyChanged(nameof(HasIcon)); OnPropertyChanged(nameof(ShowInitial)); } } }
 
@@ -82,7 +99,7 @@ public sealed class GameItemViewModel : ObservableObject
 
     public string SizeText => _sizeBytes is { } bytes ? ByteFormatter.Format(bytes) : "Size not known yet";
 
-    public string Subtitle => _sizeBytes is { } bytes ? $"{LauncherName} · {ByteFormatter.Format(bytes)}" : LauncherName;
+    public string Subtitle => _sizeBytes is { } bytes ? $"{LauncherName}, {ByteFormatter.Format(bytes)}" : LauncherName;
 
     public string ExecutableText => _game.ExecutablePath ?? "Program not found; choose it below for per-game settings";
 
@@ -121,6 +138,7 @@ public sealed class GameLibraryViewModel : ObservableObject
     private readonly INotificationService _notifications;
     private readonly ISystemInfoProvider _systemInfo;
     private readonly ILogger<GameLibraryViewModel> _logger;
+    private readonly FootageService? _footage;
     private readonly List<GameItemViewModel> _all = [];
     private CancellationTokenSource? _sizes;
 
@@ -144,8 +162,10 @@ public sealed class GameLibraryViewModel : ObservableObject
         IConfirmationService confirm,
         INotificationService notifications,
         ISystemInfoProvider systemInfo,
-        ILogger<GameLibraryViewModel> logger)
+        ILogger<GameLibraryViewModel> logger,
+        FootageService? footage = null)
     {
+        _footage = footage;
         _boost = boost ?? throw new ArgumentNullException(nameof(boost));
         _config = config ?? throw new ArgumentNullException(nameof(config));
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
@@ -394,6 +414,7 @@ public sealed class GameLibraryViewModel : ObservableObject
                 {
                     existing = new GameItemViewModel(game);
                     _ = LoadIconAsync(existing);
+                    _ = LoadCoverAsync(existing);
                 }
 
                 existing.IsIgnored = ignored.Contains(game.Id);
@@ -459,6 +480,14 @@ public sealed class GameLibraryViewModel : ObservableObject
         foreach (var game in visible)
         {
             Games.Add(game);
+        }
+    }
+
+    private async Task LoadCoverAsync(GameItemViewModel item)
+    {
+        if (_footage is not null && !item.HasArt && !item.IsIgnored)
+        {
+            item.Cover = (await _footage.PicturesAsync(item.Game)).Cover;
         }
     }
 

@@ -57,8 +57,8 @@ public sealed class ThemeService
 
     public static readonly IReadOnlyDictionary<AccentTheme, (Color Primary, Color Secondary, string Name)> Accents = new Dictionary<AccentTheme, (Color, Color, string)>
     {
-        [AccentTheme.Orange] = (Rgb(0xFF7A1A), Rgb(0x19E3FF), "Neon orange"),
-        [AccentTheme.Cyan] = (Rgb(0x19E3FF), Rgb(0x9B6BFF), "Electric cyan"),
+        [AccentTheme.Orange] = (Rgb(0xFF7A1A), Rgb(0x19E3FF), "Orange"),
+        [AccentTheme.Cyan] = (Rgb(0x19E3FF), Rgb(0x9B6BFF), "Cyan"),
         [AccentTheme.Violet] = (Rgb(0x9B6BFF), Rgb(0x19E3FF), "Violet"),
         [AccentTheme.Magenta] = (Rgb(0xFF3EA5), Rgb(0x19E3FF), "Magenta"),
         [AccentTheme.Lime] = (Rgb(0xA3FF3E), Rgb(0x2EE5C4), "Lime"),
@@ -67,16 +67,14 @@ public sealed class ThemeService
         [AccentTheme.Ice] = (Rgb(0x8FD3FF), Rgb(0xB8A6FF), "Ice"),
     };
 
-    private sealed record Palette(
-        uint Background, uint Surface, uint Raised, uint Hover, uint Border, uint BorderStrong,
-        uint CardTop, uint CardBottom, uint HeroTop, uint HeroMid, uint HeroBottom, uint NodeTop, uint NodeBottom, double AmbientBoost);
+    private sealed record Palette(uint Background, uint Sidebar, uint Surface, uint Raised, uint Hover, uint Border, uint BorderStrong);
 
     private static readonly IReadOnlyDictionary<SurfaceStyle, Palette> Palettes = new Dictionary<SurfaceStyle, Palette>
     {
-        [SurfaceStyle.Midnight] = new(0xFF060812, 0xFF0D111E, 0xFF131829, 0xFF1A2034, 0xFF1F2640, 0xFF2C3556, 0xE6121729, 0xE60B0F1B, 0xFF141A2E, 0xFF0B0F1C, 0xFF090C17, 0xFF1C2747, 0xFF0B1022, 1.0),
-        [SurfaceStyle.Graphite] = new(0xFF0B0C0E, 0xFF131417, 0xFF1A1B1F, 0xFF222328, 0xFF2A2C33, 0xFF393C45, 0xE6181A1E, 0xE6111215, 0xFF1C1D22, 0xFF131417, 0xFF0E0F11, 0xFF2A2C33, 0xFF141518, 0.8),
-        [SurfaceStyle.Oled] = new(0xFF000000, 0xFF08090B, 0xFF0F1013, 0xFF16171B, 0xFF1C1E24, 0xFF2A2D36, 0xF00B0C0E, 0xF0050506, 0xFF0D0E11, 0xFF060607, 0xFF000000, 0xFF1A1C22, 0xFF08090B, 0.6),
-        [SurfaceStyle.Aurora] = new(0xFF080617, 0xFF100D24, 0xFF171333, 0xFF1F1A42, 0xFF282150, 0xFF3A3070, 0xE6151132, 0xE60D0A20, 0xFF1A1440, 0xFF100C26, 0xFF0A081A, 0xFF2A2058, 0xFF0F0B25, 1.8),
+        [SurfaceStyle.Midnight] = new(0xFF14171C, 0xFF101318, 0xFF1C2027, 0xFF232831, 0xFF2B313C, 0xFF282E38, 0xFF3B4350),
+        [SurfaceStyle.Graphite] = new(0xFF1B1B1B, 0xFF161616, 0xFF242424, 0xFF2B2B2B, 0xFF333333, 0xFF303030, 0xFF424242),
+        [SurfaceStyle.Oled] = new(0xFF000000, 0xFF000000, 0xFF0F0F0F, 0xFF181818, 0xFF222222, 0xFF232323, 0xFF383838),
+        [SurfaceStyle.Aurora] = new(0xFF18161D, 0xFF131118, 0xFF211E28, 0xFF292532, 0xFF322D3D, 0xFF2E2A38, 0xFF433D52),
     };
 
     public static (Color Primary, Color Secondary) ResolveAccent(AppSettings settings)
@@ -127,85 +125,44 @@ public sealed class ThemeService
     private static void ApplyAccent(ResourceDictionary resources, AppSettings settings)
     {
         var (primary, secondary) = ResolveAccent(settings);
-        var glow = GlowFactor(settings.Glow);
 
         resources["Color.Accent"] = primary;
         resources["Brush.Accent"] = Frozen(new SolidColorBrush(primary));
         resources["Brush.AccentSecondary"] = Frozen(new SolidColorBrush(secondary));
         resources["Brush.AccentSoft"] = Frozen(new SolidColorBrush(WithAlpha(primary, 0x26)));
         resources["Brush.AccentBorderSoft"] = Frozen(new SolidColorBrush(WithAlpha(primary, 0x66)));
-        resources["Brush.AccentGradient"] = Frozen(new LinearGradientBrush(primary, secondary, new Point(0, 0), new Point(1, 0)));
+        resources["Brush.AccentGradient"] = Frozen(new SolidColorBrush(primary));
         resources["Brush.AccentFade"] = Frozen(new LinearGradientBrush(WithAlpha(primary, 0x55), WithAlpha(primary, 0x00), new Point(0, 0), new Point(0, 1)));
         resources["Brush.SecondaryFade"] = Frozen(new LinearGradientBrush(WithAlpha(secondary, 0x44), WithAlpha(secondary, 0x00), new Point(0, 0), new Point(0, 1)));
-        resources["Brush.AmbientPrimary"] = Frozen(Radial(primary));
-        resources["Brush.AmbientSecondary"] = Frozen(Radial(secondary));
         resources["Brush.TextOnAccent"] = Frozen(new SolidColorBrush(Luminance(primary) > 0.45 ? Color.FromRgb(0x0A, 0x0B, 0x0E) : Colors.White));
-
-        var effect = new DropShadowEffect { Color = primary, BlurRadius = 16 * Math.Max(glow, 0.01), ShadowDepth = 0, Opacity = Math.Min(0.6 * glow, 0.9) };
-        effect.Freeze();
-        resources["Effect.AccentGlow"] = effect;
-        resources["Effect.GoGlow"] = Frozen(new DropShadowEffect { Color = primary, BlurRadius = 40 * Math.Max(glow, 0.01), ShadowDepth = 0, Opacity = Math.Min(0.8 * glow, 1) });
-        resources["Effect.DataGlow"] = Frozen(new DropShadowEffect { Color = Rgb(0x19E3FF), BlurRadius = 18 * Math.Max(glow, 0.01), ShadowDepth = 0, Opacity = Math.Min(0.6 * glow, 1) });
-
-        // Glass design: luminous gradient edges and icon tiles in the accent colours.
-        resources["Brush.GlassBorder"] = Frozen(Gradient(new Point(0, 0), new Point(1, 1),
-            (WithAlpha(primary, 0x88), 0), (Color.FromArgb(0x1E, 0xFF, 0xFF, 0xFF), 0.45), (WithAlpha(secondary, 0x2A), 1)));
-        resources["Brush.GlassBorderStrong"] = Frozen(Gradient(new Point(0, 0), new Point(1, 1),
-            (primary, 0), (Color.FromArgb(0x40, 0xFF, 0xFF, 0xFF), 0.5), (WithAlpha(secondary, 0xAA), 1)));
-        resources["Brush.GlassTile"] = Frozen(Gradient(new Point(0, 0), new Point(1, 1), (WithAlpha(primary, 0x40), 0), (WithAlpha(secondary, 0x14), 1)));
-        var cardGlow = new DropShadowEffect { Color = primary, BlurRadius = 26 * Math.Max(glow, 0.01), ShadowDepth = 0, Opacity = Math.Min(0.28 * glow, 0.6) };
-        cardGlow.Freeze();
-        resources["Effect.CardGlow"] = cardGlow;
     }
 
     private static void ApplySurfaces(ResourceDictionary resources, AppSettings settings)
     {
         var p = Palettes[settings.Surface];
         resources["Brush.Background"] = Solid(p.Background);
-        resources["Brush.Sidebar"] = Solid(p.Background);
+        resources["Brush.Sidebar"] = Solid(p.Sidebar);
         resources["Brush.Surface"] = Solid(p.Surface);
         resources["Brush.SurfaceRaised"] = Solid(p.Raised);
         resources["Brush.SurfaceHover"] = Solid(p.Hover);
         resources["Brush.Border"] = Solid(p.Border);
         resources["Brush.BorderStrong"] = Solid(p.BorderStrong);
-        resources["Brush.Card"] = Frozen(new LinearGradientBrush(Argb(p.CardTop), Argb(p.CardBottom), new Point(0, 0), new Point(0, 1)));
-        // Glass panels: a lighter, slightly tinted top edge fading into the card colour.
-        var top = Argb(p.CardTop);
-        var sheen = Color.FromArgb(top.A, (byte)Math.Min(255, top.R + 10), (byte)Math.Min(255, top.G + 10), (byte)Math.Min(255, top.B + 16));
-        resources["Brush.GlassFill"] = Frozen(Gradient(new Point(0, 0), new Point(0.4, 1), (sheen, 0), (top, 0.35), (Argb(p.CardBottom), 1)));
-        var hero = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 1) };
-        hero.GradientStops.Add(new GradientStop(Argb(p.HeroTop), 0));
-        hero.GradientStops.Add(new GradientStop(Argb(p.HeroMid), 0.65));
-        hero.GradientStops.Add(new GradientStop(Argb(p.HeroBottom), 1));
-        resources["Brush.Hero"] = Frozen(hero);
-        var node = new RadialGradientBrush { GradientOrigin = new Point(0.35, 0.3) };
-        node.GradientStops.Add(new GradientStop(Argb(p.NodeTop), 0));
-        node.GradientStops.Add(new GradientStop(Argb(p.NodeBottom), 1));
-        resources["Brush.NodeFill"] = Frozen(node);
-
-        var glow = GlowFactor(settings.Glow) * p.AmbientBoost;
-        resources["Ambient.Primary"] = Math.Min(0.09 * glow, 0.3);
-        resources["Ambient.Secondary"] = Math.Min(0.08 * glow, 0.3);
-    }
-
-    private static LinearGradientBrush Gradient(Point start, Point end, params (Color Color, double Offset)[] stops)
-    {
-        var brush = new LinearGradientBrush { StartPoint = start, EndPoint = end };
-        foreach (var (color, offset) in stops)
-        {
-            brush.GradientStops.Add(new GradientStop(color, offset));
-        }
-
-        return brush;
+        resources["Brush.Card"] = Solid(p.Surface);
+        resources["Brush.Hero"] = Solid(p.Surface);
+        resources["Brush.NodeFill"] = Solid(p.Raised);
+        resources["Brush.GlassFill"] = Solid(p.Surface);
+        resources["Brush.GlassBorder"] = Solid(p.Border);
+        resources["Brush.GlassBorderStrong"] = Solid(p.BorderStrong);
+        resources["Brush.GlassTile"] = Solid(p.Raised);
     }
 
     private static void ApplyCorners(ResourceDictionary resources, CornerStyle corners)
     {
         var (card, hero, control) = corners switch
         {
-            CornerStyle.Sharp => (4.0, 6.0, 3.0),
-            CornerStyle.Soft => (22.0, 28.0, 16.0),
-            _ => (14.0, 18.0, 10.0),
+            CornerStyle.Sharp => (2.0, 2.0, 2.0),
+            CornerStyle.Soft => (12.0, 12.0, 9.0),
+            _ => (8.0, 8.0, 5.0),
         };
         resources["Radius.Card"] = new CornerRadius(card);
         resources["Radius.Hero"] = new CornerRadius(hero);
@@ -216,12 +173,6 @@ public sealed class ThemeService
     public const string SanFranciscoDisplay = "SF Pro Display, SF Pro, SF Pro Text, Segoe UI Variable Display, Segoe UI";
     public const string SegoeText = "Segoe UI Variable Text, Segoe UI";
     public const string SegoeDisplay = "Segoe UI Variable Display, Segoe UI";
-
-    public const string BarlowText = "./Fonts/#Barlow, Segoe UI Variable Text, Segoe UI";
-    public const string BarlowDisplay = "./Fonts/#Barlow Semi Condensed, Segoe UI Variable Display, Segoe UI";
-
-    /// <summary>Where the fonts that ship with avgstef live; other names in the lists are looked up on the PC.</summary>
-    private static Uri FontBase => new("pack://application:,,,/avgstef.Resources;component/");
 
     private static bool? _sanFranciscoInstalled;
 
@@ -246,19 +197,18 @@ public sealed class ThemeService
         }
     }
 
-    /// <summary>WPF font lists fall back left to right. Auto is Barlow, which ships with avgstef.</summary>
+    /// <summary>WPF font lists fall back left to right. Auto is the Windows system font.</summary>
     public static (string Text, string Display) ResolveFont(UiFont font) => font switch
     {
-        UiFont.Segoe => (SegoeText, SegoeDisplay),
         UiFont.SanFrancisco => (SanFranciscoText, SanFranciscoDisplay),
-        _ => (BarlowText, BarlowDisplay),
+        _ => (SegoeText, SegoeDisplay),
     };
 
     private static void ApplyFont(ResourceDictionary resources, UiFont font)
     {
         var (text, display) = ResolveFont(font);
-        resources["Font.UI"] = new FontFamily(FontBase, text);
-        resources["Font.Display"] = new FontFamily(FontBase, display);
+        resources["Font.UI"] = new FontFamily(text);
+        resources["Font.Display"] = new FontFamily(display);
     }
 
     private static Brush CreatePattern(BackgroundPattern pattern, Color accent)
@@ -359,14 +309,6 @@ public sealed class ThemeService
     private static Color Argb(uint argb) => Color.FromArgb((byte)(argb >> 24), (byte)(argb >> 16), (byte)(argb >> 8), (byte)argb);
 
     private static SolidColorBrush Solid(uint argb) => Frozen(new SolidColorBrush(Argb(argb)));
-
-    private static RadialGradientBrush Radial(Color color)
-    {
-        var brush = new RadialGradientBrush();
-        brush.GradientStops.Add(new GradientStop(color, 0));
-        brush.GradientStops.Add(new GradientStop(WithAlpha(color, 0), 1));
-        return brush;
-    }
 
     private static Color WithAlpha(Color color, byte alpha) => Color.FromArgb(alpha, color.R, color.G, color.B);
 

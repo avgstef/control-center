@@ -68,7 +68,7 @@
       <RowDefinition Height="Auto" />
     </Grid.RowDefinitions>
 
-    <DockPanel ui:Motion.Entrance="True" Margin="0,0,0,12">
+    <DockPanel Margin="0,0,0,12">
       <Button DockPanel.Dock="Right" Command="{Binding RefreshCommand}" VerticalAlignment="Top" ToolTip="Refresh" AutomationProperties.Name="Refresh" Style="{StaticResource Button.Icon}"><ui:GeometryIcon IconKey="Icon.Refresh" Width="15" Height="15" /></Button>
       <TextBox DockPanel.Dock="Right" Style="{StaticResource SearchBox}" Width="260" Height="36" Margin="0,0,10,0" VerticalAlignment="Top"
                Tag="Search apps" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=150}" AutomationProperties.Name="Search apps" />

@@ -51,8 +51,11 @@
       <DataTemplate DataType="{x:Type vm:GameSessionsViewModel}">
         <views:GameSessionsView />
       </DataTemplate>
-      <DataTemplate DataType="{x:Type vm:PlayViewModel}">
-        <views:PlayView />
+      <DataTemplate DataType="{x:Type vm:HomeViewModel}">
+        <views:HomeView />
+      </DataTemplate>
+      <DataTemplate DataType="{x:Type vm:GamesViewModel}">
+        <views:GamesView />
       </DataTemplate>
       <DataTemplate DataType="{x:Type vm:OverlayViewModel}">
         <views:OverlayView />

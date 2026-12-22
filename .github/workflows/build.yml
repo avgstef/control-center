@@ -38,13 +38,15 @@ jobs:
       - name: Pictures of every page
         shell: pwsh
         run: |
+          try { Install-WindowsFeature Server-Media-Foundation | Select-Object Success, RestartNeeded } catch { $_ }
           Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction SilentlyContinue
           Start-Sleep 2
           $app = Start-Process artifacts/publish/win-x64/avgstef.exe -ArgumentList '--capture','shots' -PassThru
-          if (-not $app.WaitForExit(240000)) { $app.Kill(); Write-Warning 'The tour took too long' }
+          if (-not $app.WaitForExit(300000)) { $app.Kill(); Write-Warning 'The tour took too long' }
           Copy-Item "$env:TEMP/avgstef demo/config/logs/*" shots -ErrorAction SilentlyContinue
           Get-ChildItem shots | Select-Object Name, Length
           if (Test-Path shots/error.txt) { Get-Content shots/error.txt }
+          Get-Content shots/footage.txt -ErrorAction SilentlyContinue
       - name: Normal start
         shell: pwsh
         run: |

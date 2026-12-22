@@ -76,7 +76,7 @@
     </Grid.RowDefinitions>
 
     <!-- Tabs, WinGet status, refresh -->
-    <DockPanel Margin="0,0,0,14" ui:Motion.Entrance="True">
+    <DockPanel Margin="0,0,0,14">
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
         <Border Margin="0,0,6,0" VerticalAlignment="Center" Background="Transparent" ToolTip="{Binding WinGetStatus}" Padding="6">
           <StackPanel Orientation="Horizontal">
@@ -224,8 +224,7 @@
             <ItemsControl.ItemTemplate>
               <DataTemplate DataType="{x:Type vm:CatalogItemViewModel}">
                 <Border x:Name="Tile" Width="252" Height="132" Margin="0,0,12,12" Padding="14,12" CornerRadius="{DynamicResource Radius.Card}"
-                        Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
-                        ui:Motion.Entrance="True" ui:Motion.HoverScale="1.02">
+                        Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
                   <Grid>
                     <Grid.RowDefinitions>
                       <RowDefinition Height="Auto" />
@@ -357,7 +356,7 @@
               <ListBox.ItemTemplate>
                 <DataTemplate DataType="{x:Type svc:QueueItemViewModel}">
                   <Border Margin="0,0,6,8" Padding="14,12" CornerRadius="{DynamicResource Radius.Control}" Background="{DynamicResource Brush.Surface}"
-                          BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" ui:Motion.Entrance="True">
+                          BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
                     <Grid>
                       <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />

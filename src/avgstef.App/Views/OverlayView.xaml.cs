@@ -74,6 +74,6 @@ public partial class OverlayView : UserControl
             return;
         }
 
-        _place.BeginAnimation(property, new DoubleAnimation(to, MotionSettings.Scale(TimeSpan.FromMilliseconds(620))) { EasingFunction = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.35 } });
+        _place.BeginAnimation(property, new DoubleAnimation(to, MotionSettings.Scale(TimeSpan.FromMilliseconds(220))) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
     }
 }

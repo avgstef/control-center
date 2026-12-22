@@ -9,7 +9,7 @@
 
       <!-- Admin banner -->
       <Border Margin="0,0,0,12" Padding="14,10" CornerRadius="{DynamicResource Radius.Control}" Background="#1FFFC145" BorderBrush="#66FFC145" BorderThickness="1"
-              Visibility="{Binding IsElevated, Converter={StaticResource InverseBoolToVisibility}}" ui:Motion.Entrance="True">
+              Visibility="{Binding IsElevated, Converter={StaticResource InverseBoolToVisibility}}">
         <DockPanel>
           <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Padding="12,5" Content="Run as admin" ToolTip="Restart avgstef with administrator rights"
                   Command="{Binding RestartAsAdminCommand}" VerticalAlignment="Center" />
@@ -24,7 +24,7 @@
                  Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
 
       <!-- Status cards -->
-      <Grid ui:Motion.Entrance="True" ui:Motion.EntranceDelay="60">
+      <Grid>
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*" />
           <ColumnDefinition Width="16" />
@@ -73,7 +73,7 @@
       </Grid>
 
       <!-- Backups -->
-      <Border Style="{StaticResource Card}" Margin="0,16,0,0" ui:Motion.Entrance="True" ui:Motion.EntranceDelay="120">
+      <Border Style="{StaticResource Card}" Margin="0,16,0,0">
         <StackPanel>
           <DockPanel Margin="0,0,0,12">
             <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Padding="10,5" FontSize="12" Content="Open folder"
@@ -100,7 +100,7 @@
             <ItemsControl.ItemTemplate>
               <DataTemplate DataType="{x:Type vm:BackupItemViewModel}">
                 <Border Margin="0,0,0,8" Padding="14,10" CornerRadius="{DynamicResource Radius.Control}" Background="{DynamicResource Brush.Surface}"
-                        BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" ui:Motion.Entrance="True">
+                        BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
                   <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                       <Button Style="{StaticResource Button.Secondary}" Padding="10,4" FontSize="12" Margin="0,0,6,0"

@@ -81,6 +81,7 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
     private bool _showInformationalNotifications;
     private int _logRetentionDays;
     private bool _downloadAppIcons;
+    private bool _showGameFootage = true;
     private bool _alertsEnabled;
     private int _cpuAlertPercent;
     private int _memoryAlertPercent;
@@ -233,8 +234,8 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
     public bool IsSanFranciscoInstalled => ThemeService.IsSanFranciscoInstalled;
 
     public string FontNote => IsSanFranciscoInstalled
-        ? "Auto uses Barlow, which comes with avgstef. SF Pro is installed on this PC, so San Francisco works too."
-        : "Auto uses Barlow, which comes with avgstef. SF Pro is not installed on this PC, so San Francisco falls back to Segoe UI; Apple's licence doesn't allow avgstef to include it.";
+        ? "Auto uses Segoe UI, the Windows system font. SF Pro is installed on this PC, so San Francisco works too."
+        : "Auto uses Segoe UI, the Windows system font. SF Pro is not installed on this PC, so San Francisco falls back to Segoe UI; Apple's licence doesn't allow avgstef to include it.";
 
     public bool ShowHubConnectors
     {
@@ -514,6 +515,12 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
         set => Edit(ref _downloadAppIcons, value);
     }
 
+    public bool ShowGameFootage
+    {
+        get => _showGameFootage;
+        set => Edit(ref _showGameFootage, value);
+    }
+
     public bool StartWithWindows
     {
         get => _startWithWindows;
@@ -555,6 +562,7 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
                 || form.ShowInformationalNotifications != _saved.ShowInformationalNotifications
                 || form.LogRetentionDays != _saved.LogRetentionDays
                 || form.DownloadAppIcons != _saved.DownloadAppIcons
+                || form.ShowGameFootage != _saved.ShowGameFootage
                 || form.CreateRestorePointBeforeChanges != _saved.CreateRestorePointBeforeChanges
                 || form.StartWithWindows != _saved.StartWithWindows
                 || form.StartMinimized != _saved.StartMinimized
@@ -608,6 +616,7 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
         settings.ShowInformationalNotifications = ShowInformationalNotifications;
         settings.LogRetentionDays = LogRetentionDays;
         settings.DownloadAppIcons = DownloadAppIcons;
+        settings.ShowGameFootage = ShowGameFootage;
         settings.CreateRestorePointBeforeChanges = CreateRestorePointBeforeChanges;
         settings.StartWithWindows = StartWithWindows;
         settings.StartMinimized = StartMinimized;
@@ -656,6 +665,7 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
         ShowInformationalNotifications = defaults.ShowInformationalNotifications;
         LogRetentionDays = defaults.LogRetentionDays;
         DownloadAppIcons = defaults.DownloadAppIcons;
+        ShowGameFootage = defaults.ShowGameFootage;
         AlertsEnabled = defaults.AlertsEnabled;
         CpuAlertPercent = defaults.CpuAlertPercent;
         MemoryAlertPercent = defaults.MemoryAlertPercent;
@@ -695,6 +705,7 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
         _showInformationalNotifications = settings.ShowInformationalNotifications;
         _logRetentionDays = settings.LogRetentionDays;
         _downloadAppIcons = settings.DownloadAppIcons;
+        _showGameFootage = settings.ShowGameFootage;
         _alertsEnabled = settings.AlertsEnabled;
         _cpuAlertPercent = settings.CpuAlertPercent;
         _memoryAlertPercent = settings.MemoryAlertPercent;
@@ -709,6 +720,7 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
         OnPropertyChanged(nameof(ShowInformationalNotifications));
         OnPropertyChanged(nameof(LogRetentionDays));
         OnPropertyChanged(nameof(DownloadAppIcons));
+        OnPropertyChanged(nameof(ShowGameFootage));
         OnPropertyChanged(nameof(AlertsEnabled));
         OnPropertyChanged(nameof(CpuAlertPercent));
         OnPropertyChanged(nameof(MemoryAlertPercent));

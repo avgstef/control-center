@@ -2,66 +2,56 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="clr-namespace:avgstef.Resources.Controls;assembly=avgstef.Resources"
-             xmlns:vm="clr-namespace:avgstef.App.ViewModels">
-  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-    <Grid Margin="28,6,28,30">
-      <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="20" /><ColumnDefinition Width="330" /></Grid.ColumnDefinitions>
-      <StackPanel SizeChanged="OnRoomChanged">
-        <StackPanel ui:Motion.Entrance="True">
-          <TextBlock Text="Widgets" Style="{StaticResource Text.Place}" />
-          <TextBlock Text="Turn one on and it lands on your desktop. Drag it there to move it; it springs to a tidy grid." Style="{StaticResource Text.PlaceNote}" />
-        </StackPanel>
-        <Viewbox x:Name="Fit" StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="-10,14,-10,0">
-        <ItemsControl x:Name="Cards" ItemsSource="{Binding Widgets}" Focusable="False" Width="968">
-          <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-          <ItemsControl.ItemTemplate>
-            <DataTemplate>
-              <Grid x:Name="Card" Margin="10" Width="{Binding Width}" Height="188" ui:Motion.Entrance="True" ui:Motion.EntranceDelay="{Binding EntranceDelay}" ui:Motion.HoverScale="1.02">
-                <Border x:Name="Light" CornerRadius="20" Margin="4" Background="{StaticResource Brush.Data}" Opacity="0" CacheMode="BitmapCache"><Border.Effect><BlurEffect Radius="34" /></Border.Effect></Border>
-                <ContentControl x:Name="Face" Content="{Binding Data}" ContentTemplate="{Binding TemplateKey, Converter={StaticResource ResourceByKey}}" Focusable="False" Opacity="0.55" />
-              </Grid>
-              <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding Switch.IsOn}" Value="True">
-                  <DataTrigger.EnterActions><BeginStoryboard><Storyboard>
-                    <DoubleAnimation Storyboard.TargetName="Light" Storyboard.TargetProperty="Opacity" To="0.42" Duration="0:0:0.4" />
-                    <DoubleAnimation Storyboard.TargetName="Face" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.3" />
-                  </Storyboard></BeginStoryboard></DataTrigger.EnterActions>
-                  <DataTrigger.ExitActions><BeginStoryboard><Storyboard>
-                    <DoubleAnimation Storyboard.TargetName="Light" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.4" />
-                    <DoubleAnimation Storyboard.TargetName="Face" Storyboard.TargetProperty="Opacity" To="0.55" Duration="0:0:0.3" />
-                  </Storyboard></BeginStoryboard></DataTrigger.ExitActions>
-                </DataTrigger>
-              </DataTemplate.Triggers>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-        </Viewbox>
+             xmlns:vm="clr-namespace:avgstef.App.ViewModels"
+             xmlns:views="clr-namespace:avgstef.App.Views">
+  <Grid Margin="24,4,24,20">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="340" /><ColumnDefinition Width="20" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+      <StackPanel>
+        <Border Style="{StaticResource Panel}">
+          <StackPanel>
+            <TextBlock Text="{Binding Summary}" Style="{StaticResource Text.Note}" Margin="0,0,0,8" />
+            <ItemsControl ItemsSource="{Binding Widgets}" Focusable="False">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Style="{StaticResource Row}">
+                    <CheckBox Style="{StaticResource Switch}" MinHeight="52" IsChecked="{Binding Switch.IsOn}" AutomationProperties.Name="{Binding Switch.Name}">
+                      <StackPanel>
+                        <TextBlock Text="{Binding Switch.Name}" FontSize="14" />
+                        <TextBlock Text="{Binding Switch.Description}" Style="{StaticResource Text.Note}" FontSize="12" />
+                      </StackPanel>
+                    </CheckBox>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource Panel}" Margin="0,14,0,0" Padding="18,4">
+          <StackPanel>
+            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Lock.IsOn}" Content="{Binding Lock.Name}" />
+            <Border Style="{StaticResource Row}"><CheckBox Style="{StaticResource Switch}" IsChecked="{Binding HideInGame.IsOn}" Content="{Binding HideInGame.Name}" /></Border>
+            <Border Style="{StaticResource Row}"><CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Tray.IsOn}" Content="Stay open in the tray" ToolTip="{Binding Tray.Name}" /></Border>
+          </StackPanel>
+        </Border>
+        <Button Content="Show my desktop" Style="{StaticResource Button.Ghost}" HorizontalAlignment="Left" Margin="0,14,0,0" Click="OnShowDesktop" />
       </StackPanel>
-
-      <Border Grid.Column="2" Style="{StaticResource Panel}" VerticalAlignment="Top" ui:Motion.Entrance="True" ui:Motion.EntranceDelay="160">
-        <StackPanel>
-          <TextBlock Text="On your desktop" Style="{StaticResource Text.Head}" FontSize="19" />
-          <TextBlock Text="{Binding Summary}" Foreground="{StaticResource Brush.Quiet}" FontSize="15" Margin="0,3,0,8" />
-          <ItemsControl ItemsSource="{Binding Widgets}" Focusable="False">
+    </ScrollViewer>
+    <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+      <StackPanel SizeChanged="OnRoomChanged">
+        <TextBlock Text="Drag widgets on the desktop to move them. They line up by themselves." Style="{StaticResource Text.Note}" Margin="0,0,0,6" />
+        <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="-8,0">
+          <ItemsControl x:Name="Cards" ItemsSource="{Binding Widgets}" Focusable="False" Width="968">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate>
-                <Border BorderBrush="{StaticResource Brush.Line}" BorderThickness="0,0,0,1">
-                  <CheckBox Style="{StaticResource Switch}" MinHeight="66" IsChecked="{Binding Switch.IsOn}" AutomationProperties.Name="{Binding Switch.Name}">
-                    <StackPanel>
-                      <TextBlock Text="{Binding Switch.Name}" FontSize="17" FontWeight="SemiBold" />
-                      <TextBlock Text="{Binding Switch.Description}" FontSize="14" Foreground="{StaticResource Brush.Quiet}" />
-                    </StackPanel>
-                  </CheckBox>
-                </Border>
+                <ContentControl x:Name="Face" Margin="10" Width="{Binding Width}" Height="188" Opacity="0.4" Focusable="False" Content="{Binding Data}" ContentTemplate="{Binding TemplateKey, Converter={StaticResource ResourceByKey}}" />
+                <DataTemplate.Triggers><DataTrigger Binding="{Binding Switch.IsOn}" Value="True"><Setter TargetName="Face" Property="Opacity" Value="1" /></DataTrigger></DataTemplate.Triggers>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-          <CheckBox Style="{StaticResource Switch}" Margin="0,14,0,0" IsChecked="{Binding Lock.IsOn}" Content="{Binding Lock.Name}" />
-          <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding HideInGame.IsOn}" Content="{Binding HideInGame.Name}" />
-          <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Tray.IsOn}"><TextBlock Text="{Binding Tray.Name}" TextWrapping="Wrap" /></CheckBox>
-          <Button Content="Show my desktop" Style="{StaticResource Button.Go}" Margin="0,18,0,0" Click="OnShowDesktop" />
-        </StackPanel>
-      </Border>
-    </Grid>
-  </ScrollViewer>
+        </Viewbox>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
 </UserControl>

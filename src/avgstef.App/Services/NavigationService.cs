@@ -108,7 +108,8 @@ public sealed class PageViewModelFactory : IPageViewModelFactory
         return module.Id switch
         {
             _ when Demo.DemoMode.IsOn && !ModuleSections.IsPlace(module.Id) && module.Id != ModuleIds.Settings => new DemoPageViewModel(module.Title),
-            ModuleIds.Home => _services.GetRequiredService<PlayViewModel>(),
+            ModuleIds.Home => _services.GetRequiredService<HomeViewModel>(),
+            ModuleIds.Games => _services.GetRequiredService<GamesViewModel>(),
             ModuleIds.Overlay => _services.GetRequiredService<OverlayViewModel>(),
             ModuleIds.Widgets => _services.GetRequiredService<WidgetsViewModel>(),
             ModuleIds.BlindTest => _services.GetRequiredService<BlindTestViewModel>(),

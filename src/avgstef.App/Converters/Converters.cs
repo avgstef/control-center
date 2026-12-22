@@ -170,7 +170,7 @@ public sealed class FileToThumbnailConverter : IValueConverter
             return null;
         }
 
-        var width = parameter is string text && int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var w) ? Math.Clamp(w, 16, 1024) : 160;
+        var width = parameter is string text && int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var w) ? Math.Clamp(w, 16, 2560) : 160;
         try
         {
             var image = new System.Windows.Media.Imaging.BitmapImage();

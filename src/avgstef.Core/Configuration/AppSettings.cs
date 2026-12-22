@@ -50,7 +50,7 @@ public enum DockPosition
     Left,
 }
 
-/// <summary>The interface typeface. Auto uses Barlow, which ships with avgstef.</summary>
+/// <summary>The interface typeface. Auto uses Segoe UI, the Windows system font.</summary>
 public enum UiFont
 {
     Auto,
@@ -83,8 +83,9 @@ public sealed class AppSettings
     /// <summary>
     /// 1 → 2: default accent briefly changed to cyan (files moved to cyan once).
     /// 2 → 3: neon orange is the default again; files from schema 1–2 are moved to orange once.
+    /// 3 → 4: the calm look (neutral greys, no glow, system font) becomes the default; older files are moved to it once.
     /// </summary>
-    public const int CurrentSchemaVersion = 3;
+    public const int CurrentSchemaVersion = 4;
 
     public int SchemaVersion { get; set; } = CurrentSchemaVersion;
 
@@ -106,6 +107,9 @@ public sealed class AppSettings
     /// <summary>Download catalog app icons from each publisher's official website (cached locally).</summary>
     public bool DownloadAppIcons { get; set; } = true;
 
+    /// <summary>Download covers and a short trailer loop from Steam's public store for the games in the library (cached locally).</summary>
+    public bool ShowGameFootage { get; set; } = true;
+
     /// <summary>Try to create a Windows restore point before avgstef applies tweaks or removes apps (needs administrator).</summary>
     public bool CreateRestorePointBeforeChanges { get; set; } = true;
 
@@ -120,9 +124,9 @@ public sealed class AppSettings
     /// <summary>Accent used when <see cref="Accent"/> is Custom, as #RRGGBB.</summary>
     public string CustomAccentColor { get; set; } = "#FF7A1A";
 
-    public SurfaceStyle Surface { get; set; } = SurfaceStyle.Midnight;
+    public SurfaceStyle Surface { get; set; } = SurfaceStyle.Graphite;
 
-    public GlowLevel Glow { get; set; } = GlowLevel.Normal;
+    public GlowLevel Glow { get; set; } = GlowLevel.Off;
 
     public CornerStyle Corners { get; set; } = CornerStyle.Rounded;
 
@@ -233,6 +237,7 @@ public sealed class AppSettings
             && ShowInformationalNotifications == other.ShowInformationalNotifications
             && LogRetentionDays == other.LogRetentionDays
             && DownloadAppIcons == other.DownloadAppIcons
+            && ShowGameFootage == other.ShowGameFootage
             && CreateRestorePointBeforeChanges == other.CreateRestorePointBeforeChanges
             && StartWithWindows == other.StartWithWindows
             && StartMinimized == other.StartMinimized

@@ -3,7 +3,7 @@ using System.Windows.Media;
 
 namespace avgstef.Resources.Controls;
 
-/// <summary>A glowing line that scrolls smoothly and takes in <see cref="Value"/> as it goes. Only real readings are drawn.</summary>
+/// <summary>A thin line that scrolls smoothly and takes in <see cref="Value"/> as it goes. Only real readings are drawn.</summary>
 public sealed class LiveGraph : LiveElement
 {
     private const int PointCount = 18;
@@ -16,7 +16,7 @@ public sealed class LiveGraph : LiveElement
         nameof(Maximum), typeof(double), typeof(LiveGraph), new PropertyMetadata(100.0));
 
     public static readonly DependencyProperty ColorProperty = DependencyProperty.Register(
-        nameof(Color), typeof(Color), typeof(LiveGraph), new FrameworkPropertyMetadata(Color.FromRgb(0x19, 0xE3, 0xFF), FrameworkPropertyMetadataOptions.AffectsRender));
+        nameof(Color), typeof(Color), typeof(LiveGraph), new FrameworkPropertyMetadata(Color.FromRgb(0xC8, 0xC8, 0xC8), FrameworkPropertyMetadataOptions.AffectsRender));
 
     private readonly List<double> _points = [];
     private double _phase;
@@ -79,7 +79,7 @@ public sealed class LiveGraph : LiveElement
         var step = width / (PointCount - 3);
         var offset = PointCount - _points.Count;
         var maximum = Maximum <= 0 ? 1 : Maximum;
-        Point At(int i) => new(((i + offset - _phase) * step) - step, height - 5 - (Math.Clamp(_points[i] / maximum, 0, 1) * (height - 10)));
+        Point At(int i) => new(((i + offset - _phase) * step) - step, height - 2 - (Math.Clamp(_points[i] / maximum, 0, 1) * (height - 4)));
 
         var line = new StreamGeometry();
         using (var context = line.Open())
@@ -93,8 +93,6 @@ public sealed class LiveGraph : LiveElement
         }
 
         line.Freeze();
-        drawingContext.DrawGeometry(null, new Pen(Solid(Color, 0.10), 10) { LineJoin = PenLineJoin.Round }, line);
-        drawingContext.DrawGeometry(null, new Pen(Solid(Color, 0.22), 5) { LineJoin = PenLineJoin.Round }, line);
-        drawingContext.DrawGeometry(null, new Pen(Solid(Color), 2) { LineJoin = PenLineJoin.Round }, line);
+        drawingContext.DrawGeometry(null, new Pen(Solid(Color), 1.5) { LineJoin = PenLineJoin.Round }, line);
     }
 }

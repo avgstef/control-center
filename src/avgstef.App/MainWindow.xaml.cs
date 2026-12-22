@@ -18,33 +18,21 @@ namespace avgstef.App;
 /// </summary>
 public partial class MainWindow : Window
 {
-
-    private const double RailStep = 52;
-
     private readonly MetricsHub _hub;
     private readonly HudConfigStore _hud;
     private readonly TrayService _tray;
     private readonly GameBoostService _boost;
-    private readonly ShellViewModel _viewModel;
     private bool _exiting;
 
     public MainWindow(ShellViewModel viewModel, MetricsHub hub, HudConfigStore hud, TrayService tray, GameBoostService boost)
     {
-        _viewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
+        ArgumentNullException.ThrowIfNull(viewModel);
         _hub = hub ?? throw new ArgumentNullException(nameof(hub));
         _hud = hud ?? throw new ArgumentNullException(nameof(hud));
         _tray = tray ?? throw new ArgumentNullException(nameof(tray));
         _boost = boost ?? throw new ArgumentNullException(nameof(boost));
         InitializeComponent();
         DataContext = viewModel;
-        viewModel.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(ShellViewModel.RailIndex))
-            {
-                MovePill(true);
-            }
-        };
-        Loaded += (_, _) => MovePill(false);
         Activated += (_, _) => SyncMotion();
         Deactivated += (_, _) => SyncMotion();
         IsVisibleChanged += (_, _) => UpdateForWindowState();
@@ -126,31 +114,6 @@ public partial class MainWindow : Window
 
     /// <summary>Nothing moves by itself while you are in another window or a game runs.</summary>
     private void SyncMotion() => Pulse.IsSuspended = !AlwaysMove && (!IsActive || !IsVisible || WindowState == WindowState.Minimized || _boost.IsGameRunning);
-
-    private void OnPointerMoved(object sender, MouseEventArgs e) => Ambient.PointTo(e.GetPosition(Ambient));
-
-    private void MovePill(bool animate)
-    {
-        var index = _viewModel.RailIndex;
-        var seen = index >= 0 ? 1.0 : 0.0;
-        if (!animate || !MotionSettings.AnimationsEnabled)
-        {
-            RailPill.BeginAnimation(OpacityProperty, null);
-            RailPill.Opacity = seen;
-            PillShift.BeginAnimation(TranslateTransform.YProperty, null);
-            PillShift.Y = Math.Max(0, index) * RailStep;
-            return;
-        }
-
-        RailPill.BeginAnimation(OpacityProperty, new DoubleAnimation(seen, TimeSpan.FromMilliseconds(200)));
-        if (index >= 0)
-        {
-            PillShift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(index * RailStep, MotionSettings.Scale(TimeSpan.FromMilliseconds(560)))
-            {
-                EasingFunction = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.4 },
-            });
-        }
-    }
 
     private const int WmGetMinMaxInfo = 0x0024;
     private const uint MonitorDefaultToNearest = 0x2;

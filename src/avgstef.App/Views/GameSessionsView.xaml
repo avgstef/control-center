@@ -24,7 +24,7 @@
       <ItemsControl ItemsSource="{Binding Sessions}" Focusable="False">
         <ItemsControl.ItemTemplate>
           <DataTemplate DataType="{x:Type vm:GameSessionItemViewModel}">
-            <Border Style="{StaticResource Card}" Margin="0,0,0,12" ui:Motion.Entrance="True">
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
               <StackPanel>
                 <DockPanel>
                   <Border DockPanel.Dock="Right" Style="{StaticResource Chip}" VerticalAlignment="Top">

@@ -159,7 +159,8 @@ public sealed class GameLibraryScanner : IGameLibraryScanner
             size,
             $"steam://rungameid/{appId}",
             $"https://store.steampowered.com/app/{appId}",
-            FindSteamArt(steamFolder, appId));
+            FindSteamArt(steamFolder, appId),
+            FindSteamHero(steamFolder, appId));
     }
 
     private string? FindSteamFolder()
@@ -182,6 +183,27 @@ public sealed class GameLibraryScanner : IGameLibraryScanner
         }
 
         return null;
+    }
+
+    /// <summary>The wide picture Steam shows at the top of a game's library page.</summary>
+    internal static string? FindSteamHero(string steamFolder, string appId)
+    {
+        var cache = Path.Combine(steamFolder, "appcache", "librarycache");
+        var flat = Path.Combine(cache, $"{appId}_library_hero.jpg");
+        if (File.Exists(flat))
+        {
+            return flat;
+        }
+
+        try
+        {
+            var folder = Path.Combine(cache, appId);
+            return Directory.Exists(folder) ? Directory.EnumerateFiles(folder, "library_hero.jpg", SearchOption.AllDirectories).FirstOrDefault() : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
     }
 
     internal static string? FindSteamArt(string steamFolder, string appId)

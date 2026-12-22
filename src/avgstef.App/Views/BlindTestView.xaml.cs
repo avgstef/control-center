@@ -39,7 +39,6 @@ public partial class BlindTestView : UserControl
         if (_model is not null)
         {
             _model.PropertyChanged += OnModelChanged;
-            ShowVerdict();
         }
     }
 
@@ -56,7 +55,6 @@ public partial class BlindTestView : UserControl
             Shut(_wasSwitching);
         }
 
-        ShowVerdict();
     }
 
     private void Shut(bool closed)
@@ -66,17 +64,6 @@ public partial class BlindTestView : UserControl
         ShutTop.BeginAnimation(ScaleTransform.ScaleYProperty, animation);
         ShutBottom.BeginAnimation(ScaleTransform.ScaleYProperty, animation);
     }
-
-    private void ShowVerdict()
-    {
-        var (yes, no) = (_model!.CanTell, _model.CannotTell);
-        Fade(Yes, yes);
-        Fade(No, no);
-        ResultWords.SetValue(System.Windows.Documents.TextElement.ForegroundProperty, yes || no ? new SolidColorBrush(Color.FromRgb(0x0B, 0x0D, 0x12)) : FindResource("Brush.TextPrimary"));
-    }
-
-    private static void Fade(UIElement element, bool shown)
-        => element.BeginAnimation(OpacityProperty, new DoubleAnimation(shown ? 1 : 0, TimeSpan.FromMilliseconds(MotionSettings.AnimationsEnabled ? 420 : 1)));
 
     private void OnSaveCard(object sender, RoutedEventArgs e)
     {

@@ -4,53 +4,47 @@
              xmlns:ui="clr-namespace:avgstef.Resources.Controls;assembly=avgstef.Resources"
              xmlns:vm="clr-namespace:avgstef.App.ViewModels"
              xmlns:views="clr-namespace:avgstef.App.Views">
-    <DockPanel Margin="28,6,18,24">
-      <StackPanel DockPanel.Dock="Top" ui:Motion.Entrance="True">
-        <TextBlock Text="Overlay" Style="{StaticResource Text.Place}" />
-        <TextBlock Text="Sits on top of your game in borderless or windowed mode. Nothing is loaded into the game itself." Style="{StaticResource Text.PlaceNote}" />
-      </StackPanel>
-      <Grid Margin="0,20,0,0">
-        <Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="20" /><ColumnDefinition Width="1.15*" MinWidth="320" MaxWidth="400" /></Grid.ColumnDefinitions>
-
-        <Grid ui:Motion.Entrance="True" ui:Motion.EntranceDelay="70">
-          <Border CornerRadius="20" Margin="10" Background="#FF2FA0C4" Opacity="0.4" CacheMode="BitmapCache"><Border.Effect><BlurEffect Radius="70" /></Border.Effect></Border>
-          <Grid x:Name="Stage" SizeChanged="OnStageSizeChanged" ui:Rounded.Corners="20">
-            <ui:GameScene Scene="1" Sky="#FF14324A" Back="#FF2A5E78" Front="#FFCFE6EA" IsAnimated="True" />
-            <Rectangle>
-              <Rectangle.Fill>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#0008121A" Offset="0.45" /><GradientStop Color="#E608121A" Offset="1" /></LinearGradientBrush>
-              </Rectangle.Fill>
-            </Rectangle>
-            <Canvas>
-              <views:OverlayContent x:Name="Preview" DataContext="{Binding Data}" SizeChanged="OnStageSizeChanged" />
-            </Canvas>
-          </Grid>
-        </Grid>
-
-        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-        <Border Style="{StaticResource Panel}" Margin="0,0,10,0" VerticalAlignment="Top" ui:Motion.Entrance="True" ui:Motion.EntranceDelay="150">
-          <StackPanel>
-            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding IsEnabled}" FontSize="19" FontWeight="SemiBold" Content="Show overlay" />
-            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding OnlyInGames}" Content="Only while a game runs" />
-            <TextBlock Text="Style" Style="{StaticResource Text.Head}" Margin="0,16,0,9" />
-            <ui:SegmentBar ItemsSource="{Binding Styles}" SelectedIndex="{Binding StyleIndex}" />
-            <TextBlock Text="Corner" Style="{StaticResource Text.Head}" Margin="0,20,0,9" />
-            <ui:SegmentBar ItemsSource="{Binding Corners}" SelectedIndex="{Binding CornerIndex}" Columns="2" />
-            <TextBlock Text="Numbers" Style="{StaticResource Text.Head}" Margin="0,20,0,2" />
-            <ItemsControl ItemsSource="{Binding Metrics}" Focusable="False">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate><CheckBox Style="{StaticResource Switch}" MinHeight="40" IsChecked="{Binding IsOn}" Content="{Binding Name}" /></DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-            <TextBlock Text="Strength" Style="{StaticResource Text.Head}" Margin="0,16,0,4" />
-            <Slider Style="{StaticResource Dial}" Minimum="40" Maximum="100" Value="{Binding Strength}" AutomationProperties.Name="Overlay strength" />
-            <DockPanel Margin="0,14,0,0" LastChildFill="False">
-              <TextBlock Text="Show or hide" FontSize="16" VerticalAlignment="Center" />
-              <Border DockPanel.Dock="Right" CornerRadius="7" Background="#FF262C38" Padding="12,6"><TextBlock Text="{Binding HotkeyNote}" FontWeight="SemiBold" FontSize="15" /></Border>
-            </DockPanel>
-          </StackPanel>
-        </Border>
-        </ScrollViewer>
+  <Grid Margin="24,4,24,20">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="14" /><ColumnDefinition Width="340" /></Grid.ColumnDefinitions>
+    <DockPanel>
+      <TextBlock DockPanel.Dock="Bottom" Text="Works on top of borderless and windowed games. Nothing is loaded into the game itself." Style="{StaticResource Text.Note}" Margin="0,10,0,0" />
+      <Grid x:Name="Stage" SizeChanged="OnStageSizeChanged" ui:Rounded.Corners="8" Background="{DynamicResource Brush.Surface}">
+        <views:FootageView Media="{Binding Footage.Backdrop}" />
+        <Canvas>
+          <views:OverlayContent x:Name="Preview" DataContext="{Binding Data}" SizeChanged="OnStageSizeChanged" />
+        </Canvas>
       </Grid>
     </DockPanel>
+    <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+      <StackPanel>
+        <Border Style="{StaticResource Panel}" Padding="18,4">
+          <StackPanel>
+            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding IsEnabled}" Content="Show overlay" FontWeight="SemiBold" />
+            <Border Style="{StaticResource Row}"><CheckBox Style="{StaticResource Switch}" IsChecked="{Binding OnlyInGames}" Content="Only while a game runs" /></Border>
+            <Border Style="{StaticResource Row}"><DockPanel>
+              <TextBlock DockPanel.Dock="Right" Text="{Binding HotkeyNote}" Style="{StaticResource Text.Note}" VerticalAlignment="Center" />
+              <TextBlock Text="Shortcut" FontSize="14" VerticalAlignment="Center" /></DockPanel></Border>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource Panel}" Margin="0,14,0,0">
+          <StackPanel>
+            <TextBlock Text="Style" Style="{StaticResource Text.Note}" Margin="0,0,0,6" />
+            <ui:SegmentBar ItemsSource="{Binding Styles}" SelectedIndex="{Binding StyleIndex}" ItemHeight="32" />
+            <TextBlock Text="Corner" Style="{StaticResource Text.Note}" Margin="0,14,0,6" />
+            <ui:SegmentBar ItemsSource="{Binding Corners}" SelectedIndex="{Binding CornerIndex}" Columns="2" ItemHeight="32" />
+            <TextBlock Text="Opacity" Style="{StaticResource Text.Note}" Margin="0,14,0,2" />
+            <Slider Style="{StaticResource Dial}" Minimum="40" Maximum="100" Value="{Binding Strength}" AutomationProperties.Name="Overlay opacity" />
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource Panel}" Margin="0,14,0,0">
+          <StackPanel>
+            <TextBlock Text="Numbers" Style="{StaticResource Text.Head}" Margin="0,0,0,6" />
+            <ItemsControl ItemsSource="{Binding Metrics}" Focusable="False">
+              <ItemsControl.ItemTemplate><DataTemplate><Border Style="{StaticResource Row}" MinHeight="38"><CheckBox Style="{StaticResource Switch}" MinHeight="38" IsChecked="{Binding IsOn}" Content="{Binding Name}" /></Border></DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
 </UserControl>

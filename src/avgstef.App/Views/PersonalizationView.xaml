@@ -8,7 +8,7 @@
     <StackPanel Margin="28,6,24,24">
 
       <!-- Action bar -->
-      <DockPanel Margin="0,0,0,12" ui:Motion.Entrance="True">
+      <DockPanel Margin="0,0,0,12">
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
           <Button Style="{StaticResource Button.Icon}" Margin="0,0,4,0" Command="{Binding UndoCommand}" ToolTip="Undo last change" AutomationProperties.Name="Undo last change">
             <ui:GeometryIcon IconKey="Icon.Restore" Width="15" Height="15" />
@@ -33,7 +33,7 @@
                  Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
 
       <!-- Wallpaper + profiles -->
-      <Grid Margin="0,0,0,16" ui:Motion.Entrance="True" ui:Motion.EntranceDelay="60">
+      <Grid Margin="0,0,0,16">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="340" />
           <ColumnDefinition Width="16" />
@@ -75,7 +75,7 @@
                 <ItemsControl.ItemTemplate>
                   <DataTemplate DataType="{x:Type vm:ProfileItemViewModel}">
                     <Border Margin="0,0,0,8" Padding="12,9" CornerRadius="{DynamicResource Radius.Control}" Background="{DynamicResource Brush.Surface}"
-                            BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" ui:Motion.Entrance="True">
+                            BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
                       <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                           <Button Style="{StaticResource Button.Primary}" Padding="10,4" FontSize="12" Margin="0,0,6,0" Content="Apply" Command="{Binding ApplyCommand}" />
@@ -108,7 +108,7 @@
       <ItemsControl ItemsSource="{Binding Groups}" Focusable="False">
         <ItemsControl.ItemTemplate>
           <DataTemplate DataType="{x:Type vm:OptionGroupViewModel}">
-            <Border Style="{StaticResource Card}" Margin="0,0,0,16" ui:Motion.Entrance="True" ui:Motion.EntranceDelay="90">
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
               <StackPanel>
                 <DockPanel Margin="0,0,0,8">
                   <Border Style="{StaticResource IconBadge}"><ui:GeometryIcon IconKey="{Binding IconKey}" /></Border>

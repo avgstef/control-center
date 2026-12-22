@@ -34,10 +34,12 @@ public sealed class WidgetData : ObservableObject
     private readonly TimeProvider _time;
     private MetricsSnapshot _now = MetricsSnapshot.Empty;
     private GameItemViewModel? _lastGame;
-    private GameLook _look = GameLook.Default;
+    private readonly FootageService _footage;
+    private string? _picture;
 
-    public WidgetData(GameBoostService boost, GamingConfigStore gaming, GameSessionStore sessions, ISystemInfoProvider system, GameLibraryViewModel library, TimeProvider time)
+    public WidgetData(GameBoostService boost, GamingConfigStore gaming, GameSessionStore sessions, ISystemInfoProvider system, GameLibraryViewModel library, TimeProvider time, FootageService footage)
     {
+        _footage = footage;
         _boost = boost;
         _gaming = gaming;
         _sessions = sessions;
@@ -79,7 +81,8 @@ public sealed class WidgetData : ObservableObject
 
     public string GameNote { get; private set; } = string.Empty;
 
-    public GameLook GameLook { get => _look; private set => SetProperty(ref _look, value); }
+    /// <summary>A wide picture of the last game.</summary>
+    public string? GamePicture { get => _picture; private set => SetProperty(ref _picture, value); }
 
     public string WeekText { get; private set; } = "0 h";
 
@@ -128,7 +131,7 @@ public sealed class WidgetData : ObservableObject
         GameNote = _lastGame is null ? "Games you play show up here"
             : last.Item is null ? $"Ready to play from {_lastGame.LauncherName}"
             : PlayText.LastPlayed(last.Report, _time.GetLocalNow());
-        GameLook = _lastGame is null ? GameLook.Default : GameLook.For(_lastGame.Name);
+        _ = LoadPictureAsync(_lastGame);
 
         var today = _time.GetLocalNow().Date;
         var first = today.AddDays(-6);
@@ -147,6 +150,15 @@ public sealed class WidgetData : ObservableObject
         OnPropertyChanged(nameof(GameNote));
         OnPropertyChanged(nameof(WeekText));
         PlayCommand.NotifyCanExecuteChanged();
+    }
+
+    private async Task LoadPictureAsync(GameItemViewModel? game)
+    {
+        var media = game is null ? null : await _footage.PicturesAsync(game.Game);
+        if (ReferenceEquals(game, _lastGame))
+        {
+            GamePicture = media?.Hero ?? media?.Cover;
+        }
     }
 
     private static string Percent(double? value) => value is { } v ? v.ToString("0", CultureInfo.CurrentCulture) + "%" : "–";

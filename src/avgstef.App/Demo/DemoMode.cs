@@ -1,11 +1,12 @@
 using avgstef.App.Services;
 using avgstef.Core.Gaming;
+using avgstef.Core.SystemInfo;
 using avgstef.Modules.Gaming;
 
 namespace avgstef.App.Demo;
 
 /// <summary>
-/// "avgstef.exe --demo" shows the app with invented games and a pretend 165 Hz display. It keeps its own temporary
+/// "avgstef.exe --demo" shows the app with a sample library and a pretend 165 Hz display. It keeps its own temporary
 /// settings and changes nothing on the PC. Without the switch none of this is used.
 /// </summary>
 public static class DemoMode
@@ -19,16 +20,23 @@ public static class DemoMode
 
 public static class DemoGames
 {
-    public static readonly string[] Names = ["Driftline", "Hollow Meridian", "Ninth Orchard", "Vantablock", "Coldwire", "Saltmarch", "Pale Circuit"];
+    /// <summary>Well-known games, so the demo can show their real covers and trailers from Steam. None of them needs to be installed.</summary>
+    private static readonly (string Id, string Name, GameLauncher Launcher, long Gigabytes)[] Sample =
+    [
+        ("steam:1245620", "ELDEN RING", GameLauncher.Steam, 48),
+        ("epic:sample", "Rocket League", GameLauncher.Epic, 26),
+        ("steam:1091500", "Cyberpunk 2077", GameLauncher.Steam, 92),
+        ("steam:578080", "PUBG: BATTLEGROUNDS", GameLauncher.Steam, 41),
+        ("steam:1551360", "Forza Horizon 5", GameLauncher.Steam, 128),
+        ("steam:1145350", "Hades II", GameLauncher.Steam, 11),
+        ("steam:730", "Counter-Strike 2", GameLauncher.Steam, 58),
+    ];
 
-    private static readonly GameLauncher[] Launchers =
-        [GameLauncher.Steam, GameLauncher.Steam, GameLauncher.Epic, GameLauncher.Steam, GameLauncher.Xbox, GameLauncher.Gog, GameLauncher.Epic];
-
-    public static IReadOnlyList<GameInfo> All { get; } = Names
-        .Select((name, i) => new GameInfo($"demo:{i}", name, Launchers[i], @"C:\Demo\" + name, null, (12L + (i * 9)) << 30, null, null))
+    public static IReadOnlyList<GameInfo> All { get; } = Sample
+        .Select(g => new GameInfo(g.Id, g.Name, g.Launcher, @"C:\Demo\" + g.Name.Replace(":", string.Empty, StringComparison.Ordinal), null, g.Gigabytes << 30, null, null))
         .ToList();
 
-    /// <summary>Invented sessions, so the reports, the playtime widget and "last played" have something to show.</summary>
+    /// <summary>Sample sessions, so the reports, the playtime widget and "last played" have something to show.</summary>
     public static void AddSessions(GameSessionStore store, DateTimeOffset now)
     {
         if (store.All.Count > 0)
@@ -97,6 +105,24 @@ internal sealed class DemoStartupRegistration : IStartupRegistration
     public bool IsSupported => false;
 
     public void Sync(bool enabled)
+    {
+    }
+}
+
+/// <summary>Remembers the choice without changing Windows.</summary>
+internal sealed class DemoPowerMode : IPowerModeSwitcher
+{
+    private PowerMode _mode = PowerMode.Balanced;
+
+    public PowerMode? Read() => _mode;
+
+    public bool Set(PowerMode mode)
+    {
+        _mode = mode;
+        return true;
+    }
+
+    public void KeepAwake(bool on)
     {
     }
 }

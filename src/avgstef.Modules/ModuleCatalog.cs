@@ -65,10 +65,16 @@ public sealed class ModuleCatalog : IModuleCatalog
 
     public static IReadOnlyList<ModuleDescriptor> CreateDefaultModules() =>
     [
-        new(ModuleIds.Home, "Play",
-            "Your games, a live look at your PC and what is worth fixing.",
-            "Icon.Play", 1, ModuleAvailability.Available,
-            ["home", "start", "hub", "launcher", "games", "library"],
+        new(ModuleIds.Home, "Home",
+            "Your last game, what your PC is doing, and the switches you use most.",
+            "Icon.Home", 1, ModuleAvailability.Available,
+            ["home", "start", "hub", "play", "refresh rate", "power mode", "keep awake", "running apps"],
+            []),
+
+        new(ModuleIds.Games, "Games",
+            "Your library with footage, settings per game and past sessions.",
+            "Icon.Gamepad", 1, ModuleAvailability.Available,
+            ["library", "launcher", "steam", "epic", "play", "session", "clip", "trailer"],
             []),
 
         new(ModuleIds.Overlay, "Overlay",
@@ -114,7 +120,7 @@ public sealed class ModuleCatalog : IModuleCatalog
              "update center", "windows update", "patch", "schedule", "pinning", "history"],
             []),
 
-        new(ModuleIds.Gaming, "Gaming",
+        new(ModuleIds.Gaming, "Game tools",
             "Your game library, per-game settings, Game Boost, display and network checks, controller tester and session reports.",
             "Icon.Gamepad", 9, ModuleAvailability.Available,
             ["games", "steam", "epic", "xbox", "game pass", "fps", "boost", "refresh rate", "hz", "ping", "latency",

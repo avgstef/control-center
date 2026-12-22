@@ -12,7 +12,7 @@
     </Grid.RowDefinitions>
 
     <!-- Tabs -->
-    <WrapPanel ui:Motion.Entrance="True" Margin="0,0,0,6">
+    <WrapPanel Margin="0,0,0,6">
       <RadioButton GroupName="GamingTab" Style="{StaticResource TabTile}" ui:Tile.Icon="Icon.Gamepad" Content="Library" ToolTip="All your games in one place, with per-game settings"
                    IsChecked="{Binding SelectedTab, Converter={StaticResource EqualsToBool}, ConverterParameter=Library}" />
       <RadioButton GroupName="GamingTab" Style="{StaticResource TabTile}" ui:Tile.Icon="Icon.Rocket" Content="Game Boost" ToolTip="Tunes the PC while a game runs, then puts it back"

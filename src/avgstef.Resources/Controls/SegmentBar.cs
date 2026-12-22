@@ -7,7 +7,7 @@ using System.Windows.Media.Animation;
 
 namespace avgstef.Resources.Controls;
 
-/// <summary>A row (or grid) of choices with one glowing marker that slides to the chosen one.</summary>
+/// <summary>A row (or grid) of choices with one marker that slides to the chosen one.</summary>
 public sealed class SegmentBar : Grid
 {
     public static readonly DependencyProperty ItemsSourceProperty = DependencyProperty.Register(
@@ -63,15 +63,14 @@ public sealed class SegmentBar : Grid
             RowDefinitions.Add(new RowDefinition { Height = new GridLength(ItemHeight) });
         }
 
-        var track = new Border { CornerRadius = new CornerRadius(10) };
-        track.SetResourceReference(Border.BackgroundProperty, "Brush.SurfaceRaised");
+        var track = new Border { CornerRadius = new CornerRadius(5) };
+        track.SetResourceReference(Border.BackgroundProperty, "Brush.Background");
         SetColumnSpan(track, _columns);
         SetRowSpan(track, rows);
         Children.Add(track);
 
-        _marker = new Border { CornerRadius = new CornerRadius(10), RenderTransform = _shift };
-        _marker.SetResourceReference(Border.BackgroundProperty, "Brush.Accent");
-        _marker.SetResourceReference(EffectProperty, "Effect.AccentGlow");
+        _marker = new Border { CornerRadius = new CornerRadius(4), Margin = new Thickness(2), RenderTransform = _shift };
+        _marker.SetResourceReference(Border.BackgroundProperty, "Brush.BorderStrong");
         Children.Add(_marker);
 
         for (var i = 0; i < items.Count; i++)
@@ -100,7 +99,7 @@ public sealed class SegmentBar : Grid
         var index = Math.Clamp(SelectedIndex, 0, Math.Max(0, _buttons.Count - 1));
         for (var i = 0; i < _buttons.Count; i++)
         {
-            _buttons[i].SetResourceReference(Control.ForegroundProperty, i == index ? "Brush.TextOnAccent" : "Brush.TextPrimary");
+            _buttons[i].SetResourceReference(Control.ForegroundProperty, i == index ? "Brush.TextPrimary" : "Brush.TextSecondary");
         }
 
         Slide(TranslateTransform.XProperty, index % _columns * (ActualWidth / _columns), animate);
@@ -116,9 +115,9 @@ public sealed class SegmentBar : Grid
             return;
         }
 
-        _shift.BeginAnimation(property, new DoubleAnimation(target, MotionSettings.Scale(TimeSpan.FromMilliseconds(460)))
+        _shift.BeginAnimation(property, new DoubleAnimation(target, MotionSettings.Scale(TimeSpan.FromMilliseconds(160)))
         {
-            EasingFunction = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.35 },
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
         });
     }
 }
