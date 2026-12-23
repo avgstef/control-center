@@ -629,7 +629,7 @@ public sealed class PerformanceGuard
                 return null;
             }
 
-            var parts = File.ReadAllText(marker).Split(';');
+            var parts = ReadMark(marker).Split(';');
             var tuning = new GraphicsTuning();
             if (parts.Length >= 4 && Number(parts[1]) is { } power && Number(parts[2]) is { } core && Number(parts[3]) is { } memory)
             {
@@ -645,6 +645,21 @@ public sealed class PerformanceGuard
         }
     }
 
+    /// <summary>avgstef and its watchdog can use the file at the same moment, so neither may lock the other out.</summary>
+    internal static string ReadMark(string marker)
+    {
+        using var stream = new FileStream(marker, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
+    }
+
+    private static void WriteMark(string marker, string text)
+    {
+        using var stream = new FileStream(marker, FileMode.Create, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete);
+        using var writer = new StreamWriter(stream);
+        writer.Write(text);
+    }
+
     internal static string Describe(int owner, GraphicsTuning tuning)
         => string.Create(CultureInfo.InvariantCulture, $"{owner};{tuning.Power};{tuning.Core};{tuning.Memory}");
 
@@ -656,7 +671,7 @@ public sealed class PerformanceGuard
         {
             if (File.Exists(_marker))
             {
-                File.AppendAllText(_marker, ";" + Ended);
+                WriteMark(_marker, ReadMark(_marker) + ";" + Ended);
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -670,7 +685,7 @@ public sealed class PerformanceGuard
         ArgumentNullException.ThrowIfNull(tuning);
         try
         {
-            File.WriteAllText(_marker, Describe(Environment.ProcessId, tuning));
+            WriteMark(_marker, Describe(Environment.ProcessId, tuning));
             if (_process is { HasExited: false } || Environment.ProcessPath is not { } path
                 || !string.Equals(Path.GetFileNameWithoutExtension(path), "avgstef", StringComparison.OrdinalIgnoreCase))
             {
@@ -723,7 +738,7 @@ public sealed class PerformanceGuard
         }
 
         // Another avgstef may be running by now, with its own watchdog.
-        if (File.Exists(arguments[at + 2]) && (Number(File.ReadAllText(arguments[at + 2]).Split(';')[0]) ?? id) == id)
+        if (File.Exists(arguments[at + 2]) && (Number(ReadMark(arguments[at + 2]).Split(';')[0]) ?? id) == id)
         {
             using (var card = new WindowsIntegration.Performance.WindowsGraphicsCard(Microsoft.Extensions.Logging.Abstractions.NullLogger<WindowsIntegration.Performance.WindowsGraphicsCard>.Instance))
             {

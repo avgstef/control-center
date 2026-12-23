@@ -295,7 +295,7 @@ public sealed class SafeHandBackTests : IDisposable
         service.AnswerDoubt(useAgain: true);
         await Until(() => _card.Applied.Core == 120);
         Assert.Null(_store.Current.Doubted);
-        Assert.StartsWith(PerformanceGuard.Describe(Environment.ProcessId, _card.Applied), await File.ReadAllTextAsync(_marker), StringComparison.Ordinal);
+        await Until(() => PerformanceGuard.ReadMark(_marker) == PerformanceGuard.Describe(Environment.ProcessId, _card.Applied));
     }
 
     [Fact]

@@ -400,3 +400,21 @@ public class ProtectedStartTests
         started.Kill();
     }
 }
+
+public class ScheduledTaskTests
+{
+    [Theory]
+    [InlineData(@"\Microsoft\Windows\avgstef does not exist")]
+    [InlineData(@"\avgstef no such folder\No such task")]
+    public async Task A_task_this_PC_does_not_have_is_skipped_and_no_error(string path)
+    {
+        var runner = new avgstef.WindowsIntegration.Optimization.WindowsSystemActionRunner(
+            new avgstef.WindowsIntegration.Software.ProcessRunner(),
+            NullLogger<avgstef.WindowsIntegration.Optimization.WindowsSystemActionRunner>.Instance);
+
+        var state = await runner.ReadAsync(new(avgstef.Core.Optimization.SystemActionKind.ScheduledTask, path, "Disabled", "Enabled"));
+
+        Assert.False(state.Available);
+        Assert.Null(state.Error);
+    }
+}

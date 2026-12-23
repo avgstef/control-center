@@ -9,6 +9,7 @@ This version adds almost nothing new. It makes sure that what avgstef promises i
 - **Exact undo.** Every kind of registry value comes back as it was. Undo only writes to places its own tweak lists, and removes only empty keys that avgstef made.
 - **Seven switches are gone,** because they take real protection away: VBS and memory integrity, Spectre and Meltdown fixes, exploit protection, kernel object protection, SmartScreen, all Windows updates, and AMD's heat limit. If you turned one on, it is first in the tweak list and Undo still works.
 - **Two tweaks were corrected.** "Reserve less CPU" writes a value that Windows accepts, and "Raise the priority of games" only sets what Windows reads. If you use the first one, apply it once more.
+- **Scheduled task tweaks work on every PC.** Until now one missing task, for example without Office, stopped the whole tweak.
 - **What leaves this PC** is listed in Settings, with a switch for each place.
 - **New versions.** avgstef asks GitHub once a day and tells you once. Nothing is installed by itself.
 - **Clear errors.** Known problems are explained in plain words. **Create a report** writes a file for people who help, without names, folders or games.

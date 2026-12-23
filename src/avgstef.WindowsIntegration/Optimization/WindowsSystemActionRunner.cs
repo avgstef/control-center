@@ -377,7 +377,7 @@ public sealed class WindowsSystemActionRunner : ISystemActionRunner
             folder = service.GetFolder(folderPath);
             return folder.GetTask(name);
         }
-        catch (COMException ex) when (IsNotFound(ex))
+        catch (Exception ex) when (IsNotFound(ex))
         {
             return null;
         }
@@ -387,8 +387,9 @@ public sealed class WindowsSystemActionRunner : ISystemActionRunner
         }
     }
 
-    private static bool IsNotFound(COMException ex)
-        => ex.HResult is unchecked((int)0x80070002) or unchecked((int)0x80070003);
+    /// <summary>.NET turns "not found" from the Task Scheduler into its own file errors.</summary>
+    private static bool IsNotFound(Exception ex)
+        => ex is FileNotFoundException or DirectoryNotFoundException || ex.HResult is unchecked((int)0x80070002) or unchecked((int)0x80070003);
 
     private static void Release(object? com)
     {
