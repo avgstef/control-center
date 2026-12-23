@@ -24,7 +24,7 @@ public interface IExpertToolRunner
     Task<TweakResult> RunAsync(string toolId, CancellationToken cancellationToken = default);
 }
 
-/// <summary>The one-time expert actions imported from tweak scripts, each with a plain-language caution.</summary>
+/// <summary>The one-time expert actions, each with a plain-language caution.</summary>
 public static class ExpertToolCatalog
 {
     public static IReadOnlyList<ExpertTool> All { get; } =

@@ -126,7 +126,7 @@ public class ExpertTweakTests
     {
         var (engine, registry, _, _) = Create();
         registry.Seed(RegistryHive.LocalMachine, $@"{GpuClass}\0000", "ProviderName", RegistryValueType.String, "NVIDIA");
-        var amd = TweakCatalog.All.Single(t => t.Id == "gpu.amd-thermal-throttling");
+        var amd = TweakCatalog.All.Single(t => t.Id == "gpu.amd-thermal-throttling") with { RetiredBecause = null };
 
         var status = Assert.Single(await engine.GetStatusAsync([amd]));
         Assert.Equal(TweakState.Unsupported, status.State);
@@ -177,7 +177,7 @@ public class ExpertTweakTests
     public async Task A_failing_action_puts_everything_back()
     {
         var (engine, registry, backups, actions) = Create();
-        var tweak = TweakCatalog.All.Single(t => t.Id == "security.vbs");
+        var tweak = TweakCatalog.All.Single(t => t.Id == "security.vbs") with { RetiredBecause = null };
         actions.FailTarget = "allowedinmemorysettings";
 
         var result = await engine.ApplyAsync(tweak);

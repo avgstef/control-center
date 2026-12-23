@@ -503,3 +503,78 @@ public sealed class SafeDeleteTests : IDisposable
     public void Links_into_protected_folders_are_recognised(string root, string real, bool elsewhere)
         => Assert.Equal(elsewhere, CleanupService.LeadsElsewhere(root, real, [@"C:\Windows", @"C:\Program Files", @"C:\Users\me\Documents"]));
 }
+
+/// <summary>Switches that take protection away are no longer offered, and the list only claims what Windows really does.</summary>
+public sealed class HonestCatalogTests
+{
+    private static readonly string[] RetiredIds =
+    [
+        "security.vbs", "security.cpu-mitigations", "security.exploit-protection", "security.protection-mode",
+        "security.smartscreen", "update.services-off", "gpu.amd-thermal-throttling",
+    ];
+
+    private readonly FakeRegistry _registry = new();
+    private readonly InMemoryBackupStore _backups = new();
+
+    private TweakEngine Engine() => new(_registry, _backups, new FakeSystemInfoProvider { Elevated = true }, NullLogger<TweakEngine>.Instance, TimeProvider.System, new FakeActionRunner());
+
+    [Fact]
+    public void Exactly_the_agreed_switches_are_retired_and_in_no_preset()
+    {
+        var retired = TweakCatalog.All.Where(t => t.IsRetired).ToList();
+
+        Assert.Equal(RetiredIds.Order(), retired.Select(t => t.Id).Order());
+        Assert.All(retired, t => Assert.Equal(TweakPreset.None, t.EffectivePresets));
+        Assert.DoesNotContain(TweakCatalog.Offered, t => t.IsRetired);
+    }
+
+    [Fact]
+    public async Task A_retired_switch_cannot_be_turned_on_but_still_be_undone()
+    {
+        var tweak = TweakCatalog.All.Single(t => t.Id == "security.protection-mode");
+        var change = tweak.Changes[0];
+        _registry.Seed(change.Hive, change.KeyPath, change.ValueName, RegistryValueType.DWord, 1);
+
+        var refused = await Engine().ApplyAsync(tweak);
+        Assert.False(refused.Succeeded);
+        Assert.Contains("no longer offers", refused.Message, StringComparison.Ordinal);
+        Assert.Equal(1, _registry.Read(change.Hive, change.KeyPath, change.ValueName).Value);
+
+        // Turned on with version 2.1.
+        Assert.True((await Engine().ApplyAsync(tweak with { RetiredBecause = null })).Succeeded);
+        Assert.True((await Engine().RevertAsync(tweak)).Succeeded);
+        Assert.Equal(1, _registry.Read(change.Hive, change.KeyPath, change.ValueName).Value);
+    }
+
+    [Fact]
+    public async Task The_game_priority_of_version_2_1_is_undone_completely()
+    {
+        var tweak = TweakCatalog.All.Single(t => t.Id == "cpu.games-task-priority");
+        var old = tweak with { Changes = [.. tweak.Formerly, .. tweak.Changes], Formerly = [] };
+        Assert.Equal(4, old.Changes.Count);
+        foreach (var change in old.Changes)
+        {
+            _registry.Seed(change.Hive, change.KeyPath, change.ValueName, change.Type, change.Type == RegistryValueType.DWord ? 3 : "Before");
+        }
+
+        Assert.True((await Engine().ApplyAsync(old)).Succeeded);
+        var status = Assert.Single(await Engine().GetStatusAsync([tweak]));
+        Assert.Equal(TweakState.Applied, status.State);
+        Assert.True((await Engine().RevertAsync(tweak)).Succeeded);
+
+        Assert.All(old.Changes, c => Assert.Equal(c.Type == RegistryValueType.DWord ? 3 : (object)"Before", _registry.Read(c.Hive, c.KeyPath, c.ValueName).Value));
+    }
+
+    [Fact]
+    public void Values_that_Windows_ignores_are_not_written()
+    {
+        var all = TweakCatalog.All.SelectMany(t => t.Changes).ToList();
+
+        Assert.All(all.Where(c => c.ValueName == "SystemResponsiveness"), c => Assert.InRange((int)c.Value, 10, 100));
+        Assert.DoesNotContain(all, c => c.ValueName is "SFIO Priority" or "GPU Priority");
+    }
+
+    [Fact]
+    public void No_text_speaks_of_scripts_that_strangers_do_not_know()
+        => Assert.All(TweakCatalog.All, t => Assert.DoesNotContain("script", $"{t.Description} {t.Benefit} {t.Drawbacks} {t.Caution}", StringComparison.OrdinalIgnoreCase));
+}

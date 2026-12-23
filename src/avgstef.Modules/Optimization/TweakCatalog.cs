@@ -37,7 +37,28 @@ public static partial class TweakCatalog
     private static RegistryChange Service(string name, int start, string windowsDefault)
         => new(RegistryHive.LocalMachine, $@"{Services}\{name}", "Start", RegistryValueType.DWord, start, windowsDefault, RequiresKey: true);
 
-    public static IReadOnlyList<TweakDefinition> All { get; } = [.. StandardTweaks(), .. MoreTweaks(), .. ExpertTweaks()];
+    /// <summary>
+    /// Switches that take real protection away from the PC. avgstef no longer offers them; they stay in the catalog so
+    /// everybody who used one can still undo it.
+    /// </summary>
+    private static readonly Dictionary<string, string> Retired = new(StringComparer.Ordinal)
+    {
+        ["security.vbs"] = "It removes Windows' strongest protection against malware in the kernel, and anti-cheats such as FACEIT need it on more and more PCs.",
+        ["security.cpu-mitigations"] = "It lets malicious programs and websites read data they should never see.",
+        ["security.exploit-protection"] = "It makes mistakes in your apps and browser much easier to attack.",
+        ["security.protection-mode"] = "It lets programs tamper with each other, and nothing gets faster.",
+        ["security.smartscreen"] = "It stops the warning about known malicious downloads.",
+        ["update.services-off"] = "Without updates the PC gets no security fixes.",
+        ["gpu.amd-thermal-throttling"] = "The graphics card can overheat and wear out.",
+    };
+
+    public static IReadOnlyList<TweakDefinition> All { get; } = [.. StandardTweaks()
+        .Concat(MoreTweaks())
+        .Concat(ExpertTweaks())
+        .Select(t => Retired.TryGetValue(t.Id, out var reason) ? t with { RetiredBecause = reason } : t)];
+
+    /// <summary>The tweaks avgstef offers, without the retired ones.</summary>
+    public static IEnumerable<TweakDefinition> Offered => All.Where(t => !t.IsRetired);
 
     private static IEnumerable<TweakDefinition> StandardTweaks() =>
     [
@@ -51,25 +72,29 @@ public static partial class TweakCatalog
             Presets: Game | Max),
 
         new("cpu.multimedia-responsiveness", "Reserve less CPU for background multimedia", "CPU & scheduling",
-            "Sets the Multimedia Class Scheduler's reserved background share from 20% to 0% (SystemResponsiveness).",
-            "Games and audio apps registered with MMCSS can use the whole processor.",
-            "Background tasks get less CPU while a game or audio app runs.",
+            "Lowers the share of the processor that Windows keeps for background work from 20% to 10%, the lowest value it accepts (SystemResponsiveness).",
+            "Games and audio apps that register with Windows' multimedia scheduler (MMCSS) get a little more of the processor.",
+            "Background tasks get less CPU while such an app runs. Nothing changes for games that do not register.",
             RiskLevel.Low, TweakLevel.Balanced, TweakEffect.Restart,
-            [Machine(SystemProfile, "SystemResponsiveness", 0, "20")],
+            [Machine(SystemProfile, "SystemResponsiveness", 10, "20")],
             Presets: Game | Max),
 
         new("cpu.games-task-priority", "Raise the priority of games", "CPU & scheduling",
-            "Sets the MMCSS “Games” task to high scheduling category, high I/O priority and priority 6.",
-            "Threads that games register as “Games” are scheduled ahead of ordinary work.",
-            "Little effect for games that do not use MMCSS.",
+            "Puts the “Games” task of Windows' multimedia scheduler (MMCSS) in the high scheduling category.",
+            "Threads that a game registers as “Games” run ahead of ordinary work.",
+            "Many games do not register, and then nothing changes.",
             RiskLevel.Low, TweakLevel.Balanced, TweakEffect.Restart,
+            [MachineText($@"{SystemProfile}\Tasks\Games", "Scheduling Category", "High", "Medium")],
+            Presets: Game | Max)
+        {
+            // Written until version 2.1. Microsoft documents them as not used, or as fixed once the category is high.
+            Formerly =
             [
                 Machine($@"{SystemProfile}\Tasks\Games", "GPU Priority", 8, "8"),
                 Machine($@"{SystemProfile}\Tasks\Games", "Priority", 6, "2"),
-                MachineText($@"{SystemProfile}\Tasks\Games", "Scheduling Category", "High", "Medium"),
                 MachineText($@"{SystemProfile}\Tasks\Games", "SFIO Priority", "High", "Normal"),
             ],
-            Presets: Game | Max),
+        },
 
         // ================================================================== GPU & graphics
         new("gpu.hardware-scheduling", "Turn on hardware-accelerated GPU scheduling", "GPU & graphics",

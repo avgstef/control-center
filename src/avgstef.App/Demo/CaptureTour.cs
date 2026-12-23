@@ -375,6 +375,26 @@ internal sealed class CaptureTour
         Save("performance passed");
         var store = _services.GetRequiredService<PerformanceConfigStore>();
         Check("tested clocks are saved in the profile", store.Current.Current.Graphics is { Core: 120, Memory: 600, Power: 105 } && store.Current.Trial is null);
+
+        // The question after the PC stopped with an overclock.
+        store.Update(c => c.Doubted = new GraphicsTuning { Core = 120, Memory = 600 });
+        await Task.Delay(900);
+        Save("performance after a crash");
+        Check("clocks wait after a crash", page.HasDoubt);
+        page.KeepDoubtCommand.Execute(null);
+        await Task.Delay(600);
+        Check("the answer uses them again", !page.HasDoubt);
+
+        // A switch that is no longer offered, turned on by an earlier version.
+        var vbs = Modules.Optimization.TweakCatalog.All.Single(t => t.Id == "security.vbs");
+        await _services.GetRequiredService<Core.Optimization.ITweakBackupStore>().SaveAsync([new(vbs.Id, vbs.Changes[0].Hive, vbs.Changes[0].KeyPath, vbs.Changes[0].ValueName, false, null, null, null, DateTimeOffset.Now)]);
+        shell.NavigateCommand.Execute(ModuleIds.Optimization);
+        await Task.Delay(2500);
+        Save("optimization retired switch");
+        await _services.GetRequiredService<Core.Optimization.ITweakBackupStore>().DeleteAsync(vbs.Id);
+        shell.NavigateCommand.Execute(ModuleIds.Performance);
+        await Task.Delay(900);
+
         page.Tab = 1;
         page.CurveCommand.Execute("Cool");
         await Task.Delay(3000);

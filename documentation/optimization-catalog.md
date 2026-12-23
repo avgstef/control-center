@@ -1,6 +1,6 @@
 # Optimization catalog
 
-avgstef has **105 tweaks in 17 categories**: 53 standard tweaks and 52 expert tweaks. It also has 8 one-time actions.
+avgstef offers **121 tweaks**: 76 standard tweaks and 45 expert tweaks. It also has 8 one-time actions.
 
 Every tweak:
 - shows exactly what it changes, the current value and the Windows default;
@@ -34,24 +34,46 @@ Expert tweaks are hidden until you turn on **Show expert tweaks** on the Optimiz
 | CPU & scheduling | MMCSS latency-sensitive games, distribute timers, real-time driver thread priority (USB/NDIS/NVIDIA), csrss priority, IRQ priority* |
 | Boot & timers | Dynamic tick off; HPET removed / platform tick (bcdedit) |
 | Power | Ultimate Performance plan (copy, activate, undo removes it), minimum processor state 100%, core parking off, idle scaling/throttle states, active cooling, no sleep, power event processor off, latency tolerance and timer coalescing values*, USB device power saving off |
-| GPU & graphics | MSI mode for the graphics card, NVIDIA latency values, NVIDIA preemption off, NVIDIA telemetry and update tasks off, AMD power gating/ULPS off, AMD thermal throttling off, IOMMU contiguous mapping* |
+| GPU & graphics | MSI mode for the graphics card, NVIDIA latency values, NVIDIA preemption off, NVIDIA telemetry and update tasks off, AMD power gating/ULPS off, IOMMU contiguous mapping* |
 | Memory & storage | Memory compression off, page combining off, large system cache, kernel kept in RAM, Prefetch/Superfetch off, grouped svchost services, NTFS memory and MFT zone |
 | Network | Nagle off on every adapter, bufferbloat fix (CTCP + normal auto-tuning), DNS cache tuning |
 | Input | Smaller mouse/keyboard queues |
 | Gaming | Games FPS flags* |
 | Scheduled tasks | Disk/power diagnostics, Family Safety, time sync, cloud setup tasks |
 | Privacy | Diagnostic event loggers (autologgers) |
-| Security | VBS/HVCI off, Spectre/Meltdown mitigations off, CFG/SEHOP/ASLR off, kernel object protection relaxed, TSX allowed, SmartScreen off, Defender and TPM loggers off |
-| Windows Update | Automatic updates off (policy), Windows Update blocked (services and Store task), automatic maintenance off |
+| Security | TSX allowed, Defender and TPM loggers off |
+| Windows Update | Automatic updates off (policy), automatic maintenance off |
 
-\* No measurable effect has been documented. These are included because your scripts set them, and their caution says so.
+\* No measurable effect has been documented, and their caution says so.
 
 ### How they were made to work
-- **GPU driver values** are written to your graphics card's own driver key, found by its provider name (NVIDIA or AMD). The scripts wrote to `\0000`, which is not always the GPU.
-- **Nagle tweaks** are written to each network adapter's own key, which is where Windows reads them. The scripts wrote to the parent `Interfaces` key.
+- **GPU driver values** are written to your graphics card's own driver key, found by its provider name (NVIDIA or AMD). Many guides write to `\0000`, which is not always the graphics card.
+- **Nagle tweaks** are written to each network adapter's own key, which is where Windows reads them. Many guides write to the parent `Interfaces` key, which does nothing.
 - **MSI mode** is only turned on for display adapters that already list MSI support.
 - **bcdedit, powercfg, scheduled tasks, Memory Manager and netsh** run through Windows' own tools from System32. They use fixed arguments that avgstef checks, and each saves the previous value so it can be undone.
-- **The Windows Update Blocker** is done natively (services and the Store task) instead of with the external exe.
+
+## No longer offered since 2.2
+
+These seven switches take real protection away from a PC, so avgstef stopped offering them. If you turned one on with an
+earlier version, the Optimization page shows it first in the list, and **Undo** still restores your original values.
+
+| Switch | Why |
+|---|---|
+| Turn off virtualization-based security (VBS / HVCI) | Strongest protection against malware in the kernel; FACEIT requires it on more and more PCs |
+| Turn off Spectre and Meltdown mitigations | Malicious programs and websites could read data they should never see |
+| Turn off kernel exploit protections (CFG, SEHOP, ASLR) | Mistakes in apps and browsers become much easier to attack |
+| Relax kernel object protection | Programs could tamper with each other, and nothing gets faster |
+| Turn off SmartScreen | No warning about known malicious downloads |
+| Block Windows Update completely | No security fixes |
+| Turn off AMD automatic thermal throttling | The graphics card can overheat |
+
+## Corrected in 2.2
+
+- **Reserve less CPU for background multimedia** writes 10 instead of 0. Microsoft documents that
+  [values below 10 are treated as 20](https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service), the default.
+  If you applied it before, avgstef shows it as not applied; apply it once more to get the real effect.
+- **Raise the priority of games** only sets the scheduling category. The same page documents the other three values as
+  not used, or as fixed once the category is high. Undo still restores all four if an earlier version changed them.
 
 ## Added in 2.1
 
@@ -96,12 +118,12 @@ These are under **Show expert tweaks**. They have no on/off state, so each says 
 
 ## What is still not imported
 
-| From the scripts | Why |
+| From common tweak collections | Why |
 |---|---|
-| Downloading the resource pack from a Discord link; anything named EXM; the EXM power plan file and NVIDIA Profile Inspector profile | You asked for no EXM items. These files are not available, and avgstef never downloads and runs third-party binaries. |
+| Downloading the resource pack from a Discord link; anything named EXM; the EXM power plan file and NVIDIA Profile Inspector profile | avgstef never downloads and runs third-party binaries. |
 | Binary AMD values (Main3D, FlipQueueSize, ShaderCache, TFQ, HDCP ProtectionControl) | They are tied to one specific display path (`DisplayPath_4\EDID_…`) and binary encoding; written to another PC they do nothing or break HDCP playback. |
 | `bcdedit /set numproc` | Already Windows' default (all processors). |
 | `fsutil disabledeletenotify 0` / `encryptpagingfile 0` | Already Windows' defaults (TRIM on, paging file not encrypted). |
 | `netsh int tcp set global chimney=enabled` | TCP Chimney was removed from Windows 10 1709 and later; the command fails. |
 | Deleting the whole Microsoft Edge folder with `rd /s /q` | Replaced by Microsoft's official uninstaller, which keeps WebView2 so other apps still work. |
-| Turning off Windows Defender or the Windows Firewall | Never done by avgstef (your original spec). |
+| Turning off Windows Defender or the Windows Firewall | Never done by avgstef. |

@@ -104,6 +104,11 @@ public sealed record TweakDefinition(
     /// <summary>Values that earlier versions of avgstef changed with this tweak. They are only used to undo.</summary>
     public IReadOnlyList<RegistryChange> Formerly { get; init; } = [];
 
+    /// <summary>Why avgstef no longer offers this tweak, or null. A retired tweak can only be undone.</summary>
+    public string? RetiredBecause { get; init; }
+
+    public bool IsRetired => RetiredBecause is not null;
+
     /// <summary>
     /// True when a saved original belongs to this tweak. Backups lie in a file that every program can change, and undo
     /// runs with administrator rights, so nothing is written to a place that the tweak itself does not list.
@@ -141,7 +146,7 @@ public sealed record TweakDefinition(
     /// Presets that select this tweak. When none are given, the risk tier decides: Safe tweaks are in every preset,
     /// Balanced ones in Balanced, Gaming and Extreme Performance, Aggressive ones in Extreme Performance only.
     /// </summary>
-    public TweakPreset EffectivePresets => ManualOnly || HasCaution
+    public TweakPreset EffectivePresets => ManualOnly || HasCaution || IsRetired
         ? TweakPreset.None
         : Presets != TweakPreset.None
             ? Presets

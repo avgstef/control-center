@@ -292,7 +292,11 @@ public sealed class RecoveryService
         {
             var applied = status.State == TweakState.Applied;
             var want = wanted.Contains(status.Tweak.Id);
-            if (want && !applied && status.State != TweakState.Unsupported)
+            if (want && !applied && status.Tweak.IsRetired)
+            {
+                actions.Add(new SnapshotAction(SnapshotActionKind.CannotRestore, $"“{status.Tweak.Name}” stays off, because avgstef no longer offers it. {status.Tweak.RetiredBecause}"));
+            }
+            else if (want && !applied && status.State != TweakState.Unsupported)
             {
                 actions.Add(new SnapshotAction(
                     SnapshotActionKind.ApplyTweak,

@@ -62,7 +62,7 @@
 <tr>
 <td width="50%" valign="top">
 <h3>⚡ Optimization</h3>
-<p>105 tweaks in 17 categories with one-click presets — <b>Power Saver</b>, <b>Balanced</b>, <b>Gaming</b> and <b>Extreme Performance</b>. Every tweak shows its risk, what it changes and can be undone on its own. Expert tweaks stay hidden until you turn them on.</p>
+<p>121 tweaks in 20 categories with one-click presets — <b>Power Saver</b>, <b>Balanced</b>, <b>Gaming</b> and <b>Extreme Performance</b>. Every tweak shows its risk, what it changes and can be undone on its own. Expert tweaks stay hidden until you turn them on.</p>
 </td>
 <td width="50%" valign="top">
 <h3>🎮 Gaming</h3>

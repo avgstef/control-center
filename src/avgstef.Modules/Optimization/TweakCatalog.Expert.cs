@@ -3,7 +3,7 @@ using avgstef.Core.Optimization;
 namespace avgstef.Modules.Optimization;
 
 /// <summary>
-/// Expert tweaks imported from the tweak scripts. Every one carries a caution shown beside it, is never selected by a
+/// Expert tweaks for people who know what they change. Every one carries a caution shown beside it, is never selected by a
 /// preset, asks for confirmation, saves the original values and can be undone. Driver keys are matched to the real
 /// device (for example the graphics card's own key) instead of a guessed <c>\0000</c> slot.
 /// </summary>
@@ -22,7 +22,7 @@ public static partial class TweakCatalog
     /// <summary>avgstef's copy of the Ultimate Performance plan, so it can be found again and removed on undo.</summary>
     internal const string UltimatePlanCopy = avgstef.Core.Gaming.PowerPlanIds.UltimateCopy;
 
-    private const string Placebo = "No measurable effect has been documented for these values; Windows may ignore them. Included because your tweak script sets them.";
+    private const string Placebo = "No measurable effect has been documented for these values, and Windows may ignore them.";
 
     private static RegistryChange Gpu(string filter, string name, int value)
         => new(RegistryHive.LocalMachine, GpuClass, name, RegistryValueType.DWord, value, "not set (driver default)", Filter: filter);
@@ -54,7 +54,7 @@ public static partial class TweakCatalog
     [
         // ================================================================== CPU & scheduling
         Expert("cpu.games-task-latency", "Mark games as latency-sensitive (MMCSS)", "CPU & scheduling",
-            "Adds the remaining MMCSS “Games” values from your scripts: latency sensitive, 1 ms clock rate, not background-only, all cores.",
+            "Adds more values to the MMCSS “Games” task: latency sensitive, 1 ms clock rate, not background-only, all cores.",
             "Games that register with MMCSS are treated as latency-critical.",
             "Most games do not register with MMCSS, so the effect is usually small.",
             "Undocumented combination; harmless but often has no visible effect.",
@@ -195,7 +195,7 @@ public static partial class TweakCatalog
             [Machine(PowerKey, "EventProcessorEnabled", 0, "1")]),
 
         Expert("power.latency-tolerance", "Latency tolerance and timer coalescing values", "Power",
-            "Writes the latency tolerance, D3 transition and CoalescingTimerInterval values from your scripts.",
+            "Writes the latency tolerance, D3 transition and CoalescingTimerInterval values that many tuning guides list.",
             "Aims to keep devices and timers from waiting in low-power states.",
             "None known, other than clutter in the registry.",
             Placebo,
@@ -254,7 +254,7 @@ public static partial class TweakCatalog
                 "MSISupported", RegistryValueType.DWord, 1, "driver default", RequiresKey: true, Filter: "Class=Display")]),
 
         Expert("gpu.nvidia-latency", "NVIDIA driver latency values", "GPU & graphics",
-            "Writes the low-latency and power-gating values from your scripts into your NVIDIA card's own driver key.",
+            "Writes low-latency and power-gating values into your NVIDIA card's own driver key.",
             "Aims to shorten the driver's idle and flip timings.",
             "Higher idle power. A driver update resets these values.",
             "Undocumented NVIDIA driver values. If you see flicker or crashes, undo it.",
@@ -303,7 +303,7 @@ public static partial class TweakCatalog
             ]),
 
         Expert("gpu.amd-power-gating", "Turn off AMD power gating and ULPS", "GPU & graphics",
-            "Writes the power-gating, clock-gating, ASPM, ULPS and driver values from your scripts into your AMD card's own driver key.",
+            "Writes power-gating, clock-gating, ASPM, ULPS and driver values into your AMD card's own driver key.",
             "The GPU never drops into deep idle states, which can remove clock ramp-up stutter.",
             "Higher idle power and temperature. A driver update resets these values.",
             "Raises idle power and heat. Turning off ULPS can cause black screens with several monitors; undo it if that happens.",
@@ -549,7 +549,7 @@ public static partial class TweakCatalog
 
         // ================================================================== Privacy
         Expert("privacy.autologgers", "Turn off diagnostic event loggers", "Privacy",
-            "Stops the always-on diagnostic event trace sessions from your scripts (setup, Wi-Fi, SMB, TCP/IP, SQM and more).",
+            "Stops the always-on diagnostic event trace sessions (setup, Wi-Fi, SMB, TCP/IP, SQM and more).",
             "Less background logging to disk.",
             "Troubleshooters and support have less information; boot optimisation (ReadyBoot) and event-based task triggers (UBPM) stop.",
             "Some of these loggers feed Windows troubleshooters, boot optimisation and task triggers.",

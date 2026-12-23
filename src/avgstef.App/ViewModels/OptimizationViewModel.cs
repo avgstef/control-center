@@ -120,12 +120,12 @@ public sealed class TweakItemViewModel : ObservableObject
     public string EffectText => Tweak.EffectText;
 
     /// <summary>The short caution shown beside expert tweaks.</summary>
-    public string? Caution => Tweak.Caution;
+    public string? Caution => Tweak.RetiredBecause is { } reason ? $"avgstef no longer offers this and recommends turning it off. {reason}" : Tweak.Caution;
 
     public bool HasCaution => Tweak.HasCaution;
 
-    /// <summary>Expert tweaks are hidden until “Show expert tweaks” is on.</summary>
-    public bool IsExpert => Tweak.HasCaution;
+    /// <summary>Expert tweaks are hidden until “Show expert tweaks” is on. Retired ones that are in use always show.</summary>
+    public bool IsExpert => Tweak.HasCaution && !Tweak.IsRetired;
 
     public bool Matches(string search)
         => search.Length == 0
@@ -156,7 +156,7 @@ public sealed class TweakItemViewModel : ObservableObject
                 .Where(Tweak.IsIn)
                 .Select(TweakCatalog.PresetName)
                 .ToList();
-            return Tweak.HasCaution ? "Expert · manual only" : names.Count == 0 ? "Manual only" : names.Count == 4 ? "All presets" : string.Join(" · ", names);
+            return Tweak.IsRetired ? "No longer offered" : Tweak.HasCaution ? "Expert · manual only" : names.Count == 0 ? "Manual only" : names.Count == 4 ? "All presets" : string.Join(" · ", names);
         }
     }
 
@@ -200,7 +200,7 @@ public sealed class TweakItemViewModel : ObservableObject
 
     public bool NeedsElevation => RequiresAdministrator && !IsElevated;
 
-    public bool CanSelect => !IsUnsupported && !IsApplied && !NeedsElevation;
+    public bool CanSelect => !Tweak.IsRetired && !IsUnsupported && !IsApplied && !NeedsElevation;
 
     public bool CanUndo => Status.HasBackup;
 
@@ -403,6 +403,14 @@ public sealed class OptimizationViewModel : ObservableObject, IPageLifecycle, IH
 
     public IRelayCommand SelectVisibleCommand { get; }
 
+    /// <summary>Shown when the user turned on switches that avgstef no longer offers.</summary>
+    public string? RetiredNote => Tweaks.Count(t => t.Tweak.IsRetired) switch
+    {
+        0 => null,
+        1 => $"“{Tweaks.First(t => t.Tweak.IsRetired).Name}” takes protection away from this PC, so avgstef no longer offers it. You turned it on earlier. It is first in the list, with its undo.",
+        var count => $"{count} switches you turned on earlier take protection away from this PC. avgstef no longer offers them. They are first in the list, with their undo.",
+    };
+
     public string PresetSummary => _selectedPreset is { } preset
         ? $"{TweakCatalog.PresetName(preset)}: {SelectedCount} tweak(s) selected. Already applied, unsupported and administrator-only tweaks are skipped."
         : "Pick a preset, or tick tweaks yourself. Nothing changes until you review and apply.";
@@ -578,7 +586,9 @@ public sealed class OptimizationViewModel : ObservableObject, IPageLifecycle, IH
             var statuses = await _engine.GetStatusAsync(TweakCatalog.All.Where(InScope).ToList());
             var elevated = IsElevated;
             Tweaks.Clear();
-            foreach (var status in statuses)
+
+            // A retired tweak only matters to people who turned it on with avgstef, because only they can undo it here.
+            foreach (var status in statuses.Where(s => !s.Tweak.IsRetired || s.HasBackup).OrderByDescending(s => s.Tweak.IsRetired))
             {
                 TweakItemViewModel? item = null;
                 item = new TweakItemViewModel(status, elevated, new AsyncRelayCommand(() => UndoAsync(item!)));
@@ -593,6 +603,7 @@ public sealed class OptimizationViewModel : ObservableObject, IPageLifecycle, IH
             OnPropertyChanged(nameof(ShowAdminBanner));
             OnPropertyChanged(nameof(Summary));
             OnPropertyChanged(nameof(ExpertSummary));
+            OnPropertyChanged(nameof(RetiredNote));
             OnSelectionChanged();
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or System.Data.Common.DbException)

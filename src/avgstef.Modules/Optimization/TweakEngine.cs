@@ -57,6 +57,11 @@ public sealed class TweakEngine
     public async Task<TweakResult> ApplyAsync(TweakDefinition tweak, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(tweak);
+        if (tweak.RetiredBecause is { } reason)
+        {
+            return new TweakResult(false, $"avgstef no longer offers this. {reason}");
+        }
+
         if (_systemInfo.GetOperatingSystem().BuildNumber < tweak.MinimumBuild)
         {
             return new TweakResult(false, "This tweak is not supported on this version of Windows.");
