@@ -453,12 +453,16 @@ public sealed class FilmTour(string folder, MainWindow window, IServiceProvider 
             var host = HudWindows.Create(new OverlayContent { DataContext = data, Margin = new Thickness(18) }, topmost: false);
             (host.Left, host.Top) = (20, 20);
             host.Show();
-            for (var i = 0; i < frames.Length; i++)
+            for (var i = -40; i < 30; i++)
             {
-                data.Update(new MetricsSnapshot(46 + (i % 4), 96 + (i % 3), 67, 41, null, null, null, null, null, frames[i], 108 + (i % 5)), Film.Now);
-                Pulse.Step(0.5);
+                var speed = frames[(i + 40) % frames.Length] * (i % 9 == 4 ? 0.72 : 1);
+                data.Update(new MetricsSnapshot(46 + ((i + 40) % 4), 96 + ((i + 40) % 3), 67, 41, null, null, null, null, null, speed, 108 + ((i + 40) % 5)), Film.Now);
+                Pulse.Step(0.3);
                 await Dispatcher.Yield(DispatcherPriority.Background);
-                SavePng((FrameworkElement)VisualTreeHelper.GetChild(host, 0), $"overlay_{style}_{i:00}", 3);
+                if (i >= 0)
+                {
+                    SavePng((FrameworkElement)VisualTreeHelper.GetChild(host, 0), $"overlay_{style}_{i:00}", 3);
+                }
             }
 
             host.Close();
