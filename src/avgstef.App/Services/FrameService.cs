@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using System.Windows.Threading;
 using avgstef.App.Demo;
 using avgstef.Core.Performance;
+using avgstef.Modules.Gaming;
 
 namespace avgstef.App.Services;
 
