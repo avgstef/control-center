@@ -61,6 +61,9 @@ public sealed class FrameService : IDisposable
 
     public void Dispose() => Stop();
 
+    /// <summary>Reads at once, for recordings.</summary>
+    internal Task PumpAsync() => ReadAsync();
+
     private void Stop()
     {
         _timer.Stop();
@@ -102,7 +105,7 @@ public sealed class FrameService : IDisposable
 
     private void Aim()
     {
-        var (id, name) = DemoMode.IsOn ? (_counter.Processes.FirstOrDefault(), "ELDEN RING") : InFront();
+        var (id, name) = DemoMode.IsOn ? (_counter.Processes.FirstOrDefault(), Film.IsOn ? "Red Eclipse" : "ELDEN RING") : InFront();
         if (id != 0 && _counter.FramesPerSecond(id) is { } now)
         {
             (Target, TargetName, Current, Lows) = (id, name, now, _counter.Low1(id));

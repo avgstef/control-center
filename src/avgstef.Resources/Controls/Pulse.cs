@@ -62,6 +62,15 @@ public static class Pulse
         }
     }
 
+    /// <summary>Moves everything on by hand, for recordings.</summary>
+    public static void Step(double seconds)
+    {
+        foreach (var element in Subscribers.ToList())
+        {
+            element.Advance(seconds);
+        }
+    }
+
     private static void OnRendering(object? sender, EventArgs e)
     {
         var now = ((RenderingEventArgs)e).RenderingTime;

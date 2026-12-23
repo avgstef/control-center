@@ -81,7 +81,7 @@ public static class DemoGames
 internal sealed class DemoLibraryScanner : IGameLibraryScanner
 {
     public Task<IReadOnlyList<GameInfo>> ScanAsync(IReadOnlyList<CustomGame> custom, CancellationToken cancellationToken = default)
-        => Task.FromResult(DemoGames.All);
+        => Task.FromResult(Film.IsOn ? [] : DemoGames.All);
 }
 
 /// <summary>A pretend 165 Hz display that starts at 60 Hz. Nothing reaches the real screen.</summary>

@@ -380,6 +380,9 @@ public sealed class PerformanceService : IDisposable
         }
     }
 
+    /// <summary>Reads the hardware at once, for recordings.</summary>
+    internal Task PumpAsync() => StepAsync(TimeSpan.FromSeconds(1), handOverOnly: false);
+
     private async Task LoopAsync()
     {
         var clock = Stopwatch.StartNew();

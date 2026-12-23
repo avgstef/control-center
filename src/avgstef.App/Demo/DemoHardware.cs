@@ -19,6 +19,11 @@ internal sealed class DemoGraphicsCard : IGraphicsCard
     {
         lock (_gate)
         {
+            if (Film.Card is { } filmed)
+            {
+                return filmed;
+            }
+
             _step++;
             var load = 88 + (9 * Math.Sin(_step / 5.0));
             var watts = 220 * _tuning.Power / 100.0 * load / 100;
@@ -96,7 +101,13 @@ internal sealed class DemoStress : IGraphicsStress
 {
     public async Task<StressResult> RunAsync(TimeSpan duration, IProgress<double>? progress, CancellationToken cancellationToken)
     {
-        for (var i = 1; i <= 20; i++)
+        while (Film.IsOn && Film.Stress < 1)
+        {
+            progress?.Report(Film.Stress);
+            await Task.Delay(15, cancellationToken).ConfigureAwait(false);
+        }
+
+        for (var i = 1; i <= 20 && !Film.IsOn; i++)
         {
             try
             {
@@ -144,11 +155,16 @@ internal sealed class DemoDns : IDnsSwitcher
 internal sealed class DemoTrace : ISystemTrace
 {
     private const int Game = 990001;
+
+    private static DateTime Clock => Film.IsOn ? Film.Now.UtcDateTime : DateTime.UtcNow;
+
     private long _next;
     private int _frame;
     private int _second;
 
-    public static IReadOnlyDictionary<int, string> Names { get; } = new Dictionary<int, string>
+    public static IReadOnlyDictionary<int, string> Names { get; } = Film.IsOn
+        ? new Dictionary<int, string> { [990001] = "Red Eclipse", [990002] = "Game updates", [990003] = "Voice chat", [990004] = "Browser", [990005] = "Music" }
+        : new Dictionary<int, string>
     {
         [990001] = "ELDEN RING",
         [990002] = "Steam",
@@ -159,7 +175,7 @@ internal sealed class DemoTrace : ISystemTrace
 
     public string? StartFrames()
     {
-        _next = DateTime.UtcNow.Ticks;
+        _next = Clock.Ticks;
         return null;
     }
 
@@ -170,7 +186,7 @@ internal sealed class DemoTrace : ISystemTrace
     public IReadOnlyList<FrameRecord> ReadFrames()
     {
         var records = new List<FrameRecord>();
-        var now = DateTime.UtcNow.Ticks;
+        var now = Clock.Ticks;
         while (_next < now)
         {
             records.Add(new FrameRecord(_next, Game, FrameSource.Dxgi));

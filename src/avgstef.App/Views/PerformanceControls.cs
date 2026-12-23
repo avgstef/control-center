@@ -236,6 +236,18 @@ public sealed class FanCurveEditor : FrameworkElement
         return best.Distance < 18 ? best.Index : -1;
     }
 
+    /// <summary>The point that looks held, for recordings; -1 for none.</summary>
+    internal int Held
+    {
+        set
+        {
+            _held = value;
+            InvalidateVisual();
+        }
+    }
+
+    internal Point PlaceOf(FanPoint point) => Place(point.Temperature, point.Speed);
+
     private Point Place(double temperature, double speed) => new(
         LeftSpace + ((temperature - FanSetting.MinTemperature) / (FanSetting.MaxTemperature - FanSetting.MinTemperature) * (ActualWidth - LeftSpace - RightSpace)),
         TopSpace + ((1 - (speed / 100)) * (ActualHeight - TopSpace - BottomSpace)));

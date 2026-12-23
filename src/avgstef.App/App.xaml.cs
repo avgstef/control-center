@@ -60,8 +60,10 @@ public partial class App : Application
 
         WindowEffects.SetIdentity("avgstef.ControlCenter");
 
+        var filmFolder = FilmTour.FolderFrom(e.Args);
+        Film.IsOn = filmFolder is not null;
         var captureFolder = CaptureTour.FolderFrom(e.Args);
-        if ((captureFolder is not null && !CaptureTour.IsReal(e.Args)) || e.Args.Contains(DemoMode.Argument, StringComparer.OrdinalIgnoreCase))
+        if (Film.IsOn || (captureFolder is not null && !CaptureTour.IsReal(e.Args)) || e.Args.Contains(DemoMode.Argument, StringComparer.OrdinalIgnoreCase))
         {
             DemoMode.TurnOn();
         }
@@ -102,11 +104,11 @@ public partial class App : Application
             LogFileMaintenance.DeleteExpiredLogs(paths.LogDirectory, settings.LogRetentionDays, DateTimeOffset.Now, _logger);
 
             _services.GetRequiredService<LiveMonitorService>().Start(TimeSpan.FromSeconds(settings.MonitoringRefreshSeconds));
-            if (DemoMode.IsOn)
+            if (DemoMode.IsOn && !Film.IsOn)
             {
                 DemoGames.AddSessions(_services.GetRequiredService<GameSessionStore>(), DateTimeOffset.Now);
             }
-            else
+            else if (!DemoMode.IsOn)
             {
                 _services.GetRequiredService<AlertService>().Start();
                 _services.GetRequiredService<UpdateCenterService>().Start();
@@ -154,6 +156,13 @@ public partial class App : Application
             });
             _ = StartPerformanceAsync(performance);
             _services.GetRequiredService<WidgetService>().Start();
+
+            if (filmFolder is not null)
+            {
+                await new FilmTour(filmFolder, window, _services).RunAsync();
+                window.Exit();
+                return;
+            }
 
             if (captureFolder is not null)
             {

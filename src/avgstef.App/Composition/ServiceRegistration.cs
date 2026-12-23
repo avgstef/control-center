@@ -76,7 +76,7 @@ public static class ServiceRegistration
         });
 
         // Infrastructure
-        services.AddSingleton(TimeProvider.System);
+        services.AddSingleton(Film.IsOn ? new FilmTime() : TimeProvider.System);
         services.AddSingleton(paths);
         services.AddSingleton(levelSwitch);
         services.AddSingleton<IUiDispatcher>(new WpfUiDispatcher(dispatcher));
