@@ -235,6 +235,7 @@ public static class ServiceRegistration
         services.AddSingleton<NetworkTestViewModel>();
         services.AddSingleton<InputTestViewModel>();
         services.AddSingleton<GameCleanupViewModel>();
+        services.AddSingleton<ElevatedStartViewModel>();
         services.AddSingleton<GameSessionsViewModel>();
         // The Gaming page has its own tweak list (gaming categories only), separate from the Optimization page's.
         services.AddSingleton(sp => new GamingTweaksViewModel(ActivatorUtilities.CreateInstance<OptimizationViewModel>(sp)));

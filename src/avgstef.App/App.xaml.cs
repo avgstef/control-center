@@ -46,6 +46,21 @@ public partial class App : Application
             Environment.Exit(0);
         }
 
+        if (arguments.Contains(WindowsIntegration.Startup.ElevatedStartTask.Argument, StringComparer.OrdinalIgnoreCase))
+        {
+            // This copy was given administrator rights for one job: the start with Windows.
+            try
+            {
+                StartupRegistration.Change(arguments);
+                Environment.Exit(0);
+            }
+            catch (Exception ex) when (WindowsIntegration.Startup.ElevatedStartTask.IsTaskError(ex))
+            {
+                Console.Error.WriteLine(ex.Message);
+                Environment.Exit(1);
+            }
+        }
+
         new SplashScreen("Assets/splash.png").Show(autoClose: true);
     }
 
@@ -96,6 +111,12 @@ public partial class App : Application
             var settingsService = _services.GetRequiredService<ISettingsService>();
             var loadResult = await settingsService.LoadAsync();
             var settings = settingsService.Current;
+            if (!settings.StartWithWindows && !DemoMode.IsOn && e.Args.Contains(IStartupRegistration.AutostartArgument, StringComparer.OrdinalIgnoreCase))
+            {
+                _logger.LogInformation("Started by Windows although that is turned off; avgstef closes again");
+                Shutdown();
+                return;
+            }
 
             var applier = _services.GetRequiredService<SettingsApplier>();
             applier.ApplyCurrent();

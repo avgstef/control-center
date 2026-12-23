@@ -57,8 +57,21 @@ jobs:
           & 'C:/Program Files (x86)/Inno Setup 6/ISCC.exe' /Q installer/avgstef.iss
           $setup = Get-ChildItem artifacts/installer/*.exe
           "Installer: $($setup.Name), $([Math]::Round($setup.Length / 1MB)) MB"
-          Start-Process $setup.FullName -ArgumentList '/VERYSILENT','/CURRENTUSER','/SUPPRESSMSGBOXES','/NORESTART' -Wait
-          $installed = "$env:LOCALAPPDATA/Programs/avgstef/avgstef.exe"
+          function Uninstallers { (Get-ItemProperty 'HKCU:/Software/Microsoft/Windows/CurrentVersion/Uninstall/*','HKLM:/Software/Microsoft/Windows/CurrentVersion/Uninstall/*' -ErrorAction SilentlyContinue | Where-Object DisplayName -like 'avgstef*').InstallLocation -join '; ' }
+          $silent = '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART'
+          # An older version was installed for one user only. The new setup must replace it.
+          Start-Process $setup.FullName -ArgumentList ($silent + '/CURRENTUSER') -Wait
+          $old = "$env:LOCALAPPDATA/Programs/avgstef"
+          "For one user: $(Test-Path "$old/avgstef.exe"), listed: $(Uninstallers)"
+          Start-Process $setup.FullName -ArgumentList $silent -Wait
+          $installed = "$env:ProgramFiles/avgstef/avgstef.exe"
+          "For all users: $(Test-Path $installed), old one gone: $(-not (Test-Path "$old/avgstef.exe")), listed: $(Uninstallers)"
+          $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+          $on = Start-Process $installed -ArgumentList '--autostart-task','on',$sid -Wait -PassThru
+          "Start task made: code $($on.ExitCode)"
+          Get-ScheduledTask -TaskPath '\avgstef\' | ForEach-Object { "Task: $($_.TaskName), $($_.Principal.RunLevel), priority $($_.Settings.Priority), $($_.Actions[0].Execute) $($_.Actions[0].Arguments)" }
+          $refused = Start-Process artifacts/publish/win-x64/avgstef.exe -ArgumentList '--autostart-task','on',$sid -Wait -PassThru
+          "Refused outside Program Files: $($refused.ExitCode -ne 0)"
           $app = Start-Process $installed -PassThru
           Start-Sleep 12
           "Installed app runs: $(-not $app.HasExited)"
@@ -68,6 +81,10 @@ jobs:
           Start-Sleep 10
           "Runs without the graphics card: $(-not $safe.HasExited)"
           if (-not $safe.HasExited) { $safe.Kill() }
+          Start-Sleep 2
+          Start-Process "$env:ProgramFiles/avgstef/unins000.exe" -ArgumentList '/VERYSILENT','/NORESTART' -Wait
+          Start-Sleep 4
+          "Uninstalled: $(-not (Test-Path $installed)), task gone: $(-not (Get-ScheduledTask -TaskPath '\avgstef\' -ErrorAction SilentlyContinue)), listed: '$(Uninstallers)'"
       - name: Watchdog
         shell: pwsh
         run: |

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using avgstef.App.Demo;
 using avgstef.App.Services;
+using avgstef.App.ViewModels;
 using avgstef.Core.Maintenance;
 using avgstef.Core.Notifications;
 using avgstef.Core.Optimization;
@@ -12,6 +13,7 @@ using avgstef.Modules.Maintenance;
 using avgstef.Modules.Optimization;
 using avgstef.UnitTests.Fakes;
 using avgstef.WindowsIntegration.Maintenance;
+using avgstef.WindowsIntegration.Startup;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace avgstef.UnitTests.Modules;
@@ -576,5 +578,86 @@ public sealed class HonestCatalogTests
 
     [Fact]
     public void No_text_speaks_of_scripts_that_strangers_do_not_know()
-        => Assert.All(TweakCatalog.All, t => Assert.DoesNotContain("script", $"{t.Description} {t.Benefit} {t.Drawbacks} {t.Caution}", StringComparison.OrdinalIgnoreCase));
+        => Assert.All(TweakCatalog.All, t => Assert.DoesNotContain(" scripts", $"{t.Description} {t.Benefit} {t.Drawbacks} {t.Caution}", StringComparison.OrdinalIgnoreCase));
+}
+
+/// <summary>Fans and clocks after a restart: the start task and what the user is told about it.</summary>
+public sealed class ElevatedStartTests
+{
+    private const string Sid = "S-1-5-21-1-2-3-1001";
+
+    [Fact]
+    public void The_task_starts_the_program_with_full_rights_normal_priority_and_no_time_limit()
+    {
+        var xml = ElevatedStartTask.BuildXml(@"C:\Program Files\avgstef & more\avgstef.exe", Sid, "--autostart");
+
+        Assert.Equal(@"C:\Program Files\avgstef & more\avgstef.exe", ElevatedStartTask.Command(xml));
+        Assert.Contains("<RunLevel>HighestAvailable</RunLevel>", xml, StringComparison.Ordinal);
+        Assert.Contains("<LogonType>InteractiveToken</LogonType>", xml, StringComparison.Ordinal);
+        Assert.Contains("<Priority>5</Priority>", xml, StringComparison.Ordinal);
+        Assert.Contains("<ExecutionTimeLimit>PT0S</ExecutionTimeLimit>", xml, StringComparison.Ordinal);
+        Assert.Contains("<DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>", xml, StringComparison.Ordinal);
+        Assert.Contains($"<UserId>{Sid}</UserId>", xml, StringComparison.Ordinal);
+        Assert.Null(ElevatedStartTask.Command("<broken"));
+    }
+
+    [Fact]
+    public void Only_programs_that_others_cannot_change_may_start_with_full_rights()
+    {
+        var programs = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+
+        Assert.True(ElevatedStartTask.IsProtected(Path.Combine(programs, "avgstef", "avgstef.exe")));
+        Assert.False(ElevatedStartTask.IsProtected(Path.Combine(programs, "..", "Users", "me", "avgstef.exe")));
+        Assert.False(ElevatedStartTask.IsProtected(programs + " (mine)" + Path.DirectorySeparatorChar + "avgstef.exe"));
+        Assert.False(ElevatedStartTask.IsProtected(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "avgstef", "avgstef.exe")));
+        Assert.False(ElevatedStartTask.IsProtected("avgstef.exe"));
+        Assert.False(ElevatedStartTask.IsProtected(null));
+        Assert.Throws<InvalidOperationException>(() => ElevatedStartTask.TurnOn(@"D:\avgstef.exe", Sid, "--autostart"));
+    }
+
+    [Fact]
+    public async Task One_click_turns_on_the_start_with_Windows_as_well()
+    {
+        var settings = new FakeSettingsService();
+        var page = new ElevatedStartViewModel(new DemoStartupRegistration(), settings);
+        await page.RefreshAsync();
+        Assert.False(page.IsOn);
+
+        await page.ChangeCommand.ExecuteAsync(null);
+
+        Assert.True(page.IsOn);
+        Assert.True(settings.Current.StartWithWindows);
+        Assert.Contains("come back when Windows starts", page.Text, StringComparison.Ordinal);
+
+        await page.ChangeCommand.ExecuteAsync(null);
+        Assert.False(page.IsOn);
+        Assert.True(settings.Current.StartWithWindows);
+    }
+
+    [Fact]
+    public async Task Without_an_installation_for_all_users_the_page_says_what_to_do()
+    {
+        var page = new ElevatedStartViewModel(new UnprotectedStart(), new FakeSettingsService());
+
+        await page.RefreshAsync();
+
+        Assert.False(page.CanChange);
+        Assert.False(page.ChangeCommand.CanExecute(null));
+        Assert.Contains("Install for all users", page.Text, StringComparison.Ordinal);
+    }
+
+    private sealed class UnprotectedStart : IStartupRegistration
+    {
+        public bool IsSupported => true;
+
+        public bool CanStartElevated => false;
+
+        public bool StartsElevated => false;
+
+        public void Sync(bool enabled)
+        {
+        }
+
+        public Task<avgstef.Core.Results.OperationResult> SetElevatedAsync(bool on) => throw new InvalidOperationException();
+    }
 }

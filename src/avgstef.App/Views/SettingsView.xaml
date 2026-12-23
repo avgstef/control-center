@@ -446,6 +446,13 @@
                 <TextBlock Text="Start minimized" FontWeight="SemiBold" ToolTip="When started with Windows, avgstef opens minimized on the taskbar." />
               </StackPanel>
             </CheckBox>
+            <Border Height="1" Background="{DynamicResource Brush.Border}" Margin="0,16,0,14" />
+            <StackPanel DataContext="{Binding AfterRestart}">
+              <TextBlock Text="Fans and clocks after a restart" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding Text}" Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" Margin="0,4,0,0" />
+              <TextBlock Text="{Binding Message}" Style="{StaticResource Text.Secondary}" Foreground="{StaticResource Brush.Warning}" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
+              <Button Content="{Binding ButtonText}" Command="{Binding ChangeCommand}" Style="{StaticResource Button.Secondary}" HorizontalAlignment="Left" Margin="0,10,0,0" Visibility="{Binding CanChange, Converter={StaticResource BoolToVisibility}}" />
+            </StackPanel>
           </StackPanel>
         </Border>
 

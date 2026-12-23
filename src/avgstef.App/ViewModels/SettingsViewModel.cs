@@ -98,8 +98,10 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
         INotificationService notifications,
         IActivityLog activity,
         ILogger<SettingsViewModel> logger,
+        ElevatedStartViewModel afterRestart,
         IAppearancePreview? preview = null)
     {
+        AfterRestart = afterRestart ?? throw new ArgumentNullException(nameof(afterRestart));
         _preview = preview;
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _paths = paths ?? throw new ArgumentNullException(nameof(paths));
@@ -598,10 +600,14 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
 
     public string LogDirectory => _paths.LogDirectory;
 
+    /// <summary>Whether fans and clocks come back after a restart of Windows.</summary>
+    public ElevatedStartViewModel AfterRestart { get; }
+
     public string SettingsFilePath => _settings.SettingsFilePath;
 
     public void OnNavigatedTo()
     {
+        _ = AfterRestart.RefreshAsync();
         if (!IsDirty)
         {
             _saved = _settings.Current;

@@ -106,6 +106,16 @@ internal sealed class DemoStartupRegistration : IStartupRegistration
 {
     public bool IsSupported => false;
 
+    public bool CanStartElevated => true;
+
+    public bool StartsElevated { get; private set; }
+
+    public Task<Core.Results.OperationResult> SetElevatedAsync(bool on)
+    {
+        StartsElevated = on;
+        return Task.FromResult(Core.Results.OperationResult.Success("The demo changes nothing."));
+    }
+
     public void Sync(bool enabled)
     {
     }

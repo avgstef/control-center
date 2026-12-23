@@ -40,7 +40,11 @@ public sealed class WindowsShellLauncher : IShellLauncher
     public OperationResult Launch(SystemTool tool)
     {
         var (target, name) = Describe(tool);
-        return Start(target, name);
+
+        // Windows' own programs start from their own folder; a bare name could be answered by another program.
+        return target.Contains(':', StringComparison.Ordinal)
+            ? Start(target, name)
+            : Start(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), target), name, keepRights: true);
     }
 
     public OperationResult OpenFolder(string path)
@@ -84,13 +88,18 @@ public sealed class WindowsShellLauncher : IShellLauncher
             return OperationResult.Failure($"The program does not exist: {executablePath}");
         }
 
+        var folder = Path.GetDirectoryName(executablePath) ?? string.Empty;
         try
         {
-            using var process = Process.Start(new ProcessStartInfo(executablePath)
+            if (Environment.IsPrivilegedProcess)
             {
-                UseShellExecute = true,
-                WorkingDirectory = Path.GetDirectoryName(executablePath) ?? string.Empty,
-            });
+                NormalRights.Open(executablePath, folder);
+            }
+            else
+            {
+                using var process = Process.Start(new ProcessStartInfo(executablePath) { UseShellExecute = true, WorkingDirectory = folder });
+            }
+
             _logger.LogInformation("Started {Program}", executablePath);
             return OperationResult.Success($"Started {Path.GetFileNameWithoutExtension(executablePath)}.");
         }
@@ -128,7 +137,7 @@ public sealed class WindowsShellLauncher : IShellLauncher
             Thread.Sleep(1500);
             if (Process.GetProcessesByName("explorer").Length == 0)
             {
-                using var started = Process.Start(new ProcessStartInfo("explorer.exe") { UseShellExecute = true });
+                using var started = Process.Start(new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe")) { UseShellExecute = true });
             }
 
             _logger.LogInformation("Restarted Explorer");
@@ -141,11 +150,19 @@ public sealed class WindowsShellLauncher : IShellLauncher
         }
     }
 
-    private OperationResult Start(string target, string displayName)
+    private OperationResult Start(string target, string displayName, bool keepRights = false)
     {
         try
         {
-            using var process = Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
+            if (Environment.IsPrivilegedProcess && !keepRights)
+            {
+                NormalRights.Open(target);
+            }
+            else
+            {
+                using var process = Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
+            }
+
             _logger.LogInformation("Opened {ShellTarget}", target);
             return OperationResult.Success($"Opened {displayName}.");
         }

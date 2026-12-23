@@ -395,6 +395,7 @@ public class SettingsViewModelTests
             notifications,
             new RecordingActivityLog(),
             NullLogger<SettingsViewModel>.Instance,
+            new ElevatedStartViewModel(new avgstef.App.Demo.DemoStartupRegistration(), settings),
             preview);
         return (viewModel, settings, notifications);
     }

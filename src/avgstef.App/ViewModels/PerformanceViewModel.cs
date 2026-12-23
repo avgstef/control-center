@@ -145,13 +145,14 @@ public sealed class PerformanceViewModel : ObservableObject, IPageLifecycle
     private bool _isLoading = true;
     private bool _isDriverBusy;
 
-    public PerformanceViewModel(PerformanceService service, PerformanceConfigStore store, IProcessorPower processor, IConfirmationService confirm, IElevationService elevation)
+    public PerformanceViewModel(PerformanceService service, PerformanceConfigStore store, IProcessorPower processor, IConfirmationService confirm, IElevationService elevation, ElevatedStartViewModel afterRestart)
     {
         _service = service ?? throw new ArgumentNullException(nameof(service));
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _processor = processor ?? throw new ArgumentNullException(nameof(processor));
         _confirm = confirm ?? throw new ArgumentNullException(nameof(confirm));
         _elevation = elevation ?? throw new ArgumentNullException(nameof(elevation));
+        AfterRestart = afterRestart ?? throw new ArgumentNullException(nameof(afterRestart));
 
         AddProfileCommand = new RelayCommand(AddProfile, () => _store.Current.Profiles.Count < PerformanceProfiles.Most);
         DeleteProfileCommand = new AsyncRelayCommand(DeleteProfileAsync, () => !Edited.IsBuiltIn);
@@ -201,6 +202,9 @@ public sealed class PerformanceViewModel : ObservableObject, IPageLifecycle
     }
 
     public string GameNote => _service.IsGameProfile ? $"{_service.Profile.Name} is in use for the running game." : string.Empty;
+
+    /// <summary>Whether the profile really comes back after a restart of Windows.</summary>
+    public ElevatedStartViewModel AfterRestart { get; }
 
     public bool ApplyAtStart { get => _store.Current.ApplyAtStart; set { _store.Update(c => c.ApplyAtStart = value); OnPropertyChanged(); } }
 
@@ -426,6 +430,7 @@ public sealed class PerformanceViewModel : ObservableObject, IPageLifecycle
         _watch ??= _service.Watch();
         ShowProfile();
         LoadProcessor();
+        _ = AfterRestart.RefreshAsync();
         _ = LoadLimitsAsync();
     }
 

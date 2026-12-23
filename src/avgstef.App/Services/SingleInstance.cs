@@ -1,3 +1,5 @@
+using System.Security.AccessControl;
+using System.Security.Principal;
 using avgstef.App;
 
 namespace avgstef.App.Services;
@@ -31,8 +33,18 @@ public sealed class SingleInstance : IDisposable
         Mutex? mutex = null;
         try
         {
-            mutex = new Mutex(false, $"Local\\{name}.instance");
-            var open = new EventWaitHandle(false, EventResetMode.AutoReset, $"Local\\{name}.open");
+            // An avgstef with administrator rights must still hear an ordinary second start of the same user.
+            using var identity = WindowsIdentity.GetCurrent();
+            var mutexAccess = new MutexSecurity();
+            var openAccess = new EventWaitHandleSecurity();
+            if (identity.User is { } user)
+            {
+                mutexAccess.AddAccessRule(new MutexAccessRule(user, MutexRights.Synchronize | MutexRights.Modify, AccessControlType.Allow));
+                openAccess.AddAccessRule(new EventWaitHandleAccessRule(user, EventWaitHandleRights.Synchronize | EventWaitHandleRights.Modify, AccessControlType.Allow));
+            }
+
+            mutex = MutexAcl.Create(false, $"Local\\{name}.instance", out _, mutexAccess);
+            var open = EventWaitHandleAcl.Create(false, EventResetMode.AutoReset, $"Local\\{name}.open", out _, openAccess);
             if (!Owns(mutex, TimeSpan.Zero))
             {
                 open.Set();

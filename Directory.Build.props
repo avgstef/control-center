@@ -8,8 +8,8 @@
     <Product>avgstef</Product>
     <Authors>avgstef contributors</Authors>
     <Copyright>Copyright © 2026 avgstef contributors</Copyright>
-    <Version>2.1.0</Version>
-    <InformationalVersion>2.1.0</InformationalVersion>
+    <Version>2.2.0</Version>
+    <InformationalVersion>2.2.0</InformationalVersion>
     <Deterministic>true</Deterministic>
     <!-- Lets Windows-targeted projects restore on non-Windows CI agents. They still only run on Windows. -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
