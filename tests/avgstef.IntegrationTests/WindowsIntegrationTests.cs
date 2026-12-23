@@ -247,27 +247,28 @@ public class PerformanceIntegrationTests
         using var trace = new avgstef.WindowsIntegration.Performance.SystemTrace(NullLogger<avgstef.WindowsIntegration.Performance.SystemTrace>.Instance);
         Assert.Null(trace.StartTraffic());
         await Task.Delay(1500);
-        using var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
-        listener.Start();
-        using var client = new System.Net.Sockets.TcpClient();
-        await client.ConnectAsync((System.Net.IPEndPoint)listener.LocalEndpoint);
-        using var server = await listener.AcceptTcpClientAsync();
-        var data = new byte[200_000];
-        var sending = client.GetStream().WriteAsync(data);
-        await server.GetStream().ReadExactlyAsync(new byte[data.Length]);
-        await sending;
+        // Real internet traffic: Windows does not reliably report connections inside the same PC.
+        using var http = new System.Net.Http.HttpClient();
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("avgstef-test");
+        var file = await http.GetByteArrayAsync(new Uri("https://github.com/avgstef/control-center/archive/refs/heads/main.zip"));
+        using var udp = new System.Net.Sockets.UdpClient();
+        for (var i = 0; i < 100; i++)
+        {
+            await udp.SendAsync(new byte[1000], "1.1.1.1", 9);
+        }
 
-        // Windows hands the events over in batches, which can take a while on a busy PC.
+        // The events arrive in batches.
         var all = new List<avgstef.Core.Performance.TrafficRecord>();
-        for (var i = 0; i < 40 && all.Where(t => t.Process == Environment.ProcessId).Sum(t => t.Sent) < data.Length; i++)
+        long Got() => all.Where(t => t.Process == Environment.ProcessId).Sum(t => t.Received);
+        long Sent() => all.Where(t => t.Process == Environment.ProcessId).Sum(t => t.Sent);
+        for (var i = 0; i < 30 && (Got() < file.Length || Sent() < 100_000); i++)
         {
             await Task.Delay(500);
             all.AddRange(trace.ReadTraffic());
         }
 
-        Assert.True(
-            all.Where(t => t.Process == Environment.ProcessId).Sum(t => t.Sent) >= data.Length,
-            $"I am {Environment.ProcessId}: " + string.Join("; ", all.GroupBy(t => t.Process).Select(g => $"{g.Key} sent {g.Sum(t => t.Sent)} got {g.Sum(t => t.Received)}")));
+        Assert.InRange(Got(), file.Length, (file.Length * 1.3) + 200_000);
+        Assert.InRange(Sent(), 100_000, 400_000);
     }
 
     [Fact]
