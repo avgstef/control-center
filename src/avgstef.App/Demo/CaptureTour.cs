@@ -275,7 +275,7 @@ internal sealed class CaptureTour
     /// <summary>Opens every game of the demo and waits for its video, then asks for some games that Steam does not sell.</summary>
     private async Task FootageAsync(HomeViewModel home)
     {
-        var lines = _checks;
+        var lines = new List<string>();
         foreach (var game in home.Games.ToList())
         {
             home.SelectCommand.Execute(game);
@@ -303,7 +303,7 @@ internal sealed class CaptureTour
     /// <summary>Goes through situations that went wrong once and writes down whether they are right now.</summary>
     private async Task CheckRepairsAsync(ShellViewModel shell, HomeViewModel home)
     {
-        var lines = new List<string>();
+        var lines = _checks;
         var displays = _services.GetRequiredService<IDisplayService>();
         Check("a refresh rate that is not kept goes back", displays.List()[0].CurrentRefreshRate == 60);
 

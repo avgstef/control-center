@@ -85,7 +85,7 @@ public sealed class ModuleCatalog : IModuleCatalog
 
         new(ModuleIds.Performance, "Performance",
             "Fan curves, power limit, overclocking and processor settings, as profiles.",
-            "Icon.Rocket", 10, ModuleAvailability.Available,
+            "Icon.Cpu", 10, ModuleAvailability.Available,
             ["fan", "fans", "fan control", "curve", "overclock", "clock", "power limit", "undervolt", "temperature", "turbo", "profile", "gpu", "cpu", "noise"],
             []),
 

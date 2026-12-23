@@ -102,6 +102,9 @@ public sealed class NetworkViewModel : ObservableObject, IPageLifecycle
     /// <summary>Megabits per second for the graph.</summary>
     public double DownGraph => _traffic.Down * 8 / 1e6;
 
+    /// <summary>Top of the graph: the fastest moment since the page was opened.</summary>
+    public double DownMost { get; private set; } = 5;
+
     public void OnNavigatedTo()
     {
         _isShown = true;
@@ -229,6 +232,7 @@ public sealed class NetworkViewModel : ObservableObject, IPageLifecycle
             return;
         }
 
+        DownMost = Math.Max(DownMost, DownGraph * 1.15);
         var most = Math.Max(1, _traffic.Apps.Select(a => a.DownPerSecond + a.UpPerSecond).DefaultIfEmpty(0).Max());
         var rows = _traffic.Apps.Select(a => new TrafficRow(a.Name, Rate(a.DownPerSecond), Rate(a.UpPerSecond), Core.Formatting.ByteFormatter.Format(a.Total), (a.DownPerSecond + a.UpPerSecond) / most * 100)).ToList();
         for (var i = 0; i < rows.Count; i++)
@@ -248,7 +252,7 @@ public sealed class NetworkViewModel : ObservableObject, IPageLifecycle
             Traffic.RemoveAt(Traffic.Count - 1);
         }
 
-        foreach (var name in new[] { nameof(HasTraffic), nameof(TrafficNote), nameof(DownText), nameof(UpText), nameof(DownGraph) })
+        foreach (var name in new[] { nameof(HasTraffic), nameof(TrafficNote), nameof(DownText), nameof(UpText), nameof(DownMost), nameof(DownGraph) })
         {
             OnPropertyChanged(name);
         }

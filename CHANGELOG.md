@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.1.0 — Fans, clocks and proof
+
+- **Performance.** Profiles for fans, power and clocks. The graphics card gets its own fan curve that you drag with the mouse, a power limit and, on NVIDIA cards, core and memory clocks. New clocks run a one minute test that checks every result; if the card makes a mistake or the PC crashes, the old clocks come back. Fans run at full speed from 87 °C, whatever the curve says, and a small watchdog resets everything if avgstef ends unexpectedly.
+- **Processor and case fans.** Possible with the optional PawnIO driver. avgstef asks first, because FACEIT Anti-Cheat blocks it, and can remove it again.
+- **Processor.** Turbo, highest speed, speed or saving power, and cores that never sleep.
+- **A profile for every game.** Chosen on the Games page, used while the game runs.
+- **FPS test.** Measures average FPS, the slowest 1% and stutters, and compares two runs in plain words.
+- **FPS in the overlay,** with the slowest 1%.
+- **Network.** Find and use the fastest DNS, measure the delay to game servers, and see which app uses the connection.
+- **Crosshair** in four shapes, and **shortcuts** you can change.
+- **23 more tweaks,** for example for Edge and Chrome in the background, Copilot, Recall, voice chat volume and update uploads.
+- **Scrolling** glides longer, with four levels in Settings.
+
 ## 2.0.0 — Calm, native and built around your games
 
 A complete redesign: dark glass with your wallpaper behind it, light in your accent colour, and controls where you need them.

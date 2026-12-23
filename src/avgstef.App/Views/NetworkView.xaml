@@ -33,7 +33,7 @@
               </StackPanel>
               <TextBlock Text="Using the connection" Style="{StaticResource Text.Head}" FontSize="15" />
             </DockPanel>
-            <ui:LiveGraph Height="54" Margin="0,14,0,8" Value="{Binding DownGraph}" Maximum="100" Color="{DynamicResource Color.Accent}" Fills="True" />
+            <ui:LiveGraph Height="54" Margin="0,14,0,8" Value="{Binding DownGraph}" Maximum="{Binding DownMost}" Color="{DynamicResource Color.Accent}" Fills="True" />
             <Grid MinHeight="300">
               <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding HasTraffic, Converter={StaticResource InverseBoolToVisibility}}">
                 <TextBlock Text="{Binding TrafficNote}" Style="{StaticResource Text.Note}" HorizontalAlignment="Center" />

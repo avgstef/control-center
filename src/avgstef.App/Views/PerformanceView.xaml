@@ -6,7 +6,7 @@
              xmlns:views="clr-namespace:avgstef.App.Views">
   <UserControl.Resources>
     <DataTemplate DataType="{x:Type vm:ProfileTile}">
-      <Button Command="{Binding UseCommand}" Margin="0,0,12,12" Width="212" Cursor="Hand" FocusVisualStyle="{x:Null}" ui:Motion.Lift="1.02" AutomationProperties.Name="{Binding Name}">
+      <Button Command="{Binding UseCommand}" Margin="0,0,12,12" Width="222" Cursor="Hand" FocusVisualStyle="{x:Null}" ui:Motion.Lift="1.02" AutomationProperties.Name="{Binding Name}">
         <Button.Template>
           <ControlTemplate TargetType="Button">
             <Grid>
@@ -15,7 +15,7 @@
                 <DockPanel>
                   <ui:GeometryIcon x:Name="Icon" IconKey="{Binding IconKey}" Width="19" Height="19" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,0,13,0" VerticalAlignment="Center" />
                   <StackPanel>
-                    <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextPrimary}" TextTrimming="CharacterEllipsis" />
                     <TextBlock Text="{Binding Note}" Style="{StaticResource Text.Note}" FontSize="12" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Note}" />
                   </StackPanel>
                 </DockPanel>

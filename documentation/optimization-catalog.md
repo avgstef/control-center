@@ -53,6 +53,34 @@ Expert tweaks are hidden until you turn on **Show expert tweaks** on the Optimiz
 - **bcdedit, powercfg, scheduled tasks, Memory Manager and netsh** run through Windows' own tools from System32. They use fixed arguments that avgstef checks, and each saves the previous value so it can be undone.
 - **The Windows Update Blocker** is done natively (services and the Store task) instead of with the external exe.
 
+## Added in 2.1
+
+| Tweak | Category | What it does |
+|---|---|---|
+| Stop the Xbox button from opening Game Bar | Gaming | The Xbox button on a controller no longer opens the Game Bar (UseNexusForGameBarEnabled). |
+| Keep the game loud during voice chat | Gaming | Stops Windows from turning other sounds down while a call or voice chat is active (Sound > Communications > Do nothing). |
+| Stop Edge running in the background | Background apps | Turns off Edge's startup boost and its background mode with Microsoft's own policies. |
+| Stop Chrome running in the background | Background apps | Turns off Chrome's background mode with Google's own policy. |
+| Turn off services almost nobody uses | Background apps | Disables the Windows Insider, Retail Demo and Fax services. |
+| Turn off the search index | Background apps | Disables Windows Search, the service that reads your files to build the index. |
+| Turn off Copilot | AI features | Turns off Windows Copilot with Microsoft's own policy (TurnOffWindowsCopilot). |
+| Turn off Recall snapshots | AI features | Stops Windows from saving pictures of your screen for Recall (DisableAIDataAnalysis). |
+| Stop sharing updates with other PCs | Windows Update | Windows downloads updates only from Microsoft and no longer sends them to other PCs (DODownloadMode 0). |
+| No restart for updates while you are signed in | Windows Update | Windows does not restart by itself to finish updates while somebody is signed in. |
+| Keep Windows Update away from my drivers | Windows Update | Leaves drivers out of the regular Windows updates (ExcludeWUDriversInQualityUpdate). |
+| Remove pictures and news from the search box | Start & search | Turns off search highlights (IsDynamicSearchBoxEnabled). |
+| Stop counting which apps you start | Privacy | Windows no longer remembers how often you open each program (Start_TrackProgs). |
+| Stop Windows asking for feedback | Privacy | Sets how often Windows asks what you think of it to never. |
+| End a frozen app from the taskbar | Windows & UI | Adds “End task” to the right-click menu of apps in the taskbar. |
+| Turn off taskbar animations | Windows & UI | Buttons in the taskbar appear and disappear without moving. |
+| Show previews and tips faster | Windows & UI | Shortens the time the mouse has to rest on something from 400 to 100 ms (MouseHoverTime). |
+| Show the wallpaper in full quality | Windows & UI | Windows stops shrinking JPEG wallpapers to 85% quality (JPEGImportQuality). |
+| Turn off the startup sound | Windows & UI | Windows starts without its sound. |
+| Skip the welcome animation for new accounts | Windows & UI | New accounts go straight to the desktop instead of “Hi, we're getting things ready”. |
+| Show what Windows does while starting and stopping | Troubleshooting | Shows each step instead of “Please wait” (VerboseStatus). |
+| Show details on a blue screen | Troubleshooting | Adds the technical values to the crash screen (DisplayParameters). |
+| Allow long file paths | Troubleshooting | Lifts the limit of 260 characters for programs that support it (LongPathsEnabled). |
+
 ## One-time actions
 
 These are under **Show expert tweaks**. They have no on/off state, so each says how to reverse it.

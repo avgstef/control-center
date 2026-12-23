@@ -66,3 +66,13 @@ The Gaming page has eight tabs. Nothing on it changes your PC until you press a 
 - **What is recorded:** processor, graphics card (3D engine load) and memory. NVIDIA GPU temperature comes through NVML when the driver provides it.
 - **Findings:** the report only uses measured values.
 - **Storage:** the last 50 reports are kept in `%APPDATA%\avgstef\game-sessions.json`.
+
+## Performance profiles
+- **NVIDIA:** fan, power limit and clock offsets through NVML, the library of the NVIDIA driver. Other cards: fans through LibreHardwareMonitor.
+- **Test:** `native/avgstef_native.c` keeps the card busy with a compute shader, writes a pattern to its memory, reads it back and counts wrong values. It stops at 90 °C.
+- **Crash safety:** the clocks being tried are written to `performance.json` first. If they are still there at the next start, they are dropped. A second `avgstef.exe --performance-guard` waits for avgstef to end and resets the card.
+- **Motherboard fans:** need PawnIO. Without it nothing of the motherboard is touched. After a crash the watchdog leaves these fans at 75% until the next restart.
+
+## Frame rates
+- **Source:** Windows' own event tracing (DXGI, Direct3D 9 and the graphics kernel), as PresentMon uses it. Needs administrator rights; nothing is loaded into a game.
+- **Comparison:** differences below 3% are called no real difference, because two runs vary that much on their own.

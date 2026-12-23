@@ -34,8 +34,8 @@ public sealed class ProfileTile(PerformanceProfile profile, bool isActive, IRela
         {
             var parts = new List<string>
             {
-                profile.Fan.Mode switch { FanMode.Curve => "Own fan curve", FanMode.Fixed => $"Fan {profile.Fan.FixedSpeed:0}%", _ => "Automatic fan" },
-                profile.Graphics.IsOverclocked ? $"{profile.Graphics.Core:+0;-0;0} / {profile.Graphics.Memory:+0;-0;0} MHz" : $"{profile.Graphics.Power}% power",
+                profile.Fan.Mode switch { FanMode.Curve => "Fan curve", FanMode.Fixed => $"Fan {profile.Fan.FixedSpeed:0}%", _ => "Automatic fan" },
+                profile.Graphics.IsOverclocked ? $"{profile.Graphics.Core:+0;-0;0}/{profile.Graphics.Memory:+0;-0;0} MHz" : $"{profile.Graphics.Power}% power",
             };
             return string.Join(", ", parts);
         }

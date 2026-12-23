@@ -74,6 +74,7 @@ public sealed class FrameTestViewModel : ObservableObject, IPageLifecycle
     private IDisposable? _live;
     private string? _before;
     private string? _after;
+    private string? _newest;
 
     public FrameTestViewModel(FrameTestService test, FrameService frames, FrameRunStore store, HudConfigStore hud, IElevationService elevation, INavigationService navigation)
     {
@@ -201,11 +202,15 @@ public sealed class FrameTestViewModel : ObservableObject, IPageLifecycle
     {
         var runs = _store.Current.Runs;
 
-        // A new measurement becomes "after", the one before it "before", as long as both are of the same game.
-        if (runs.Count > 0 && runs.All(r => r.Id != _after))
+        // A new measurement becomes "after", and the last one of the same game "before".
+        if (runs.Count > 0 && (runs[0].Id != _newest || runs.All(r => r.Id != _after)))
         {
+            var isNew = _newest is not null && runs[0].Taken > (runs.FirstOrDefault(r => r.Id == _newest)?.Taken ?? DateTimeOffset.MaxValue);
             _after = runs[0].Id;
+            _before = isNew ? null : _before;
         }
+
+        _newest = runs.FirstOrDefault()?.Id;
 
         After = runs.FirstOrDefault(r => r.Id == _after);
         if (runs.All(r => r.Id != _before) || _before == _after)

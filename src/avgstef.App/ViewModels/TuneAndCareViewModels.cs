@@ -51,7 +51,7 @@ public sealed class TuneViewModel : ObservableObject, IPageLifecycle
         ArgumentNullException.ThrowIfNull(navigation);
         ApplyCommand = new AsyncRelayCommand(ApplyAsync, () => _optimization.SelectedCount > 0 && !_optimization.IsBusy);
         RestartAsAdminCommand = _optimization.RestartAsAdminCommand;
-        Links = ModuleLink.For(ModuleSections.TuneModules, catalog, navigation);
+        Links = ModuleLink.For([ModuleIds.Performance, .. ModuleSections.TuneModules], catalog, navigation);
         _optimization.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(OptimizationViewModel.SelectedCount) or nameof(OptimizationViewModel.IsBusy))
