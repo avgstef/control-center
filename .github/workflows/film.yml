@@ -35,7 +35,7 @@ jobs:
           if (-not $app.WaitForExit(1500000)) { $app.Kill(); Write-Warning 'Filming took too long' }
           Get-ChildItem film | Select-Object Name, Length
           if (Test-Path film/error.txt) { Get-Content film/error.txt }
-          Get-Content film/film.txt
+          if (Test-Path film/film.txt) { Get-Content film/film.txt }
       - name: Files as text
         shell: pwsh
         run: |
