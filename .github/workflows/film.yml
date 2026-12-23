@@ -26,7 +26,7 @@ jobs:
       - name: Film
         shell: pwsh
         env:
-          AVGSTEF_FILM: "performance,test"
+          AVGSTEF_FILM: "overlay"
         run: |
           Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction SilentlyContinue
           Start-Sleep 2

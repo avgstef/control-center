@@ -83,8 +83,16 @@ public sealed class FilmTour(string folder, MainWindow window, IServiceProvider 
                 await TuneAsync(shell);
             }
 
-            await FrameTestAsync(shell);
-            await PerformanceAsync(shell);
+            if (Wanted("fpstest"))
+            {
+                await FrameTestAsync(shell);
+            }
+
+            if (Wanted("performance"))
+            {
+                await PerformanceAsync(shell);
+            }
+
             if (Wanted("network"))
             {
                 await NetworkAsync(shell);
@@ -437,7 +445,7 @@ public sealed class FilmTour(string folder, MainWindow window, IServiceProvider 
     /// <summary>The overlay and the crosshair on a transparent ground, to be laid over a game.</summary>
     private async Task OverlayAsync()
     {
-        double[] frames = [141, 144, 139, 143, 147, 142, 138, 144, 146, 143, 140, 145];
+        double[] frames = [141, 146, 133, 128, 139, 151, 144, 122, 131, 148, 153, 140, 126, 137, 145, 150, 134, 129, 142, 147];
         foreach (var style in Enum.GetValues<OverlayStyle>())
         {
             var data = new OverlayData { Style = style };
@@ -450,7 +458,7 @@ public sealed class FilmTour(string folder, MainWindow window, IServiceProvider 
                 data.Update(new MetricsSnapshot(46 + (i % 4), 96 + (i % 3), 67, 41, null, null, null, null, null, frames[i], 108 + (i % 5)), Film.Now);
                 Pulse.Step(0.5);
                 await Dispatcher.Yield(DispatcherPriority.Background);
-                SavePng((FrameworkElement)host.Content, $"overlay_{style}_{i:00}", 3);
+                SavePng((FrameworkElement)VisualTreeHelper.GetChild(host, 0), $"overlay_{style}_{i:00}", 3);
             }
 
             host.Close();
