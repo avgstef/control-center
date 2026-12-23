@@ -76,7 +76,7 @@ internal sealed class CaptureTour
             var shell = _services.GetRequiredService<ShellViewModel>();
             foreach (var id in new[]
             {
-                ModuleIds.Gaming, ModuleIds.Software, ModuleIds.Maintenance, ModuleIds.Drivers, ModuleIds.Recovery, ModuleIds.Monitoring,
+                ModuleIds.Performance, ModuleIds.FrameTest, ModuleIds.Network, ModuleIds.Gaming, ModuleIds.Software, ModuleIds.Maintenance, ModuleIds.Drivers, ModuleIds.Recovery, ModuleIds.Monitoring,
                 ModuleIds.Dashboard, ModuleIds.Optimization, ModuleIds.Debloat, ModuleIds.Personalization,
             })
             {

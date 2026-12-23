@@ -151,8 +151,8 @@ public sealed class GraphicsStress : IGraphicsStress
             var scores = new List<double>();
             for (var i = 0; i < parts; i++)
             {
-                error = cancellationToken.IsCancellationRequested ? 1 : Native.avgstef_gpu_run(test, duration.TotalSeconds / parts, out var wrong, out var score);
-                if (error == 1)
+                error = Native.avgstef_gpu_run(test, duration.TotalSeconds / parts, out var wrong, out var score);
+                if (error == 1 || cancellationToken.IsCancellationRequested)
                 {
                     return new StressResult(false, (long)mistakes, 0, "Stopped.");
                 }

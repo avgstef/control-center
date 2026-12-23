@@ -296,7 +296,7 @@ public class PerformanceIntegrationTests
     [Fact]
     public void Active_adapter_is_found()
     {
-        var adapter = new avgstef.WindowsIntegration.Gaming.WindowsDnsSwitcher(new avgstef.Infrastructure.Software.ProcessRunner()).Read();
+        var adapter = new avgstef.WindowsIntegration.Gaming.WindowsDnsSwitcher(new avgstef.WindowsIntegration.Software.ProcessRunner()).Read();
         Assert.NotNull(adapter);
         Assert.NotEmpty(adapter.InUse);
     }
