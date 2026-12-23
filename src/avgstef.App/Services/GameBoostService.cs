@@ -481,7 +481,8 @@ public sealed class GameBoostService : IGameSessionState, IDisposable
 
     private void RestorePause(Dictionary<string, string?> previous)
     {
-        foreach (var (name, value) in previous)
+        // The state file can be changed by any program, so only Windows Update's own pause values are ever written.
+        foreach (var (name, value) in previous.Where(p => PauseStartValues.Contains(p.Key) || PauseEndValues.Contains(p.Key)))
         {
             try
             {

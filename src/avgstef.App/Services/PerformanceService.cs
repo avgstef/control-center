@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using avgstef.App.Demo;
 using avgstef.Core.Configuration;
@@ -45,6 +46,8 @@ public sealed class PerformanceService : IDisposable
     private Dictionary<string, ExtraFan> _boardRules = [];
     private PowerMode? _powerBefore;
     private string? _gameProfile;
+    private GraphicsTuning _inUse = new();
+    private bool _mustPutBack;
     private int _watchers;
     private volatile bool _fansOpen;
     private bool _testing;
@@ -108,22 +111,23 @@ public sealed class PerformanceService : IDisposable
             _store.Update(c =>
             {
                 c.Trial = null;
-                c.Proven.RemoveAll(p => p.Core >= crashed.Core && p.Memory >= crashed.Memory);
-                foreach (var profile in c.Profiles.Where(p => p.Graphics.IsOverclocked && !c.IsProven(p.Graphics)))
-                {
-                    profile.Graphics.Core = profile.Graphics.Memory = 0;
-                }
+                c.Withdraw(crashed);
             });
             _notifications.Post(NotificationSeverity.Warning, "Overclock taken back",
                 $"The PC stopped while avgstef tested +{crashed.Core} MHz core and +{crashed.Memory} MHz memory. The card runs at its normal clocks again.");
         }
 
-        if (!DemoMode.IsOn && _guard.WasLeftActive)
+        if (!DemoMode.IsOn && _guard.ReadLeftover() is { } left)
         {
-            // The watchdog normally did this already; doing it twice is harmless.
-            await Task.Run(_card.Reset);
-            _guard.Clear();
+            await PutBackAsync(left, askAboutClocks: config.Trial is null);
         }
+
+        if (config.Proven.Count > 0 && (await LimitsAsync())?.Name is { } card)
+        {
+            CheckCard(card);
+        }
+
+        config = _store.Current;
 
         _store.Changed += (_, _) => _dispatcher.Post(() => _ = FollowAsync());
         _boost.StateChanged += (_, _) => _ = FollowAsync();
@@ -137,6 +141,70 @@ public sealed class PerformanceService : IDisposable
             _store.Update(c => c.Active = PerformanceProfiles.Standard);
         }
     }
+
+    /// <summary>avgstef ended without putting the hardware back, and the watchdog did not do it either.</summary>
+    private async Task PutBackAsync(PerformanceLeftover left, bool askAboutClocks)
+    {
+        var error = await Task.Run(_card.ForceReset);
+        if (left.PcRestarted && !left.WindowsEnded && left.Clocks.IsFaster && askAboutClocks)
+        {
+            _logger.LogWarning("The PC stopped while {Core}/{Memory} MHz were in use", left.Clocks.Core, left.Clocks.Memory);
+            _store.Update(c => c.Doubted = left.Clocks);
+            _notifications.Post(NotificationSeverity.Warning, "Your PC stopped while it was overclocked",
+                "This can be the overclock or something else, such as a power cut. The card runs at its normal clocks until you decide on the Performance page.");
+        }
+
+        // A restart of the PC resets the card by itself. Otherwise the mark stays until the reset has worked.
+        if (error is null || left.PcRestarted)
+        {
+            _guard.Clear();
+        }
+        else
+        {
+            _mustPutBack = true;
+            _notifications.Post(NotificationSeverity.Warning, "Fans or clocks may still be changed",
+                "avgstef closed without putting them back, and Windows does not let it do that now. Restart avgstef as administrator, or restart the PC.");
+        }
+    }
+
+    /// <summary>A pass on one graphics card says nothing about another.</summary>
+    internal void CheckCard(string name)
+    {
+        var known = _store.Current.ProvenOn;
+        if (string.Equals(known, name, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        _store.Update(c =>
+        {
+            c.ProvenOn = name;
+            if (known is not null)
+            {
+                c.Proven.Clear();
+            }
+        });
+        if (known is not null)
+        {
+            _notifications.Post(NotificationSeverity.Info, "New graphics card", "Overclocks were tested on another card, so they are tested again before avgstef uses them.");
+        }
+    }
+
+    /// <summary>The user's answer after a crash: true uses the clocks again, false goes back to normal clocks for good.</summary>
+    public void AnswerDoubt(bool useAgain) => _store.Update(c =>
+    {
+        if (c.Doubted is { } clocks)
+        {
+            c.Doubted = null;
+            if (!useAgain)
+            {
+                c.Withdraw(clocks);
+            }
+        }
+    });
+
+    /// <summary>Windows is shutting down, so an end without goodbye is no crash.</summary>
+    public void WindowsEnds() => _guard.WindowsEnds();
 
     /// <summary>Asks for readings until the result is disposed.</summary>
     public IDisposable Watch()
@@ -192,6 +260,11 @@ public sealed class PerformanceService : IDisposable
                 _store.Update(c => c.Trial = tuning.Clone());
             }
 
+            if (!DemoMode.IsOn)
+            {
+                _guard.Activate(tuning);
+            }
+
             if (await ApplyGraphicsAsync(tuning) is { } error)
             {
                 return new StressResult(false, 0, 0, error);
@@ -204,9 +277,18 @@ public sealed class PerformanceService : IDisposable
             }
 
             _logger.LogInformation("Tested {Power}% {Core}/{Memory} MHz: {Result}", tuning.Power, tuning.Core, tuning.Memory, result);
-            if (result.Passed && tuning.IsOverclocked)
+            if (tuning.IsOverclocked && result.Passed)
             {
-                _store.Update(c => c.Proven.Add(tuning.Clone()));
+                var card = (await LimitsAsync())?.Name;
+                _store.Update(c =>
+                {
+                    c.Proven.Add(tuning.Clone());
+                    c.ProvenOn = card ?? c.ProvenOn;
+                    if (c.Doubted is { } doubted && doubted.Core <= tuning.Core && doubted.Memory <= tuning.Memory)
+                    {
+                        c.Doubted = null;
+                    }
+                });
             }
 
             return result;
@@ -262,7 +344,10 @@ public sealed class PerformanceService : IDisposable
                 _card.Reset();
                 _fans.Reset();
             }).Wait(5000);
-            _guard.Clear();
+            if (!_mustPutBack)
+            {
+                _guard.Clear();
+            }
         }
         catch (AggregateException ex)
         {
@@ -294,14 +379,27 @@ public sealed class PerformanceService : IDisposable
         _profile = profile;
         var wanted = profile.Graphics.Clone();
         string? skipped = null;
-        if (wanted.IsOverclocked && !config.IsProven(wanted))
+        if (config.IsHeld(wanted) || (wanted.IsOverclocked && !config.IsProven(wanted)))
         {
+            skipped = config.IsHeld(wanted) ? null : "The clocks of this profile were not tested yet, so they are not used.";
             wanted.Core = Math.Min(0, wanted.Core);
             wanted.Memory = Math.Min(0, wanted.Memory);
-            skipped = "The clocks of this profile were not tested yet, so they are not used.";
         }
 
-        Problem = await ApplyGraphicsAsync(wanted) ?? skipped;
+        // The watchdog starts first: clocks that stop the PC at once must not go unnoticed.
+        _inUse = wanted;
+        if (!DemoMode.IsOn && (ControlsFans || !wanted.IsDefault))
+        {
+            _guard.Activate(wanted);
+        }
+
+        var error = await ApplyGraphicsAsync(wanted);
+        Problem = error ?? skipped;
+        if (error is not null)
+        {
+            _inUse = new GraphicsTuning();
+        }
+
         if (switched || _powerBefore is null)
         {
             UsePower(profile.Power);
@@ -358,11 +456,11 @@ public sealed class PerformanceService : IDisposable
             return;
         }
 
-        if (ControlsFans || !_profile.Graphics.IsDefault || _testing)
+        if (ControlsFans || !_inUse.IsDefault || _testing)
         {
-            _guard.Activate();
+            _guard.Activate(_inUse);
         }
-        else
+        else if (!_mustPutBack)
         {
             _guard.Clear();
         }
@@ -491,6 +589,12 @@ public sealed class PerformanceService : IDisposable
     }
 }
 
+/// <summary>What the last avgstef left behind when it ended without putting the hardware back.</summary>
+/// <param name="Clocks">What the graphics card was set to.</param>
+/// <param name="PcRestarted">The PC started again since then, which puts the card back by itself.</param>
+/// <param name="WindowsEnded">Windows was shutting down normally.</param>
+public sealed record PerformanceLeftover(GraphicsTuning Clocks, bool PcRestarted, bool WindowsEnded);
+
 /// <summary>
 /// Makes sure fans and clocks never stay changed after a crash: a second, tiny avgstef waits for this one to end and
 /// resets the hardware when it did not do so itself.
@@ -500,6 +604,7 @@ public sealed class PerformanceGuard
     public const string Argument = "--performance-guard";
 
     private const double SafeSpeed = 75;
+    private const string Ended = "ended";
 
     private readonly string _marker;
     private readonly ILogger _logger;
@@ -512,21 +617,69 @@ public sealed class PerformanceGuard
         _logger = logger;
     }
 
-    public bool WasLeftActive => File.Exists(_marker);
+    /// <summary>Null when the last avgstef (or its watchdog) put everything back.</summary>
+    public PerformanceLeftover? ReadLeftover() => ReadLeftover(_marker, DateTime.UtcNow - TimeSpan.FromMilliseconds(Environment.TickCount64));
 
-    public void Activate()
+    internal static PerformanceLeftover? ReadLeftover(string marker, DateTime started)
     {
         try
         {
-            File.WriteAllText(_marker, string.Empty);
-            if (_process is { HasExited: false } || Environment.ProcessPath is not { } path)
+            if (!File.Exists(marker))
+            {
+                return null;
+            }
+
+            var parts = File.ReadAllText(marker).Split(';');
+            var tuning = new GraphicsTuning();
+            if (parts.Length >= 4 && Number(parts[1]) is { } power && Number(parts[2]) is { } core && Number(parts[3]) is { } memory)
+            {
+                tuning = new GraphicsTuning { Power = power, Core = core, Memory = memory };
+                tuning.Normalize();
+            }
+
+            return new PerformanceLeftover(tuning, File.GetLastWriteTimeUtc(marker) < started, parts.Contains(Ended));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return new PerformanceLeftover(new GraphicsTuning(), false, false);
+        }
+    }
+
+    internal static string Describe(int owner, GraphicsTuning tuning)
+        => string.Create(CultureInfo.InvariantCulture, $"{owner};{tuning.Power};{tuning.Core};{tuning.Memory}");
+
+    private static int? Number(string text) => int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) ? number : null;
+
+    public void WindowsEnds()
+    {
+        try
+        {
+            if (File.Exists(_marker))
+            {
+                File.AppendAllText(_marker, ";" + Ended);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _logger.LogDebug(ex, "The end of Windows could not be noted");
+        }
+    }
+
+    public void Activate(GraphicsTuning tuning)
+    {
+        ArgumentNullException.ThrowIfNull(tuning);
+        try
+        {
+            File.WriteAllText(_marker, Describe(Environment.ProcessId, tuning));
+            if (_process is { HasExited: false } || Environment.ProcessPath is not { } path
+                || !string.Equals(Path.GetFileNameWithoutExtension(path), "avgstef", StringComparison.OrdinalIgnoreCase))
             {
                 return;
             }
 
             var start = new ProcessStartInfo(path) { UseShellExecute = false, CreateNoWindow = true };
             start.ArgumentList.Add(Argument);
-            start.ArgumentList.Add(Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            start.ArgumentList.Add(Environment.ProcessId.ToString(CultureInfo.InvariantCulture));
             start.ArgumentList.Add(_marker);
             _process = Process.Start(start);
         }
@@ -569,7 +722,8 @@ public sealed class PerformanceGuard
             // It is gone already.
         }
 
-        if (File.Exists(arguments[at + 2]))
+        // Another avgstef may be running by now, with its own watchdog.
+        if (File.Exists(arguments[at + 2]) && (Number(File.ReadAllText(arguments[at + 2]).Split(';')[0]) ?? id) == id)
         {
             using (var card = new WindowsIntegration.Performance.WindowsGraphicsCard(Microsoft.Extensions.Logging.Abstractions.NullLogger<WindowsIntegration.Performance.WindowsGraphicsCard>.Instance))
             {

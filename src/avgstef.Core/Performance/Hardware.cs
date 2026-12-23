@@ -43,8 +43,14 @@ public interface IGraphicsCard
 
     string? Apply(GraphicsTuning tuning);
 
-    /// <summary>The manufacturer's fan control, power limit and clocks.</summary>
+    /// <summary>The manufacturer's fan control, power limit and clocks, for everything this process changed.</summary>
     void Reset();
+
+    /// <summary>
+    /// The same, even when an earlier process made the changes. Returns null when the card is back to normal or there is
+    /// nothing to put back, or a readable error.
+    /// </summary>
+    string? ForceReset();
 }
 
 /// <summary>A fan or pump header on the motherboard.</summary>

@@ -52,6 +52,17 @@
           <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
         </ItemsControl>
       </DockPanel>
+      <Border Style="{StaticResource Panel}" Margin="0,0,0,14" Visibility="{Binding HasDoubt, Converter={StaticResource BoolToVisibility}}">
+        <StackPanel>
+          <TextBlock Text="Was it the overclock?" Style="{StaticResource Text.Head}" />
+          <TextBlock Text="{Binding DoubtText}" FontSize="14" TextWrapping="Wrap" Margin="0,6,0,14" />
+          <WrapPanel>
+            <Button Content="Test again" Command="{Binding TestDoubtCommand}" Style="{StaticResource Button.Go}" Margin="0,0,10,0" ToolTip="Runs the card at these clocks for one minute and checks every result" />
+            <Button Content="Use them without a test" Command="{Binding KeepDoubtCommand}" Style="{StaticResource Button.Ghost}" Margin="0,0,10,0" />
+            <Button Content="Stay at normal clocks" Command="{Binding DropDoubtCommand}" Style="{StaticResource Button.Text}" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
       <TextBlock Text="{Binding GameNote}" Style="{StaticResource Text.Note}" Foreground="{DynamicResource Brush.Accent}" Margin="2,0,0,10" Visibility="{Binding GameNote, Converter={StaticResource NullToCollapsed}}" />
 
       <Grid Margin="0,4,0,0">

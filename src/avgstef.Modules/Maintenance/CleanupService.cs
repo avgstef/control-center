@@ -6,7 +6,7 @@ namespace avgstef.Modules.Maintenance;
 /// <summary>
 /// Finds and removes re-creatable temporary files. A scan always comes first and shows exactly what would be removed;
 /// a cleanup only deletes files from that scan that still exist, are still old enough and still sit inside the rule's
-/// folder. Locked files are skipped, links and junctions are never followed, and freed space is counted per file that
+/// folder. Locked files are skipped, links and junctions are never followed (a root that leads to a protected folder is left alone), and freed space is counted per file that
 /// is really gone afterwards.
 /// </summary>
 public sealed class CleanupService
@@ -14,13 +14,15 @@ public sealed class CleanupService
     public const int MaxFilesPerRule = 200_000;
 
     private readonly IProcessInspector _processes;
+    private readonly ISafeDelete _delete;
     private readonly TimeProvider _time;
     private readonly ILogger<CleanupService> _logger;
 
-    public CleanupService(IReadOnlyList<CleanupRule> rules, IProcessInspector processes, TimeProvider time, ILogger<CleanupService> logger)
+    public CleanupService(IReadOnlyList<CleanupRule> rules, IProcessInspector processes, ISafeDelete delete, TimeProvider time, ILogger<CleanupService> logger)
     {
         Rules = rules ?? throw new ArgumentNullException(nameof(rules));
         _processes = processes ?? throw new ArgumentNullException(nameof(processes));
+        _delete = delete ?? throw new ArgumentNullException(nameof(delete));
         _time = time ?? throw new ArgumentNullException(nameof(time));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
@@ -62,6 +64,12 @@ public sealed class CleanupService
 
         foreach (var root in rule.Roots.Select(Normalize).Where(r => r is not null && Directory.Exists(r)).Distinct(StringComparer.OrdinalIgnoreCase))
         {
+            if (RealRoot(root!) is null)
+            {
+                _logger.LogWarning("{Root} leads to a protected folder, so it is not cleaned", root);
+                continue;
+            }
+
             foreach (var pattern in rule.Patterns)
             {
                 try
@@ -129,6 +137,7 @@ public sealed class CleanupService
         var cutoff = _time.GetUtcNow().UtcDateTime - scan.Rule.MinimumAge;
         int deleted = 0, skipped = 0;
         long freed = 0;
+        var roots = scan.Files.Select(f => f.Root).Distinct(StringComparer.OrdinalIgnoreCase).ToDictionary(r => r, RealRoot, StringComparer.OrdinalIgnoreCase);
         foreach (var file in scan.Files)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -140,7 +149,8 @@ public sealed class CleanupService
                     continue;
                 }
 
-                if (!IsInside(info.FullName, file.Root)
+                if (roots[file.Root] is not { } realRoot
+                    || !IsInside(info.FullName, file.Root)
                     || info.LastWriteTimeUtc > cutoff
                     || (info.Attributes & (FileAttributes.ReparsePoint | FileAttributes.System)) != 0)
                 {
@@ -148,14 +158,8 @@ public sealed class CleanupService
                     continue;
                 }
 
-                if ((info.Attributes & FileAttributes.ReadOnly) != 0)
-                {
-                    info.Attributes &= ~FileAttributes.ReadOnly;
-                }
-
                 var size = info.Length;
-                info.Delete();
-                if (!File.Exists(file.Path))
+                if (_delete.TryDelete(file.Path, realRoot, isFolder: false) && !File.Exists(file.Path))
                 {
                     deleted++;
                     freed += size;
@@ -186,6 +190,11 @@ public sealed class CleanupService
 
         foreach (var root in scan.Files.Select(f => f.Root).Distinct(StringComparer.OrdinalIgnoreCase))
         {
+            if (RealRoot(root) is not { } realRoot)
+            {
+                continue;
+            }
+
             try
             {
                 var options = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint };
@@ -195,7 +204,7 @@ public sealed class CleanupService
                     {
                         if (IsInside(directory, root) && !Directory.EnumerateFileSystemEntries(directory).Any())
                         {
-                            Directory.Delete(directory);
+                            _delete.TryDelete(directory, realRoot, isFolder: true);
                         }
                     }
                     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -210,6 +219,29 @@ public sealed class CleanupService
             }
         }
     }
+
+    /// <summary>
+    /// The real folder behind a root, or null when a link in it leads somewhere avgstef must not clean. With administrator
+    /// rights a changed Temp folder could otherwise point a cleanup at Windows itself.
+    /// </summary>
+    private string? RealRoot(string root)
+        => _delete.ResolveFolder(root) is { } real && !LeadsElsewhere(root, real, ProtectedFolders()) ? real : null;
+
+    /// <summary>True when <paramref name="real"/> is in, or holds, a protected folder that <paramref name="root"/> does not name itself.</summary>
+    internal static bool LeadsElsewhere(string root, string real, IEnumerable<string> protectedFolders)
+        => string.Equals(Path.TrimEndingDirectorySeparator(real), Path.TrimEndingDirectorySeparator(Path.GetPathRoot(real) ?? string.Empty), StringComparison.OrdinalIgnoreCase)
+            || protectedFolders.Any(p => (IsSameOrInside(real, p) && !IsSameOrInside(root, p)) || IsSameOrInside(p, real));
+
+    internal static bool IsSameOrInside(string path, string folder)
+        => IsInside(path, folder) || string.Equals(Path.TrimEndingDirectorySeparator(path), Path.TrimEndingDirectorySeparator(folder), StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Folders with programs, Windows or personal files.</summary>
+    internal static IReadOnlyList<string> ProtectedFolders()
+        => new[]
+        {
+            Environment.SpecialFolder.Windows, Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86, Environment.SpecialFolder.CommonApplicationData,
+            Environment.SpecialFolder.MyDocuments, Environment.SpecialFolder.DesktopDirectory, Environment.SpecialFolder.MyPictures, Environment.SpecialFolder.MyVideos, Environment.SpecialFolder.MyMusic,
+        }.Select(f => Environment.GetFolderPath(f)).Where(f => f.Length > 0).ToList();
 
     internal static bool IsInside(string path, string root)
     {
@@ -262,7 +294,7 @@ public static class CleanupRules
         return
         [
             new("user-temp", "Your temporary files", "Files apps left in your Temp folder. Only files older than a day.",
-                "Icon.Folder", [Path.GetTempPath()], ["*"], oneDay),
+                "Icon.Folder", [UserTemp(local, windows)], ["*"], oneDay),
             new("windows-temp", "Windows temporary files", "The Windows Temp folder. Older than a day; needs administrator rights.",
                 "Icon.Monitor", [Path.Combine(windows, "Temp")], ["*"], oneDay, RequiresAdministrator: true),
             new("thumbnails", "Thumbnail cache", "Picture previews File Explorer rebuilds when needed. Files Explorer is using are skipped.",
@@ -283,6 +315,16 @@ public static class CleanupRules
                 "Icon.Network", SubFolders(Path.Combine(local, "Mozilla", "Firefox", "Profiles"), "cache2"), ["*"], TimeSpan.Zero,
                 BlockingProcesses: ["firefox"], SelectedByDefault: false),
         ];
+    }
+
+    /// <summary>The Temp folder is only a setting, so one inside Windows or a programs folder is not believed.</summary>
+    private static string UserTemp(string local, string windows)
+    {
+        var temp = Path.GetFullPath(Path.GetTempPath());
+        var isWindowsTemp = CleanupService.IsSameOrInside(temp, Path.Combine(windows, "Temp")) || CleanupService.IsSameOrInside(temp, Path.Combine(windows, "SystemTemp"));
+        return !isWindowsTemp && CleanupService.ProtectedFolders().Any(p => CleanupService.IsSameOrInside(temp, p) || CleanupService.IsSameOrInside(p, temp))
+            ? Path.Combine(local, "Temp")
+            : temp;
     }
 
     /// <summary>Chromium keeps one folder per profile ("Default", "Profile 1", …) under User Data.</summary>

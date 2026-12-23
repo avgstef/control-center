@@ -94,15 +94,16 @@ public sealed class ProcessRunner : IProcessRunner
 /// </summary>
 public sealed class WinGetClient : IWinGetClient
 {
-    public const string Executable = "winget";
-
     private static readonly string[] CommonArguments = ["--accept-source-agreements", "--disable-interactivity"];
 
     private readonly IProcessRunner _runner;
+    private readonly Func<string?> _locate;
     private readonly ILogger<WinGetClient> _logger;
 
-    public WinGetClient(IProcessRunner runner, ILogger<WinGetClient> logger)
+    /// <param name="locate">The full path of winget.exe, or null when it is not installed.</param>
+    public WinGetClient(IProcessRunner runner, Func<string?> locate, ILogger<WinGetClient> logger)
     {
+        _locate = locate ?? throw new ArgumentNullException(nameof(locate));
         _runner = runner ?? throw new ArgumentNullException(nameof(runner));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
@@ -111,7 +112,7 @@ public sealed class WinGetClient : IWinGetClient
     {
         try
         {
-            var result = await _runner.RunAsync(Executable, ["--version"], null, cancellationToken).ConfigureAwait(false);
+            var result = await _runner.RunAsync(Locate(), ["--version"], null, cancellationToken).ConfigureAwait(false);
             var version = result.Output.Trim();
             return result.ExitCode == 0 && version.Length > 0 ? version : null;
         }
@@ -232,13 +233,16 @@ public sealed class WinGetClient : IWinGetClient
     {
         try
         {
-            return await _runner.RunAsync(Executable, arguments, onLine, cancellationToken).ConfigureAwait(false);
+            return await _runner.RunAsync(Locate(), arguments, onLine, cancellationToken).ConfigureAwait(false);
         }
         catch (Win32Exception ex)
         {
             throw new WinGetException("WinGet is not installed. Install or update “App Installer” from the Microsoft Store.", null, ex);
         }
     }
+
+    /// <exception cref="Win32Exception">WinGet is not installed.</exception>
+    private string Locate() => _locate() ?? throw new Win32Exception(2);
 
     private static void ThrowIfFailed(ProcessResult result, string action)
     {

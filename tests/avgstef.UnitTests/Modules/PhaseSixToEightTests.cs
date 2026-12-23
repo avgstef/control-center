@@ -603,7 +603,7 @@ public sealed class CleanupServiceTests : IDisposable
     }
 
     private CleanupService Create(params CleanupRule[] rules)
-        => new(rules, _processes, TimeProvider.System, NullLogger<CleanupService>.Instance);
+        => new(rules, _processes, new avgstef.WindowsIntegration.Maintenance.WindowsSafeDelete(), TimeProvider.System, NullLogger<CleanupService>.Instance);
 
     private CleanupRule Rule(TimeSpan minimumAge, IReadOnlyList<string>? blockers = null)
         => new("test", "Test files", "Test", "Icon.Folder", [_temp.Path], ["*"], minimumAge, BlockingProcesses: blockers);

@@ -268,7 +268,7 @@ public class WinGetClientTests
     public async Task Search_passes_the_query_as_a_single_argument()
     {
         var runner = new ScriptedRunner(WinGetErrors.NoApplicationsFound, string.Empty);
-        var client = new WinGetClient(runner, NullLogger<WinGetClient>.Instance);
+        var client = new WinGetClient(runner, () => "winget.exe", NullLogger<WinGetClient>.Instance);
 
         var results = await client.SearchAsync("fire\" & calc");
 
@@ -279,7 +279,7 @@ public class WinGetClientTests
     [Fact]
     public async Task Failures_raise_a_readable_error()
     {
-        var client = new WinGetClient(new ScriptedRunner(unchecked((int)0x8A15000F), string.Empty), NullLogger<WinGetClient>.Instance);
+        var client = new WinGetClient(new ScriptedRunner(unchecked((int)0x8A15000F), string.Empty), () => "winget.exe", NullLogger<WinGetClient>.Instance);
         var ex = await Assert.ThrowsAsync<WinGetException>(() => client.ListInstalledAsync());
         Assert.Contains("0x8A15000F", ex.Message, StringComparison.Ordinal);
     }
@@ -287,14 +287,14 @@ public class WinGetClientTests
     [Fact]
     public async Task Is_installed_distinguishes_not_found_from_unknown()
     {
-        Assert.False(await new WinGetClient(new ScriptedRunner(WinGetErrors.NoApplicationsFound, ""), NullLogger<WinGetClient>.Instance).IsInstalledAsync("A.B"));
-        Assert.Null(await new WinGetClient(new ScriptedRunner(5, ""), NullLogger<WinGetClient>.Instance).IsInstalledAsync("A.B"));
+        Assert.False(await new WinGetClient(new ScriptedRunner(WinGetErrors.NoApplicationsFound, ""), () => "winget.exe", NullLogger<WinGetClient>.Instance).IsInstalledAsync("A.B"));
+        Assert.Null(await new WinGetClient(new ScriptedRunner(5, ""), () => "winget.exe", NullLogger<WinGetClient>.Instance).IsInstalledAsync("A.B"));
     }
 
     [Fact]
     public async Task Control_characters_in_queries_are_rejected()
     {
-        var client = new WinGetClient(new ScriptedRunner(0, ""), NullLogger<WinGetClient>.Instance);
+        var client = new WinGetClient(new ScriptedRunner(0, ""), () => "winget.exe", NullLogger<WinGetClient>.Instance);
         await Assert.ThrowsAsync<ArgumentException>(() => client.SearchAsync("bad\nquery"));
     }
 }

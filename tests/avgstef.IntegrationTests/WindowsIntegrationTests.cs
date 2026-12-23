@@ -79,6 +79,7 @@ public class WinGetIntegrationTests
     {
         var client = new avgstef.WindowsIntegration.Software.WinGetClient(
             new avgstef.WindowsIntegration.Software.ProcessRunner(),
+            avgstef.WindowsIntegration.Software.WinGetLocation.Find,
             NullLogger<avgstef.WindowsIntegration.Software.WinGetClient>.Instance);
 
         if (await client.GetVersionAsync() is null)

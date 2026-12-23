@@ -34,6 +34,7 @@ public sealed class GameCleanupViewModel : ObservableObject
 {
     private readonly GameBoostService _boost;
     private readonly IProcessInspector _processes;
+    private readonly ISafeDelete _delete;
     private readonly IStartupManager _startup;
     private readonly IConfirmationService _confirm;
     private readonly IActivityLog _activity;
@@ -50,6 +51,7 @@ public sealed class GameCleanupViewModel : ObservableObject
     public GameCleanupViewModel(
         GameBoostService boost,
         IProcessInspector processes,
+        ISafeDelete delete,
         IStartupManager startup,
         IConfirmationService confirm,
         IActivityLog activity,
@@ -60,6 +62,7 @@ public sealed class GameCleanupViewModel : ObservableObject
     {
         _boost = boost ?? throw new ArgumentNullException(nameof(boost));
         _processes = processes ?? throw new ArgumentNullException(nameof(processes));
+        _delete = delete ?? throw new ArgumentNullException(nameof(delete));
         _startup = startup ?? throw new ArgumentNullException(nameof(startup));
         _confirm = confirm ?? throw new ArgumentNullException(nameof(confirm));
         _activity = activity ?? throw new ArgumentNullException(nameof(activity));
@@ -129,7 +132,7 @@ public sealed class GameCleanupViewModel : ObservableObject
         Message = null;
         try
         {
-            _cleanup = new CleanupService(GameCleanupRules.ForWindows(SteamLibraries(_boost.Games)), _processes, _time, _cleanupLogger);
+            _cleanup = new CleanupService(GameCleanupRules.ForWindows(SteamLibraries(_boost.Games)), _processes, _delete, _time, _cleanupLogger);
             var elevated = _elevation.IsElevated;
             Categories.Clear();
             foreach (var rule in _cleanup.Rules)

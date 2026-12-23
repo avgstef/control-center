@@ -7,7 +7,7 @@ namespace avgstef.Modules.Optimization;
 
 /// <summary>
 /// Applies and undoes tweaks: reads the current state, saves the original values before writing, writes, reads back to
-/// verify, and restores the originals (including deleting keys it created) on undo. A failure part-way through puts back
+/// verify, and restores the originals (including deleting keys it created, once they are empty) on undo. A failure part-way through puts back
 /// whatever was already changed. Registry paths with <c>*</c> are expanded to the matching keys on this PC (for example
 /// the real graphics card's driver key), and <see cref="SystemAction"/>s run through <see cref="ISystemActionRunner"/>.
 /// </summary>
@@ -192,13 +192,24 @@ public sealed class TweakEngine
             return new TweakResult(false, "There is no saved original for this tweak (it was changed outside avgstef), so it cannot be undone automatically.");
         }
 
-        var registryEntries = backup.Where(e => !e.IsSystemAction).ToList();
+        var saved = backup.Where(e => !e.IsSystemAction).ToList();
+        var registryEntries = saved.Where(tweak.Owns).Select(Repair).ToList();
+        var foreign = saved.Count - registryEntries.Count;
+        if (foreign > 0)
+        {
+            _logger.LogWarning("{Count} saved value(s) of {TweakId} are for places this tweak never changes; they are ignored", foreign, tweak.Id);
+            if (registryEntries.Count == 0)
+            {
+                return new TweakResult(false, "Nothing was changed: the saved originals do not belong to this tweak, so the backup file was changed by something else.");
+            }
+        }
+
         var actionEntries = backup.Where(e => e.IsSystemAction).ToList();
         try
         {
             RestoreEntries(registryEntries, throwOnError: true);
         }
-        catch (Exception ex) when (IsRegistryError(ex))
+        catch (Exception ex) when (IsRegistryError(ex) || ex is FormatException)
         {
             _logger.LogError(ex, "Undo of {TweakId} failed", tweak.Id);
             return new TweakResult(false, $"Windows refused to restore the original values ({ex.Message}). The backup is kept so you can try again.");
@@ -234,8 +245,22 @@ public sealed class TweakEngine
 
         await _backups.DeleteAsync(tweak.Id, cancellationToken).ConfigureAwait(false);
         _logger.LogInformation("Reverted tweak {TweakId}", tweak.Id);
-        return new TweakResult(true, $"{tweak.Name}: original settings restored and verified. {tweak.EffectText}.");
+        var note = saved.Any(e => IsIncomplete(e)) ? " One value goes back to Windows' own default, because an older avgstef could not save it." : string.Empty;
+        return new TweakResult(true, $"{tweak.Name}: original settings restored and verified. {tweak.EffectText}.{note}");
     }
+
+    /// <summary>
+    /// avgstef 2.1 and older saved only numbers and texts with their type. A 64-bit number can still be recognised; anything
+    /// else was not kept, and removing the value gives Windows' own default.
+    /// </summary>
+    private static TweakBackupEntry Repair(TweakBackupEntry entry)
+        => IsIncomplete(entry) ? entry with { ValueExisted = false, Value = null }
+            : entry is { ValueExisted: true, Type: null } ? entry with { Type = RegistryValueType.QWord }
+            : entry;
+
+    private static bool IsIncomplete(TweakBackupEntry entry)
+        => entry is { IsSystemAction: false, ValueExisted: true, Type: null }
+            && !long.TryParse(entry.Value, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out _);
 
     internal async Task<TweakStatus> ReadStatusAsync(TweakDefinition tweak, int build, bool hasBackup, CancellationToken cancellationToken = default)
     {
@@ -514,6 +539,11 @@ public sealed class TweakEngine
     private TweakBackupEntry Capture(string tweakId, RegistryChange change)
     {
         var read = _registry.Read(change.Hive, change.KeyPath, change.ValueName);
+        if (read is { ValueExists: true, Type: null })
+        {
+            throw new IOException($"{change.DisplayPath} has a type that avgstef cannot save");
+        }
+
         var createdRoot = read.KeyExists ? null : _registry.FindTopmostMissingKey(change.Hive, change.KeyPath);
         return new TweakBackupEntry(
             tweakId,
@@ -522,7 +552,7 @@ public sealed class TweakEngine
             change.ValueName,
             read.ValueExists,
             read.ValueExists ? read.Type : null,
-            read.ValueExists ? RawText(read.Value) : null,
+            read.ValueExists ? RegistryValueFormat.Store(read.Value) : null,
             createdRoot,
             _time.GetLocalNow());
     }
@@ -539,20 +569,17 @@ public sealed class TweakEngine
 
             try
             {
-                if (entry.CreatedKeyRoot is not null)
-                {
-                    if (_registry.Read(entry.Hive, entry.CreatedKeyRoot, string.Empty).KeyExists)
-                    {
-                        _registry.DeleteKeyTree(entry.Hive, entry.CreatedKeyRoot);
-                    }
-                }
-                else if (entry.ValueExisted && entry.Type is { } type && entry.Value is not null)
+                if (entry.ValueExisted && entry.Type is { } type && entry.Value is not null)
                 {
                     _registry.Write(entry.Hive, entry.KeyPath, entry.ValueName, type, RegistryValueFormat.Parse(type, entry.Value));
                 }
                 else
                 {
                     _registry.DeleteValue(entry.Hive, entry.KeyPath, entry.ValueName);
+                    if (entry.CreatedKeyRoot is { } created)
+                    {
+                        _registry.DeleteEmptyKeys(entry.Hive, entry.KeyPath, created);
+                    }
                 }
             }
             catch (Exception ex) when (!throwOnError && IsRegistryError(ex))
@@ -564,18 +591,13 @@ public sealed class TweakEngine
 
     private bool IsRestored(TweakBackupEntry entry)
     {
-        if (entry.CreatedKeyRoot is not null)
-        {
-            return !_registry.Read(entry.Hive, entry.CreatedKeyRoot, string.Empty).KeyExists;
-        }
-
         var read = _registry.Read(entry.Hive, entry.KeyPath, entry.ValueName);
         if (!entry.ValueExisted)
         {
             return !read.ValueExists;
         }
 
-        return read.ValueExists && string.Equals(RawText(read.Value), entry.Value, StringComparison.Ordinal);
+        return read.ValueExists && read.Type == entry.Type && string.Equals(RegistryValueFormat.Store(read.Value), entry.Value, StringComparison.Ordinal);
     }
 
     private async Task DeleteBackupIfNotApplied(TweakDefinition tweak, CancellationToken cancellationToken)
@@ -610,10 +632,6 @@ public sealed class TweakEngine
         => (a is null && b is null) || (a is not null && b is not null && string.Equals(a.Trim(), b.Trim(), StringComparison.OrdinalIgnoreCase));
 
     private static string Join(string prefix, string name) => prefix.Length == 0 ? name : $"{prefix}\\{name}";
-
-    /// <summary>Exact text of a value for backups (no display formatting).</summary>
-    internal static string? RawText(object? value)
-        => value is int i ? i.ToString(System.Globalization.CultureInfo.InvariantCulture) : value?.ToString();
 
     private static bool IsRegistryError(Exception ex) => ex is UnauthorizedAccessException or SecurityException or IOException;
 

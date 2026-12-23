@@ -23,6 +23,9 @@ public sealed class GraphicsTuning
 
     public bool IsOverclocked => Core != 0 || Memory != 0;
 
+    /// <summary>Faster than the manufacturer's clocks, which is what can stop a PC.</summary>
+    public bool IsFaster => Core > 0 || Memory > 0;
+
     public GraphicsTuning Clone() => new() { Power = Power, Core = Core, Memory = Memory };
 
     public void Normalize()
@@ -131,6 +134,12 @@ public sealed class PerformanceConfig
     /// <summary>Set while changed clocks are being tried. Still set at the next start: the PC crashed, so they are not used again.</summary>
     public GraphicsTuning? Trial { get; set; }
 
+    /// <summary>Clocks that were in use when the PC stopped without warning. They wait until the user decides.</summary>
+    public GraphicsTuning? Doubted { get; set; }
+
+    /// <summary>The graphics card that <see cref="Proven"/> was tested on.</summary>
+    public string? ProvenOn { get; set; }
+
     /// <summary>The processor settings Windows had before avgstef changed them.</summary>
     public ProcessorTuning? ProcessorBefore { get; set; }
 
@@ -148,6 +157,25 @@ public sealed class PerformanceConfig
         return (tuning.Core <= 0 && tuning.Memory <= 0) || Proven.Any(p => tuning.Core <= p.Core && tuning.Memory <= p.Memory && tuning.Power <= Math.Max(100, p.Power));
     }
 
+    /// <summary>True when these clocks have to wait: the PC stopped while faster clocks were in use, and nobody has answered yet.</summary>
+    public bool IsHeld(GraphicsTuning tuning)
+    {
+        ArgumentNullException.ThrowIfNull(tuning);
+        return Doubted is not null && tuning.IsFaster;
+    }
+
+    /// <summary>These clocks, and anything faster, no longer count as tested. Profiles that need them go back to normal clocks.</summary>
+    public void Withdraw(GraphicsTuning tuning)
+    {
+        ArgumentNullException.ThrowIfNull(tuning);
+        Doubted = null;
+        Proven.RemoveAll(p => p.Core >= tuning.Core && p.Memory >= tuning.Memory);
+        foreach (var profile in Profiles.Where(p => p.Graphics.IsOverclocked && !IsProven(p.Graphics)))
+        {
+            profile.Graphics.Core = profile.Graphics.Memory = 0;
+        }
+    }
+
     public PerformanceConfig Clone() => new()
     {
         Profiles = Profiles.Select(p => p.Clone()).ToList(),
@@ -156,6 +184,8 @@ public sealed class PerformanceConfig
         Games = new Dictionary<string, string>(Games, StringComparer.OrdinalIgnoreCase),
         Fans = Fans.ToDictionary(f => f.Key, f => f.Value.Clone(), StringComparer.OrdinalIgnoreCase),
         Trial = Trial?.Clone(),
+        Doubted = Doubted?.Clone(),
+        ProvenOn = ProvenOn,
         ProcessorBefore = ProcessorBefore,
         Proven = Proven.Select(p => p.Clone()).ToList(),
     };
@@ -199,6 +229,7 @@ public sealed class PerformanceConfig
         }
 
         Trial?.Normalize();
+        Doubted?.Normalize();
         Proven = (Proven ?? []).Where(p => p is not null).TakeLast(20).ToList();
         Proven.ForEach(p => p.Normalize());
     }

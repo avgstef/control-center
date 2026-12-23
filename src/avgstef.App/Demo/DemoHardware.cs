@@ -57,6 +57,12 @@ internal sealed class DemoGraphicsCard : IGraphicsCard
         SetFan(null);
         Apply(new GraphicsTuning());
     }
+
+    public string? ForceReset()
+    {
+        Reset();
+        return null;
+    }
 }
 
 internal sealed class DemoMotherboardFans : IMotherboardFans

@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Globalization;
 using System.Security;
+using System.Security.Cryptography;
 using avgstef.Core.Configuration;
 using avgstef.Core.Optimization;
 using avgstef.Core.Software;
@@ -15,6 +16,9 @@ namespace avgstef.WindowsIntegration.Optimization;
 public sealed class WindowsExpertTools : IExpertToolRunner
 {
     internal const string IfeoKey = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options";
+
+    /// <summary>Only administrators can write here, so a fingerprint in it proves that a backup file is the one avgstef wrote.</summary>
+    internal const string FingerprintKey = @"SOFTWARE\avgstef\Backups";
     private const string EdgeDownload = "https://www.microsoft.com/edge/download";
 
     // Stock plans removed by "Remove the stock power plans": Power saver, Balanced, High performance.
@@ -116,6 +120,12 @@ public sealed class WindowsExpertTools : IExpertToolRunner
         }
 
         using var root = RegistryKey.OpenBaseKey(Win32Hive.LocalMachine, RegistryView.Registry64);
+        using (var fingerprints = root.CreateSubKey(FingerprintKey, writable: true))
+        {
+            await using var written = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read);
+            fingerprints.SetValue(Path.GetFileName(file), Convert.ToHexString(await SHA256.HashDataAsync(written, cancellationToken).ConfigureAwait(false)));
+        }
+
         using var key = root.OpenSubKey(IfeoKey, writable: true) ?? throw new IOException("The Image File Execution Options key is missing.");
         var failed = 0;
         var names = key.GetSubKeyNames();
@@ -144,6 +154,21 @@ public sealed class WindowsExpertTools : IExpertToolRunner
         if (latest is null)
         {
             return new TweakResult(false, "There is no saved backup of the app execution options.");
+        }
+
+        // The file lies in a folder every program can write to, and these options can start programs. It stays open, so
+        // nobody can change it between the check and the import.
+        await using var guard = new FileStream(latest.FullName, FileMode.Open, FileAccess.Read, FileShare.Read);
+        var fingerprint = Convert.ToHexString(await SHA256.HashDataAsync(guard, cancellationToken).ConfigureAwait(false));
+        using (var root = RegistryKey.OpenBaseKey(Win32Hive.LocalMachine, RegistryView.Registry64))
+        using (var fingerprints = root.OpenSubKey(FingerprintKey, writable: false))
+        {
+            if (!string.Equals(fingerprints?.GetValue(latest.Name) as string, fingerprint, StringComparison.OrdinalIgnoreCase))
+            {
+                return new TweakResult(false, fingerprints?.GetValue(latest.Name) is null
+                    ? $"This backup is from an older avgstef, which could not protect it. Nothing was changed. If you trust the file, open it yourself: {latest.FullName}"
+                    : $"The backup was changed after avgstef wrote it, so it was not used: {latest.FullName}");
+            }
         }
 
         var result = await RunAsync("reg.exe", ["import", latest.FullName], cancellationToken).ConfigureAwait(false);

@@ -211,6 +211,12 @@ public partial class App : Application
         }
     }
 
+    protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
+    {
+        base.OnSessionEnding(e);
+        _services?.GetService<PerformanceService>()?.WindowsEnds();
+    }
+
     protected override void OnExit(ExitEventArgs e)
     {
         _logger?.LogInformation("avgstef exiting with code {ExitCode}", e.ApplicationExitCode);

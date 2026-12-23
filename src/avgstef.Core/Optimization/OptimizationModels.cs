@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 
 namespace avgstef.Core.Optimization;
 
@@ -33,10 +34,15 @@ public enum RegistryHive
     LocalMachine,
 }
 
+/// <summary>Tweaks only write <see cref="DWord"/> and <see cref="String"/>; the others exist so a backup keeps any original exactly.</summary>
 public enum RegistryValueType
 {
     DWord,
     String,
+    ExpandString,
+    MultiString,
+    QWord,
+    Binary,
 }
 
 /// <summary>When a tweak's change becomes visible.</summary>
@@ -95,6 +101,36 @@ public sealed record TweakDefinition(
     string? Caution = null,
     IReadOnlyList<SystemAction>? Actions = null)
 {
+    /// <summary>Values that earlier versions of avgstef changed with this tweak. They are only used to undo.</summary>
+    public IReadOnlyList<RegistryChange> Formerly { get; init; } = [];
+
+    /// <summary>
+    /// True when a saved original belongs to this tweak. Backups lie in a file that every program can change, and undo
+    /// runs with administrator rights, so nothing is written to a place that the tweak itself does not list.
+    /// </summary>
+    public bool Owns(TweakBackupEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        var key = entry.KeyPath.Split('\\');
+        if (entry.CreatedKeyRoot is { } created)
+        {
+            var root = created.Split('\\');
+            if (created.Length == 0 || root.Length > key.Length || !root.SequenceEqual(key.Take(root.Length), StringComparer.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+        }
+
+        return Changes.Concat(Formerly).Any(c =>
+        {
+            var pattern = c.KeyPath.Split('\\', StringSplitOptions.RemoveEmptyEntries);
+            return c.Hive == entry.Hive
+                && string.Equals(c.ValueName, entry.ValueName, StringComparison.OrdinalIgnoreCase)
+                && pattern.Length == key.Length
+                && pattern.Zip(key).All(p => p.Second.Length > 0 && (p.First == "*" || string.Equals(p.First, p.Second, StringComparison.OrdinalIgnoreCase)));
+        });
+    }
+
     /// <summary>Changes made with Windows' own tools (boot settings, power plan, scheduled tasks…), in order.</summary>
     public IReadOnlyList<SystemAction> SystemActions => Actions ?? [];
 
@@ -175,7 +211,11 @@ public interface IRegistryAccess
 
     void DeleteValue(RegistryHive hive, string keyPath, string valueName);
 
-    void DeleteKeyTree(RegistryHive hive, string keyPath);
+    /// <summary>
+    /// Deletes a key avgstef created, and its parents up to <paramref name="topmost"/>, as long as they are empty.
+    /// Keys that hold anything else stay.
+    /// </summary>
+    void DeleteEmptyKeys(RegistryHive hive, string keyPath, string topmost);
 
     /// <summary>Names of the direct subkeys of a key; empty when the key is missing or cannot be read.</summary>
     IReadOnlyList<string> GetSubKeyNames(RegistryHive hive, string keyPath) => [];
@@ -275,12 +315,40 @@ public static class RegistryValueFormat
         int i => i.ToString(CultureInfo.InvariantCulture),
         string s when s.Length == 0 => "(empty)",
         string s => s,
+        string[] list => string.Join("; ", list),
+        byte[] bytes => bytes.Length <= 16 ? Convert.ToHexString(bytes) : $"{Convert.ToHexString(bytes, 0, 16)}… ({bytes.Length} bytes)",
         _ => Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty,
     };
 
     public static bool AreEqual(object? a, object? b)
         => a is not null && b is not null && string.Equals(Format(a), Format(b), StringComparison.Ordinal);
 
+    /// <summary>The exact value as text for a backup; <see cref="Parse"/> turns it back.</summary>
+    public static string? Store(object? value) => value switch
+    {
+        null => null,
+        string[] list => JsonSerializer.Serialize(list),
+        byte[] bytes => Convert.ToHexString(bytes),
+        _ => Convert.ToString(value, CultureInfo.InvariantCulture),
+    };
+
+    /// <exception cref="FormatException">The text is not a value of this type.</exception>
     public static object Parse(RegistryValueType type, string text)
-        => type == RegistryValueType.DWord ? int.Parse(text, NumberStyles.Integer, CultureInfo.InvariantCulture) : text;
+    {
+        try
+        {
+            return type switch
+            {
+                RegistryValueType.DWord => int.Parse(text, NumberStyles.Integer, CultureInfo.InvariantCulture),
+                RegistryValueType.QWord => long.Parse(text, NumberStyles.Integer, CultureInfo.InvariantCulture),
+                RegistryValueType.Binary => Convert.FromHexString(text),
+                RegistryValueType.MultiString => JsonSerializer.Deserialize<string[]>(text) ?? [],
+                _ => text,
+            };
+        }
+        catch (Exception ex) when (ex is OverflowException or JsonException)
+        {
+            throw new FormatException($"“{text}” is not a {type} value.", ex);
+        }
+    }
 }

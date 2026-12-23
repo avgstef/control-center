@@ -57,6 +57,19 @@ public interface IRecycleBin
     OperationResult MoveToRecycleBin(string path);
 }
 
+/// <summary>Deletes what a cleanup found without ever being led to another place by a link.</summary>
+public interface ISafeDelete
+{
+    /// <summary>The real folder behind a path, with every link followed; null when it does not exist.</summary>
+    string? ResolveFolder(string path);
+
+    /// <summary>
+    /// Deletes one file or empty folder when it really lies inside <paramref name="realRoot"/> and is no link itself.
+    /// Returns false when it does not, and throws <see cref="System.IO.IOException"/> when Windows refuses.
+    /// </summary>
+    bool TryDelete(string path, string realRoot, bool isFolder);
+}
+
 public interface IProcessInspector
 {
     bool IsRunning(string processName);

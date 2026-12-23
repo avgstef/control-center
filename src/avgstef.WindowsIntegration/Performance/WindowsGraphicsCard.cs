@@ -212,12 +212,22 @@ public sealed class WindowsGraphicsCard : IGraphicsCard, IDisposable
         }
     }
 
-    /// <summary>For the watchdog: puts everything back even though another process changed it.</summary>
-    public void ForceReset()
+    /// <summary>Puts everything back even though another process changed it: after a crash, or for the watchdog.</summary>
+    public string? ForceReset()
     {
         lock (_gate)
         {
+            if (_disposed)
+            {
+                return null;
+            }
+
             Open();
+            if (_limits is not { } limits)
+            {
+                return null;
+            }
+
             _ownPower = _ownClocks = true;
             for (uint fan = 0; fan < 8; fan++)
             {
@@ -229,7 +239,18 @@ public sealed class WindowsGraphicsCard : IGraphicsCard, IDisposable
                 control.SetDefault();
             }
 
-            Reset();
+            var error = Apply(new GraphicsTuning());
+            if (limits.CanSetFan)
+            {
+                error = SetFan(null) ?? error;
+            }
+
+            if (error is not null)
+            {
+                _logger.LogWarning("The graphics card could not be put back: {Error}", error);
+            }
+
+            return error;
         }
     }
 

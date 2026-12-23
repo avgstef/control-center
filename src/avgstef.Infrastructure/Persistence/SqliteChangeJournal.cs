@@ -71,7 +71,17 @@ public sealed class SqliteChangeJournal : ITweakBackupStore, IAppRemovalStore, I
         await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
         while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
         {
-            results.Add(new TweakBackupEntry(
+            results.Add(ReadEntry(reader));
+        }
+
+        return results;
+    }
+
+    private static TweakBackupEntry ReadEntry(SqliteDataReader reader)
+    {
+        try
+        {
+            return new TweakBackupEntry(
                 reader.GetString(0),
                 Enum.Parse<RegistryHive>(reader.GetString(1)),
                 reader.GetString(2),
@@ -80,10 +90,12 @@ public sealed class SqliteChangeJournal : ITweakBackupStore, IAppRemovalStore, I
                 reader.IsDBNull(5) ? null : Enum.Parse<RegistryValueType>(reader.GetString(5)),
                 reader.IsDBNull(6) ? null : reader.GetString(6),
                 reader.IsDBNull(7) ? null : reader.GetString(7),
-                DateTimeOffset.Parse(reader.GetString(8), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind)));
+                DateTimeOffset.Parse(reader.GetString(8), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind));
         }
-
-        return results;
+        catch (Exception ex) when (ex is ArgumentException or FormatException or InvalidCastException)
+        {
+            throw new InvalidOperationException("the backup file is damaged", ex);
+        }
     }
 
     public async Task<IReadOnlyCollection<string>> GetTweakIdsWithBackupAsync(CancellationToken cancellationToken = default)

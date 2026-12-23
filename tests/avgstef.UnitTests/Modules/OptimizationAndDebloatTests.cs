@@ -83,12 +83,20 @@ public sealed class FakeRegistry : IRegistryAccess
         }
     }
 
-    public void DeleteKeyTree(RegistryHive hive, string keyPath)
+    public void DeleteEmptyKeys(RegistryHive hive, string keyPath, string topmost)
     {
-        var prefix = Key(hive, keyPath);
-        foreach (var key in _keys.Keys.Where(k => k.Equals(prefix, StringComparison.OrdinalIgnoreCase) || k.StartsWith(prefix + "\\", StringComparison.OrdinalIgnoreCase)).ToList())
+        for (var path = keyPath; path.StartsWith(topmost, StringComparison.OrdinalIgnoreCase); path = path[..path.LastIndexOf('\\')])
         {
-            _keys.Remove(key);
+            if ((_keys.TryGetValue(Key(hive, path), out var values) && values.Count > 0) || GetSubKeyNames(hive, path).Count > 0)
+            {
+                return;
+            }
+
+            _keys.Remove(Key(hive, path));
+            if (path.Length == topmost.Length)
+            {
+                return;
+            }
         }
     }
 

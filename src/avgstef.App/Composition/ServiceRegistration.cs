@@ -102,7 +102,7 @@ public static class ServiceRegistration
         services.AddSingleton<IShellLauncher, WindowsShellLauncher>();
         services.AddSingleton<IHardwareInventoryProvider, WindowsHardwareInventoryProvider>();
         services.AddSingleton<IProcessRunner, ProcessRunner>();
-        services.AddSingleton<IWinGetClient, WinGetClient>();
+        services.AddSingleton<IWinGetClient>(sp => new WinGetClient(sp.GetRequiredService<IProcessRunner>(), WinGetLocation.Find, sp.GetRequiredService<ILogger<WinGetClient>>()));
         services.AddSingleton<IRegistryAccess, WindowsRegistryAccess>();
         services.AddSingleton<ISystemActionRunner, WindowsSystemActionRunner>();
         services.AddSingleton<IExpertToolRunner, WindowsExpertTools>();
@@ -115,6 +115,7 @@ public static class ServiceRegistration
         services.AddSingleton<IGpuLoadSource, WmiGpuLoadSource>();
         services.AddSingleton<IRecycleBin, WindowsRecycleBin>();
         services.AddSingleton<IProcessInspector, ProcessInspector>();
+        services.AddSingleton<ISafeDelete, WindowsSafeDelete>();
         services.AddSingleton<IStartupManager, WindowsStartupManager>();
         services.AddSingleton<IRunningProcesses, WindowsRunningProcesses>();
         services.AddSingleton<IPowerPlanSwitcher, WindowsPowerPlans>();
@@ -163,6 +164,7 @@ public static class ServiceRegistration
         services.AddSingleton(sp => new CleanupService(
             CleanupRules.ForWindows(),
             sp.GetRequiredService<IProcessInspector>(),
+            sp.GetRequiredService<ISafeDelete>(),
             sp.GetRequiredService<TimeProvider>(),
             sp.GetRequiredService<ILogger<CleanupService>>()));
 

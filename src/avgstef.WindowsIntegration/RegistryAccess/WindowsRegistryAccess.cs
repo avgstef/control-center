@@ -27,7 +27,11 @@ public sealed class WindowsRegistryAccess : IRegistryAccess
         CoreValueType? type = kind switch
         {
             RegistryValueKind.DWord => CoreValueType.DWord,
-            RegistryValueKind.String or RegistryValueKind.ExpandString => CoreValueType.String,
+            RegistryValueKind.String => CoreValueType.String,
+            RegistryValueKind.ExpandString => CoreValueType.ExpandString,
+            RegistryValueKind.MultiString => CoreValueType.MultiString,
+            RegistryValueKind.QWord => CoreValueType.QWord,
+            RegistryValueKind.Binary => CoreValueType.Binary,
             _ => null,
         };
         return new RegistryReadResult(true, true, type, value);
@@ -55,7 +59,15 @@ public sealed class WindowsRegistryAccess : IRegistryAccess
         using var root = OpenRoot(hive);
         using var key = root.CreateSubKey(keyPath, writable: true)
                         ?? throw new IOException($"Could not open or create {keyPath}.");
-        key.SetValue(valueName, value, type == CoreValueType.DWord ? RegistryValueKind.DWord : RegistryValueKind.String);
+        key.SetValue(valueName, value, type switch
+        {
+            CoreValueType.DWord => RegistryValueKind.DWord,
+            CoreValueType.QWord => RegistryValueKind.QWord,
+            CoreValueType.Binary => RegistryValueKind.Binary,
+            CoreValueType.MultiString => RegistryValueKind.MultiString,
+            CoreValueType.ExpandString => RegistryValueKind.ExpandString,
+            _ => RegistryValueKind.String,
+        });
     }
 
     public void DeleteValue(CoreHive hive, string keyPath, string valueName)
@@ -65,10 +77,29 @@ public sealed class WindowsRegistryAccess : IRegistryAccess
         key?.DeleteValue(valueName, throwOnMissingValue: false);
     }
 
-    public void DeleteKeyTree(CoreHive hive, string keyPath)
+    public void DeleteEmptyKeys(CoreHive hive, string keyPath, string topmost)
     {
         using var root = OpenRoot(hive);
-        root.DeleteSubKeyTree(keyPath, throwOnMissingSubKey: false);
+        var path = keyPath;
+        while (path.Length >= topmost.Length && path.StartsWith(topmost, StringComparison.OrdinalIgnoreCase))
+        {
+            using (var key = root.OpenSubKey(path, writable: false))
+            {
+                if (key is not null && (key.ValueCount > 0 || key.SubKeyCount > 0))
+                {
+                    return;
+                }
+            }
+
+            root.DeleteSubKey(path, throwOnMissingSubKey: false);
+            var parent = path.LastIndexOf('\\');
+            if (parent < 0 || path.Length == topmost.Length)
+            {
+                return;
+            }
+
+            path = path[..parent];
+        }
     }
 
     public IReadOnlyList<string> GetSubKeyNames(CoreHive hive, string keyPath)

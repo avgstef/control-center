@@ -159,6 +159,9 @@ public sealed class PerformanceViewModel : ObservableObject, IPageLifecycle
         ResetCommand = new AsyncRelayCommand(ResetAsync, () => !IsTesting);
         TestCommand = new AsyncRelayCommand(() => RunTestAsync(_tuning.Clone(), keep: false), () => !IsTesting && HasCard);
         StopTestCommand = new RelayCommand(() => _test?.Cancel(), () => IsTesting);
+        TestDoubtCommand = new AsyncRelayCommand(() => RunTestAsync((_store.Current.Doubted ?? new GraphicsTuning()).Clone(), keep: false), () => !IsTesting && HasCard);
+        KeepDoubtCommand = new RelayCommand(() => Decide(useAgain: true), () => !IsTesting);
+        DropDoubtCommand = new RelayCommand(() => Decide(useAgain: false), () => !IsTesting);
         CurveCommand = new RelayCommand<string>(UseCurve);
         CurveChangedCommand = new RelayCommand(SaveFan);
         ApplyProcessorCommand = new RelayCommand(ApplyProcessor, () => _cpu != _cpuSaved);
@@ -295,6 +298,19 @@ public sealed class PerformanceViewModel : ObservableObject, IPageLifecycle
     public string TuningNote => NeedsTest
         ? "New clocks run a one minute test first. If the card makes a mistake, the old clocks come back."
         : "Changes last until you reset them. avgstef takes them back when it closes.";
+
+    /// <summary>The PC stopped while these clocks were in use; they wait for an answer.</summary>
+    public bool HasDoubt => _store.Current.Doubted is not null;
+
+    public string DoubtText => _store.Current.Doubted is { } d
+        ? $"Your PC stopped while the card ran at {d.Core:+0;-0;0} MHz core and {d.Memory:+0;-0;0} MHz memory. That can be the overclock or a power cut. Until you decide, the card keeps its normal clocks."
+        : string.Empty;
+
+    public IAsyncRelayCommand TestDoubtCommand { get; }
+
+    public IRelayCommand KeepDoubtCommand { get; }
+
+    public IRelayCommand DropDoubtCommand { get; }
 
     public IAsyncRelayCommand ApplyCommand { get; }
 
@@ -572,6 +588,12 @@ public sealed class PerformanceViewModel : ObservableObject, IPageLifecycle
         Message = "Normal power and clocks.";
     }
 
+    private void Decide(bool useAgain)
+    {
+        _service.AnswerDoubt(useAgain);
+        Message = useAgain ? "Your clocks are used again." : "The card stays at its normal clocks. You can set and test new ones at any time.";
+    }
+
     private void Keep(GraphicsTuning tuning) => _store.Update(c => c.Current.Graphics = tuning.Clone());
 
     private async Task RunTestAsync(GraphicsTuning tuning, bool keep)
@@ -585,11 +607,16 @@ public sealed class PerformanceViewModel : ObservableObject, IPageLifecycle
         Testing();
         TestProgress = 0;
         Message = "Testing. The card runs at full load for one minute.";
-        var wanted = keep ? tuning : Edited.Graphics.Clone();
+        var wanted = keep || HasDoubt ? tuning : Edited.Graphics.Clone();
         try
         {
             var result = await _service.TestAsync(wanted, ShortTest, new Progress<double>(p => TestProgress = p * 100), stop.Token);
             _score = result.Passed ? result.Score : _score;
+            if (result.Mistakes > 0 && HasDoubt)
+            {
+                _service.AnswerDoubt(useAgain: false);
+            }
+
             _test = null;
             if (result.Passed && keep)
             {
@@ -637,6 +664,9 @@ public sealed class PerformanceViewModel : ObservableObject, IPageLifecycle
         ResetCommand.NotifyCanExecuteChanged();
         TestCommand.NotifyCanExecuteChanged();
         StopTestCommand.NotifyCanExecuteChanged();
+        TestDoubtCommand.NotifyCanExecuteChanged();
+        KeepDoubtCommand.NotifyCanExecuteChanged();
+        DropDoubtCommand.NotifyCanExecuteChanged();
         ApplyProcessorCommand.NotifyCanExecuteChanged();
         ResetProcessorCommand.NotifyCanExecuteChanged();
     }
