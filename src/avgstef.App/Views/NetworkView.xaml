@@ -31,7 +31,7 @@
                 <TextBlock Text="Down" Style="{StaticResource Text.Note}" VerticalAlignment="Center" /><TextBlock Text="{Binding DownText}" FontSize="15" FontWeight="SemiBold" Margin="7,0,18,0" />
                 <TextBlock Text="Up" Style="{StaticResource Text.Note}" VerticalAlignment="Center" /><TextBlock Text="{Binding UpText}" FontSize="15" FontWeight="SemiBold" Margin="7,0,0,0" />
               </StackPanel>
-              <TextBlock Text="Using the connection" Style="{StaticResource Text.Head}" FontSize="15" />
+              <TextBlock Text="Traffic" Style="{StaticResource Text.Head}" FontSize="15" />
             </DockPanel>
             <ui:LiveGraph Height="54" Margin="0,14,0,8" Value="{Binding DownGraph}" Maximum="{Binding DownMost}" Color="{DynamicResource Color.Accent}" Fills="True" />
             <Grid MinHeight="300">

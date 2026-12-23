@@ -84,14 +84,14 @@
                 <ProgressBar Style="{StaticResource Meter}" Maximum="100" Value="{Binding TestProgress, Mode=OneWay}" />
               </StackPanel>
               <TextBlock Text="{Binding Message}" FontSize="14" TextWrapping="Wrap" Margin="0,14,0,0" Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
-              <WrapPanel Margin="0,16,0,0">
+              <WrapPanel Margin="0,16,0,0" Visibility="{Binding CanTune, Converter={StaticResource BoolToVisibility}}">
                 <Button Content="{Binding ApplyText}" Command="{Binding ApplyCommand}" Style="{StaticResource Button.Go}" Margin="0,0,10,8" />
                 <Button Content="Test this profile" Command="{Binding TestCommand}" Style="{StaticResource Button.Ghost}" Margin="0,0,10,8" ToolTip="Keeps the card at full load for one minute and checks every result" />
                 <Button Content="Stop test" Command="{Binding StopTestCommand}" Style="{StaticResource Button.Ghost}" Margin="0,0,10,8" Visibility="{Binding IsTesting, Converter={StaticResource BoolToVisibility}}" />
                 <Button Content="Back to normal" Command="{Binding ResetCommand}" Style="{StaticResource Button.Text}" Margin="0,0,10,8" />
                 <TextBlock Text="{Binding ScoreText}" Style="{StaticResource Text.Note}" VerticalAlignment="Center" Margin="6,0,0,8" ToolTip="Result of the last test. Compare it only on this card." />
               </WrapPanel>
-              <TextBlock Text="{Binding TuningNote}" Style="{StaticResource Text.Note}" FontSize="12" Margin="0,6,0,0" />
+              <TextBlock Text="{Binding TuningNote}" Style="{StaticResource Text.Note}" FontSize="12" Margin="0,6,0,0" Visibility="{Binding CanTune, Converter={StaticResource BoolToVisibility}}" />
             </StackPanel>
 
             <!-- Fans -->

@@ -254,11 +254,20 @@ public class PerformanceIntegrationTests
         using var server = await listener.AcceptTcpClientAsync();
         var data = new byte[200_000];
         var sending = client.GetStream().WriteAsync(data);
-        await server.GetStream().ReadExactlyAsync(data);
+        await server.GetStream().ReadExactlyAsync(new byte[data.Length]);
         await sending;
-        await Task.Delay(2500);
-        var mine = trace.ReadTraffic().Where(t => t.Process == Environment.ProcessId).ToList();
-        Assert.True(mine.Sum(t => t.Sent) >= 200_000, $"sent {mine.Sum(t => t.Sent)}");
+
+        // Windows hands the events over in batches, which can take a while on a busy PC.
+        var all = new List<avgstef.Core.Performance.TrafficRecord>();
+        for (var i = 0; i < 40 && all.Where(t => t.Process == Environment.ProcessId).Sum(t => t.Sent) < data.Length; i++)
+        {
+            await Task.Delay(500);
+            all.AddRange(trace.ReadTraffic());
+        }
+
+        Assert.True(
+            all.Where(t => t.Process == Environment.ProcessId).Sum(t => t.Sent) >= data.Length,
+            $"I am {Environment.ProcessId}: " + string.Join("; ", all.GroupBy(t => t.Process).Select(g => $"{g.Key} sent {g.Sum(t => t.Sent)} got {g.Sum(t => t.Received)}")));
     }
 
     [Fact]
