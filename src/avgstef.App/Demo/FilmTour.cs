@@ -76,11 +76,24 @@ public sealed class FilmTour(string folder, MainWindow window, IServiceProvider 
             await Task.Delay(3000);
             MotionSettings.AnimationsEnabled = false;
             var shell = services.GetRequiredService<ShellViewModel>();
-            await TuneAsync(shell);
+            var only = Environment.GetEnvironmentVariable("AVGSTEF_FILM") ?? string.Empty;
+            bool Wanted(string scene) => only.Length == 0 || only.Contains(scene, StringComparison.Ordinal);
+            if (Wanted("tune"))
+            {
+                await TuneAsync(shell);
+            }
+
             await FrameTestAsync(shell);
             await PerformanceAsync(shell);
-            await NetworkAsync(shell);
-            await OverlayAsync();
+            if (Wanted("network"))
+            {
+                await NetworkAsync(shell);
+            }
+
+            if (Wanted("overlay"))
+            {
+                await OverlayAsync();
+            }
         }
         catch (Exception ex)
         {
@@ -127,6 +140,8 @@ public sealed class FilmTour(string folder, MainWindow window, IServiceProvider 
         }
 
         // The run before the change, without a camera.
+        var trace = services.GetRequiredService<ISystemTrace>() as DemoTrace;
+        trace?.Rewind(7);
         test.Start();
         for (var i = 0; i < 200 && test.Phase != FrameTestPhase.Idle; i++)
         {
@@ -147,6 +162,7 @@ public sealed class FilmTour(string folder, MainWindow window, IServiceProvider 
 
         _down = true;
         await FrameAsync();
+        trace?.Rewind(20);
         test.Start();
         for (var i = 0; i < 4; i++)
         {
@@ -217,7 +233,7 @@ public sealed class FilmTour(string folder, MainWindow window, IServiceProvider 
             {
                 _down = true;
                 var t = Ease((i - 18) / 40.0);
-                page.Fan.Move(3, from.Temperature - (5 * t), from.Speed + (24 * t));
+                page.Fan.Move(3, from.Temperature - (2 * t), from.Speed + (12 * t));
                 editor.Held = 3;
                 _pointer = On(editor, editor.PlaceOf(page.Fan.Curve[3]));
             }
@@ -231,7 +247,7 @@ public sealed class FilmTour(string folder, MainWindow window, IServiceProvider 
             {
                 _down = true;
                 var t = Ease((i - 76) / 26.0);
-                page.Fan.Move(1, second.Temperature + (5 * t), second.Speed - (8 * t));
+                page.Fan.Move(1, second.Temperature + (3 * t), second.Speed - (6 * t));
                 editor.Held = 1;
                 _pointer = On(editor, editor.PlaceOf(page.Fan.Curve[1]));
             }

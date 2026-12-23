@@ -161,6 +161,10 @@ internal sealed class DemoTrace : ISystemTrace
     private long _next;
     private int _frame;
     private int _second;
+    private double _drift;
+    private double _heavy;
+    private Random _random = new(7);
+    private DateTime _scene = DateTime.MinValue;
 
     public static IReadOnlyDictionary<int, string> Names { get; } = Film.IsOn
         ? new Dictionary<int, string> { [990001] = "Red Eclipse", [990002] = "Game updates", [990003] = "Voice chat", [990004] = "Browser", [990005] = "Music" }
@@ -192,10 +196,29 @@ internal sealed class DemoTrace : ISystemTrace
             records.Add(new FrameRecord(_next, Game, FrameSource.Dxgi));
             _frame++;
             var time = 8.4 + (1.1 * Math.Sin(_frame / 160.0)) + (0.5 * Math.Sin(_frame * 1.7)) + (_frame % 610 == 0 ? 26 : 0);
-            _next += (long)(time * TimeSpan.TicksPerMillisecond);
+            _next += (long)((Film.IsOn ? SceneTime() : time) * TimeSpan.TicksPerMillisecond);
         }
 
         return records;
+    }
+
+    /// <summary>Starts the same pretend scene again, with its own small differences.</summary>
+    public void Rewind(int seed)
+    {
+        (_random, _drift, _heavy, _scene) = (new Random(seed), 0, 0, new DateTime(_next));
+    }
+
+    /// <summary>Frame times of a scene with quiet and busy places, uneven the way a real game is.</summary>
+    private double SceneTime()
+    {
+        double[] places = [7.1, 7.4, 8.9, 8.2, 7.3, 9.6, 10.4, 9.1, 7.9, 7.2, 7.6, 9.9, 8.6, 7.8, 8.4, 7.5];
+        var at = (new DateTime(_next) - _scene).TotalSeconds / 2 % places.Length;
+        var here = places[(int)at];
+        var next = places[((int)at + 1) % places.Length];
+        var place = here + ((next - here) * Math.Pow(at % 1, 3));
+        _drift = (_drift * 0.985) + ((_random.NextDouble() - 0.5) * 0.24);
+        _heavy = _random.NextDouble() < 0.0035 ? 3 + (_random.NextDouble() * 9) : _heavy * 0.72;
+        return place + _drift + _heavy + ((_random.NextDouble() - 0.5) * 1.1);
     }
 
     public string? StartTraffic() => null;
