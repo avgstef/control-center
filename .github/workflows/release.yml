@@ -36,6 +36,15 @@ jobs:
           if ('${{ github.ref_type }}' -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") { throw "The tag $env:GITHUB_REF_NAME does not match version $version in Directory.Build.props." }
           "version=$version" >> $env:GITHUB_OUTPUT
           "Version $version"
+      - name: Notes
+        shell: pwsh
+        run: |
+          $version = '${{ steps.version.outputs.version }}'
+          $text = Get-Content CHANGELOG.md -Raw
+          $part = [regex]::Match($text, "(?ms)^## \[?$([regex]::Escape($version))\]?.*?\r?\n(.*?)(?=^## |\z)").Groups[1].Value.Trim()
+          if (-not $part) { throw "CHANGELOG.md has no part for $version." }
+          Set-Content notes.md $part
+          Get-Content notes.md -TotalCount 3
       - name: Build
         run: dotnet build avgstef.sln -c Release
       - name: Unit tests
@@ -82,8 +91,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $version = '${{ steps.version.outputs.version }}'
-          $text = Get-Content CHANGELOG.md -Raw
-          $part = [regex]::Match($text, "(?ms)^## \[?$([regex]::Escape($version))\]?.*?\r?\n(.*?)(?=^## |\z)").Groups[1].Value.Trim()
-          if (-not $part) { throw "CHANGELOG.md has no part for $version." }
-          Set-Content notes.md $part
           gh release create "v$version" --draft --title "avgstef $version" --notes-file notes.md --repo $env:GITHUB_REPOSITORY (Get-ChildItem release/*).FullName
