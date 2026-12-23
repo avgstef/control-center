@@ -1,0 +1,116 @@
+<UserControl x:Class="avgstef.App.Views.NetworkView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:avgstef.Resources.Controls;assembly=avgstef.Resources"
+             xmlns:vm="clr-namespace:avgstef.App.ViewModels">
+  <UserControl.Resources>
+    <DataTemplate x:Key="Ping" DataType="{x:Type vm:LatencyRowViewModel}">
+      <Border Style="{StaticResource Row}" MinHeight="38" ToolTip="{Binding Quality}">
+        <DockPanel>
+          <TextBlock x:Name="Value" DockPanel.Dock="Right" Text="{Binding AverageText}" FontSize="14" FontWeight="SemiBold" Width="76" TextAlignment="Right" VerticalAlignment="Center" />
+          <ProgressBar DockPanel.Dock="Right" Style="{StaticResource Meter}" Maximum="1" Value="{Binding Bar, Mode=OneWay}" Width="110" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding Name}" FontSize="14" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,10,0" />
+        </DockPanel>
+      </Border>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding Grade}" Value="good"><Setter TargetName="Value" Property="Foreground" Value="{DynamicResource Brush.Success}" /></DataTrigger>
+        <DataTrigger Binding="{Binding Grade}" Value="bad"><Setter TargetName="Value" Property="Foreground" Value="{DynamicResource Brush.Danger}" /></DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <Grid Margin="24,4,24,28">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="16" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+      <StackPanel>
+        <!-- Who uses the connection -->
+        <Border Style="{StaticResource Panel}">
+          <StackPanel>
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <TextBlock Text="Down" Style="{StaticResource Text.Note}" VerticalAlignment="Center" /><TextBlock Text="{Binding DownText}" FontSize="15" FontWeight="SemiBold" Margin="7,0,18,0" />
+                <TextBlock Text="Up" Style="{StaticResource Text.Note}" VerticalAlignment="Center" /><TextBlock Text="{Binding UpText}" FontSize="15" FontWeight="SemiBold" Margin="7,0,0,0" />
+              </StackPanel>
+              <TextBlock Text="Using the connection" Style="{StaticResource Text.Head}" FontSize="15" />
+            </DockPanel>
+            <ui:LiveGraph Height="54" Margin="0,14,0,8" Value="{Binding DownGraph}" Maximum="100" Color="{DynamicResource Color.Accent}" Fills="True" />
+            <Grid MinHeight="300">
+              <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding HasTraffic, Converter={StaticResource InverseBoolToVisibility}}">
+                <TextBlock Text="{Binding TrafficNote}" Style="{StaticResource Text.Note}" HorizontalAlignment="Center" />
+                <Button Content="Restart as administrator" Command="{Binding RestartAsAdminCommand}" Style="{StaticResource Button.Ghost}" HorizontalAlignment="Center" Margin="0,12,0,0" Visibility="{Binding NeedsAdmin, Converter={StaticResource BoolToVisibility}}" />
+              </StackPanel>
+              <ItemsControl ItemsSource="{Binding Traffic}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="{x:Type vm:TrafficRow}">
+                    <Border Style="{StaticResource Row}" MinHeight="42" ToolTip="{Binding Total, StringFormat='{}{0} since you opened this page'}">
+                      <StackPanel VerticalAlignment="Center">
+                        <DockPanel>
+                          <TextBlock DockPanel.Dock="Right" Text="{Binding Up}" Style="{StaticResource Text.Note}" Width="92" TextAlignment="Right" TextWrapping="NoWrap" />
+                          <TextBlock DockPanel.Dock="Right" Text="{Binding Down}" FontSize="14" Width="96" TextAlignment="Right" />
+                          <TextBlock Text="{Binding Name}" FontSize="14" TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
+                        <ProgressBar Style="{StaticResource Meter}" Height="3" Maximum="100" Value="{Binding Share, Mode=OneWay}" Margin="0,5,0,0" />
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Grid>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <StackPanel Grid.Column="2">
+        <!-- DNS -->
+        <Border Style="{StaticResource Panel}">
+          <StackPanel>
+            <DockPanel Margin="0,0,0,8">
+              <Button DockPanel.Dock="Right" Content="Find the fastest" Command="{Binding TestDnsCommand}" Style="{StaticResource Button.Go}" />
+              <StackPanel>
+                <TextBlock Text="DNS" Style="{StaticResource Text.Head}" FontSize="15" />
+                <TextBlock Text="{Binding AdapterText}" Style="{StaticResource Text.Note}" FontSize="12" Margin="0,2,10,0" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+              </StackPanel>
+            </DockPanel>
+            <ItemsControl ItemsSource="{Binding Services}" Focusable="False">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type vm:DnsRow}">
+                  <Border Style="{StaticResource Row}" MinHeight="46">
+                    <DockPanel>
+                      <Grid DockPanel.Dock="Right" Width="74">
+                        <Button Content="Use" Command="{Binding UseCommand}" Style="{StaticResource Button.Ghost}" MinHeight="30" FontSize="13" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="{Binding IsActive, Converter={StaticResource InverseBoolToVisibility}}" />
+                        <TextBlock Text="In use" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Accent}" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="{Binding IsActive, Converter={StaticResource BoolToVisibility}}" />
+                      </Grid>
+                      <TextBlock x:Name="Speed" DockPanel.Dock="Right" Text="{Binding Speed}" FontSize="14" Width="70" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Brush.TextSecondary}" />
+                      <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Name}" FontSize="14" />
+                        <TextBlock Text="{Binding Note}" Style="{StaticResource Text.Note}" FontSize="12" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                    </DockPanel>
+                  </Border>
+                  <DataTemplate.Triggers><DataTrigger Binding="{Binding IsFastest}" Value="True"><Setter TargetName="Speed" Property="Foreground" Value="{DynamicResource Brush.Success}" /><Setter TargetName="Speed" Property="FontWeight" Value="SemiBold" /></DataTrigger></DataTemplate.Triggers>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{Binding DnsMessage}" FontSize="14" TextWrapping="Wrap" Margin="0,12,0,0" Visibility="{Binding DnsMessage, Converter={StaticResource NullToCollapsed}}" />
+            <Button Content="Back to my own servers" Command="{Binding UndoCommand}" Style="{StaticResource Button.Text}" HorizontalAlignment="Left" Margin="-14,8,0,0" Visibility="{Binding CanUndo, Converter={StaticResource BoolToVisibility}}" />
+          </StackPanel>
+        </Border>
+
+        <!-- Ping -->
+        <Border Style="{StaticResource Panel}" Margin="0,14,0,0" DataContext="{Binding Ping}">
+          <StackPanel>
+            <DockPanel Margin="0,0,0,8">
+              <Button DockPanel.Dock="Right" Content="Test ping" Command="{Binding RunLatencyCommand}" Style="{StaticResource Button.Go}" />
+              <Button DockPanel.Dock="Right" Content="Stop" Command="{Binding CancelCommand}" Style="{StaticResource Button.Text}" Margin="0,0,6,0" Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}" />
+              <TextBlock Text="Delay to game servers" Style="{StaticResource Text.Head}" FontSize="15" VerticalAlignment="Center" />
+            </DockPanel>
+            <ContentControl Content="{Binding Router}" ContentTemplate="{StaticResource Ping}" Focusable="False" />
+            <ContentControl Content="{Binding Internet}" ContentTemplate="{StaticResource Ping}" Focusable="False" />
+            <ItemsControl ItemsSource="{Binding Regions}" ItemTemplate="{StaticResource Ping}" Focusable="False" />
+            <TextBlock Text="{Binding Summary}" FontSize="14" TextWrapping="Wrap" Margin="0,12,0,0" Visibility="{Binding Summary, Converter={StaticResource NullToCollapsed}}" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

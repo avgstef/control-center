@@ -178,6 +178,9 @@ public sealed class TweakItemViewModel : ObservableObject
         "Windows Update" => "Icon.Download",
         "Scheduled tasks" => "Icon.Clock",
         "Boot & timers" => "Icon.Clock",
+        "Background apps" => "Icon.Package",
+        "AI features" => "Icon.Sparkle",
+        "Troubleshooting" => "Icon.Wrench",
         _ => "Icon.Monitor",
     };
 

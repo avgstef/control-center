@@ -226,6 +226,12 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
         set => EditLook(_look.Transparency != value, () => _look.Transparency = value);
     }
 
+    public int Scrolling
+    {
+        get => _look.Scrolling;
+        set => EditLook(_look.Scrolling != value, () => _look.Scrolling = value);
+    }
+
     public BackgroundPattern BackgroundPattern
     {
         get => _look.BackgroundPattern;
@@ -304,6 +310,7 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
         OnPropertyChanged(nameof(Surface));
         OnPropertyChanged(nameof(Glow));
         OnPropertyChanged(nameof(Transparency));
+        OnPropertyChanged(nameof(Scrolling));
         OnPropertyChanged(nameof(Corners));
         OnPropertyChanged(nameof(InterfaceScale));
         OnPropertyChanged(nameof(AnimationSpeed));

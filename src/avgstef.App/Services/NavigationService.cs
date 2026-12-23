@@ -107,12 +107,15 @@ public sealed class PageViewModelFactory : IPageViewModelFactory
         ArgumentNullException.ThrowIfNull(module);
         return module.Id switch
         {
-            _ when Demo.DemoMode.IsOn && !ModuleSections.IsPlace(module.Id) && module.Id != ModuleIds.Settings => new DemoPageViewModel(module.Title),
+            _ when Demo.DemoMode.IsOn && !ModuleSections.IsPlace(module.Id) && module.Id is not (ModuleIds.Settings or ModuleIds.BlindTest) => new DemoPageViewModel(module.Title),
             ModuleIds.Home => _services.GetRequiredService<HomeViewModel>(),
             ModuleIds.Games => _services.GetRequiredService<GamesViewModel>(),
             ModuleIds.Overlay => _services.GetRequiredService<OverlayViewModel>(),
             ModuleIds.Widgets => _services.GetRequiredService<WidgetsViewModel>(),
             ModuleIds.BlindTest => _services.GetRequiredService<BlindTestViewModel>(),
+            ModuleIds.Performance => _services.GetRequiredService<PerformanceViewModel>(),
+            ModuleIds.FrameTest => _services.GetRequiredService<FrameTestViewModel>(),
+            ModuleIds.Network => _services.GetRequiredService<NetworkViewModel>(),
             ModuleIds.Tune => _services.GetRequiredService<TuneViewModel>(),
             ModuleIds.Care => _services.GetRequiredService<CareViewModel>(),
             ModuleIds.Dashboard => _services.GetRequiredService<DashboardViewModel>(),

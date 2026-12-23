@@ -38,7 +38,7 @@
     <!-- The video decoder, see native/README.md. -->
     <Content Include="..\..\native\avgstef_video.dll" Link="avgstef_video.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Resource Include="..\..\assets\avgstef.ico" Link="avgstef.ico" />
-    <SplashScreen Include="Assets\splash.png" />
+    <Resource Include="Assets\splash.png" />
   </ItemGroup>
 
   <ItemGroup>

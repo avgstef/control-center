@@ -18,6 +18,8 @@ public enum OverlayCorner
 /// <summary>Figures the overlay can show. Stored by name, so the order here can change.</summary>
 public enum OverlayMetric
 {
+    Frames,
+    Lows,
     GraphicsLoad,
     GraphicsTemperature,
     ProcessorLoad,
@@ -74,6 +76,11 @@ public sealed class HudConfig
 {
     public OverlayConfig Overlay { get; set; } = new();
 
+    public CrosshairConfig Crosshair { get; set; } = new();
+
+    /// <summary>Shortcuts as text, by action.</summary>
+    public Dictionary<HotkeyAction, string> Shortcuts { get; set; } = new(Hotkeys.Defaults);
+
     public Dictionary<string, WidgetPlacement> Widgets { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
     public bool LockWidgets { get; set; }
@@ -83,7 +90,7 @@ public sealed class HudConfig
     /// <summary>Closing the window keeps avgstef in the notification area while the overlay or a widget is on.</summary>
     public bool KeepInTray { get; set; } = true;
 
-    public bool NeedsBackground => KeepInTray && (Overlay.Enabled || Widgets.Values.Any(w => w.Enabled));
+    public bool NeedsBackground => KeepInTray && (Overlay.Enabled || Crosshair.Enabled || Widgets.Values.Any(w => w.Enabled));
 
     /// <summary>Default places: a tidy block in the top left corner of the desktop.</summary>
     public static (double Left, double Top) DefaultPlace(string id) => id switch
@@ -124,6 +131,16 @@ public sealed class HudConfig
 
         Overlay.Strength = Math.Clamp(Overlay.Strength, OverlayConfig.MinStrength, 100);
         Overlay.Metrics = (Overlay.Metrics ?? []).Where(m => Enum.IsDefined(m)).Distinct().ToList();
+        Crosshair ??= new CrosshairConfig();
+        Crosshair.Normalize();
+        var shortcuts = new Dictionary<HotkeyAction, string>();
+        foreach (var (action, standard) in Hotkeys.Defaults)
+        {
+            var wanted = Shortcuts is not null && Shortcuts.TryGetValue(action, out var chosen) ? Hotkeys.Clean(chosen) ?? standard : standard;
+            shortcuts[action] = wanted.Length > 0 && shortcuts.ContainsValue(wanted) ? string.Empty : wanted;
+        }
+
+        Shortcuts = shortcuts;
         var known = new Dictionary<string, WidgetPlacement>(StringComparer.OrdinalIgnoreCase);
         foreach (var (id, placement) in Widgets ?? [])
         {
@@ -154,6 +171,8 @@ public sealed class HudConfig
             Strength = Overlay.Strength,
             Metrics = [.. Overlay.Metrics],
         },
+        Crosshair = Crosshair.Clone(),
+        Shortcuts = new Dictionary<HotkeyAction, string>(Shortcuts),
         Widgets = Widgets.ToDictionary(p => p.Key, p => new WidgetPlacement { Enabled = p.Value.Enabled, Left = p.Value.Left, Top = p.Value.Top }, StringComparer.OrdinalIgnoreCase),
         LockWidgets = LockWidgets,
         HideWidgetsInGame = HideWidgetsInGame,

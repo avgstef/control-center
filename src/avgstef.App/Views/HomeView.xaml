@@ -258,6 +258,12 @@
                   <TextBlock Text="Refresh rate" FontSize="14" VerticalAlignment="Center" />
                 </DockPanel>
               </Border>
+              <Border Style="{StaticResource Row}">
+                <DockPanel ToolTip="Fans, power and clocks from the Performance page">
+                  <ComboBox DockPanel.Dock="Right" Style="{StaticResource DropDown}" ItemContainerStyle="{StaticResource DropDownItem}" ItemsSource="{Binding ProfileNames}" SelectedIndex="{Binding ProfileIndex}" MinWidth="130" VerticalAlignment="Center" AutomationProperties.Name="Performance profile" />
+                  <TextBlock Text="Performance" FontSize="14" VerticalAlignment="Center" />
+                </DockPanel>
+              </Border>
               <Border Style="{StaticResource Row}" Visibility="{Binding HasPowerMode, Converter={StaticResource BoolToVisibility}}">
                 <DockPanel ToolTip="The Windows power mode">
                   <ui:SegmentBar DockPanel.Dock="Right" ItemsSource="{Binding PowerModes}" SelectedIndex="{Binding PowerIndex}" ItemHeight="30" Width="208" VerticalAlignment="Center" />

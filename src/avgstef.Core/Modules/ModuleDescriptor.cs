@@ -39,6 +39,15 @@ public static class ModuleIds
     public const string Widgets = "widgets";
     public const string BlindTest = "blindtest";
     public const string Tune = "tune";
+
+    /// <summary>Profiles, graphics card, fans and processor.</summary>
+    public const string Performance = "performance";
+
+    /// <summary>Measures frame rates before and after a change.</summary>
+    public const string FrameTest = "frametest";
+
+    /// <summary>DNS, delay and who uses the connection.</summary>
+    public const string Network = "network";
     public const string Care = "care";
 }
 

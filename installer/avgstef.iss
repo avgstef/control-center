@@ -2,7 +2,7 @@
 ; Installs per user by default (no administrator prompt); choose "Install for all users" to install to Program Files.
 
 #ifndef AppVersion
-  #define AppVersion "2.0.0"
+  #define AppVersion "2.1.0"
 #endif
 
 [Setup]

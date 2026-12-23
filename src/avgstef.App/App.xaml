@@ -63,6 +63,15 @@
       <DataTemplate DataType="{x:Type vm:BlindTestViewModel}">
         <views:BlindTestView />
       </DataTemplate>
+      <DataTemplate DataType="{x:Type vm:PerformanceViewModel}">
+        <views:PerformanceView />
+      </DataTemplate>
+      <DataTemplate DataType="{x:Type vm:FrameTestViewModel}">
+        <views:FrameTestView />
+      </DataTemplate>
+      <DataTemplate DataType="{x:Type vm:NetworkViewModel}">
+        <views:NetworkView />
+      </DataTemplate>
       <DataTemplate DataType="{x:Type vm:TuneViewModel}">
         <views:TuneView />
       </DataTemplate>

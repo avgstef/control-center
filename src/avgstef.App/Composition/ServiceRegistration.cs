@@ -32,6 +32,8 @@ using avgstef.Modules.Recovery;
 using avgstef.Core.Recovery;
 using avgstef.WindowsIntegration.Shell;
 using avgstef.WindowsIntegration.SystemInfo;
+using avgstef.Core.Performance;
+using avgstef.WindowsIntegration.Performance;
 using avgstef.Core.Personalization;
 using avgstef.Core.Drivers;
 using avgstef.Core.Updates;
@@ -123,12 +125,24 @@ public static class ServiceRegistration
             services.AddSingleton<IDisplayService, DemoDisplayService>();
             services.AddSingleton<IStartupRegistration, DemoStartupRegistration>();
             services.AddSingleton<IPowerModeSwitcher, DemoPowerMode>();
+            services.AddSingleton<IGraphicsCard, DemoGraphicsCard>();
+            services.AddSingleton<IMotherboardFans, DemoMotherboardFans>();
+            services.AddSingleton<IGraphicsStress, DemoStress>();
+            services.AddSingleton<IProcessorPower, DemoProcessorPower>();
+            services.AddSingleton<ISystemTrace, DemoTrace>();
+            services.AddSingleton<IDnsSwitcher, DemoDns>();
         }
         else
         {
             services.AddSingleton<IDisplayService, WindowsDisplayService>();
             services.AddSingleton<IStartupRegistration, StartupRegistration>();
             services.AddSingleton<IPowerModeSwitcher, WindowsPowerMode>();
+            services.AddSingleton<IGraphicsCard, WindowsGraphicsCard>();
+            services.AddSingleton<IMotherboardFans, MotherboardFans>();
+            services.AddSingleton<IGraphicsStress>(sp => new GraphicsStress(sp.GetRequiredService<ILogger<GraphicsStress>>()));
+            services.AddSingleton<IProcessorPower, ProcessorPower>();
+            services.AddSingleton<ISystemTrace, SystemTrace>();
+            services.AddSingleton<IDnsSwitcher, WindowsDnsSwitcher>();
         }
 
         // Feature modules
@@ -142,6 +156,9 @@ public static class ServiceRegistration
         services.AddSingleton<GamingConfigStore>();
         services.AddSingleton<GameSessionStore>();
         services.AddSingleton<HudConfigStore>();
+        services.AddSingleton<PerformanceConfigStore>();
+        services.AddSingleton<FrameRunStore>();
+        services.AddSingleton<DnsBackupStore>();
         services.AddSingleton<BoostStateStore>();
         services.AddSingleton(sp => new CleanupService(
             CleanupRules.ForWindows(),
@@ -168,8 +185,14 @@ public static class ServiceRegistration
         services.AddSingleton<FootageService>();
         services.AddSingleton<GameProfileService>();
         services.AddSingleton<AppUsageService>();
+        services.AddSingleton<FrameService>();
         services.AddSingleton<MetricsHub>();
+        services.AddSingleton<PerformanceService>();
+        services.AddSingleton<FrameTestService>();
+        services.AddSingleton<TrafficService>();
         services.AddSingleton<HotkeyService>();
+        services.AddSingleton<ShortcutCenter>();
+        services.AddSingleton<CrosshairService>();
         services.AddSingleton<OverlayService>();
         services.AddSingleton<WidgetData>();
         services.AddSingleton<WidgetService>();
@@ -188,6 +211,9 @@ public static class ServiceRegistration
         services.AddSingleton<OverlayViewModel>();
         services.AddSingleton<WidgetsViewModel>();
         services.AddSingleton<BlindTestViewModel>();
+        services.AddSingleton<PerformanceViewModel>();
+        services.AddSingleton<FrameTestViewModel>();
+        services.AddSingleton<NetworkViewModel>();
         services.AddSingleton<TuneViewModel>();
         services.AddSingleton<CareViewModel>();
         services.AddSingleton<DashboardViewModel>();

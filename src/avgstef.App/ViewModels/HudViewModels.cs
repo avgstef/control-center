@@ -3,6 +3,7 @@ using avgstef.App.Services;
 using avgstef.Core.Hud;
 using avgstef.Modules.Gaming;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace avgstef.App.ViewModels;
 
@@ -31,16 +32,62 @@ public sealed class SwitchItem(string id, string name, string? description, Func
     public void Refresh() => OnPropertyChanged(nameof(IsOn));
 }
 
+/// <summary>One shortcut that can be changed.</summary>
+public sealed class ShortcutRow(HotkeyAction action, HudConfigStore config, ShortcutCenter center) : ObservableObject
+{
+    public string Name { get; } = action switch
+    {
+        HotkeyAction.Overlay => "Overlay on or off",
+        HotkeyAction.Crosshair => "Crosshair on or off",
+        HotkeyAction.Boost => "Game Boost on or off",
+        HotkeyAction.NextProfile => "Next performance profile",
+        HotkeyAction.FrameTest => "Start or finish an FPS test",
+        _ => "Open avgstef",
+    };
+
+    public string Shortcut
+    {
+        get => config.Current.Shortcuts.GetValueOrDefault(action, string.Empty);
+        set
+        {
+            if (value != Shortcut)
+            {
+                config.Update(c =>
+                {
+                    // The shortcut moves here when another action had it.
+                    foreach (var other in c.Shortcuts.Where(s => s.Value == value).Select(s => s.Key).ToList())
+                    {
+                        c.Shortcuts[other] = string.Empty;
+                    }
+
+                    c.Shortcuts[action] = value ?? string.Empty;
+                });
+            }
+
+            Refresh();
+        }
+    }
+
+    public string Note => center.Works(action) ? string.Empty : "Another program uses these keys";
+
+    public void Refresh() => OnPropertyChanged(string.Empty);
+}
+
 /// <summary>The Overlay page: a live preview and every choice about the overlay. Changes apply at once.</summary>
 public sealed class OverlayViewModel : ObservableObject, IPageLifecycle
 {
     private readonly HudConfigStore _config;
     private readonly OverlayService _overlay;
     private readonly MetricsHub _hub;
+    private readonly FrameService _frames;
     private IDisposable? _readings;
+    private IDisposable? _counting;
+    private int _tab;
 
-    public OverlayViewModel(HudConfigStore config, OverlayService overlay, MetricsHub hub, FootageService footage)
+    public OverlayViewModel(HudConfigStore config, OverlayService overlay, MetricsHub hub, FootageService footage, ShortcutCenter shortcuts, FrameService frames)
     {
+        ArgumentNullException.ThrowIfNull(shortcuts);
+        _frames = frames ?? throw new ArgumentNullException(nameof(frames));
         Footage = footage ?? throw new ArgumentNullException(nameof(footage));
         _config = config ?? throw new ArgumentNullException(nameof(config));
         _overlay = overlay ?? throw new ArgumentNullException(nameof(overlay));
@@ -56,7 +103,17 @@ public sealed class OverlayViewModel : ObservableObject, IPageLifecycle
                     c.Overlay.Metrics.Sort();
                 }
             }))).ToList();
+        ColorCommand = new RelayCommand<string>(color => CrosshairColor = color ?? CrosshairColor);
+        Shortcuts = Hotkeys.Defaults.Keys.Select(action => new ShortcutRow(action, _config, shortcuts)).ToList();
         _config.Changed += (_, _) => OnPropertyChanged(string.Empty);
+        shortcuts.Changed += (_, _) =>
+        {
+            foreach (var row in Shortcuts)
+            {
+                row.Refresh();
+            }
+        };
+        Views.ShortcutBox.ListeningChanged += (_, listening) => shortcuts.Pause(listening);
     }
 
     public OverlayData Data => _overlay.Data;
@@ -82,12 +139,82 @@ public sealed class OverlayViewModel : ObservableObject, IPageLifecycle
 
     public double PreviewOpacity => Strength / 100.0;
 
-    public string HotkeyNote => _overlay.HotkeyWorks ? "Alt + O" : "Alt + O is used by another program";
+    public string HotkeyNote => Shortcuts[0].Shortcut is { Length: > 0 } keys ? keys.Replace("+", " + ", StringComparison.Ordinal) : "None";
 
-    public void OnNavigatedTo() => _readings ??= _hub.Use(inBackground: false, ping: true);
+    // ------------------------------------------------------------------ tabs
+
+    public IReadOnlyList<string> Tabs { get; } = ["Numbers", "Crosshair", "Shortcuts"];
+
+    public int Tab
+    {
+        get => _tab;
+        set
+        {
+            if (SetProperty(ref _tab, value))
+            {
+                OnPropertyChanged(nameof(IsNumbers));
+                OnPropertyChanged(nameof(IsCrosshair));
+                OnPropertyChanged(nameof(IsShortcuts));
+            }
+        }
+    }
+
+    public bool IsNumbers => _tab == 0;
+
+    public bool IsCrosshair => _tab == 1;
+
+    public bool IsShortcuts => _tab == 2;
+
+    public IReadOnlyList<ShortcutRow> Shortcuts { get; }
+
+    // ------------------------------------------------------------------ crosshair
+
+    public CrosshairConfig Crosshair => _config.Current.Crosshair;
+
+    public IReadOnlyList<string> Shapes { get; } = ["Cross", "Dot", "Circle", "T"];
+
+    public IReadOnlyList<string> CrosshairColors { get; } = ["#00FF7F", "#00E5FF", "#FF3B3B", "#FFE600", "#FF4FD8", "#FFFFFF"];
+
+    public bool CrosshairOn { get => Crosshair.Enabled; set => Change(CrosshairOn != value, c => c.Crosshair.Enabled = value); }
+
+    public bool CrosshairOnlyInGames { get => Crosshair.OnlyInGames; set => Change(CrosshairOnlyInGames != value, c => c.Crosshair.OnlyInGames = value); }
+
+    public int ShapeIndex { get => (int)Crosshair.Shape; set => Change(ShapeIndex != value, c => c.Crosshair.Shape = (CrosshairShape)value); }
+
+    public int CrosshairSize { get => Crosshair.Size; set => Change(CrosshairSize != value, c => c.Crosshair.Size = value); }
+
+    public int CrosshairGap { get => Crosshair.Gap; set => Change(CrosshairGap != value, c => c.Crosshair.Gap = value); }
+
+    public int CrosshairThickness { get => Crosshair.Thickness; set => Change(CrosshairThickness != value, c => c.Crosshair.Thickness = value); }
+
+    public int CrosshairOpacity { get => Crosshair.Opacity; set => Change(CrosshairOpacity != value, c => c.Crosshair.Opacity = value); }
+
+    public bool CrosshairDot { get => Crosshair.CenterDot; set => Change(CrosshairDot != value, c => c.Crosshair.CenterDot = value); }
+
+    public bool CrosshairOutline { get => Crosshair.Outline; set => Change(CrosshairOutline != value, c => c.Crosshair.Outline = value); }
+
+    public string CrosshairColor { get => Crosshair.Color; set => Change(CrosshairColor != value, c => c.Crosshair.Color = value); }
+
+    public bool HasGap => Crosshair.Shape != CrosshairShape.Dot;
+
+    public bool HasThickness => Crosshair.Shape != CrosshairShape.Dot;
+
+    public IRelayCommand<string> ColorCommand { get; }
+
+    /// <summary>Why FPS cannot be shown, or null.</summary>
+    public string? FrameProblem => _frames.Problem;
+
+    public void OnNavigatedTo()
+    {
+        _readings ??= _hub.Use(inBackground: false, ping: true);
+        _counting ??= _frames.Use();
+        OnPropertyChanged(nameof(FrameProblem));
+    }
 
     public void OnNavigatedFrom()
     {
+        _counting?.Dispose();
+        _counting = null;
         _readings?.Dispose();
         _readings = null;
     }

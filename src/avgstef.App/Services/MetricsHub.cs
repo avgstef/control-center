@@ -15,7 +15,9 @@ public sealed record MetricsSnapshot(
     double? MemoryTotalGb,
     double? Ping,
     string? Game,
-    TimeSpan? Session)
+    TimeSpan? Session,
+    double? Frames = null,
+    double? Lows = null)
 {
     public static MetricsSnapshot Empty { get; } = new(null, null, null, null, null, null, null, null, null);
 }
@@ -34,6 +36,7 @@ public sealed class MetricsHub : IDisposable
     private readonly INetworkProbe _probe;
     private readonly IGpuTemperatureSource? _temperature;
     private readonly TimeProvider _time;
+    private readonly FrameService? _frames;
     private readonly ILogger<MetricsHub> _logger;
     private int _users;
     private int _backgroundUsers;
@@ -44,8 +47,9 @@ public sealed class MetricsHub : IDisposable
     private double? _ping;
     private double? _gpuTemperature;
 
-    public MetricsHub(LiveMonitorService monitor, GameBoostService boost, INetworkProbe probe, TimeProvider time, ILogger<MetricsHub> logger, IGpuTemperatureSource? temperature = null)
+    public MetricsHub(LiveMonitorService monitor, GameBoostService boost, INetworkProbe probe, TimeProvider time, ILogger<MetricsHub> logger, IGpuTemperatureSource? temperature = null, FrameService? frames = null)
     {
+        _frames = frames;
         _monitor = monitor ?? throw new ArgumentNullException(nameof(monitor));
         _boost = boost ?? throw new ArgumentNullException(nameof(boost));
         _probe = probe ?? throw new ArgumentNullException(nameof(probe));
@@ -136,7 +140,9 @@ public sealed class MetricsHub : IDisposable
             sample.Memory?.TotalBytes / gigabyte,
             _ping,
             _boost.ActiveGame?.Name,
-            _boost.ActiveSince is { } since ? _time.GetLocalNow() - since : null);
+            _boost.ActiveSince is { } since ? _time.GetLocalNow() - since : null,
+            _frames?.Current,
+            _frames?.Lows);
         Updated?.Invoke(this, EventArgs.Empty);
     }
 

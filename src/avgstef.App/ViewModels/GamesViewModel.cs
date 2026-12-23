@@ -20,10 +20,12 @@ public sealed record GameTool(string Name, string IconKey, IRelayCommand Open);
 public sealed class GamesViewModel : ObservableObject, IPageLifecycle
 {
     private static readonly Choice<int> KeepRate = new(0, "Don't change");
+    private static readonly Choice<string> KeepProfile = new(string.Empty, "Don't change");
 
     private readonly GameSessionStore _sessions;
     private readonly GamingConfigStore _config;
     private readonly IDisplayService _displays;
+    private readonly PerformanceConfigStore _performance;
     private readonly FootageService _footage;
     private readonly IFileDialogService _files;
     private readonly TimeProvider _time;
@@ -39,8 +41,10 @@ public sealed class GamesViewModel : ObservableObject, IPageLifecycle
         IFileDialogService files,
         INavigationService navigation,
         GamingViewModel tools,
-        TimeProvider time)
+        TimeProvider time,
+        PerformanceConfigStore performance)
     {
+        _performance = performance ?? throw new ArgumentNullException(nameof(performance));
         Library = library ?? throw new ArgumentNullException(nameof(library));
         _sessions = sessions ?? throw new ArgumentNullException(nameof(sessions));
         _config = config ?? throw new ArgumentNullException(nameof(config));
@@ -117,8 +121,37 @@ public sealed class GamesViewModel : ObservableObject, IPageLifecycle
         }
     }
 
+    public IReadOnlyList<Choice<string>> Profiles { get; private set; } = [KeepProfile];
+
+    /// <summary>The performance profile avgstef uses while this game runs.</summary>
+    public Choice<string> Profile
+    {
+        get => Library.SelectedGame is { } game && _performance.Current.Games.TryGetValue(game.Id, out var id)
+            ? Profiles.FirstOrDefault(p => p.Value == id) ?? KeepProfile
+            : KeepProfile;
+        set
+        {
+            if (value is null || Library.SelectedGame is not { } game || value == Profile)
+            {
+                return;
+            }
+
+            _performance.Update(c =>
+            {
+                c.Games.Remove(game.Id);
+                if (value.Value.Length > 0)
+                {
+                    c.Games[game.Id] = value.Value;
+                }
+            });
+            OnPropertyChanged();
+        }
+    }
+
     public void OnNavigatedTo()
     {
+        Profiles = [KeepProfile, .. _performance.Current.Profiles.Select(p => new Choice<string>(p.Id, p.Name))];
+        OnPropertyChanged(nameof(Profiles));
         Library.OnShown();
         RefreshRates = [KeepRate, .. (_displays.List().FirstOrDefault(d => d.IsPrimary)?.AvailableRefreshRates ?? []).OrderDescending().Select(r => new Choice<int>(r, $"{r} Hz"))];
         OnPropertyChanged(nameof(RefreshRates));
@@ -165,6 +198,7 @@ public sealed class GamesViewModel : ObservableObject, IPageLifecycle
         OnPropertyChanged(nameof(HasSessions));
         OnPropertyChanged(nameof(PlayedText));
         OnPropertyChanged(nameof(RefreshRate));
+        OnPropertyChanged(nameof(Profile));
         OnPropertyChanged(nameof(HasOwnClip));
         ChooseClipCommand.NotifyCanExecuteChanged();
         AutomaticClipCommand.NotifyCanExecuteChanged();

@@ -37,6 +37,8 @@ public partial class MainWindow : Window
         InitializeComponent();
         DataContext = viewModel;
         QuickPlay.DataContext = quick;
+        // A low window keeps its room for the pages.
+        SizeChanged += (_, e) => QuickPlay.Visibility = e.NewSize.Height < 720 ? Visibility.Collapsed : Visibility.Visible;
         viewModel.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(ShellViewModel.RailIndex))

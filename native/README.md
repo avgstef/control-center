@@ -1,3 +1,15 @@
+# avgstef_native.dll
+
+`avgstef_native.c`, without other parts. It reads frame times and network traffic per program from Windows' own event
+tracing, and tests the graphics card by writing, reading and calculating while it checks every result. Nothing is loaded
+into a game. `build.sh native` builds only this file.
+
+# PawnIO_setup.exe
+
+The setup of [PawnIO](https://pawnio.eu) by namazso, unchanged from
+[LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) 0.9.6. avgstef starts it only when
+the user asks for motherboard fan control, and checks its SHA-256 first.
+
 # avgstef_video.dll
 
 Plays the short, silent game clips. avgstef brings its own decoder because Windows Media Player, which WPF needs for

@@ -104,6 +104,12 @@ public static class AppSettingsValidator
             settings.Transparency = 60;
         }
 
+        if (settings.Scrolling is < 0 or > 3)
+        {
+            issues.Add("Scrolling was reset.");
+            settings.Scrolling = 2;
+        }
+
         if (!Enum.IsDefined(settings.Corners))
         {
             issues.Add("Unknown corner style was reset.");

@@ -8,7 +8,8 @@
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
     <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.0" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.0" />
-    <PackageVersion Include="System.Management" Version="10.0.0" />
+    <PackageVersion Include="System.Management" Version="10.0.2" />
+    <PackageVersion Include="LibreHardwareMonitorLib" Version="0.9.6" />
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.0" />
     <!-- Microsoft.Data.Sqlite 10.0.0 pulls in the native SQLite build 2.1.11, which has advisory GHSA-2m69-gcr7-jv3q
          (CVE-2025-6965). 2.1.12 is the fixed build in the same series. -->

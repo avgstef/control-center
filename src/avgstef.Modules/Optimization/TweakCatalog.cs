@@ -37,7 +37,7 @@ public static partial class TweakCatalog
     private static RegistryChange Service(string name, int start, string windowsDefault)
         => new(RegistryHive.LocalMachine, $@"{Services}\{name}", "Start", RegistryValueType.DWord, start, windowsDefault, RequiresKey: true);
 
-    public static IReadOnlyList<TweakDefinition> All { get; } = [.. StandardTweaks(), .. ExpertTweaks()];
+    public static IReadOnlyList<TweakDefinition> All { get; } = [.. StandardTweaks(), .. MoreTweaks(), .. ExpertTweaks()];
 
     private static IEnumerable<TweakDefinition> StandardTweaks() =>
     [

@@ -13,10 +13,20 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
     <PackageReference Include="System.Management" />
+    <!-- Fans and processor temperature (MPL 2.0). Works without a driver for graphics cards. -->
+    <PackageReference Include="LibreHardwareMonitorLib" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Frame counter and graphics card test, see native/README.md. -->
+    <Content Include="..\..\native\avgstef_native.dll" Link="avgstef_native.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- The setup of the optional PawnIO driver, unchanged from LibreHardwareMonitor 0.9.6. -->
+    <EmbeddedResource Include="..\..\native\PawnIO_setup.exe" LogicalName="PawnIO_setup.exe" />
   </ItemGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="avgstef.UnitTests" />
+    <InternalsVisibleTo Include="avgstef.IntegrationTests" />
   </ItemGroup>
 
 </Project>

@@ -188,6 +188,8 @@ internal sealed class CaptureTour
             await Task.Delay(3500);
             Save("blind test result");
 
+            await ShowNewPagesAsync(shell);
+
             shell.NavigateCommand.Execute(ModuleIds.Tune);
             await Task.Delay(9000);
             Save("tune");
@@ -212,7 +214,7 @@ internal sealed class CaptureTour
             Save("detail page");
 
             (_window.Width, _window.Height) = (1100, 680);
-            foreach (var id in new[] { ModuleIds.Home, ModuleIds.Games, ModuleIds.Overlay, ModuleIds.Widgets, ModuleIds.BlindTest, ModuleIds.Tune, ModuleIds.Care })
+            foreach (var id in new[] { ModuleIds.Home, ModuleIds.Games, ModuleIds.Overlay, ModuleIds.Widgets, ModuleIds.BlindTest, ModuleIds.Tune, ModuleIds.Care, ModuleIds.Performance, ModuleIds.FrameTest, ModuleIds.Network })
             {
                 shell.NavigateCommand.Execute(id);
                 await Task.Delay(1500);
@@ -347,11 +349,115 @@ internal sealed class CaptureTour
     /// Presses every button, switch and list on every page of the demo, answers questions with Cancel and writes down
     /// what went wrong. Buttons that open a file dialog or another program are left out.
     /// </summary>
+    /// <summary>Performance, FPS test, Network, crosshair and shortcuts with their sample data.</summary>
+    private async Task ShowNewPagesAsync(ShellViewModel shell)
+    {
+        var page = _services.GetRequiredService<PerformanceViewModel>();
+        shell.NavigateCommand.Execute(ModuleIds.Performance);
+        await Task.Delay(4000);
+        Save("performance");
+        page.AddProfileCommand.Execute(null);
+        await Task.Delay(600);
+        page.CoreOffset = 120;
+        page.MemoryOffset = 600;
+        page.PowerLimit = 105;
+        var apply = page.ApplyCommand.ExecuteAsync(null);
+        await Task.Delay(700);
+        Save("performance question");
+        shell.Confirmation.ConfirmCommand.Execute(null);
+        await Task.Delay(1500);
+        Save("performance test");
+        await apply;
+        await Task.Delay(800);
+        Save("performance passed");
+        var store = _services.GetRequiredService<PerformanceConfigStore>();
+        Check("tested clocks are saved in the profile", store.Current.Current.Graphics is { Core: 120, Memory: 600, Power: 105 } && store.Current.Trial is null);
+        page.Tab = 1;
+        page.CurveCommand.Execute("Cool");
+        await Task.Delay(3000);
+        Save("performance fans");
+        Check("the fan follows its curve", _services.GetRequiredService<PerformanceService>().Latest is { WantedFan: > 0 });
+        var install = page.InstallDriverCommand.ExecuteAsync(null);
+        await Task.Delay(600);
+        Save("performance driver question");
+        shell.Confirmation.ConfirmCommand.Execute(null);
+        await install;
+        await Task.Delay(2500);
+        page.BoardFans[0].Mode = 3;
+        await Task.Delay(1500);
+        Find<ScrollViewer>((DependencyObject)_window.FindName("PageHost")).First().ScrollToEnd();
+        await Task.Delay(700);
+        Save("performance board fans");
+        page.Tab = 2;
+        await Task.Delay(900);
+        Save("performance processor");
+        page.Tab = 0;
+
+        var test = _services.GetRequiredService<FrameTestService>();
+        shell.NavigateCommand.Execute(ModuleIds.FrameTest);
+        await Task.Delay(2500);
+        Save("fps test empty");
+        test.Seconds = 9;
+        for (var run = 0; run < 2; run++)
+        {
+            test.Start();
+            await Task.Delay(5000);
+            if (run == 0)
+            {
+                Save("fps test running");
+            }
+
+            while (test.Phase != FrameTestPhase.Idle)
+            {
+                await Task.Delay(200);
+            }
+        }
+
+        test.Seconds = 60;
+        await Task.Delay(1000);
+        Save("fps test result");
+        Check($"the FPS test measures about 118 ({test.Last?.Average})", test.Last is { Average: > 110 and < 126 });
+
+        shell.NavigateCommand.Execute(ModuleIds.Network);
+        await Task.Delay(4000);
+        var network = _services.GetRequiredService<NetworkViewModel>();
+        await Task.WhenAny(network.TestDnsCommand.ExecuteAsync(null), Task.Delay(30000));
+        await network.Services[1].UseCommand.ExecuteAsync(null);
+        await Task.Delay(800);
+        Save("network");
+        Check("the chosen DNS is in use", network.Services[1].IsActive && !network.Services[0].IsActive);
+
+        shell.NavigateCommand.Execute(ModuleIds.Overlay);
+        var overlay = _services.GetRequiredService<OverlayViewModel>();
+        overlay.Tab = 1;
+        overlay.CrosshairOnlyInGames = false;
+        overlay.CrosshairOn = true;
+        overlay.CrosshairSize = 10;
+        overlay.CrosshairDot = true;
+        await Task.Delay(1500);
+        Save("crosshair");
+        Check("the crosshair is on the screen", _services.GetRequiredService<CrosshairService>().IsShown);
+        overlay.CrosshairOn = false;
+        overlay.Tab = 2;
+        await Task.Delay(900);
+        Save("shortcuts");
+        overlay.Tab = 0;
+        overlay.StyleIndex = 1;
+        foreach (var metric in overlay.Metrics.Where(m => m.Name.Contains("FPS", StringComparison.Ordinal)))
+        {
+            metric.IsOn = true;
+        }
+
+        await Task.Delay(2500);
+        Save("overlay with fps");
+        _services.GetRequiredService<PerformanceService>().Choose("standard");
+    }
+
     private async Task ClickEverythingAsync(ShellViewModel shell)
     {
         string[] leaveOut = ["Add", "Add a game", "Change", "Choose", "Open", "Export", "Import", "Browse", "Store page", "Show my desktop", "Save as picture", "Copy"];
         var pressed = 0;
-        foreach (var id in new[] { ModuleIds.Home, ModuleIds.Games, ModuleIds.Tune, ModuleIds.Care, ModuleIds.Overlay, ModuleIds.Widgets, ModuleIds.BlindTest, ModuleIds.Settings, ModuleIds.Gaming })
+        foreach (var id in new[] { ModuleIds.Home, ModuleIds.Games, ModuleIds.Performance, ModuleIds.Tune, ModuleIds.Care, ModuleIds.FrameTest, ModuleIds.Network, ModuleIds.Overlay, ModuleIds.Widgets, ModuleIds.BlindTest, ModuleIds.Settings, ModuleIds.Gaming })
         {
             for (var i = 0; i < 120; i++)
             {

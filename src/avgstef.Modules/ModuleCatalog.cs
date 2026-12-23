@@ -83,10 +83,28 @@ public sealed class ModuleCatalog : IModuleCatalog
             ["library", "launcher", "steam", "epic", "play", "session", "clip", "trailer"],
             []),
 
+        new(ModuleIds.Performance, "Performance",
+            "Fan curves, power limit, overclocking and processor settings, as profiles.",
+            "Icon.Rocket", 10, ModuleAvailability.Available,
+            ["fan", "fans", "fan control", "curve", "overclock", "clock", "power limit", "undervolt", "temperature", "turbo", "profile", "gpu", "cpu", "noise"],
+            []),
+
+        new(ModuleIds.FrameTest, "FPS test",
+            "Measure a game before and after a change and see what it really did.",
+            "Icon.Pulse", 10, ModuleAvailability.Available,
+            ["fps", "benchmark", "frame rate", "frames", "stutter", "1% low", "compare", "before", "after"],
+            []),
+
+        new(ModuleIds.Network, "Network",
+            "The fastest DNS, the delay to game servers, and which app uses your connection.",
+            "Icon.Network", 10, ModuleAvailability.Available,
+            ["dns", "ping", "latency", "internet", "bandwidth", "download", "traffic", "cloudflare"],
+            []),
+
         new(ModuleIds.Overlay, "Overlay",
-            "Live numbers on top of your game: graphics, processor, memory, ping and session time.",
+            "Live numbers, your own crosshair and shortcuts on top of your game.",
             "Icon.Overlay", 10, ModuleAvailability.Available,
-            ["hud", "in-game", "osd", "stats", "gpu", "cpu", "temperature", "hotkey"],
+            ["hud", "in-game", "osd", "stats", "fps", "crosshair", "shortcut", "hotkey", "keys"],
             []),
 
         new(ModuleIds.Widgets, "Widgets",

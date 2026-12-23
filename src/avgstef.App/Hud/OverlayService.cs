@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Windows;
-using System.Windows.Input;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using avgstef.App.Services;
@@ -30,6 +29,8 @@ public sealed class OverlayItem(OverlayMetric metric) : ObservableObject
         OverlayMetric.Memory => "RAM",
         OverlayMetric.Ping => "PING",
         OverlayMetric.SessionTime => "TIME",
+        OverlayMetric.Frames => "FPS",
+        OverlayMetric.Lows => "1% LOW",
         _ => "CLOCK",
     };
 
@@ -53,6 +54,8 @@ public sealed class OverlayItem(OverlayMetric metric) : ObservableObject
         OverlayMetric.Memory => "Memory",
         OverlayMetric.Ping => "Ping",
         OverlayMetric.SessionTime => "Time played",
+        OverlayMetric.Frames => "FPS",
+        OverlayMetric.Lows => "1% low FPS",
         _ => "Clock",
     };
 
@@ -66,6 +69,8 @@ public sealed class OverlayItem(OverlayMetric metric) : ObservableObject
             OverlayMetric.ProcessorLoad => (now.Cpu, now.Cpu is { } c ? c.ToString("0", culture) + "%" : null, 95.0),
             OverlayMetric.Memory => (now.MemoryPercent, now.MemoryPercent is { } m ? m.ToString("0", culture) + "%" : null, 92.0),
             OverlayMetric.Ping => (now.Ping, now.Ping is { } p ? p.ToString("0", culture) + " ms" : null, 100.0),
+            OverlayMetric.Frames => (now.Frames / 2.4, now.Frames is { } f ? f.ToString("0", culture) : null, double.MaxValue),
+            OverlayMetric.Lows => (now.Lows / 2.4, now.Lows is { } l ? l.ToString("0", culture) : null, double.MaxValue),
             OverlayMetric.SessionTime => (now.Session?.TotalMinutes % 60 / 0.6, now.Session is { } s ? $"{(int)s.TotalHours}:{s.Minutes:00}" : null, double.MaxValue),
             _ => ((double?)(clock.Minute / 0.6), clock.ToString("t", culture), double.MaxValue),
         };
@@ -122,30 +127,26 @@ public sealed class OverlayService : IDisposable
     private readonly HudConfigStore _config;
     private readonly MetricsHub _hub;
     private readonly GameBoostService _boost;
-    private readonly HotkeyService _hotkeys;
+    private readonly FrameService _frames;
     private readonly TimeProvider _time;
     private Window? _window;
     private IDisposable? _readings;
-    private IDisposable? _hotkey;
+    private IDisposable? _counting;
     private DispatcherTimer? _onTop;
 
-    public OverlayService(HudConfigStore config, MetricsHub hub, GameBoostService boost, HotkeyService hotkeys, TimeProvider time)
+    public OverlayService(HudConfigStore config, MetricsHub hub, GameBoostService boost, FrameService frames, TimeProvider time)
     {
         _config = config ?? throw new ArgumentNullException(nameof(config));
         _hub = hub ?? throw new ArgumentNullException(nameof(hub));
         _boost = boost ?? throw new ArgumentNullException(nameof(boost));
-        _hotkeys = hotkeys ?? throw new ArgumentNullException(nameof(hotkeys));
+        _frames = frames ?? throw new ArgumentNullException(nameof(frames));
         _time = time ?? throw new ArgumentNullException(nameof(time));
     }
 
     public OverlayData Data { get; } = new();
 
-    /// <summary>False when another program already uses Alt + O.</summary>
-    public bool HotkeyWorks => _hotkey is not null;
-
     public void Start()
     {
-        _hotkey = _hotkeys.Register(ModifierKeys.Alt, Key.O, Toggle);
         _config.Changed += (_, _) => Apply();
         _boost.StateChanged += (_, _) => Apply();
         _hub.Updated += (_, _) => Data.Update(_hub.Latest, _time.GetLocalNow());
@@ -156,7 +157,6 @@ public sealed class OverlayService : IDisposable
 
     public void Dispose()
     {
-        _hotkey?.Dispose();
         Hide();
     }
 
@@ -176,6 +176,9 @@ public sealed class OverlayService : IDisposable
         var next = _hub.Use(inBackground: true, ping: overlay.Metrics.Contains(OverlayMetric.Ping));
         _readings?.Dispose();
         _readings = next;
+        var counting = overlay.Metrics.Exists(m => m is OverlayMetric.Frames or OverlayMetric.Lows) ? _frames.Use() : null;
+        _counting?.Dispose();
+        _counting = counting;
         if (_window is null)
         {
             _window = HudWindows.Create(new OverlayContent { DataContext = Data, Margin = new Thickness(18) }, topmost: true);
@@ -227,6 +230,8 @@ public sealed class OverlayService : IDisposable
         _onTop = null;
         _readings?.Dispose();
         _readings = null;
+        _counting?.Dispose();
+        _counting = null;
         _window?.Close();
         _window = null;
     }

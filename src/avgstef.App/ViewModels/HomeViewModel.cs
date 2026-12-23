@@ -54,10 +54,11 @@ public sealed class LiveReading(string name, double maximum) : ObservableObject
     private string _unit = string.Empty;
     private double _graph = double.NaN;
     private double _share;
+    private double _maximum = maximum;
 
     public string Name { get; } = name;
 
-    public double Maximum { get; } = maximum;
+    public double Maximum { get => _maximum; set => SetProperty(ref _maximum, value); }
 
     public string Value { get => _value; private set => SetProperty(ref _value, value); }
 
@@ -135,6 +136,8 @@ public sealed class HomeViewModel : ObservableObject, IPageLifecycle
     private readonly AppUsageService _usage;
     private readonly IRunningProcesses _processes;
     private readonly IPowerModeSwitcher _power;
+    private readonly PerformanceService _performance;
+    private readonly PerformanceConfigStore _profiles;
     private readonly IConfirmationService _confirm;
     private readonly TimeProvider _time;
     private readonly DispatcherTimer _clock;
@@ -169,8 +172,13 @@ public sealed class HomeViewModel : ObservableObject, IPageLifecycle
         IPowerModeSwitcher power,
         IConfirmationService confirm,
         TimeProvider time,
-        WidgetData extras)
+        WidgetData extras,
+        PerformanceService performance,
+        PerformanceConfigStore profiles)
     {
+        _performance = performance ?? throw new ArgumentNullException(nameof(performance));
+        _profiles = profiles ?? throw new ArgumentNullException(nameof(profiles));
+        _performance.ProfileChanged += (_, _) => { OnPropertyChanged(nameof(ProfileNames)); OnPropertyChanged(nameof(ProfileIndex)); OnPropertyChanged(nameof(PowerIndex)); };
         Extras = extras ?? throw new ArgumentNullException(nameof(extras));
         _library = library ?? throw new ArgumentNullException(nameof(library));
         _boost = boost ?? throw new ArgumentNullException(nameof(boost));
@@ -316,6 +324,27 @@ public sealed class HomeViewModel : ObservableObject, IPageLifecycle
             }
 
             ChangeRate(_display, value.Value);
+        }
+    }
+
+    /// <summary>The performance profiles by name, for the quick settings.</summary>
+    public IReadOnlyList<string> ProfileNames => _profiles.Current.Profiles.Select(p => p.Name).ToList();
+
+    public int ProfileIndex
+    {
+        get
+        {
+            var config = _profiles.Current;
+            return config.Profiles.FindIndex(p => p.Id == config.Active);
+        }
+
+        set
+        {
+            var config = _profiles.Current;
+            if (value >= 0 && value < config.Profiles.Count && config.Profiles[value].Id != config.Active)
+            {
+                _performance.Choose(config.Profiles[value].Id);
+            }
         }
     }
 

@@ -3,8 +3,12 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="clr-namespace:avgstef.Resources.Controls;assembly=avgstef.Resources"
              xmlns:vm="clr-namespace:avgstef.App.ViewModels"
+             xmlns:hud="clr-namespace:avgstef.App.Hud"
              xmlns:views="clr-namespace:avgstef.App.Views">
-  <Grid Margin="24,4,24,20">
+  <DockPanel Margin="24,4,24,20">
+    <ui:SegmentBar DockPanel.Dock="Top" ItemsSource="{Binding Tabs}" SelectedIndex="{Binding Tab}" ItemHeight="36" Width="420" HorizontalAlignment="Left" Margin="0,0,0,14" />
+    <Grid>
+  <Grid Visibility="{Binding IsNumbers, Converter={StaticResource BoolToVisibility}}">
     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="14" /><ColumnDefinition Width="340" /></Grid.ColumnDefinitions>
     <DockPanel>
       <TextBlock DockPanel.Dock="Bottom" Text="Works on top of borderless and windowed games. Nothing is loaded into the game itself." Style="{StaticResource Text.Note}" Margin="0,10,0,0" />
@@ -39,6 +43,7 @@
         <Border Style="{StaticResource Panel}" Margin="0,14,0,0">
           <StackPanel>
             <TextBlock Text="Numbers" Style="{StaticResource Text.Head}" Margin="0,0,0,6" />
+            <TextBlock Text="{Binding FrameProblem, StringFormat='FPS: {0}'}" Style="{StaticResource Text.Note}" FontSize="12" Foreground="{StaticResource Brush.Attention}" Margin="0,0,0,6" Visibility="{Binding FrameProblem, Converter={StaticResource NullToCollapsed}}" />
             <ItemsControl ItemsSource="{Binding Metrics}" Focusable="False">
               <ItemsControl.ItemTemplate><DataTemplate><Border Style="{StaticResource Row}" MinHeight="38"><CheckBox Style="{StaticResource Switch}" MinHeight="38" IsChecked="{Binding IsOn}" Content="{Binding Name}" /></Border></DataTemplate></ItemsControl.ItemTemplate>
             </ItemsControl>
@@ -47,4 +52,84 @@
       </StackPanel>
     </ScrollViewer>
   </Grid>
+
+  <!-- Crosshair -->
+  <Grid Visibility="{Binding IsCrosshair, Converter={StaticResource BoolToVisibility}}">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="14" /><ColumnDefinition Width="340" /></Grid.ColumnDefinitions>
+    <DockPanel>
+      <TextBlock DockPanel.Dock="Bottom" Text="Works in borderless and windowed games. Some tournaments and leagues do not allow extra crosshairs, so check their rules." Style="{StaticResource Text.Note}" Margin="0,10,0,0" />
+      <Grid ui:Rounded.Corners="16" Background="{DynamicResource Brush.Surface}">
+        <views:FootageView Media="{Binding Footage.Backdrop}" />
+        <hud:CrosshairDrawing Width="320" Height="320" Pixel="2" Config="{Binding Crosshair}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        <Border Background="#80000000" CornerRadius="7" Padding="10,4" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="16"><TextBlock Text="Twice its real size" FontSize="12" Foreground="#E6FFFFFF" /></Border>
+      </Grid>
+    </DockPanel>
+    <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+      <StackPanel>
+        <Border Style="{StaticResource Panel}" Padding="18,4">
+          <StackPanel>
+            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding CrosshairOn}" Content="Show crosshair" FontWeight="SemiBold" />
+            <Border Style="{StaticResource Row}"><CheckBox Style="{StaticResource Switch}" IsChecked="{Binding CrosshairOnlyInGames}" Content="Only while a game runs" /></Border>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource Panel}" Margin="0,14,0,0">
+          <StackPanel>
+            <TextBlock Text="Shape" Style="{StaticResource Text.Note}" Margin="0,0,0,6" />
+            <ui:SegmentBar ItemsSource="{Binding Shapes}" SelectedIndex="{Binding ShapeIndex}" ItemHeight="32" />
+            <TextBlock Text="Colour" Style="{StaticResource Text.Note}" Margin="0,14,0,8" />
+            <ItemsControl ItemsSource="{Binding CrosshairColors}" Focusable="False">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Button Style="{StaticResource Button.Bare}" Width="34" Height="34" MinHeight="0" Margin="0,0,8,0" Padding="0" Command="{Binding DataContext.ColorCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding}" ui:Motion.Lift="1.08">
+                    <Ellipse Width="24" Height="24" Fill="{Binding}" Stroke="#40FFFFFF" StrokeThickness="1" />
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <StackPanel>
+              <DockPanel Margin="0,12,0,0"><TextBlock DockPanel.Dock="Right" Text="{Binding CrosshairSize}" FontSize="13" FontWeight="SemiBold" /><TextBlock Text="Size" Style="{StaticResource Text.Note}" /></DockPanel>
+              <Slider Style="{StaticResource Dial}" Minimum="1" Maximum="40" Value="{Binding CrosshairSize}" TickFrequency="1" IsSnapToTickEnabled="True" AutomationProperties.Name="Crosshair size" />
+            </StackPanel>
+            <StackPanel Visibility="{Binding HasGap, Converter={StaticResource BoolToVisibility}}">
+              <DockPanel Margin="0,12,0,0"><TextBlock DockPanel.Dock="Right" Text="{Binding CrosshairGap}" FontSize="13" FontWeight="SemiBold" /><TextBlock Text="Gap" Style="{StaticResource Text.Note}" /></DockPanel>
+              <Slider Style="{StaticResource Dial}" Minimum="0" Maximum="30" Value="{Binding CrosshairGap}" TickFrequency="1" IsSnapToTickEnabled="True" AutomationProperties.Name="Crosshair gap" />
+            </StackPanel>
+            <StackPanel Visibility="{Binding HasThickness, Converter={StaticResource BoolToVisibility}}">
+              <DockPanel Margin="0,12,0,0"><TextBlock DockPanel.Dock="Right" Text="{Binding CrosshairThickness}" FontSize="13" FontWeight="SemiBold" /><TextBlock Text="Thickness" Style="{StaticResource Text.Note}" /></DockPanel>
+              <Slider Style="{StaticResource Dial}" Minimum="1" Maximum="10" Value="{Binding CrosshairThickness}" TickFrequency="1" IsSnapToTickEnabled="True" AutomationProperties.Name="Crosshair thickness" />
+            </StackPanel>
+            <StackPanel>
+              <DockPanel Margin="0,12,0,0"><TextBlock DockPanel.Dock="Right" Text="{Binding CrosshairOpacity}" FontSize="13" FontWeight="SemiBold" /><TextBlock Text="Opacity" Style="{StaticResource Text.Note}" /></DockPanel>
+              <Slider Style="{StaticResource Dial}" Minimum="20" Maximum="100" Value="{Binding CrosshairOpacity}" TickFrequency="1" IsSnapToTickEnabled="True" AutomationProperties.Name="Crosshair opacity" />
+            </StackPanel>
+            <Border Style="{StaticResource Row}" Margin="0,8,0,0"><CheckBox Style="{StaticResource Switch}" IsChecked="{Binding CrosshairDot}" Content="Dot in the middle" /></Border>
+            <Border Style="{StaticResource Row}"><CheckBox Style="{StaticResource Switch}" IsChecked="{Binding CrosshairOutline}" Content="Black outline" /></Border>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+
+  <!-- Shortcuts -->
+  <Border Visibility="{Binding IsShortcuts, Converter={StaticResource BoolToVisibility}}" Style="{StaticResource Panel}" MaxWidth="720" HorizontalAlignment="Left" VerticalAlignment="Top" MinWidth="620">
+    <StackPanel>
+      <TextBlock Text="These keys work everywhere, also inside a game. Click one and press the new keys. Backspace removes it." Style="{StaticResource Text.Note}" Margin="0,0,0,10" />
+      <ItemsControl ItemsSource="{Binding Shortcuts}" Focusable="False">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="{x:Type vm:ShortcutRow}">
+            <Border Style="{StaticResource Row}" MinHeight="52">
+              <DockPanel>
+                <views:ShortcutBox DockPanel.Dock="Right" Style="{StaticResource Button.Ghost}" Shortcut="{Binding Shortcut}" MinWidth="150" VerticalAlignment="Center" AutomationProperties.Name="{Binding Name}" />
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Note}" Style="{StaticResource Text.Note}" Foreground="{StaticResource Brush.Attention}" VerticalAlignment="Center" Margin="0,0,14,0" />
+                <TextBlock Text="{Binding Name}" FontSize="14" VerticalAlignment="Center" />
+              </DockPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </Border>
+    </Grid>
+  </DockPanel>
 </UserControl>

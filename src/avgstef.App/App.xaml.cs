@@ -1,3 +1,4 @@
+using avgstef.Core.Hud;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Threading;
@@ -34,6 +35,19 @@ public partial class App : Application
     private const int DrawingStopped = unchecked((int)0x88980406);
 
     private bool _safeDrawing;
+
+    public App()
+    {
+        var arguments = Environment.GetCommandLineArgs();
+        if (arguments.Contains(PerformanceGuard.Argument, StringComparer.OrdinalIgnoreCase))
+        {
+            // This copy only waits for the real avgstef to end and then puts the hardware back; it has no window.
+            PerformanceGuard.Run(arguments);
+            Environment.Exit(0);
+        }
+
+        new SplashScreen("Assets/splash.png").Show(autoClose: true);
+    }
 
     protected override async void OnStartup(StartupEventArgs e)
     {
@@ -123,7 +137,22 @@ public partial class App : Application
             var footage = _services.GetRequiredService<FootageService>();
             Views.FootageView.VideoFailed += (_, path) => Dispatcher.BeginInvoke(() => footage.ReportBroken(path));
             _services.GetRequiredService<GameProfileService>().Start();
-            _services.GetRequiredService<OverlayService>().Start();
+            var overlay = _services.GetRequiredService<OverlayService>();
+            overlay.Start();
+            var crosshair = _services.GetRequiredService<CrosshairService>();
+            crosshair.Start();
+            var performance = _services.GetRequiredService<PerformanceService>();
+            var widgetData = _services.GetRequiredService<WidgetData>();
+            _services.GetRequiredService<ShortcutCenter>().Start(new Dictionary<HotkeyAction, Action>
+            {
+                [HotkeyAction.Overlay] = overlay.Toggle,
+                [HotkeyAction.Crosshair] = crosshair.Toggle,
+                [HotkeyAction.Boost] = () => widgetData.BoostOn = !widgetData.BoostOn,
+                [HotkeyAction.NextProfile] = () => performance.Next(),
+                [HotkeyAction.FrameTest] = _services.GetRequiredService<FrameTestService>().Toggle,
+                [HotkeyAction.Open] = window.Reopen,
+            });
+            _ = StartPerformanceAsync(performance);
             _services.GetRequiredService<WidgetService>().Start();
 
             if (captureFolder is not null)
@@ -146,6 +175,18 @@ public partial class App : Application
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
             Shutdown(1);
+        }
+    }
+
+    private async Task StartPerformanceAsync(PerformanceService performance)
+    {
+        try
+        {
+            await performance.StartAsync();
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            _logger?.LogError(ex, "The performance profile could not be used");
         }
     }
 

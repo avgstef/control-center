@@ -98,6 +98,7 @@ public sealed class ThemeService
     {
         ArgumentNullException.ThrowIfNull(settings);
         MotionSettings.AnimationsEnabled = settings.EnableAnimations;
+        SmoothScroll.Glide = settings.Scrolling;
         MotionSettings.SpeedFactor = settings.AnimationSpeed switch
         {
             AnimationSpeed.Relaxed => 1.4,

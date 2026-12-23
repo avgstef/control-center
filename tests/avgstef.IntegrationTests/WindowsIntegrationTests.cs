@@ -178,7 +178,7 @@ public sealed class CompositionTests : IDisposable
 
         var play = Assert.IsType<HomeViewModel>(shell.CurrentPage);
         Assert.False(string.IsNullOrWhiteSpace(play.EmptyTitle));
-        Assert.Equal(18, shell.Modules.Count);
+        Assert.Equal(21, shell.Modules.Count);
 
         shell.NavigateCommand.Execute("dashboard");
         var dashboard = Assert.IsType<DashboardViewModel>(shell.CurrentPage);
@@ -210,5 +210,94 @@ public sealed class CompositionTests : IDisposable
         var provider = new WindowsSystemInfoProvider(NullLogger<WindowsSystemInfoProvider>.Instance);
         var assessment = WindowsCompatibility.Assess(provider.GetOperatingSystem());
         Assert.False(string.IsNullOrWhiteSpace(assessment.Summary));
+    }
+}
+
+/// <summary>The native parts against real Windows. They need administrator rights, which the build machine has.</summary>
+public class PerformanceIntegrationTests
+{
+    [Fact]
+    public async Task Frame_counter_sees_a_steady_program()
+    {
+        if (!Environment.IsPrivilegedProcess)
+        {
+            return;
+        }
+
+        using var trace = new avgstef.WindowsIntegration.Performance.SystemTrace(NullLogger<avgstef.WindowsIntegration.Performance.SystemTrace>.Instance);
+        Assert.Null(trace.StartFrames());
+        await Task.Delay(1500);
+        var counter = new avgstef.Core.Performance.FrameCounter(60);
+        await Task.Run(() => Assert.Equal(0, avgstef.WindowsIntegration.Performance.Native.avgstef_present_selftest(150, 20)));
+        await Task.Delay(2500);
+        counter.Add(trace.ReadFrames());
+        var times = counter.FrameTimes(Environment.ProcessId, 60);
+        Assert.InRange(times.Count, 140, 151);
+        Assert.InRange(times.Average(), 19, 36);
+    }
+
+    [Fact]
+    public async Task Traffic_is_counted_for_the_program_that_caused_it()
+    {
+        if (!Environment.IsPrivilegedProcess)
+        {
+            return;
+        }
+
+        using var trace = new avgstef.WindowsIntegration.Performance.SystemTrace(NullLogger<avgstef.WindowsIntegration.Performance.SystemTrace>.Instance);
+        Assert.Null(trace.StartTraffic());
+        await Task.Delay(1500);
+        using var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        listener.Start();
+        using var client = new System.Net.Sockets.TcpClient();
+        await client.ConnectAsync((System.Net.IPEndPoint)listener.LocalEndpoint);
+        using var server = await listener.AcceptTcpClientAsync();
+        var data = new byte[200_000];
+        var sending = client.GetStream().WriteAsync(data);
+        await server.GetStream().ReadExactlyAsync(data);
+        await sending;
+        await Task.Delay(2500);
+        var mine = trace.ReadTraffic().Where(t => t.Process == Environment.ProcessId).ToList();
+        Assert.True(mine.Sum(t => t.Sent) >= 200_000, $"sent {mine.Sum(t => t.Sent)}");
+    }
+
+    [Fact]
+    public async Task Graphics_test_runs_without_mistakes_on_the_software_renderer()
+    {
+        var test = new avgstef.WindowsIntegration.Performance.GraphicsStress(NullLogger<avgstef.WindowsIntegration.Performance.GraphicsStress>.Instance, software: true);
+        var result = await test.RunAsync(TimeSpan.FromSeconds(4), null, CancellationToken.None);
+        Assert.True(result.Passed, result.ToString());
+        Assert.True(result.Score > 0);
+        using var stop = new CancellationTokenSource(500);
+        var stopped = await test.RunAsync(TimeSpan.FromSeconds(60), null, stop.Token);
+        Assert.False(stopped.Completed);
+    }
+
+    [Fact]
+    public void A_PC_without_a_graphics_card_is_no_problem()
+    {
+        using var card = new avgstef.WindowsIntegration.Performance.WindowsGraphicsCard(NullLogger<avgstef.WindowsIntegration.Performance.WindowsGraphicsCard>.Instance);
+        _ = card.Limits;
+        _ = card.Read();
+        card.Reset();
+        using var fans = new avgstef.WindowsIntegration.Performance.MotherboardFans(NullLogger<avgstef.WindowsIntegration.Performance.MotherboardFans>.Instance);
+        Assert.False(fans.IsDriverInstalled);
+        Assert.NotNull(fans.Open());
+        Assert.Empty(fans.Read());
+    }
+
+    [Fact]
+    public void Processor_settings_can_be_read()
+    {
+        var tuning = new avgstef.WindowsIntegration.Performance.ProcessorPower().Read();
+        Assert.InRange(tuning.MaxState ?? -1, 1, 100);
+    }
+
+    [Fact]
+    public void Active_adapter_is_found()
+    {
+        var adapter = new avgstef.WindowsIntegration.Gaming.WindowsDnsSwitcher(new avgstef.Infrastructure.Software.ProcessRunner()).Read();
+        Assert.NotNull(adapter);
+        Assert.NotEmpty(adapter.InUse);
     }
 }

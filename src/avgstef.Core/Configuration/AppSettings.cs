@@ -131,6 +131,9 @@ public sealed class AppSettings
     /// <summary>How much of the blurred wallpaper shows through the window: 0 is solid, 100 very clear.</summary>
     public int Transparency { get; set; } = 60;
 
+    /// <summary>How long lists glide after the mouse wheel: 0 = not at all, 1 = short, 2 = smooth, 3 = long.</summary>
+    public int Scrolling { get; set; } = 2;
+
     public CornerStyle Corners { get; set; } = CornerStyle.Rounded;
 
     /// <summary>Interface scale in percent (80–150).</summary>
@@ -202,6 +205,7 @@ public sealed class AppSettings
             && Surface == other.Surface
             && Glow == other.Glow
             && Transparency == other.Transparency
+            && Scrolling == other.Scrolling
             && Corners == other.Corners
             && InterfaceScale == other.InterfaceScale
             && EnableAnimations == other.EnableAnimations
@@ -222,6 +226,7 @@ public sealed class AppSettings
         Surface = source.Surface;
         Glow = source.Glow;
         Transparency = source.Transparency;
+        Scrolling = source.Scrolling;
         Corners = source.Corners;
         InterfaceScale = source.InterfaceScale;
         EnableAnimations = source.EnableAnimations;

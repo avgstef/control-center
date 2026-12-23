@@ -15,7 +15,12 @@ namespace avgstef.Resources.Controls;
 public static class SmoothScroll
 {
     private const double PixelsPerLine = 40;
-    private const double BaseSpeed = 16; // higher = snappier glide
+
+    /// <summary>0 = off, 1 = short, 2 = smooth, 3 = long.</summary>
+    public static int Glide { get; set; } = 2;
+
+    /// <summary>Higher = shorter glide.</summary>
+    private static double BaseSpeed => Glide switch { 1 => 18, 3 => 5.5, _ => 9.5 };
 
     private static readonly ConditionalWeakTable<ScrollViewer, Animator> Animators = new();
 
@@ -53,7 +58,7 @@ public static class SmoothScroll
     private static void OnPreviewMouseWheel(object sender, MouseWheelEventArgs e)
     {
         var viewer = (ScrollViewer)sender;
-        if (e.Handled || !MotionSettings.AnimationsEnabled || Keyboard.Modifiers != ModifierKeys.None || !UsesPixelOffsets(viewer))
+        if (e.Handled || Glide == 0 || !MotionSettings.AnimationsEnabled || Keyboard.Modifiers != ModifierKeys.None || !UsesPixelOffsets(viewer))
         {
             return;
         }
@@ -114,6 +119,7 @@ public static class SmoothScroll
         private readonly WeakReference<ScrollViewer> _viewer;
         private TimeSpan _lastFrame;
         private double _current;
+        private double _asked;
 
         public Animator(ScrollViewer viewer) => _viewer = new WeakReference<ScrollViewer>(viewer);
 
@@ -141,7 +147,7 @@ public static class SmoothScroll
 
             if (!IsRunning)
             {
-                _current = viewer.VerticalOffset;
+                _current = _asked = viewer.VerticalOffset;
                 Target = _current;
                 _lastFrame = TimeSpan.Zero;
                 IsRunning = true;
@@ -178,7 +184,7 @@ public static class SmoothScroll
             _lastFrame = now;
 
             // If the user dragged the scrollbar or content changed size, continue from where the view really is.
-            if (Math.Abs(viewer.VerticalOffset - _current) > 2)
+            if (Math.Abs(viewer.VerticalOffset - _asked) > 2)
             {
                 _current = viewer.VerticalOffset;
             }
@@ -196,6 +202,7 @@ public static class SmoothScroll
             // Exponential ease-out, independent of frame rate.
             var speed = BaseSpeed / Math.Max(0.3, MotionSettings.SpeedFactor);
             _current += remaining * (1 - Math.Exp(-speed * seconds));
+            _asked = Math.Clamp(_current, 0, viewer.ScrollableHeight);
             viewer.ScrollToVerticalOffset(_current);
         }
     }
