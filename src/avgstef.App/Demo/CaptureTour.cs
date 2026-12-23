@@ -14,6 +14,7 @@ using avgstef.Core.BlindTest;
 using avgstef.Core.Gaming;
 using avgstef.Core.Hud;
 using avgstef.Core.Modules;
+using avgstef.Core.Performance;
 using avgstef.Modules.Gaming;
 using Microsoft.Extensions.DependencyInjection;
 
