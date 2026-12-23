@@ -2,13 +2,13 @@
 
 ## Install (users)
 
-Phase 1 ships as a single self-contained executable; there is no installer yet (planned for Phase 8).
+1. Run `avgstef-setup-<version>.exe`. It installs to `C:\Program Files\avgstef` for all users and asks for administrator
+   rights once. An older installation for one user is replaced; settings and backups stay.
+2. To try avgstef without installing it, start `avgstef.exe` from any folder. Fans and clocks then cannot come back by
+   themselves after a restart, because Windows may only start programs from a protected folder with administrator rights.
 
-1. Get `avgstef.exe` (from `artifacts\publish\win-x64\` after publishing, or from a release).
-2. Put it anywhere, e.g. `C:\Program Files\avgstef\avgstef.exe` (the future installer's default location).
-3. Run it. No .NET installation and no administrator rights are needed.
-
-Windows SmartScreen may warn about an unsigned executable. Code signing is planned with the installer.
+The files are not signed yet, so Windows SmartScreen can warn. `SHA256SUMS.txt` in the release holds their fingerprints, and
+`gh attestation verify avgstef.exe --repo avgstef/control-center` proves that GitHub built them from this source.
 
 ## Build (developers)
 
@@ -37,9 +37,9 @@ All NuGet versions are managed centrally in `Directory.Packages.props`.
 | Microsoft.Extensions.DependencyInjection 10.0.0 | App | Composition root |
 | Microsoft.Extensions.Logging 10.0.0 / .Abstractions | App, Infrastructure, WindowsIntegration | Logging pipeline |
 | xunit 2.9.3, xunit.runner.visualstudio 3.0.2, Microsoft.NET.Test.Sdk 17.12.0 | tests | Testing |
-
-SQLite (`Microsoft.Data.Sqlite`) and a hardware sensor library (LibreHardwareMonitor or an alternative) are added in the
-phases that need them, not before.
+| Microsoft.Data.Sqlite 10.0.0 | Infrastructure | History and undo |
+| LibreHardwareMonitorLib 0.9.6 | WindowsIntegration | Fans and temperatures |
+| System.Management | WindowsIntegration | Windows' own hardware and restore point data |
 
 ### Tests
 
@@ -65,3 +65,24 @@ dotnet publish src\avgstef.App -c Release -r win-x64 --self-contained true -p:Pu
 
 Output: `artifacts\publish\win-x64\avgstef.exe`, a self-contained single file with native libraries embedded and
 compression enabled. Trimming is disabled because WPF does not support it.
+
+`-p:Tours=true` adds the tours that photograph and film every page for the tests and the videos. The build on GitHub uses
+it; the avgstef that people download is made without it.
+
+## Release
+
+1. Set the version in `Directory.Build.props` and `installer/avgstef.iss`, and describe it in `CHANGELOG.md`.
+2. Run the [hardware test](hardware-test.md) with the build from GitHub.
+3. Push a tag such as `v2.2.0`. `.github/workflows/release.yml` builds, tests, makes the setup, writes the fingerprints and a
+   proof of origin, and creates a **draft** release. A failed test or a wrong tag stops it.
+4. Read the draft on GitHub and publish it. From then on avgstef tells its users.
+
+## Signing
+
+Nothing is signed yet. Two ways are possible:
+
+- **[SignPath Foundation](https://signpath.org/terms)** signs open source projects for free. The project owner applies there. Its rules ask for a
+  privacy page ([ours](privacy.md)), a reputation that can be checked, and no features that weaken the user's security.
+- **An own certificate** in the certificate store: `.\scripts\publish.ps1 -Installer -CertificateThumbprint <hash>`.
+
+Never put a certificate or its password into this repository.

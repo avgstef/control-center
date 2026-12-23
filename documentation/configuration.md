@@ -26,6 +26,9 @@ Comments and trailing commas are tolerated when reading.
 | `minimumLogLevel` | string | `Debug`, `Information`, `Warning`, `Error` | `Information` |
 | `showInformationalNotifications` | boolean | | `true` |
 | `logRetentionDays` | integer | 1–365 | `14` |
+| `showGameFootage`, `downloadAppIcons`, `checkForNewVersion` | boolean | | `true` |
+| `updateCheckIntervalHours` | integer | `0` turns the check of your apps off | `24` |
+| `startWithWindows`, `startMinimized` | boolean | | `false`, `true` |
 
 ### How the file is read
 

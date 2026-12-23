@@ -23,7 +23,11 @@ public class WindowsSystemInfoProviderTests
         Assert.StartsWith("Windows", os.ProductName, StringComparison.Ordinal);
         Assert.True(os.BuildNumber > 10000, $"Unexpected build number {os.BuildNumber}");
         Assert.False(string.IsNullOrWhiteSpace(os.Architecture));
-        Assert.Equal(os.BuildNumber >= 22000, os.ProductName.StartsWith("Windows 11", StringComparison.Ordinal));
+        if (!os.ProductName.Contains("Server", StringComparison.Ordinal))
+        {
+            // Windows Server, which the build PC runs, shares the build numbers but not the name.
+            Assert.Equal(os.BuildNumber >= 22000, os.ProductName.StartsWith("Windows 11", StringComparison.Ordinal));
+        }
     }
 
     [Fact]
@@ -310,5 +314,89 @@ public class PerformanceIntegrationTests
         var adapter = new avgstef.WindowsIntegration.Gaming.WindowsDnsSwitcher(new avgstef.WindowsIntegration.Software.ProcessRunner()).Read();
         Assert.NotNull(adapter);
         Assert.NotEmpty(adapter.InUse);
+    }
+}
+
+/// <summary>Writes only below its own test key in the current user's registry and removes it again.</summary>
+public sealed class RegistryRoundTripTests : IDisposable
+{
+    private const string Root = @"Software\avgstef integration test";
+    private readonly avgstef.WindowsIntegration.RegistryAccess.WindowsRegistryAccess _registry = new();
+
+    public void Dispose() => Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(Root, throwOnMissingSubKey: false);
+
+    public static TheoryData<avgstef.Core.Optimization.RegistryValueType, object> Values => new()
+    {
+        { avgstef.Core.Optimization.RegistryValueType.DWord, -5 },
+        { avgstef.Core.Optimization.RegistryValueType.QWord, 5_000_000_000L },
+        { avgstef.Core.Optimization.RegistryValueType.String, "%SystemRoot% stays text" },
+        { avgstef.Core.Optimization.RegistryValueType.ExpandString, @"%SystemRoot%\Temp" },
+        { avgstef.Core.Optimization.RegistryValueType.MultiString, new[] { "one", "two" } },
+        { avgstef.Core.Optimization.RegistryValueType.Binary, new byte[] { 0, 1, 255 } },
+    };
+
+    [Theory]
+    [MemberData(nameof(Values))]
+    public void Real_values_come_back_with_their_type(avgstef.Core.Optimization.RegistryValueType type, object value)
+    {
+        const avgstef.Core.Optimization.RegistryHive User = avgstef.Core.Optimization.RegistryHive.CurrentUser;
+        _registry.Write(User, Root + @"\a\b", "v", type, value);
+
+        var read = _registry.Read(User, Root + @"\a\b", "v");
+        Assert.Equal(type, read.Type);
+        Assert.Equal(value, read.Value);
+        Assert.Equal(value, avgstef.Core.Optimization.RegistryValueFormat.Parse(type, avgstef.Core.Optimization.RegistryValueFormat.Store(read.Value)!));
+    }
+
+    [Fact]
+    public void Only_empty_keys_are_removed()
+    {
+        const avgstef.Core.Optimization.RegistryHive User = avgstef.Core.Optimization.RegistryHive.CurrentUser;
+        _registry.Write(User, Root + @"\a\b\c", "v", avgstef.Core.Optimization.RegistryValueType.DWord, 1);
+        _registry.Write(User, Root + @"\a", "of another program", avgstef.Core.Optimization.RegistryValueType.DWord, 1);
+
+        _registry.DeleteEmptyKeys(User, Root + @"\a\b\c", Root);
+        Assert.True(_registry.Read(User, Root + @"\a\b\c", "v").ValueExists);
+
+        _registry.DeleteValue(User, Root + @"\a\b\c", "v");
+        _registry.DeleteEmptyKeys(User, Root + @"\a\b\c", Root);
+        Assert.False(_registry.Read(User, Root + @"\a\b", string.Empty).KeyExists);
+        Assert.True(_registry.Read(User, Root + @"\a", "of another program").ValueExists);
+    }
+}
+
+public class ProtectedStartTests
+{
+    [Fact]
+    public void WinGet_is_taken_from_its_protected_folder_when_avgstef_has_administrator_rights()
+    {
+        var path = avgstef.WindowsIntegration.Software.WinGetLocation.Find(asAdministrator: true);
+        if (path is not null)
+        {
+            Assert.StartsWith(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "WindowsApps"), path, StringComparison.OrdinalIgnoreCase);
+            Assert.True(File.Exists(path));
+        }
+    }
+
+    [Fact]
+    public void The_desktop_starts_programs_for_avgstef()
+    {
+        if (System.Diagnostics.Process.GetProcessesByName("explorer").Length == 0)
+        {
+            return;
+        }
+
+        var before = System.Diagnostics.Process.GetProcessesByName("charmap").Select(p => p.Id).ToHashSet();
+        avgstef.WindowsIntegration.Shell.NormalRights.Open(Path.Combine(Environment.SystemDirectory, "charmap.exe"));
+
+        System.Diagnostics.Process? started = null;
+        for (var i = 0; i < 50 && started is null; i++)
+        {
+            Thread.Sleep(200);
+            started = System.Diagnostics.Process.GetProcessesByName("charmap").FirstOrDefault(p => !before.Contains(p.Id));
+        }
+
+        Assert.NotNull(started);
+        started.Kill();
     }
 }

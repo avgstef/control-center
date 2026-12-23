@@ -1,0 +1,89 @@
+name: Release
+
+# Builds the avgstef that people download, from a tag such as v2.2.0. The result is a draft: it is public only after
+# somebody looked at it and published it on GitHub.
+on:
+  push:
+    tags: ["v*.*.*"]
+    # A rehearsal without a draft or a proof of origin, whenever this job or the packaging changes.
+    branches: ["avgstef-2.0"]
+    paths: [".github/workflows/release.yml", "installer/**", "scripts/publish.ps1"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+        with:
+          dotnet-version: 10.0.x
+      - name: Version
+        id: version
+        shell: pwsh
+        run: |
+          $version = ([xml](Get-Content Directory.Build.props)).SelectSingleNode('//Version').InnerText
+          if ('${{ github.ref_type }}' -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") { throw "The tag $env:GITHUB_REF_NAME does not match version $version in Directory.Build.props." }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "Version $version"
+      - name: Build
+        run: dotnet build avgstef.sln -c Release
+      - name: Unit tests
+        run: dotnet test tests/avgstef.UnitTests/avgstef.UnitTests.csproj -c Release --no-build
+      - name: Integration tests
+        run: dotnet test tests/avgstef.IntegrationTests/avgstef.IntegrationTests.csproj -c Release --no-build
+      # Signing needs a certificate or an approved SignPath project, see documentation/build-and-publish.md. Until then the
+      # files are not signed; the list below says so for every release.
+      - name: Program and setup
+        shell: pwsh
+        run: ./scripts/publish.ps1 -Installer
+      - name: Does it start
+        shell: pwsh
+        run: |
+          $app = Start-Process artifacts/publish/win-x64/avgstef.exe -PassThru
+          Start-Sleep 15
+          if ($app.HasExited) { throw "avgstef ended by itself with code $($app.ExitCode)." }
+          $app.CloseMainWindow() | Out-Null
+          if (-not $app.WaitForExit(20000)) { $app.Kill(); throw 'avgstef did not close.' }
+          "Starts and closes, code $($app.ExitCode)"
+      - name: Files
+        shell: pwsh
+        run: |
+          New-Item release -ItemType Directory | Out-Null
+          Copy-Item artifacts/publish/win-x64/avgstef.exe, artifacts/installer/avgstef-setup-*.exe release
+          $lines = Get-ChildItem release/*.exe | ForEach-Object { "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())  $($_.Name)" }
+          [IO.File]::WriteAllLines("$PWD/release/SHA256SUMS.txt", $lines)
+          Get-Content release/SHA256SUMS.txt
+          Get-ChildItem release/*.exe | ForEach-Object { "$($_.Name): $((Get-AuthenticodeSignature $_).Status)" }
+      - name: Proof of origin
+        if: github.ref_type == 'tag'
+        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3.2.0
+        with:
+          subject-path: release/*.exe
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: avgstef-${{ steps.version.outputs.version }}
+          path: release
+          if-no-files-found: error
+      - name: Draft
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = '${{ steps.version.outputs.version }}'
+          $text = Get-Content CHANGELOG.md -Raw
+          $part = [regex]::Match($text, "(?ms)^## \[?$([regex]::Escape($version))\]?.*?\r?\n(.*?)(?=^## |\z)").Groups[1].Value.Trim()
+          if (-not $part) { throw "CHANGELOG.md has no part for $version." }
+          Set-Content notes.md $part
+          gh release create "v$version" --draft --title "avgstef $version" --notes-file notes.md --repo $env:GITHUB_REPOSITORY (Get-ChildItem release/*).FullName

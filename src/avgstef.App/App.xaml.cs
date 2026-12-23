@@ -27,7 +27,14 @@ public partial class App : Application
     private ILogger<App>? _logger;
     private INotificationService? _notifications;
     private SingleInstance? _instance;
+#if TOURS
     private CaptureTour? _capture;
+
+    /// <summary>A tour counts errors itself and must not start again.</summary>
+    private bool IsOnTour => _capture is not null;
+#else
+    private const bool IsOnTour = false;
+#endif
 
     /// <summary>Draw without the graphics card.</summary>
     private const string SafeDrawingArgument = "--safe-drawing";
@@ -83,10 +90,14 @@ public partial class App : Application
 
         WindowEffects.SetIdentity("avgstef.ControlCenter");
 
+        var isDemo = e.Args.Contains(DemoMode.Argument, StringComparer.OrdinalIgnoreCase);
+#if TOURS
         var filmFolder = FilmTour.FolderFrom(e.Args);
         Film.IsOn = filmFolder is not null;
         var captureFolder = CaptureTour.FolderFrom(e.Args);
-        if (Film.IsOn || (captureFolder is not null && !CaptureTour.IsReal(e.Args)) || e.Args.Contains(DemoMode.Argument, StringComparer.OrdinalIgnoreCase))
+        isDemo |= Film.IsOn || (captureFolder is not null && !CaptureTour.IsReal(e.Args));
+#endif
+        if (isDemo)
         {
             DemoMode.TurnOn();
         }
@@ -187,6 +198,7 @@ public partial class App : Application
             _ = StartPerformanceAsync(performance);
             _services.GetRequiredService<WidgetService>().Start();
 
+#if TOURS
             if (filmFolder is not null)
             {
                 await new FilmTour(filmFolder, window, _services).RunAsync();
@@ -202,6 +214,7 @@ public partial class App : Application
                 return;
             }
 
+#endif
             ReportStartupState(loadResult);
         }
         catch (Exception ex)
@@ -266,13 +279,13 @@ public partial class App : Application
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
         _logger?.LogError(e.Exception, "Unhandled exception on the UI thread");
-        if (e.Exception.HResult == DrawingStopped && _capture is null)
+        if (e.Exception.HResult == DrawingStopped && !IsOnTour)
         {
             StartAgain(drawingStopped: true);
         }
 
         e.Handled = true;
-        if (_crashes.Decide(e.Exception, DateTimeOffset.Now) == CrashPolicy.Step.StartAgain && _capture is null)
+        if (_crashes.Decide(e.Exception, DateTimeOffset.Now) == CrashPolicy.Step.StartAgain && !IsOnTour)
         {
             _logger?.LogCritical("avgstef cannot rely on itself any more and starts again");
             if (_startedAgain && _sinceStart.Elapsed < TimeSpan.FromMinutes(5))

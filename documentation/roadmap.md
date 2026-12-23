@@ -1,23 +1,22 @@
 # Development roadmap
 
-Each phase must build, pass its tests, launch and be verified before the next phase starts.
+avgstef is developed in small releases. Each one has a gate that must hold before the next one starts.
 
-| Phase | Scope | Status |
+| Release | Theme | Status |
 |---|---|---|
-| **1 — Foundation** | Solution and project structure, dependencies, MVVM + DI, application shell, sidebar navigation, visual design system, initial dashboard, logging and configuration infrastructure | **Done**: built and launched on Windows 11 |
-| **2 — System detection** | CPU, GPU, memory-module, physical-disk and system/BIOS detection (WMI + registry), Hardware Monitor page, GPU on dashboard, pause sampling when minimized | **Done** |
-| **3 — Software manager** | SQLite history store, WinGet integration, installed software detection, search and install, uninstall, updates, install queue and history | **Done** |
-| **4 — Optimization and debloating** | Safe/Balanced/Aggressive presets, individual tweaks with current/proposed values and risk, debloat presets, change previews, safety checks, rollback infrastructure | **Done** |
-| **5 — Recovery** | Restore point integration, registry backups, driver backups, configuration snapshots, recovery dashboard | **Written; verification pending** (see [phase-5-report.md](phase-5-report.md)) |
-| **6 — Personalization** | Windows theme, taskbar, Start, Explorer, desktop icons, wallpaper, profiles with review/export/validated import, undo | **Written; verification pending** (see [phase-6-report.md](phase-6-report.md)) |
-| **7 — Updates and monitoring** | Update Center (apps, Windows, drivers), pinning, schedules, maintenance window, GPU load, sensor library evaluation, drive counters, history ranges, alerts, Drivers module | **Written; verification pending** (see [phase-7-report.md](phase-7-report.md)) |
-| **8 — Maintenance and finalization** | Cleanup, Recycle Bin, startup apps, large files, storage, reminders, error-handling review, installer, code signing, docs, SF Pro font, polish | **Written; verification pending** (see [phase-8-report.md](phase-8-report.md)) |
+| 1.0 to 1.3 | Foundation, software, optimization, recovery, personalization, updates, maintenance, gaming | Released on GitHub as 1.0 |
+| 2.0, 2.1 | New design, games with real footage, overlay, fans, clocks, FPS test | Built, not published |
+| **2.2 Trust** | Safe hand-back of fans and clocks, start with Windows that really works, exact undo, honest tweak list, privacy list, version check | Built. Gate: the [hardware test](hardware-test.md) passes on a real NVIDIA card |
+| 2.3 Proof | FPS test that measures its own noise, one tweak tested and then kept or undone, evidence for every tweak, fan setup with pump protection, anti-cheat check | Planned |
+| 2.4 Insight | What changed since a game ran well, what caused a stutter, one place for each job, high contrast | Planned |
+| 3.0 Reach | Helper service so the window never needs administrator rights, AMD power and clocks, languages, shared profiles | Planned |
 
-## Cross-cutting rules for every phase
+## Rules for every release
 
-- Request administrator rights only when an operation needs them, and never silently.
-- Detect current state, explain the change and its risks, save originals, ask for confirmation, apply, verify, record.
-- Never disable Defender, the Firewall or Windows Update as an optimization; never force a restart.
-- Never execute commands from imported configuration without explicit review and approval.
-- Never report success that was not verified; never show invented hardware readings.
-- Mark unimplemented features as planned; no buttons that do nothing.
+- Ask for administrator rights only when an operation needs them, and never silently. The start with Windows that has them is made only when the user chooses it.
+- Read the current state, explain the change and its risks, save the originals, ask, apply, check, record.
+- Never disable Defender, the Firewall, Windows Update or Windows' core protection as an optimization. Never force a restart.
+- Never run commands from imported files.
+- Never report success that was not verified, and never show invented readings.
+- No buttons that do nothing.
+- What was not tested on real hardware is said so.

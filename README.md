@@ -132,16 +132,17 @@ Put PNGs in assets/screenshots/ and uncomment:
 - ✅ **Preview → confirm → verify.** Every change is shown first, confirmed by you, checked afterwards and logged.
 - ✅ **Undo everything.** Original values are backed up; tweaks, removed apps and settings can be restored.
 - ✅ **Official sources only.** Apps from WinGet, updates and drivers from Windows Update or the manufacturer.
-- ✅ **No silent admin.** Runs with normal rights and asks before restarting as administrator.
+- ✅ **No silent admin.** Runs with normal rights and asks before restarting as administrator. Only if you choose it does Windows start avgstef with those rights, so fans and clocks come back after a restart.
+- ✅ **No tracking.** The [privacy page](documentation/privacy.md) lists every place avgstef contacts, and Settings has a switch for each.
 - ✅ **No made-up numbers.** If Windows can't report a value, avgstef says so instead of guessing.
-- 🚫 Never turns off **Windows Defender** or the **Firewall**, never forces a restart, never "cleans" the registry, never touches BIOS or firmware, and never runs commands from an imported file.
+- 🚫 Never turns off **Windows Defender**, the **Firewall** or Windows' core protection, never forces a restart, never "cleans" the registry, never touches BIOS or firmware, and never runs commands from an imported file.
 
 ---
 
 ## ⬇ Download
 
-Grab the latest **`avgstef.exe`** or the installer **`avgstef-setup-1.3.0.exe`** from the [Releases](../../releases/latest) page.
-The executable is self-contained — no .NET install needed.
+Get the installer or the single **`avgstef.exe`** from the [Releases](../../releases/latest) page. No .NET installation is needed.
+Choose the installer if fans and clocks should come back after a restart. The files are not signed yet, so Windows can warn; see [how to check them](documentation/build-and-publish.md).
 
 **Requirements:** Windows 11, or Windows 10 version 2004 (build 19041) or newer, x64.
 
@@ -195,7 +196,7 @@ See [installer/README.md](installer/README.md).
 | Registry, driver and configuration backups | `%APPDATA%\avgstef\backups\` |
 | Downloaded app icons | `%LOCALAPPDATA%\avgstef\cache\icons\` |
 
-No account or internet connection is required.
+No account or internet connection is required. See [Privacy](documentation/privacy.md).
 </details>
 
 <details>
@@ -204,7 +205,7 @@ No account or internet connection is required.
 - [Architecture](documentation/architecture.md) · [Modules](documentation/modules.md) · [Configuration](documentation/configuration.md)
 - [Optimization catalog](documentation/optimization-catalog.md) · [Gaming](documentation/gaming.md)
 - [Build and publish](documentation/build-and-publish.md) · [Troubleshooting](documentation/troubleshooting.md)
-- [Roadmap](documentation/roadmap.md) · [Testing checklist](documentation/testing-checklist.md)
+- [Roadmap](documentation/roadmap.md) · [Hardware test](documentation/hardware-test.md) · [Testing checklist](documentation/testing-checklist.md) · [Privacy](documentation/privacy.md)
 - Phase reports: [1](documentation/phase-1-report.md) · [2](documentation/phase-2-report.md) · [3](documentation/phase-3-report.md) · [4](documentation/phase-4-report.md) · [5](documentation/phase-5-report.md) · [6](documentation/phase-6-report.md) · [7](documentation/phase-7-report.md) · [8](documentation/phase-8-report.md) · [Redesign](documentation/personalization-report.md)
 </details>
 

@@ -15,6 +15,17 @@
     <Description>avgstef: Windows setup, management, optimization and maintenance.</Description>
   </PropertyGroup>
 
+  <!--
+    The tours photograph and film every page for the tests and the videos. Only a build with -p:Tours=true has them;
+    the avgstef that people download does not.
+  -->
+  <PropertyGroup Condition="'$(Tours)' == 'true'">
+    <DefineConstants>$(DefineConstants);TOURS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Tours)' != 'true'">
+    <Compile Remove="Demo\CaptureTour.cs;Demo\FilmTour.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />

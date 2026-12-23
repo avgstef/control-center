@@ -94,6 +94,35 @@ internal sealed class CaptureTour
                 }
             }
 
+            // A switch that is no longer offered, turned on by an earlier version. The note about it is taken back at once.
+            var backups = _services.GetRequiredService<Core.Optimization.ITweakBackupStore>();
+            var vbs = Modules.Optimization.TweakCatalog.All.Single(t => t.Id == "security.vbs");
+            await backups.SaveAsync([new(vbs.Id, vbs.Changes[0].Hive, vbs.Changes[0].KeyPath, vbs.Changes[0].ValueName, false, null, null, null, DateTimeOffset.Now)]);
+            shell.NavigateCommand.Execute(ModuleIds.Tune);
+            await Task.Delay(1500);
+            shell.NavigateCommand.Execute(ModuleIds.Optimization);
+            await Task.Delay(6000);
+            Save("real optimization retired switch");
+            await backups.DeleteAsync(vbs.Id);
+
+            var settings = _services.GetRequiredService<SettingsViewModel>();
+            shell.NavigateCommand.Execute(ModuleIds.Settings);
+            await Task.Delay(1500);
+            await settings.CheckVersionCommand.ExecuteAsync(null);
+            await _services.GetRequiredService<ProblemReportService>().WriteAsync();
+            var scroller = Find<ScrollViewer>((DependencyObject)_window.FindName("PageHost")).First(s => s.ScrollableHeight > 200);
+            for (var part = 1; part <= 6; part++)
+            {
+                scroller.ScrollToVerticalOffset(scroller.ScrollableHeight * (part - 1) / 5);
+                await Task.Delay(900);
+                Save($"real settings {part}");
+            }
+
+            foreach (var report in Directory.EnumerateFiles(_services.GetRequiredService<ProblemReportService>().Folder, "*.txt"))
+            {
+                File.Copy(report, Path.Combine(_folder, "report.txt"), overwrite: true);
+            }
+
             await File.WriteAllLinesAsync(Path.Combine(_folder, "robot real.txt"), _problems.Prepend($"{_problems.Count} problems on the real pages"));
         }
         catch (Exception ex)
@@ -385,16 +414,6 @@ internal sealed class CaptureTour
         page.KeepDoubtCommand.Execute(null);
         await Task.Delay(600);
         Check("the answer uses them again", !page.HasDoubt);
-
-        // A switch that is no longer offered, turned on by an earlier version.
-        var vbs = Modules.Optimization.TweakCatalog.All.Single(t => t.Id == "security.vbs");
-        await _services.GetRequiredService<Core.Optimization.ITweakBackupStore>().SaveAsync([new(vbs.Id, vbs.Changes[0].Hive, vbs.Changes[0].KeyPath, vbs.Changes[0].ValueName, false, null, null, null, DateTimeOffset.Now)]);
-        shell.NavigateCommand.Execute(ModuleIds.Optimization);
-        await Task.Delay(2500);
-        Save("optimization retired switch");
-        await _services.GetRequiredService<Core.Optimization.ITweakBackupStore>().DeleteAsync(vbs.Id);
-        shell.NavigateCommand.Execute(ModuleIds.Performance);
-        await Task.Delay(900);
 
         page.Tab = 1;
         page.CurveCommand.Execute("Cool");

@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.2.0 — Trust
+
+This version adds almost nothing new. It makes sure that what avgstef promises is true.
+
+- **Fans and clocks come back after a restart.** Install avgstef for all users, then choose **Bring them back** on the Performance page. Windows asks once. The setup now installs for all users and replaces an older installation for one user; settings and backups stay.
+- **Safe after a crash.** If avgstef or the PC stopped while fans or clocks were changed, the next start really puts them back. After a crash with an overclock, avgstef keeps normal clocks and asks what to do. Overclocks tested on another graphics card are tested again.
+- **Exact undo.** Every kind of registry value comes back as it was. Undo only writes to places its own tweak lists, and removes only empty keys that avgstef made.
+- **Seven switches are gone,** because they take real protection away: VBS and memory integrity, Spectre and Meltdown fixes, exploit protection, kernel object protection, SmartScreen, all Windows updates, and AMD's heat limit. If you turned one on, it is first in the tweak list and Undo still works.
+- **Two tweaks were corrected.** "Reserve less CPU" writes a value that Windows accepts, and "Raise the priority of games" only sets what Windows reads. If you use the first one, apply it once more.
+- **What leaves this PC** is listed in Settings, with a switch for each place.
+- **New versions.** avgstef asks GitHub once a day and tells you once. Nothing is installed by itself.
+- **Clear errors.** Known problems are explained in plain words. **Create a report** writes a file for people who help, without names, folders or games.
+- **Overlay and crosshair** appear on the monitor the game runs on.
+- **Normal rights for everything you start.** Games, launchers and web pages opened from an avgstef with administrator rights no longer get those rights.
+- **Safer inside.** FFmpeg 7.1.6, downloads that check every redirect and size, cleanup that cannot be led to other folders by a link.
+
 ## 2.1.0 — Fans, clocks and proof
 
 - **Performance.** Profiles for fans, power and clocks. The graphics card gets its own fan curve that you drag with the mouse, a power limit and, on NVIDIA cards, core and memory clocks. New clocks run a one minute test that checks every result; if the card makes a mistake or the PC crashes, the old clocks come back. Fans run at full speed from 87 °C, whatever the curve says, and a small watchdog resets everything if avgstef ends unexpectedly.

@@ -14,7 +14,8 @@ winget install JRSoftware.InnoSetup      # once
 
 ## What the installer does
 
-- Installs for the current user by default (no administrator prompt). The wizard offers "all users", which installs to Program Files.
+- Installs for all users to Program Files and asks for administrator rights once. Only there can Windows start avgstef with the rights that fans, power and clocks need after a restart. The wizard still offers "for me only".
+- Replaces an older installation for one user. Settings, logs, backups and profiles stay.
 - Creates a Start menu shortcut, optionally a desktop shortcut, and an uninstaller entry.
 - Requires Windows 10 version 2004 (build 19041) or later, x64.
 - On uninstall, asks before removing settings, logs, backups and profiles in `%LOCALAPPDATA%\avgstef` and `%APPDATA%\avgstef` (the default is to keep them).

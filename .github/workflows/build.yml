@@ -19,20 +19,18 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
           dotnet-version: 10.0.x
       - name: Build
         run: dotnet build avgstef.sln -c Release
       - name: Unit tests
         run: dotnet test tests/avgstef.UnitTests/avgstef.UnitTests.csproj -c Release --no-build
-        continue-on-error: true
       - name: Integration tests
         run: dotnet test tests/avgstef.IntegrationTests/avgstef.IntegrationTests.csproj -c Release --no-build
-        continue-on-error: true
       - name: Publish
-        run: dotnet publish src/avgstef.App/avgstef.App.csproj -p:PublishProfile=win-x64
+        run: dotnet publish src/avgstef.App/avgstef.App.csproj -p:PublishProfile=win-x64 -p:Tours=true
       - name: Add the demo starter
         shell: pwsh
         run: Set-Content 'artifacts/publish/win-x64/Start demo.cmd' "@start `"`" `"%~dp0avgstef.exe`" --demo" -Encoding ascii
@@ -123,12 +121,12 @@ jobs:
             $text = [Convert]::ToBase64String([IO.File]::ReadAllBytes($file.FullName))
             for ($i = 0; $i -lt $text.Length; $i += 8000) { Write-Output ('@@' + $text.Substring($i, [Math]::Min(8000, $text.Length - $i))) }
           }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: shots
           path: shots
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: avgstef-demo
           path: |
