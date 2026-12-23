@@ -455,8 +455,9 @@ public sealed class FilmTour(string folder, MainWindow window, IServiceProvider 
             host.Show();
             for (var i = -40; i < 30; i++)
             {
-                var speed = frames[(i + 40) % frames.Length] * (i % 9 == 4 ? 0.72 : 1);
-                data.Update(new MetricsSnapshot(46 + ((i + 40) % 4), 96 + ((i + 40) % 3), 67, 41, null, null, null, null, null, speed, 108 + ((i + 40) % 5)), Film.Now);
+                var speed = frames[(i + 40) % frames.Length] * (i % 9 == 4 ? 0.86 : 1);
+                var load = 97 - (((i + 40) % 7) * 2.5) - ((i + 40) % 11 == 6 ? 22 : 0) - ((i + 40) % 5);
+                data.Update(new MetricsSnapshot(46 + ((i + 40) % 4), load, 67, 41, null, null, null, null, null, speed, 97 + (i / 12)), Film.Now);
                 Pulse.Step(0.3);
                 await Dispatcher.Yield(DispatcherPriority.Background);
                 if (i >= 0)
