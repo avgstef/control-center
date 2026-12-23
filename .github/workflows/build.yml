@@ -67,6 +67,17 @@ jobs:
           Start-Sleep 10
           "Runs without the graphics card: $(-not $safe.HasExited)"
           if (-not $safe.HasExited) { $safe.Kill() }
+      - name: Watchdog
+        shell: pwsh
+        run: |
+          $marker = "$env:TEMP/performance.active"
+          Set-Content $marker ''
+          $owner = Start-Process powershell -ArgumentList '-Command','Start-Sleep 8' -PassThru -WindowStyle Hidden
+          $guard = Start-Process artifacts/publish/win-x64/avgstef.exe -ArgumentList '--performance-guard',$owner.Id,$marker -PassThru
+          Start-Sleep 5
+          "Watchdog waits: $(-not $guard.HasExited), memory $([Math]::Round((Get-Process -Id $guard.Id).PrivateMemorySize64 / 1MB)) MB, marker there: $(Test-Path $marker)"
+          $guard.WaitForExit(30000) | Out-Null
+          "Watchdog done: $($guard.HasExited), code $($guard.ExitCode), marker gone: $(-not (Test-Path $marker))"
       - name: Normal start
         shell: pwsh
         run: |
