@@ -2,6 +2,7 @@ using System.Globalization;
 using System.IO;
 using System.Security;
 using System.Windows.Threading;
+using avgstef.Core.Results;
 using avgstef.Core.Activity;
 using avgstef.Core.Gaming;
 using avgstef.Core.Monitoring;
@@ -424,7 +425,7 @@ public sealed class GameBoostService : IGameSessionState, IDisposable
                 state.PreviousPauseValues = null;
             }
 
-            return $"Windows Update could not be paused ({ex.Message})";
+            return $"Windows Update could not be paused ({PlainError.Explain(ex)})";
         }
     }
 

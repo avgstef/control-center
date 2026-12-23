@@ -141,7 +141,7 @@ public sealed class StartupRegistration : IStartupRegistration
         catch (Exception ex) when (ex is Win32Exception || ElevatedStartTask.IsTaskError(ex))
         {
             _logger.LogError(ex, "The start task could not be changed");
-            return OperationResult.Failure($"Windows refused the change ({ex.Message}).", ex);
+            return OperationResult.Failure($"Windows refused the change ({PlainError.Explain(ex)}).", ex);
         }
 
         // Only what Windows really has now counts.

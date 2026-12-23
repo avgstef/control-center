@@ -43,7 +43,7 @@ public sealed class WmiRestorePointService : IRestorePointService
             catch (Exception ex) when (ex is ManagementException or COMException or UnauthorizedAccessException)
             {
                 _logger.LogWarning(ex, "Could not read restore points");
-                return new RestorePointStatus(false, $"Windows did not return restore points ({ex.Message}). System Protection may be turned off.", []);
+                return new RestorePointStatus(false, IsMissing(ex) ? NoSystemRestore : $"Windows did not list the restore points. System Protection may be turned off. {PlainError.Explain(ex)}", []);
             }
         }, cancellationToken);
     }
@@ -91,10 +91,15 @@ public sealed class WmiRestorePointService : IRestorePointService
             catch (Exception ex) when (ex is ManagementException or COMException or UnauthorizedAccessException)
             {
                 _logger.LogError(ex, "Creating a restore point failed");
-                return OperationResult.Failure($"Windows could not create a restore point: {ex.Message}", ex);
+                return OperationResult.Failure(IsMissing(ex) ? NoSystemRestore : $"Windows could not create a restore point. {PlainError.Explain(ex)}", ex);
             }
         }, cancellationToken);
     }
+
+    private const string NoSystemRestore = "This Windows has no System Restore. avgstef's own undo for tweaks and settings works without it.";
+
+    private static bool IsMissing(Exception ex)
+        => ex is ManagementException { ErrorCode: ManagementStatus.InvalidClass or ManagementStatus.InvalidNamespace or ManagementStatus.ProviderLoadFailure or ManagementStatus.ProviderFailure };
 
     private static List<RestorePoint> ReadPoints()
     {

@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
 using avgstef.App.Services;
+using avgstef.Core.Results;
 using avgstef.Core.Activity;
 using avgstef.Core.Debloat;
 using avgstef.Core.Notifications;
@@ -305,7 +306,7 @@ public sealed class DebloatViewModel : ObservableObject, IPageLifecycle, IHasHer
         catch (Exception ex) when (ex is InvalidOperationException or IOException or System.ComponentModel.Win32Exception or System.Text.Json.JsonException)
         {
             _logger.LogError(ex, "Analyzing Store apps failed");
-            Message = "Installed Store apps could not be read: " + ex.Message;
+            Message = "Installed Store apps could not be read: " + PlainError.Explain(ex);
         }
         finally
         {

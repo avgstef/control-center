@@ -10,6 +10,7 @@ using avgstef.App.ViewModels;
 using avgstef.Core.Activity;
 using avgstef.Core.Configuration;
 using avgstef.Core.Notifications;
+using avgstef.Core.Results;
 using avgstef.Core.SystemInfo;
 using avgstef.Infrastructure.Configuration;
 using avgstef.Infrastructure.Logging;
@@ -34,6 +35,12 @@ public partial class App : Application
     /// <summary>UCEERR_RENDERTHREADFAILURE: the part of WPF that draws has stopped for good.</summary>
     private const int DrawingStopped = unchecked((int)0x88980406);
 
+    /// <summary>This avgstef was started by one that ran into too many errors.</summary>
+    private const string StartedAgainArgument = "--started-again";
+
+    private readonly CrashPolicy _crashes = new();
+    private readonly System.Diagnostics.Stopwatch _sinceStart = System.Diagnostics.Stopwatch.StartNew();
+    private bool _startedAgain;
     private bool _safeDrawing;
 
     public App()
@@ -68,6 +75,7 @@ public partial class App : Application
     {
         base.OnStartup(e);
         _safeDrawing = e.Args.Contains(SafeDrawingArgument, StringComparer.OrdinalIgnoreCase);
+        _startedAgain = e.Args.Contains(StartedAgainArgument, StringComparer.OrdinalIgnoreCase);
         if (_safeDrawing)
         {
             System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
@@ -133,6 +141,7 @@ public partial class App : Application
             {
                 _services.GetRequiredService<AlertService>().Start();
                 _services.GetRequiredService<UpdateCenterService>().Start();
+                _services.GetRequiredService<AppUpdateService>().Start();
                 _services.GetRequiredService<MaintenanceReminderService>().Start();
             }
 
@@ -259,34 +268,67 @@ public partial class App : Application
         _logger?.LogError(e.Exception, "Unhandled exception on the UI thread");
         if (e.Exception.HResult == DrawingStopped && _capture is null)
         {
-            StartAgain();
+            StartAgain(drawingStopped: true);
         }
 
+        e.Handled = true;
+        if (_crashes.Decide(e.Exception, DateTimeOffset.Now) == CrashPolicy.Step.StartAgain && _capture is null)
+        {
+            _logger?.LogCritical("avgstef cannot rely on itself any more and starts again");
+            if (_startedAgain && _sinceStart.Elapsed < TimeSpan.FromMinutes(5))
+            {
+                // It happened again right after a new start, so another one would not help.
+                PutHardwareBack();
+                MessageBox.Show(
+                    "avgstef keeps running into the same problem, so it closed. Your fans and clocks are back to normal.\n\nStart it again and create a report under Settings, Logging. Reinstalling avgstef keeps your settings.",
+                    AppInfo.ProductName, MessageBoxButton.OK, MessageBoxImage.Error);
+                Environment.Exit(4);
+            }
+
+            StartAgain(drawingStopped: false);
+        }
+
+        // One error in one place: every system change is transactional (backup, write, verify, roll back), so going on is safe.
         _notifications?.Post(
             NotificationSeverity.Error,
             "Something went wrong",
-            $"{e.Exception.Message} The details were written to the diagnostic log.");
-
-        // Keep the application running: every system change is transactional (backup, write, verify, roll back).
-        e.Handled = true;
+            $"{PlainError.Explain(e.Exception)} If it happens again, create a report under Settings, Logging.");
     }
 
-    /// <summary>
-    /// Windows gave up drawing this window, for example because the graphics driver crashed. WPF cannot recover from that,
-    /// so avgstef starts again and from then on draws without the graphics card.
-    /// </summary>
-    private void StartAgain()
+    private void PutHardwareBack()
     {
-        var again = !_safeDrawing && Environment.ProcessPath is not null;
         try
         {
             _services?.Dispose();
             _fileLogger?.Dispose();
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // The watchdog puts fans and clocks back when avgstef could not.
+        }
+    }
+
+    /// <summary>
+    /// Closes everything properly and starts avgstef again. When Windows gave up drawing this window, for example because the
+    /// graphics driver crashed, the new one draws without the graphics card, because WPF cannot recover from that.
+    /// </summary>
+    private void StartAgain(bool drawingStopped)
+    {
+        // Drawing without the graphics card is the last thing to try, so when that stops as well avgstef only closes.
+        var again = !(drawingStopped && _safeDrawing) && Environment.ProcessPath is not null;
+        try
+        {
+            PutHardwareBack();
             _instance?.Dispose();
             if (again)
             {
                 var start = new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = false };
-                start.ArgumentList.Add(SafeDrawingArgument);
+                start.ArgumentList.Add(StartedAgainArgument);
+                if (drawingStopped || _safeDrawing)
+                {
+                    start.ArgumentList.Add(SafeDrawingArgument);
+                }
+
                 if (DemoMode.IsOn)
                 {
                     start.ArgumentList.Add(DemoMode.Argument);
@@ -307,7 +349,7 @@ public partial class App : Application
         _notifications?.Post(
             NotificationSeverity.Error,
             "A background task failed",
-            $"{e.Exception.GetBaseException().Message} The details were written to the diagnostic log.");
+            $"{PlainError.Explain(e.Exception)} The rest of avgstef keeps working.");
         e.SetObserved();
     }
 
@@ -335,7 +377,7 @@ public partial class App : Application
             case SettingsLoadOutcome.CreatedDefaults:
                 activity.Record(ActivitySeverity.Info, "Created default settings", settings.SettingsFilePath);
                 _notifications.Post(NotificationSeverity.Info, "Welcome to avgstef",
-                    "Default settings were created. avgstef never changes your system without asking first, and every change can be undone.");
+                    "avgstef never changes your system without asking first, and every change can be undone. It fetches pictures of your games from Steam and the Microsoft Store; Settings lists everything that leaves this PC, with a switch for each.");
                 break;
             case SettingsLoadOutcome.LoadedWithCorrections:
                 _notifications.Post(NotificationSeverity.Warning, "Some settings were corrected",

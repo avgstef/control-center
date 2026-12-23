@@ -3,6 +3,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using avgstef.App.Services;
+using avgstef.Core.Results;
 using avgstef.Core.Activity;
 using avgstef.Core.Configuration;
 using avgstef.Core.Formatting;
@@ -525,7 +526,7 @@ public sealed class MaintenanceViewModel : ObservableObject, IPageLifecycle, IHa
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Message = "The reminder setting could not be saved: " + ex.Message;
+            Message = "The reminder setting could not be saved: " + PlainError.Explain(ex);
         }
     }
 
@@ -612,7 +613,7 @@ public sealed class MaintenanceViewModel : ObservableObject, IPageLifecycle, IHa
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Message = "The folder could not be searched: " + ex.Message;
+            Message = "The folder could not be searched: " + PlainError.Explain(ex);
         }
         finally
         {

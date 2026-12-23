@@ -14,6 +14,7 @@ public sealed class SystemTrace : ISystemTrace, IDisposable
     private readonly ILogger<SystemTrace> _logger;
     private readonly FrameItem[] _frames = new FrameItem[16384];
     private readonly TrafficItem[] _traffic = new TrafficItem[1024];
+    private readonly bool[] _started = new bool[2];
 
     public SystemTrace(ILogger<SystemTrace> logger) => _logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
@@ -70,6 +71,7 @@ public sealed class SystemTrace : ISystemTrace, IDisposable
             var error = Native.avgstef_trace_start(which);
             if (error == 0)
             {
+                _started[which] = true;
                 return null;
             }
 
@@ -83,8 +85,15 @@ public sealed class SystemTrace : ISystemTrace, IDisposable
         }
     }
 
-    private static void Stop(int which)
+    private void Stop(int which)
     {
+        // The library keeps one trace for the whole program, so only the one who started it may end it.
+        if (!_started[which])
+        {
+            return;
+        }
+
+        _started[which] = false;
         try
         {
             Native.avgstef_trace_stop(which);

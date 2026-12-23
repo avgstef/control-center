@@ -5,7 +5,7 @@ x86_64-w64-mingw32-gcc -O2 -Wall -Wextra -shared -o avgstef_native.dll avgstef_n
   -ladvapi32 -ld3d11 -ldxgi -ld3dcompiler_47 -luser32 -lole32 -static -static-libgcc -s
 [ "$1" = native ] && exit
 
-tag=n7.1
+tag=n7.1.6
 work=$(mktemp -d)
 curl -sL "https://github.com/FFmpeg/FFmpeg/archive/refs/tags/$tag.tar.gz" | tar xz -C "$work"
 mkdir "$work/build" && cd "$work/build"

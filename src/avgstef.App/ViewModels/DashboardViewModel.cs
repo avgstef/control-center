@@ -333,7 +333,7 @@ public sealed class DashboardViewModel : ObservableObject, IPageLifecycle, IHasH
         catch (Exception ex)
         {
             GraphicsSummary = "Graphics adapters could not be read";
-            _activity.Record(ActivitySeverity.Warning, "Hardware details could not be read", ex.Message);
+            _activity.Record(ActivitySeverity.Warning, "Hardware details could not be read", PlainError.Explain(ex));
         }
     }
 

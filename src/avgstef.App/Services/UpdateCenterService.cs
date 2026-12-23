@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows.Threading;
+using avgstef.Core.Results;
 using avgstef.Core.Activity;
 using avgstef.Core.Configuration;
 using avgstef.Core.Notifications;
@@ -226,7 +227,7 @@ public sealed class UpdateCenterService : IDisposable
         catch (Exception ex) when (ex is InvalidOperationException or IOException or System.ComponentModel.Win32Exception or TimeoutException)
         {
             _logger.LogWarning(ex, "Checking for app updates failed");
-            SoftwareError = "App updates could not be checked: " + ex.Message;
+            SoftwareError = "App updates could not be checked: " + PlainError.Explain(ex);
         }
         finally
         {
@@ -256,7 +257,7 @@ public sealed class UpdateCenterService : IDisposable
         }
         catch (InvalidOperationException ex)
         {
-            WindowsError = ex.Message;
+            WindowsError = PlainError.Explain(ex);
         }
         finally
         {
@@ -302,7 +303,7 @@ public sealed class UpdateCenterService : IDisposable
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             _logger.LogError(ex, "Saving update settings failed");
-            _notifications.Post(NotificationSeverity.Error, "Update settings were not saved", ex.Message);
+            _notifications.Post(NotificationSeverity.Error, "Update settings were not saved", PlainError.Explain(ex));
         }
     }
 

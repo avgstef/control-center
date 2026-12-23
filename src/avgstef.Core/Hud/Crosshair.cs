@@ -8,7 +8,7 @@ public enum CrosshairShape
     T,
 }
 
-/// <summary>avgstef's own crosshair, drawn in the middle of the main screen. It is a normal window; the game is not touched.</summary>
+/// <summary>avgstef's own crosshair, drawn in the middle of the screen the game runs on. It is a normal window; the game is not touched.</summary>
 public sealed class CrosshairConfig
 {
     public bool Enabled { get; set; }

@@ -1,11 +1,17 @@
 using System.Diagnostics;
+using System.Net;
+using System.Net.Http;
 using avgstef.App.Demo;
+using avgstef.App.Hud;
 using avgstef.App.Services;
 using avgstef.App.ViewModels;
 using avgstef.Core.Maintenance;
 using avgstef.Core.Notifications;
 using avgstef.Core.Optimization;
 using avgstef.Core.Performance;
+using avgstef.Core.Results;
+using avgstef.Core.Updates;
+using avgstef.Infrastructure.Networking;
 using avgstef.Infrastructure.Persistence;
 using avgstef.Infrastructure.Configuration;
 using avgstef.Modules.Gaming;
@@ -659,5 +665,210 @@ public sealed class ElevatedStartTests
         }
 
         public Task<avgstef.Core.Results.OperationResult> SetElevatedAsync(bool on) => throw new InvalidOperationException();
+    }
+}
+
+/// <summary>Downloads stay on known addresses and within their size.</summary>
+public sealed class CheckedDownloadTests
+{
+    private static readonly string[] Hosts = ["store.example", ".cdn.example"];
+
+    private static CheckedDownloads Create(params (string Address, HttpResponseMessage Answer)[] answers)
+        => new(new FixedAnswers(answers.ToDictionary(a => a.Address, a => a.Answer)), "avgstef/1.0");
+
+    private static HttpResponseMessage Redirect(string to)
+    {
+        var answer = new HttpResponseMessage(HttpStatusCode.Found);
+        answer.Headers.Location = new Uri(to, UriKind.RelativeOrAbsolute);
+        return answer;
+    }
+
+    private static HttpResponseMessage Data(int bytes, bool withLength = true)
+    {
+        var answer = new HttpResponseMessage(HttpStatusCode.OK) { Content = withLength ? new ByteArrayContent(new byte[bytes]) : new StreamContent(new Unsized(new byte[bytes])) };
+        return answer;
+    }
+
+    [Fact]
+    public async Task Redirects_are_followed_only_to_known_addresses()
+    {
+        using var downloads = Create(
+            ("https://store.example/a", Redirect("/b")),
+            ("https://store.example/b", Redirect("https://eu.cdn.example/c")),
+            ("https://eu.cdn.example/c", Data(5)),
+            ("https://store.example/bad", Redirect("https://evil.example/x")),
+            ("https://store.example/plain", Redirect("http://store.example/b")),
+            ("https://store.example/loop", Redirect("/loop")));
+
+        Assert.Equal(5, (await downloads.GetAsync(new Uri("https://store.example/a"), Hosts, 10))!.Length);
+        foreach (var bad in new[] { "https://store.example/bad", "https://store.example/plain", "https://store.example/loop", "https://cdn.example/x", "https://evilstore.example/x", "http://store.example/b", "file:///C:/Windows/win.ini" })
+        {
+            await Assert.ThrowsAsync<InvalidOperationException>(() => downloads.GetAsync(new Uri(bad), Hosts, 10));
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Too_large_answers_are_refused_even_without_an_announced_length(bool withLength)
+    {
+        using var downloads = Create(("https://store.example/big", Data(200_000, withLength)));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => downloads.GetAsync(new Uri("https://store.example/big"), Hosts, 100_000));
+    }
+
+    [Fact]
+    public async Task A_missing_page_is_no_error()
+    {
+        using var downloads = Create();
+        Assert.Null(await downloads.GetAsync(new Uri("https://store.example/none"), Hosts, 10));
+    }
+
+    internal sealed class FixedAnswers(Dictionary<string, HttpResponseMessage> answers) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+            => Task.FromResult(answers.GetValueOrDefault(request.RequestUri!.AbsoluteUri) ?? new HttpResponseMessage(HttpStatusCode.NotFound));
+    }
+
+    private sealed class Unsized(byte[] data) : MemoryStream(data)
+    {
+        public override bool CanSeek => false;
+    }
+}
+
+public sealed class AppUpdateTests
+{
+    private const string Address = "https://api.github.com/repos/avgstef/control-center/releases/latest";
+
+    private static string Release(string tag, string page = "https://github.com/avgstef/control-center/releases/tag/x", bool draft = false)
+        => $$"""{"tag_name":"{{tag}}","html_url":"{{page}}","draft":{{(draft ? "true" : "false")}},"prerelease":false}""";
+
+    [Theory]
+    [InlineData("v2.3.0", "2.2.0", true)]
+    [InlineData("2.2.1", "2.2.0", true)]
+    [InlineData("v2.2.0", "2.2.0", false)]
+    [InlineData("Release1.0", "2.2.0", false)]
+    [InlineData("v2.10", "2.9.5", true)]
+    public void Versions_are_compared_as_numbers(string tag, string current, bool newer)
+        => Assert.Equal(newer, AppRelease.Parse(Release(tag))!.IsNewerThan(current));
+
+    [Fact]
+    public void Answers_that_are_no_release_of_avgstef_are_ignored()
+    {
+        Assert.Null(AppRelease.Parse(Release("v9.0", "https://evil.example/avgstef/control-center/releases/")));
+        Assert.Null(AppRelease.Parse(Release("v9.0", draft: true)));
+        Assert.Null(AppRelease.Parse(Release("latest")));
+        Assert.Null(AppRelease.Parse("[]"));
+        Assert.Null(AppRelease.Parse("<html>"));
+    }
+
+    [Fact]
+    public async Task A_new_version_is_told_once_and_the_switch_is_respected()
+    {
+        var notifications = new RecordingNotificationService();
+        var settings = new FakeSettingsService();
+        var time = TimeProvider.System;
+        AppUpdateService Create() => new(
+            new CheckedDownloads(new CheckedDownloadTests.FixedAnswers(new() { [Address] = new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(Release("v2.3.0")) } }), "avgstef/2.2.0"),
+            settings, notifications, new FakeShellLauncher(), time, NullLogger<AppUpdateService>.Instance, "2.2.0");
+
+        var off = settings.Current;
+        off.CheckForNewVersion = false;
+        await settings.SaveAsync(off);
+        await Create().CheckIfDueAsync();
+        Assert.Empty(notifications.Posted);
+
+        var on = settings.Current;
+        on.CheckForNewVersion = true;
+        await settings.SaveAsync(on);
+        var service = Create();
+        await service.CheckIfDueAsync();
+        Assert.Single(notifications.Posted);
+        Assert.Equal(new Version(2, 3, 0), service.Available!.Version);
+
+        await Create().CheckIfDueAsync();
+        Assert.True((await Create().CheckAsync()).Succeeded);
+        Assert.Single(notifications.Posted);
+    }
+}
+
+public sealed class ClearErrorTests
+{
+    [Fact]
+    public void Known_errors_are_explained_and_unknown_ones_keep_their_text()
+    {
+        Assert.Contains("administrator", PlainError.Explain(new UnauthorizedAccessException("Access to the path 'C:\\x' is denied.")), StringComparison.Ordinal);
+        Assert.Contains("missing", PlainError.Explain(new FileNotFoundException("Could not find file 'C:\\x'.")), StringComparison.Ordinal);
+        Assert.Contains("Another program", PlainError.Explain(new IOException("in use", unchecked((int)0x80070020))), StringComparison.Ordinal);
+        Assert.Equal("Something special.", PlainError.Explain(new AggregateException(new InvalidOperationException("Something special.\r\nMore"))));
+    }
+
+    [Fact]
+    public void One_error_is_survived_but_many_or_deep_ones_are_not()
+    {
+        var now = DateTimeOffset.Now;
+        var policy = new CrashPolicy();
+        Assert.Equal(CrashPolicy.Step.GoOn, policy.Decide(new InvalidOperationException(), now));
+        Assert.Equal(CrashPolicy.Step.GoOn, policy.Decide(new InvalidOperationException(), now.AddSeconds(5)));
+        Assert.Equal(CrashPolicy.Step.GoOn, policy.Decide(new InvalidOperationException(), now.AddMinutes(5)));
+        Assert.Equal(CrashPolicy.Step.GoOn, policy.Decide(new InvalidOperationException(), now.AddMinutes(5).AddSeconds(1)));
+        Assert.Equal(CrashPolicy.Step.StartAgain, policy.Decide(new InvalidOperationException(), now.AddMinutes(5).AddSeconds(2)));
+        Assert.Equal(CrashPolicy.Step.StartAgain, new CrashPolicy().Decide(new OutOfMemoryException(), now));
+    }
+
+    [Fact]
+    public void A_report_holds_the_program_s_own_words_but_nothing_personal()
+    {
+        static string Line(string template, string message, IReadOnlyList<KeyValuePair<string, object?>> values, Exception? error = null)
+            => avgstef.Infrastructure.Logging.JsonLinesFileLoggerProvider.FormatLine(DateTimeOffset.Now, Microsoft.Extensions.Logging.LogLevel.Warning, "avgstef.App.Services.Secret", default, message, error,
+                [.. values, new("{OriginalFormat}", template)]);
+
+        Exception failure;
+        try
+        {
+            throw new IOException(@"C:\Users\stefan\secret.txt is gone");
+        }
+        catch (IOException ex)
+        {
+            failure = ex;
+        }
+
+        var report = avgstef.Infrastructure.Logging.ProblemReport.Build(
+            ["avgstef: 2.2.0"],
+            [
+                Line("Game started: {Game} after {Minutes:0} min", "Game started: Elden Ring after 5 min", [new("Game", "Elden Ring"), new("Minutes", 5)]),
+                Line("Opened {Path}", @"Opened C:\Users\stefan", [new("Path", @"C:\Users\stefan")], failure),
+                "not json",
+            ],
+            DateTimeOffset.Now);
+
+        Assert.Contains("Game started: - after 5 min", report, StringComparison.Ordinal);
+        Assert.Contains("System.IO.IOException", report, StringComparison.Ordinal);
+        Assert.Contains(nameof(A_report_holds_the_program_s_own_words_but_nothing_personal), report, StringComparison.Ordinal);
+        foreach (var secret in new[] { "stefan", "Elden", "secret.txt", ":\\", "not json" })
+        {
+            Assert.DoesNotContain(secret, report, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+}
+
+public sealed class GameScreenTests
+{
+    private static readonly PixelArea Second = new(-2560, 100, 2560, 1440);
+
+    [Fact]
+    public void Corners_and_middle_are_right_on_a_monitor_left_of_the_main_one()
+    {
+        Assert.Equal((-2554, 106), Second.Corner(left: true, top: true, 300, 80, 6));
+        Assert.Equal((-306, 1454), Second.Corner(left: false, top: false, 300, 80, 6));
+        Assert.Equal((-1380, 720), Second.Middle(200));
+    }
+
+    [Fact]
+    public void Only_a_window_that_fills_the_monitor_counts_as_a_full_screen_game()
+    {
+        Assert.True(Second.Covers(Second));
+        Assert.True(new PixelArea(-2561, 99, 2562, 1442).Covers(Second));
+        Assert.False(new PixelArea(-2560, 100, 2560, 1400).Covers(Second));
     }
 }

@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using avgstef.App.Services;
+using avgstef.Core.Results;
 using avgstef.Core.Activity;
 using avgstef.Core.Configuration;
 using avgstef.Core.Modules;
@@ -423,7 +424,7 @@ public sealed class UpdateCenterViewModel : ObservableObject, IPageLifecycle, IH
         catch (Exception ex) when (ex is InvalidOperationException or TimeoutException)
         {
             _logger.LogWarning(ex, "Loading update history failed");
-            Message = "Update history could not be read: " + ex.Message;
+            Message = "Update history could not be read: " + PlainError.Explain(ex);
         }
         finally
         {

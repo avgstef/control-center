@@ -13,6 +13,7 @@ using avgstef.Infrastructure.Activity;
 using avgstef.Infrastructure.Configuration;
 using avgstef.Infrastructure.Logging;
 using avgstef.Infrastructure.Notifications;
+using avgstef.Infrastructure.Networking;
 using avgstef.Infrastructure.Persistence;
 using avgstef.Infrastructure.Software;
 using avgstef.Core.Software;
@@ -92,6 +93,7 @@ public static class ServiceRegistration
             http.DefaultRequestHeaders.UserAgent.ParseAdd("avgstef/" + AppInfo.Version.Split('-')[0]);
             return http;
         });
+        services.AddSingleton(_ => new CheckedDownloads(CheckedDownloads.CreateHandler(), "avgstef/" + AppInfo.Version.Split('-')[0]));
         services.AddSingleton<IAppIconProvider, WebAppIconProvider>();
         services.AddSingleton<ITweakBackupStore>(sp => sp.GetRequiredService<SqliteChangeJournal>());
         services.AddSingleton<IAppRemovalStore>(sp => sp.GetRequiredService<SqliteChangeJournal>());
@@ -236,6 +238,8 @@ public static class ServiceRegistration
         services.AddSingleton<InputTestViewModel>();
         services.AddSingleton<GameCleanupViewModel>();
         services.AddSingleton<ElevatedStartViewModel>();
+        services.AddSingleton(sp => ActivatorUtilities.CreateInstance<AppUpdateService>(sp));
+        services.AddSingleton<ProblemReportService>();
         services.AddSingleton<GameSessionsViewModel>();
         // The Gaming page has its own tweak list (gaming categories only), separate from the Optimization page's.
         services.AddSingleton(sp => new GamingTweaksViewModel(ActivatorUtilities.CreateInstance<OptimizationViewModel>(sp)));

@@ -1,5 +1,6 @@
 using System.Globalization;
 using avgstef.App.Services;
+using avgstef.Core.Results;
 using avgstef.Core.Collections;
 using avgstef.Core.Formatting;
 using avgstef.Core.SystemInfo;
@@ -214,7 +215,7 @@ public sealed class HardwareMonitorViewModel : ObservableObject, IPageLifecycle,
         {
             // Inventory is informational; a failure must not take the page down, and must not be hidden either.
             _logger.LogError(ex, "Hardware inventory collection failed");
-            ErrorMessage = $"Hardware details could not be read: {ex.Message}";
+            ErrorMessage = $"Hardware details could not be read: {PlainError.Explain(ex)}";
         }
         finally
         {

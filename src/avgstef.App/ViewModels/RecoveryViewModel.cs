@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
 using avgstef.App.Services;
+using avgstef.Core.Results;
 using avgstef.Core.Activity;
 using avgstef.Core.Debloat;
 using avgstef.Core.Modules;
@@ -242,7 +243,7 @@ public sealed class RecoveryViewModel : ObservableObject, IPageLifecycle, IHasHe
         catch (Exception ex) when (ex is IOException or InvalidOperationException or UnauthorizedAccessException or System.Data.Common.DbException)
         {
             _logger.LogError(ex, "Recovery status could not be read");
-            Message = "Recovery information could not be read: " + ex.Message;
+            Message = "Recovery information could not be read: " + PlainError.Explain(ex);
         }
     }
 
@@ -287,7 +288,7 @@ public sealed class RecoveryViewModel : ObservableObject, IPageLifecycle, IHasHe
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or System.Text.Json.JsonException)
         {
-            Message = "The snapshot could not be read: " + ex.Message;
+            Message = "The snapshot could not be read: " + PlainError.Explain(ex);
             return;
         }
 
@@ -343,7 +344,7 @@ public sealed class RecoveryViewModel : ObservableObject, IPageLifecycle, IHasHe
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or System.ComponentModel.Win32Exception or System.Text.Json.JsonException or System.Data.Common.DbException)
         {
             _logger.LogError(ex, "{RecoveryAction} failed", title);
-            result = new RecoveryResult(false, ex.Message);
+            result = new RecoveryResult(false, PlainError.Explain(ex));
         }
         finally
         {

@@ -3,6 +3,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using avgstef.App.Services;
+using avgstef.Core.Results;
 using avgstef.Core.Activity;
 using avgstef.Core.Formatting;
 using avgstef.Core.Gaming;
@@ -234,7 +235,7 @@ public sealed class GameCleanupViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
         {
-            Message = "Startup apps could not be read: " + ex.Message;
+            Message = "Startup apps could not be read: " + PlainError.Explain(ex);
         }
 
         OnPropertyChanged(nameof(HasNoLaunchers));

@@ -74,6 +74,8 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
     private readonly INotificationService _notifications;
     private readonly IActivityLog _activity;
     private readonly ILogger<SettingsViewModel> _logger;
+    private readonly AppUpdateService? _updates;
+    private readonly ProblemReportService? _reports;
 
     private AppSettings _saved;
     private int _refreshSeconds;
@@ -82,6 +84,10 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
     private int _logRetentionDays;
     private bool _downloadAppIcons;
     private bool _showGameFootage = true;
+    private bool _checkForNewVersion = true;
+    private bool _checkAppUpdates = true;
+    private string? _versionNote;
+    private string? _reportNote;
     private bool _alertsEnabled;
     private int _cpuAlertPercent;
     private int _memoryAlertPercent;
@@ -99,8 +105,20 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
         IActivityLog activity,
         ILogger<SettingsViewModel> logger,
         ElevatedStartViewModel afterRestart,
-        IAppearancePreview? preview = null)
+        IAppearancePreview? preview = null,
+        AppUpdateService? updates = null,
+        ProblemReportService? reports = null)
     {
+        _updates = updates;
+        _reports = reports;
+        CheckVersionCommand = new AsyncRelayCommand(CheckVersionAsync, () => _updates is not null);
+        OpenVersionCommand = new RelayCommand(() => _updates?.OpenPage());
+        ReportCommand = new AsyncRelayCommand(WriteReportAsync, () => _reports is not null);
+        if (_updates is not null)
+        {
+            _updates.Changed += (_, _) => ShowVersion();
+        }
+
         AfterRestart = afterRestart ?? throw new ArgumentNullException(nameof(afterRestart));
         _preview = preview;
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
@@ -398,8 +416,8 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             _logger.LogError(ex, "Saving appearance failed");
-            SetAppearanceStatus("Your look could not be saved: " + ex.Message);
-            _notifications.Post(NotificationSeverity.Error, "Appearance was not saved", ex.Message);
+            SetAppearanceStatus("Your look could not be saved: " + PlainError.Explain(ex));
+            _notifications.Post(NotificationSeverity.Error, "Appearance was not saved", PlainError.Explain(ex));
         }
 
         OnPropertyChanged(nameof(IsDirty));
@@ -532,6 +550,19 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
         set => Edit(ref _downloadAppIcons, value);
     }
 
+    public bool CheckForNewVersion
+    {
+        get => _checkForNewVersion;
+        set => Edit(ref _checkForNewVersion, value);
+    }
+
+    /// <summary>Whether avgstef looks for updates of your apps by itself; how often is chosen on the Updates page.</summary>
+    public bool CheckAppUpdates
+    {
+        get => _checkAppUpdates;
+        set => Edit(ref _checkAppUpdates, value);
+    }
+
     public bool ShowGameFootage
     {
         get => _showGameFootage;
@@ -580,6 +611,8 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
                 || form.LogRetentionDays != _saved.LogRetentionDays
                 || form.DownloadAppIcons != _saved.DownloadAppIcons
                 || form.ShowGameFootage != _saved.ShowGameFootage
+                || form.CheckForNewVersion != _saved.CheckForNewVersion
+                || form.UpdateCheckIntervalHours != _saved.UpdateCheckIntervalHours
                 || form.CreateRestorePointBeforeChanges != _saved.CreateRestorePointBeforeChanges
                 || form.StartWithWindows != _saved.StartWithWindows
                 || form.StartMinimized != _saved.StartMinimized
@@ -599,6 +632,43 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
     public string ApplicationDataDirectory => _paths.ApplicationDataDirectory;
 
     public string LogDirectory => _paths.LogDirectory;
+
+    public IAsyncRelayCommand CheckVersionCommand { get; }
+
+    public IRelayCommand OpenVersionCommand { get; }
+
+    public IAsyncRelayCommand ReportCommand { get; }
+
+    public bool HasNewVersion => _updates?.Available is not null;
+
+    /// <summary>What the last look for a new version said, or null.</summary>
+    public string? VersionNote { get => _versionNote; private set => SetProperty(ref _versionNote, value); }
+
+    public string? ReportNote { get => _reportNote; private set => SetProperty(ref _reportNote, value); }
+
+    private async Task CheckVersionAsync()
+    {
+        VersionNote = "Asking GitHub";
+        VersionNote = (await _updates!.CheckAsync()).Message;
+    }
+
+    private void ShowVersion()
+    {
+        VersionNote = _updates?.Available is { } release ? $"{release.Name} is out." : VersionNote;
+        OnPropertyChanged(nameof(HasNewVersion));
+    }
+
+    private async Task WriteReportAsync()
+    {
+        var result = await _reports!.WriteAsync();
+        ReportNote = result.Succeeded
+            ? $"Saved as “{Path.GetFileName(result.Message)}”. Nothing was sent. Read it, then share it with the person who helps you."
+            : result.Message;
+        if (result.Succeeded)
+        {
+            OpenFolder(_reports.Folder);
+        }
+    }
 
     /// <summary>Whether fans and clocks come back after a restart of Windows.</summary>
     public ElevatedStartViewModel AfterRestart { get; }
@@ -638,6 +708,12 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
         settings.LogRetentionDays = LogRetentionDays;
         settings.DownloadAppIcons = DownloadAppIcons;
         settings.ShowGameFootage = ShowGameFootage;
+        settings.CheckForNewVersion = CheckForNewVersion;
+        if (CheckAppUpdates != settings.UpdateCheckIntervalHours > 0)
+        {
+            settings.UpdateCheckIntervalHours = CheckAppUpdates ? new AppSettings().UpdateCheckIntervalHours : 0;
+        }
+
         settings.CreateRestorePointBeforeChanges = CreateRestorePointBeforeChanges;
         settings.StartWithWindows = StartWithWindows;
         settings.StartMinimized = StartMinimized;
@@ -660,8 +736,8 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             _logger.LogError(ex, "Saving settings failed");
-            _activity.Record(ActivitySeverity.Error, "Settings were not saved", ex.Message);
-            _notifications.Post(NotificationSeverity.Error, "Settings were not saved", ex.Message);
+            _activity.Record(ActivitySeverity.Error, "Settings were not saved", PlainError.Explain(ex));
+            _notifications.Post(NotificationSeverity.Error, "Settings were not saved", PlainError.Explain(ex));
         }
         finally
         {
@@ -687,6 +763,8 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
         LogRetentionDays = defaults.LogRetentionDays;
         DownloadAppIcons = defaults.DownloadAppIcons;
         ShowGameFootage = defaults.ShowGameFootage;
+        CheckForNewVersion = defaults.CheckForNewVersion;
+        CheckAppUpdates = defaults.UpdateCheckIntervalHours > 0;
         AlertsEnabled = defaults.AlertsEnabled;
         CpuAlertPercent = defaults.CpuAlertPercent;
         MemoryAlertPercent = defaults.MemoryAlertPercent;
@@ -706,7 +784,7 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            result = OperationResult.Failure(ex.Message, ex);
+            result = OperationResult.Failure(PlainError.Explain(ex), ex);
         }
 
         if (!result.Succeeded)
@@ -727,6 +805,8 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
         _logRetentionDays = settings.LogRetentionDays;
         _downloadAppIcons = settings.DownloadAppIcons;
         _showGameFootage = settings.ShowGameFootage;
+        _checkForNewVersion = settings.CheckForNewVersion;
+        _checkAppUpdates = settings.UpdateCheckIntervalHours > 0;
         _alertsEnabled = settings.AlertsEnabled;
         _cpuAlertPercent = settings.CpuAlertPercent;
         _memoryAlertPercent = settings.MemoryAlertPercent;
@@ -742,6 +822,8 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
         OnPropertyChanged(nameof(LogRetentionDays));
         OnPropertyChanged(nameof(DownloadAppIcons));
         OnPropertyChanged(nameof(ShowGameFootage));
+        OnPropertyChanged(nameof(CheckForNewVersion));
+        OnPropertyChanged(nameof(CheckAppUpdates));
         OnPropertyChanged(nameof(AlertsEnabled));
         OnPropertyChanged(nameof(CpuAlertPercent));
         OnPropertyChanged(nameof(MemoryAlertPercent));

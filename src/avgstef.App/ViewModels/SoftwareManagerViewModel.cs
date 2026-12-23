@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Net.Http;
 using System.IO;
 using avgstef.App.Services;
+using avgstef.Core.Results;
 using avgstef.Core.Modules;
 using avgstef.Core.Software;
 using avgstef.Core.SystemInfo;
@@ -530,7 +531,7 @@ public sealed class SoftwareManagerViewModel : ObservableObject, IPageLifecycle,
         catch (Exception ex) when (ex is IOException or InvalidOperationException or System.Data.Common.DbException)
         {
             _logger.LogError(ex, "Could not read operation history");
-            Message = "History could not be read: " + ex.Message;
+            Message = "History could not be read: " + PlainError.Explain(ex);
         }
     }
 
@@ -703,7 +704,7 @@ public sealed class SoftwareManagerViewModel : ObservableObject, IPageLifecycle,
         catch (Exception ex) when (ex is WinGetException or ArgumentException or IOException or InvalidOperationException)
         {
             _logger.LogWarning(ex, "Software Manager action failed");
-            Message = ex.Message;
+            Message = PlainError.Explain(ex);
         }
         finally
         {

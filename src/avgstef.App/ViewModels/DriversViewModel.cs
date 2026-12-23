@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using avgstef.App.Services;
+using avgstef.Core.Results;
 using avgstef.Core.Activity;
 using avgstef.Core.Drivers;
 using avgstef.Core.Modules;
@@ -329,7 +330,7 @@ public sealed class DriversViewModel : ObservableObject, IPageLifecycle, IHasHer
         catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException)
         {
             _logger.LogError(ex, "Listing drivers failed");
-            Message = "Windows did not list the drivers: " + ex.Message;
+            Message = "Windows did not list the drivers: " + PlainError.Explain(ex);
         }
         finally
         {
@@ -482,7 +483,7 @@ public sealed class DriversViewModel : ObservableObject, IPageLifecycle, IHasHer
         }
         catch (System.Runtime.InteropServices.COMException ex)
         {
-            Message = "The clipboard is busy: " + ex.Message;
+            Message = "The clipboard is busy: " + PlainError.Explain(ex);
         }
     }
 

@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Collections.ObjectModel;
 using System.IO;
 using avgstef.App.Services;
+using avgstef.Core.Results;
 using avgstef.Core.Activity;
 using avgstef.Core.Notifications;
 using avgstef.Core.Optimization;
@@ -608,7 +609,7 @@ public sealed class OptimizationViewModel : ObservableObject, IPageLifecycle, IH
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or System.Data.Common.DbException)
         {
-            Message = "Tweak status could not be read: " + ex.Message;
+            Message = "Tweak status could not be read: " + PlainError.Explain(ex);
         }
         finally
         {

@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using avgstef.App.Demo;
 using avgstef.App.Services;
+using avgstef.Core.Results;
 using avgstef.Core.Gaming;
 using avgstef.Modules.Gaming;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -177,7 +178,7 @@ public sealed class NetworkViewModel : ObservableObject, IPageLifecycle
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            DnsMessage = "The test did not work: " + ex.Message;
+            DnsMessage = "The test did not work: " + PlainError.Explain(ex);
         }
         finally
         {

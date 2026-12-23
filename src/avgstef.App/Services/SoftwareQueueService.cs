@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Data.Common;
 using System.IO;
 using System.Text;
+using avgstef.Core.Results;
 using avgstef.Core.Activity;
 using avgstef.Core.Notifications;
 using avgstef.Core.Software;
@@ -259,7 +260,7 @@ public sealed class SoftwareQueueService
         {
             _logger.LogError(ex, "{Operation} of {PackageId} failed", item.Kind, item.Package.Id);
             outcome = OperationOutcome.Failed;
-            message = ex.Message;
+            message = PlainError.Explain(ex);
         }
 
         item.Finish(outcome, message);

@@ -42,6 +42,31 @@ internal static class HudWindows
     public static void BringToTop(Window window)
         => SetWindowPos(new WindowInteropHelper(window).Handle, Topmost, 0, 0, 0, 0, NoSize | NoMove | NoActivatePosition);
 
+    /// <summary>
+    /// Brings a window to another monitor first, because its size there depends on that monitor's scale. Returns its place
+    /// and size in real pixels.
+    /// </summary>
+    public static PixelArea BringTo(Window window, GameMonitor monitor)
+    {
+        var handle = new WindowInteropHelper(window).Handle;
+        if (GameScreen.Under(handle) != monitor.Handle)
+        {
+            MoveTo(window, monitor.Area.Left + (monitor.Area.Width / 4), monitor.Area.Top + (monitor.Area.Height / 4));
+            window.UpdateLayout();
+        }
+
+        return GameScreen.GetWindowRect(handle, out var place) ? place.ToArea() : default;
+    }
+
+    /// <summary>Moves a window to real pixels, which mean the same on every monitor.</summary>
+    public static void MoveTo(Window window, int x, int y)
+    {
+        // An animation would hold the window at its old place.
+        window.BeginAnimation(Window.LeftProperty, null);
+        window.BeginAnimation(Window.TopProperty, null);
+        SetWindowPos(new WindowInteropHelper(window).Handle, IntPtr.Zero, x, y, 0, 0, NoSize | NoZOrder | NoActivatePosition);
+    }
+
     /// <summary>Keeps a widget on the desktop, below every normal window.</summary>
     public static void KeepAtBottom(Window window)
     {

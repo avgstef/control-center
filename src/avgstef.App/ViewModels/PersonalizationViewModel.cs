@@ -3,6 +3,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using avgstef.App.Services;
+using avgstef.Core.Results;
 using avgstef.Core.Activity;
 using avgstef.Core.Notifications;
 using avgstef.Core.Optimization;
@@ -470,7 +471,7 @@ public sealed class PersonalizationViewModel : ObservableObject, IPageLifecycle,
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             _logger.LogError(ex, "Saving profile failed");
-            Message = "The profile could not be saved: " + ex.Message;
+            Message = "The profile could not be saved: " + PlainError.Explain(ex);
         }
     }
 
@@ -490,7 +491,7 @@ public sealed class PersonalizationViewModel : ObservableObject, IPageLifecycle,
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Message = "The profile could not be exported: " + ex.Message;
+            Message = "The profile could not be exported: " + PlainError.Explain(ex);
         }
     }
 
@@ -532,7 +533,7 @@ public sealed class PersonalizationViewModel : ObservableObject, IPageLifecycle,
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Message = "The profile could not be saved: " + ex.Message;
+            Message = "The profile could not be saved: " + PlainError.Explain(ex);
         }
     }
 
@@ -551,7 +552,7 @@ public sealed class PersonalizationViewModel : ObservableObject, IPageLifecycle,
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Message = "The profile could not be deleted: " + ex.Message;
+            Message = "The profile could not be deleted: " + PlainError.Explain(ex);
         }
     }
 

@@ -6,6 +6,7 @@ using System.Text;
 using System.Text.Json;
 using avgstef.Core.Configuration;
 using avgstef.Core.Gaming;
+using avgstef.Infrastructure.Networking;
 using avgstef.Modules.Gaming;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.Logging;
@@ -23,7 +24,9 @@ public sealed class FootageService : ObservableObject
     private const double LoopSeconds = 18;
     private const int MaxHeight = 1080;
     private const long CacheLimit = 300L * 1024 * 1024;
-    private static readonly string[] AllowedHosts = 
+
+    /// <summary>Store pages decide the addresses, so only the known hosts of the stores and publishers are contacted.</summary>
+    private static readonly string[] AllowedHosts =
     [
         ".steamstatic.com", ".steampowered.com", ".epicgames.com", ".unrealengine.com",
         "displaycatalog.mp.microsoft.com", "store-images.s-microsoft.com", "cdn-dynmedia-1.microsoft.com", ".xboxservices.com",
@@ -46,9 +49,11 @@ public sealed class FootageService : ObservableObject
     };
 
     private const long LargestClip = 80L * 1024 * 1024;
+    private const long LargestPicture = 25L * 1024 * 1024;
+    private const long LargestText = 10L * 1024 * 1024;
     private static readonly TimeSpan AskAgainAfter = TimeSpan.FromDays(3);
 
-    private readonly HttpClient _http;
+    private readonly CheckedDownloads _downloads;
     private readonly ISettingsService _settings;
     private readonly GamingConfigStore _config;
     private readonly ILogger<FootageService> _logger;
@@ -59,9 +64,9 @@ public sealed class FootageService : ObservableObject
     private readonly ConcurrentDictionary<string, bool> _broken = new(StringComparer.OrdinalIgnoreCase);
     private GameMedia _backdrop = GameMedia.Empty;
 
-    public FootageService(HttpClient http, IAppPaths paths, ISettingsService settings, GamingConfigStore config, ILogger<FootageService> logger)
+    public FootageService(CheckedDownloads downloads, IAppPaths paths, ISettingsService settings, GamingConfigStore config, ILogger<FootageService> logger)
     {
-        _http = http ?? throw new ArgumentNullException(nameof(http));
+        _downloads = downloads ?? throw new ArgumentNullException(nameof(downloads));
         ArgumentNullException.ThrowIfNull(paths);
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _config = config ?? throw new ArgumentNullException(nameof(config));
@@ -299,22 +304,9 @@ public sealed class FootageService : ObservableObject
             return media;
         }
 
-        using var response = await _http.GetAsync(Checked(clip), HttpCompletionOption.ResponseHeadersRead);
-        response.EnsureSuccessStatusCode();
-        using var whole = new MemoryStream();
-        await using var stream = await response.Content.ReadAsStreamAsync();
-        var buffer = new byte[81920];
-        int read;
-        while ((read = await stream.ReadAsync(buffer)) > 0)
-        {
-            whole.Write(buffer, 0, read);
-            if (whole.Length > LargestClip)
-            {
-                return media;
-            }
-        }
-
-        return await KeepAsync(media, whole.ToArray(), cache, FootageSource.Website);
+        return await _downloads.GetAsync(clip, AllowedHosts, LargestClip) is { } file
+            ? await KeepAsync(media, file, cache, FootageSource.Website)
+            : media;
     }
 
     /// <summary>The Microsoft Store lists many games that Steam does not sell, such as Fortnite, VALORANT and Minecraft.</summary>
@@ -493,7 +485,7 @@ public sealed class FootageService : ObservableObject
         using var whole = new MemoryStream();
         foreach (var part in parts.Prepend(media.InitUri))
         {
-            var bytes = await BytesAsync(new Uri(playlist, part));
+            var bytes = await BytesAsync(new Uri(playlist, part), LargestClip - whole.Length);
             whole.Write(bytes);
         }
 
@@ -543,25 +535,19 @@ public sealed class FootageService : ObservableObject
 
     private static string SafeName(string id) => string.Concat(id.Select(c => char.IsAsciiLetterOrDigit(c) ? c : '_'))[..Math.Min(id.Length, 80)];
 
-    private async Task<string> TextAsync(Uri uri) => await _http.GetStringAsync(Checked(uri));
+    private async Task<string> TextAsync(Uri uri) => Encoding.UTF8.GetString(await BytesAsync(uri, LargestText));
 
-    private async Task<byte[]> BytesAsync(Uri uri) => await _http.GetByteArrayAsync(Checked(uri));
-
-    /// <summary>Store pages decide the addresses, so only the known hosts of the stores and publishers are contacted, always encrypted.</summary>
-    private static Uri Checked(Uri uri)
-        => uri.Scheme == Uri.UriSchemeHttps && AllowedHosts.Any(h => h[0] == '.' ? uri.Host.EndsWith(h, StringComparison.OrdinalIgnoreCase) : uri.Host.Equals(h, StringComparison.OrdinalIgnoreCase))
-            ? uri
-            : throw new InvalidOperationException($"{uri.Host} is not a store address.");
+    private async Task<byte[]> BytesAsync(Uri uri, long most)
+        => await _downloads.GetAsync(uri, AllowedHosts, most) ?? throw new HttpRequestException($"{uri.Host} has nothing at this address.");
 
     private async Task<string?> SaveAsync(Uri uri, string path)
     {
-        using var response = await _http.GetAsync(Checked(uri));
-        if (!response.IsSuccessStatusCode)
+        if (await _downloads.GetAsync(uri, AllowedHosts, LargestPicture) is not { } picture)
         {
             return null;
         }
 
-        await WriteAsync(path, await response.Content.ReadAsByteArrayAsync());
+        await WriteAsync(path, picture);
         return path;
     }
 

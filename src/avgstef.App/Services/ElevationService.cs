@@ -58,7 +58,7 @@ public sealed class ElevationService : IElevationService
         catch (Win32Exception ex)
         {
             _logger.LogError(ex, "Elevated restart failed");
-            return OperationResult.Failure($"avgstef could not restart as administrator: {ex.Message}", ex);
+            return OperationResult.Failure($"avgstef could not restart as administrator: {PlainError.Explain(ex)}", ex);
         }
     }
 }

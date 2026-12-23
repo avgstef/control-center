@@ -3,6 +3,7 @@ using System.Globalization;
 using System.IO;
 using avgstef.App.Demo;
 using avgstef.App.Services;
+using avgstef.Core.Results;
 using avgstef.Core.Drivers;
 using avgstef.Core.Formatting;
 using avgstef.Core.Maintenance;
@@ -208,7 +209,7 @@ public sealed class CareCheck(string name, string action, Func<Task<(CareState S
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             logger.LogWarning(ex, "Care check {Name} failed", Name);
-            result = (CareState.Attention, "Could not be checked: " + ex.Message);
+            result = (CareState.Attention, "Could not be checked: " + PlainError.Explain(ex));
         }
 
         await shown;

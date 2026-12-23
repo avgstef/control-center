@@ -60,7 +60,7 @@ public sealed class CrosshairDrawing : FrameworkElement
     }
 }
 
-/// <summary>Shows the crosshair in the middle of the main screen. Clicks go through it and the game is not touched.</summary>
+/// <summary>Shows the crosshair in the middle of the game's screen. Clicks go through it and the game is not touched.</summary>
 public sealed class CrosshairService : IDisposable
 {
     private const double Side = 201;
@@ -70,6 +70,7 @@ public sealed class CrosshairService : IDisposable
     private readonly DispatcherTimer _onTop;
     private Window? _window;
     private CrosshairDrawing? _drawing;
+    private bool _isAway;
 
     public CrosshairService(HudConfigStore config, GameBoostService boost)
     {
@@ -122,12 +123,32 @@ public sealed class CrosshairService : IDisposable
             return;
         }
 
+        var other = GameScreen.Find(_boost);
+        if (other is not null)
+        {
+            HudWindows.BringTo(_window, other);
+        }
+        else if (_isAway)
+        {
+            HudWindows.MoveTo(_window, 0, 0);
+        }
+
+        _isAway = other is not null;
         var scale = VisualTreeHelper.GetDpi(_window).DpiScaleX;
         _drawing.Pixel = 1 / scale;
 
         // The middle of the screen lies between two pixels, so the window sits on whole pixels around it.
         var side = Math.Ceiling(Side * scale / 2) * 2;
         _drawing.Width = _drawing.Height = side / scale;
+        if (other is not null)
+        {
+            _window.UpdateLayout();
+            var (x, y) = other.Area.Middle((int)side);
+            HudWindows.MoveTo(_window, x, y);
+            HudWindows.BringToTop(_window);
+            return;
+        }
+
         _window.Left = Math.Round(((SystemParameters.PrimaryScreenWidth * scale) - side) / 2) / scale;
         _window.Top = Math.Round(((SystemParameters.PrimaryScreenHeight * scale) - side) / 2) / scale;
         HudWindows.BringToTop(_window);

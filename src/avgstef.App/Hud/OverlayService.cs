@@ -133,6 +133,7 @@ public sealed class OverlayService : IDisposable
     private IDisposable? _readings;
     private IDisposable? _counting;
     private DispatcherTimer? _onTop;
+    private bool _isAway;
 
     public OverlayService(HudConfigStore config, MetricsHub hub, GameBoostService boost, FrameService frames, TimeProvider time)
     {
@@ -217,10 +218,32 @@ public sealed class OverlayService : IDisposable
         var corner = _config.Current.Overlay.Corner;
         // The window has an 18 px border for the glow, so it moves that much closer to the edge.
         const double edge = Margin - 18;
+        var isLeft = corner is OverlayCorner.TopLeft or OverlayCorner.BottomLeft;
+        var isTop = corner is OverlayCorner.TopLeft or OverlayCorner.TopRight;
+        if (GameScreen.Find(_boost) is { } other)
+        {
+            var size = HudWindows.BringTo(_window, other);
+            var place = other.Area.Corner(isLeft, isTop, size.Width, size.Height, (int)Math.Round(edge * System.Windows.Media.VisualTreeHelper.GetDpi(_window).DpiScaleX));
+            if ((size.Left, size.Top) != place)
+            {
+                HudWindows.MoveTo(_window, place.X, place.Y);
+            }
+
+            _isAway = true;
+            return;
+        }
+
+        if (_isAway)
+        {
+            _isAway = false;
+            animate = false;
+            HudWindows.MoveTo(_window, 0, 0);
+        }
+
         // A game covers the whole screen; on the desktop the overlay stays clear of the taskbar.
         var area = _boost.IsGameRunning ? new Rect(0, 0, SystemParameters.PrimaryScreenWidth, SystemParameters.PrimaryScreenHeight) : SystemParameters.WorkArea;
-        var left = corner is OverlayCorner.TopLeft or OverlayCorner.BottomLeft ? area.Left + edge : area.Right - _window.ActualWidth - edge;
-        var top = corner is OverlayCorner.TopLeft or OverlayCorner.TopRight ? area.Top + edge : area.Bottom - _window.ActualHeight - edge;
+        var left = isLeft ? area.Left + edge : area.Right - _window.ActualWidth - edge;
+        var top = isTop ? area.Top + edge : area.Bottom - _window.ActualHeight - edge;
         WindowMotion.MoveTo(_window, left, top, animate);
     }
 

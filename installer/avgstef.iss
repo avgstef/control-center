@@ -18,7 +18,7 @@ DisableProgramGroupPage=yes
 PrivilegesRequired=admin
 PrivilegesRequiredOverridesAllowed=dialog commandline
 ; Versions before 2.2 were installed per user. Setup asks again instead of silently repeating that.
-UsePreviousPrivilegesRequired=no
+UsePreviousPrivileges=no
 UsedUserAreasWarning=no
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible

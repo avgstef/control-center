@@ -110,6 +110,15 @@ public sealed class AppSettings
     /// <summary>Download covers and a short trailer loop from Steam, the Microsoft Store or the game's website for the games in the library (cached locally).</summary>
     public bool ShowGameFootage { get; set; } = true;
 
+    /// <summary>Ask GitHub once a day whether there is a newer avgstef.</summary>
+    public bool CheckForNewVersion { get; set; } = true;
+
+    /// <summary>When avgstef last asked for a newer version (state, not a preference).</summary>
+    public DateTimeOffset? LastVersionCheck { get; set; }
+
+    /// <summary>The newest version the user was told about (state, not a preference).</summary>
+    public string? NotifiedVersion { get; set; }
+
     /// <summary>Try to create a Windows restore point before avgstef applies tweaks or removes apps (needs administrator).</summary>
     public bool CreateRestorePointBeforeChanges { get; set; } = true;
 
@@ -248,6 +257,7 @@ public sealed class AppSettings
             && LogRetentionDays == other.LogRetentionDays
             && DownloadAppIcons == other.DownloadAppIcons
             && ShowGameFootage == other.ShowGameFootage
+            && CheckForNewVersion == other.CheckForNewVersion
             && CreateRestorePointBeforeChanges == other.CreateRestorePointBeforeChanges
             && StartWithWindows == other.StartWithWindows
             && StartMinimized == other.StartMinimized

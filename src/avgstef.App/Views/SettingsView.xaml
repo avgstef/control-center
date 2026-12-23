@@ -456,21 +456,48 @@
           </StackPanel>
         </Border>
 
-        <!-- Privacy and safety -->
+        <!-- What leaves this PC -->
         <Border Style="{StaticResource Card}" Margin="0,0,0,16">
           <StackPanel>
-            <TextBlock Text="Privacy &amp; safety" Style="{StaticResource Text.SectionTitle}" Margin="0,0,0,12" ToolTip="What avgstef may download, and what it does before changing your system." />
-            <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding DownloadAppIcons}">
+            <TextBlock Text="What leaves this PC" Style="{StaticResource Text.SectionTitle}" Margin="0,0,0,6" />
+            <TextBlock Text="avgstef has no account, no ads and no tracking. It contacts only these places. Like every website, they see your internet address." Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" />
+            <DockPanel Margin="0,14,0,0">
+              <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowGameFootage}" VerticalAlignment="Center" Margin="18,0,0,0" AutomationProperties.Name="Covers and trailers" />
               <StackPanel>
-                <TextBlock Text="Download app icons" FontWeight="SemiBold" ToolTip="Fetches each catalog app's icon from its publisher's official website and caches it. Turn off to keep letter tiles and make no requests." />
+                <TextBlock Text="Covers and trailers" FontWeight="SemiBold" />
+                <TextBlock Text="Steam, the Microsoft Store and a few publishers get the name or number of each game in your library." Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" />
               </StackPanel>
-            </CheckBox>
-            <CheckBox Style="{StaticResource ToggleSwitch}" Margin="0,14,0,0" IsChecked="{Binding ShowGameFootage}">
+            </DockPanel>
+            <DockPanel Margin="0,14,0,0">
+              <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding DownloadAppIcons}" VerticalAlignment="Center" Margin="18,0,0,0" AutomationProperties.Name="App icons" />
               <StackPanel>
-                <TextBlock Text="Show covers and trailers from game stores" FontWeight="SemiBold" ToolTip="Asks Steam, the Microsoft Store or the game's own website for the cover, a picture and a short trailer of games in your library, and keeps them on this PC. They receive only the game's name or number. Turn off to make no requests." />
+                <TextBlock Text="App icons" FontWeight="SemiBold" />
+                <TextBlock Text="The website of each app in the catalog is asked for its icon." Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" />
               </StackPanel>
-            </CheckBox>
-            <CheckBox Style="{StaticResource ToggleSwitch}" Margin="0,14,0,0" IsChecked="{Binding CreateRestorePointBeforeChanges}">
+            </DockPanel>
+            <DockPanel Margin="0,14,0,0">
+              <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding CheckAppUpdates}" VerticalAlignment="Center" Margin="18,0,0,0" AutomationProperties.Name="Updates for your apps" />
+              <StackPanel>
+                <TextBlock Text="Updates for your apps" FontWeight="SemiBold" />
+                <TextBlock Text="Windows' own WinGet compares your installed apps with Microsoft's catalog." Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" />
+              </StackPanel>
+            </DockPanel>
+            <DockPanel Margin="0,14,0,0">
+              <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding CheckForNewVersion}" VerticalAlignment="Center" Margin="18,0,0,0" AutomationProperties.Name="New versions of avgstef" />
+              <StackPanel>
+                <TextBlock Text="New versions of avgstef" FontWeight="SemiBold" />
+                <TextBlock Text="GitHub is asked once a day which version is the newest." Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" />
+              </StackPanel>
+            </DockPanel>
+            <TextBlock Text="Cloudflare (1.1.1.1) is pinged only while you test your network or show the ping in the overlay or a widget." Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" Margin="0,14,0,0" />
+          </StackPanel>
+        </Border>
+
+        <!-- Safety -->
+        <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+          <StackPanel>
+            <TextBlock Text="Safety" Style="{StaticResource Text.SectionTitle}" Margin="0,0,0,12" ToolTip="What avgstef does before changing your system." />
+            <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding CreateRestorePointBeforeChanges}">
               <StackPanel>
                 <TextBlock Text="Create a restore point before system changes" FontWeight="SemiBold" ToolTip="Before applying tweaks or removing apps. Needs administrator rights; Windows allows one automatic restore point per 24 hours by default." />
               </StackPanel>
@@ -506,6 +533,11 @@
               <RadioButton GroupName="Retention" Content="90 days" Style="{StaticResource Segment}"
                            IsChecked="{Binding LogRetentionDays, Converter={StaticResource EqualsToBool}, ConverterParameter=90}" />
             </WrapPanel>
+
+            <TextBlock Text="Something does not work?" FontWeight="SemiBold" Margin="0,14,0,0" />
+            <TextBlock Text="A report tells others what avgstef noted, without names, folders or games. It stays on this PC until you share it." Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" Margin="0,4,0,0" />
+            <TextBlock Text="{Binding ReportNote}" Style="{StaticResource Text.Secondary}" Foreground="{DynamicResource Brush.TextPrimary}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="{Binding ReportNote, Converter={StaticResource NullToCollapsed}}" />
+            <Button Content="Create a report" Command="{Binding ReportCommand}" Style="{StaticResource Button.Secondary}" HorizontalAlignment="Left" Margin="0,10,0,0" />
           </StackPanel>
         </Border>
 
@@ -567,6 +599,11 @@
               <TextBlock Style="{StaticResource Text.Mono}" TextTrimming="CharacterEllipsis">
                 <Run Text="Settings " /><Run Text="{Binding SettingsFilePath, Mode=OneWay}" />
               </TextBlock>
+              <TextBlock Text="{Binding VersionNote}" TextWrapping="Wrap" Margin="0,10,0,0" Visibility="{Binding VersionNote, Converter={StaticResource NullToCollapsed}}" />
+              <WrapPanel Margin="0,10,0,0">
+                <Button Content="Get the new version" Command="{Binding OpenVersionCommand}" Style="{StaticResource Button.Primary}" Margin="0,0,10,0" Visibility="{Binding HasNewVersion, Converter={StaticResource BoolToVisibility}}" />
+                <Button Content="Look for a new version" Command="{Binding CheckVersionCommand}" Style="{StaticResource Button.Secondary}" />
+              </WrapPanel>
             </StackPanel>
           </Grid>
         </Border>
