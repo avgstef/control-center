@@ -357,7 +357,8 @@
 
             <CheckBox Style="{StaticResource ToggleSwitch}" Margin="0,14,0,0" IsChecked="{Binding AlertsEnabled}">
               <StackPanel>
-                <TextBlock Text="Alerts" FontWeight="SemiBold" ToolTip="Warn when the processor or memory stays busy for a minute, or a drive is almost full. At most once every 30 minutes per alert." />
+                <TextBlock Text="Alerts" FontWeight="SemiBold" />
+                <TextBlock Text="When the processor, memory or graphics card is at its limit for a minute, with the program behind it. At most every 30 minutes, and never during a game." Style="{StaticResource Text.Note}" Margin="0,2,0,0" />
               </StackPanel>
             </CheckBox>
             <StackPanel Margin="0,10,0,0" IsEnabled="{Binding AlertsEnabled}">
@@ -378,6 +379,19 @@
                              IsChecked="{Binding MemoryAlertPercent, Converter={StaticResource EqualsToBool}, ConverterParameter=90}" />
                 <RadioButton GroupName="MemAlert" Content="95%" Style="{StaticResource Segment}"
                              IsChecked="{Binding MemoryAlertPercent, Converter={StaticResource EqualsToBool}, ConverterParameter=95}" />
+              </WrapPanel>
+              <TextBlock Text="Graphics card hotter than, without a game" Style="{StaticResource Text.Caption}" Margin="0,4,0,6" />
+              <WrapPanel>
+                <RadioButton GroupName="HeatAlert" Content="Never" Style="{StaticResource Segment}"
+                             IsChecked="{Binding HeatAlertCelsius, Converter={StaticResource EqualsToBool}, ConverterParameter=0}" />
+                <RadioButton GroupName="HeatAlert" Content="75 °C" Style="{StaticResource Segment}"
+                             IsChecked="{Binding HeatAlertCelsius, Converter={StaticResource EqualsToBool}, ConverterParameter=75}" />
+                <RadioButton GroupName="HeatAlert" Content="80 °C" Style="{StaticResource Segment}"
+                             IsChecked="{Binding HeatAlertCelsius, Converter={StaticResource EqualsToBool}, ConverterParameter=80}" />
+                <RadioButton GroupName="HeatAlert" Content="85 °C" Style="{StaticResource Segment}"
+                             IsChecked="{Binding HeatAlertCelsius, Converter={StaticResource EqualsToBool}, ConverterParameter=85}" />
+                <RadioButton GroupName="HeatAlert" Content="90 °C" Style="{StaticResource Segment}"
+                             IsChecked="{Binding HeatAlertCelsius, Converter={StaticResource EqualsToBool}, ConverterParameter=90}" />
               </WrapPanel>
               <TextBlock Text="Drive free space below" Style="{StaticResource Text.Caption}" Margin="0,4,0,6" />
               <WrapPanel>

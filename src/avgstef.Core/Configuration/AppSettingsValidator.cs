@@ -193,6 +193,7 @@ public static class AppSettingsValidator
 
         settings.CpuAlertPercent = ClampPercent(settings.CpuAlertPercent, 50, 100, 90, "CPU alert", issues);
         settings.MemoryAlertPercent = ClampPercent(settings.MemoryAlertPercent, 50, 100, 90, "Memory alert", issues);
+        settings.HeatAlertCelsius = settings.HeatAlertCelsius <= 0 ? 0 : ClampPercent(settings.HeatAlertCelsius, 60, 100, 85, "Heat alert", issues);
         settings.LowDiskAlertPercent = ClampPercent(settings.LowDiskAlertPercent, 1, 50, 10, "Low disk alert", issues);
 
         if (settings.CleanupReminderDays is not (0 or 7 or 14 or 30))

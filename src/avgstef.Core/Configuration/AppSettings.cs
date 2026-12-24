@@ -194,6 +194,9 @@ public sealed class AppSettings
 
     public int LowDiskAlertPercent { get; set; } = 10;
 
+    /// <summary>Warn when the graphics card stays this hot without a game; 0 never warns.</summary>
+    public int HeatAlertCelsius { get; set; } = 85;
+
     // ------------------------------------------------------------------ Maintenance (Phase 8)
 
     /// <summary>Days between cleanup reminders; 0 turns them off.</summary>
@@ -274,6 +277,7 @@ public sealed class AppSettings
             && CpuAlertPercent == other.CpuAlertPercent
             && MemoryAlertPercent == other.MemoryAlertPercent
             && LowDiskAlertPercent == other.LowDiskAlertPercent
+            && HeatAlertCelsius == other.HeatAlertCelsius
             && CleanupReminderDays == other.CleanupReminderDays;
     }
 }

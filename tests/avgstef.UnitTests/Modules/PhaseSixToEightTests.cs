@@ -347,7 +347,7 @@ public class AlertRuleTests
     }
 
     [Fact]
-    public void Alert_service_posts_one_warning_for_a_busy_processor()
+    public async Task Alert_service_posts_one_warning_for_a_busy_processor()
     {
         var settings = new FakeSettingsService();
         var notifications = new RecordingNotificationService();
@@ -357,17 +357,17 @@ public class AlertRuleTests
             settings, new FakeSystemInfoProvider(), notifications, time, NullLogger<AlertService>.Instance);
 
         PerformanceSample Busy() => new(time.Now, 97, null, null, BatteryStatus.NoBattery);
-        alerts.Evaluate(Busy());
+        await alerts.EvaluateAsync(Busy());
         time.Now = T0.AddSeconds(61);
-        alerts.Evaluate(Busy());
+        await alerts.EvaluateAsync(Busy());
         time.Now = T0.AddSeconds(90);
-        alerts.Evaluate(Busy());
+        await alerts.EvaluateAsync(Busy());
 
         Assert.Single(notifications.Posted, n => n.Title.Contains("Processor", StringComparison.Ordinal));
     }
 
     [Fact]
-    public void Alert_service_stays_quiet_when_alerts_are_off()
+    public async Task Alert_service_stays_quiet_when_alerts_are_off()
     {
         var settings = new FakeSettingsService();
         settings.SetCurrent(new AppSettings { AlertsEnabled = false });
@@ -377,11 +377,82 @@ public class AlertRuleTests
             new LiveMonitorService(new FakePerformanceSource(), NullLogger<LiveMonitorService>.Instance),
             settings, new FakeSystemInfoProvider(), notifications, time, NullLogger<AlertService>.Instance);
 
-        alerts.Evaluate(new PerformanceSample(T0, 99, null, null, BatteryStatus.NoBattery));
+        await alerts.EvaluateAsync(new PerformanceSample(T0, 99, null, null, BatteryStatus.NoBattery));
         time.Now = T0.AddMinutes(5);
-        alerts.Evaluate(new PerformanceSample(time.Now, 99, null, null, BatteryStatus.NoBattery));
+        await alerts.EvaluateAsync(new PerformanceSample(time.Now, 99, null, null, BatteryStatus.NoBattery));
 
         Assert.Empty(notifications.Posted);
+    }
+
+    [Fact]
+    public async Task Alerts_name_the_program_wait_for_the_end_of_a_game_and_notice_heat()
+    {
+        var notifications = new RecordingNotificationService();
+        var time = new FixedTimeProvider(T0);
+        var game = new GameState { IsGameRunning = true };
+        var heat = new Heat { Celsius = 88 };
+        var alerts = new AlertService(
+            new LiveMonitorService(new FakePerformanceSource(), NullLogger<LiveMonitorService>.Instance),
+            new FakeSettingsService(), new FakeSystemInfoProvider(), notifications, time, NullLogger<AlertService>.Instance, game, new Load(), heat);
+        async Task Minutes(int count)
+        {
+            for (var i = 0; i < count * 3; i++)
+            {
+                time.Now = time.Now.AddSeconds(20);
+                await alerts.EvaluateAsync(new PerformanceSample(time.Now, 97, null, null, BatteryStatus.NoBattery));
+            }
+        }
+
+        await Minutes(10);
+        Assert.Empty(notifications.Posted);
+
+        game.IsGameRunning = false;
+        await Minutes(5);
+
+        Assert.Equal(2, notifications.Posted.Count);
+        Assert.Contains(notifications.Posted, n => n.Message.Contains("Browser uses the most, 71% of the processor.", StringComparison.Ordinal));
+        Assert.Contains(notifications.Posted, n => n.Title.Contains("hot without a game", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task The_busiest_program_is_really_found()
+    {
+        using var stop = new CancellationTokenSource();
+        var work = Task.Run(() =>
+        {
+            while (!stop.IsCancellationRequested)
+            {
+                Math.Sqrt(2);
+            }
+        });
+        var share = await new ProcessLoad().BusiestAsync();
+        await stop.CancelAsync();
+        await work;
+
+        Assert.NotNull(share);
+        Assert.InRange(share.Amount, 1, 101);
+        Assert.True((await new ProcessLoad().LargestAsync())!.Amount > 1_000_000);
+    }
+
+    private sealed class GameState : avgstef.Core.Gaming.IGameSessionState
+    {
+        public bool IsGameRunning { get; set; }
+
+        public bool HoldBackgroundWork => IsGameRunning;
+    }
+
+    private sealed class Load : IProcessLoad
+    {
+        public Task<ProgramShare?> BusiestAsync() => Task.FromResult<ProgramShare?>(new ProgramShare("Browser", 71));
+
+        public Task<ProgramShare?> LargestAsync() => Task.FromResult<ProgramShare?>(null);
+    }
+
+    private sealed class Heat : avgstef.Core.Gaming.IGpuTemperatureSource
+    {
+        public double? Celsius { get; set; }
+
+        public double? Sample() => Celsius;
     }
 }
 

@@ -50,6 +50,9 @@ public sealed class SustainedThreshold
         return true;
     }
 
+    /// <summary>Starts counting again, but does not repeat an alert sooner.</summary>
+    public void Interrupt() => _aboveSince = null;
+
     public void Reset()
     {
         _aboveSince = null;

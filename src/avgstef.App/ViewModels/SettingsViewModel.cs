@@ -95,6 +95,7 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
     private int _cpuAlertPercent;
     private int _memoryAlertPercent;
     private int _lowDiskAlertPercent;
+    private int _heatAlertCelsius;
     private bool _createRestorePoint;
     private bool _startWithWindows;
     private bool _startMinimized;
@@ -551,6 +552,12 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
         set => Edit(ref _memoryAlertPercent, value);
     }
 
+    public int HeatAlertCelsius
+    {
+        get => _heatAlertCelsius;
+        set => Edit(ref _heatAlertCelsius, value);
+    }
+
     public int LowDiskAlertPercent
     {
         get => _lowDiskAlertPercent;
@@ -632,7 +639,8 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
                 || form.AlertsEnabled != _saved.AlertsEnabled
                 || form.CpuAlertPercent != _saved.CpuAlertPercent
                 || form.MemoryAlertPercent != _saved.MemoryAlertPercent
-                || form.LowDiskAlertPercent != _saved.LowDiskAlertPercent;
+                || form.LowDiskAlertPercent != _saved.LowDiskAlertPercent
+                || form.HeatAlertCelsius != _saved.HeatAlertCelsius;
         }
     }
 
@@ -716,7 +724,7 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
     /// <summary>State such as the last update check changes by itself and is nothing to undo.</summary>
     private static bool SameSettings(AppSettings a, AppSettings b)
         => a.HasSameAppearance(b) && a.AlertsEnabled == b.AlertsEnabled && a.CpuAlertPercent == b.CpuAlertPercent
-            && a.MemoryAlertPercent == b.MemoryAlertPercent && a.LowDiskAlertPercent == b.LowDiskAlertPercent
+            && a.MemoryAlertPercent == b.MemoryAlertPercent && a.LowDiskAlertPercent == b.LowDiskAlertPercent && a.HeatAlertCelsius == b.HeatAlertCelsius
             && a.MonitoringRefreshSeconds == b.MonitoringRefreshSeconds && a.MinimumLogLevel == b.MinimumLogLevel
             && a.ShowInformationalNotifications == b.ShowInformationalNotifications && a.LogRetentionDays == b.LogRetentionDays
             && a.DownloadAppIcons == b.DownloadAppIcons && a.ShowGameFootage == b.ShowGameFootage
@@ -787,6 +795,7 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
         settings.CpuAlertPercent = CpuAlertPercent;
         settings.MemoryAlertPercent = MemoryAlertPercent;
         settings.LowDiskAlertPercent = LowDiskAlertPercent;
+        settings.HeatAlertCelsius = HeatAlertCelsius;
         settings.MonitoringRefreshSeconds = RefreshSeconds;
         settings.MinimumLogLevel = MinimumLogLevel;
         settings.ShowInformationalNotifications = ShowInformationalNotifications;
@@ -854,6 +863,7 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
         CpuAlertPercent = defaults.CpuAlertPercent;
         MemoryAlertPercent = defaults.MemoryAlertPercent;
         LowDiskAlertPercent = defaults.LowDiskAlertPercent;
+        HeatAlertCelsius = defaults.HeatAlertCelsius;
         CreateRestorePointBeforeChanges = defaults.CreateRestorePointBeforeChanges;
         StartWithWindows = defaults.StartWithWindows;
         StartMinimized = defaults.StartMinimized;
@@ -896,6 +906,7 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
         _cpuAlertPercent = settings.CpuAlertPercent;
         _memoryAlertPercent = settings.MemoryAlertPercent;
         _lowDiskAlertPercent = settings.LowDiskAlertPercent;
+        _heatAlertCelsius = settings.HeatAlertCelsius;
         _createRestorePoint = settings.CreateRestorePointBeforeChanges;
         _startWithWindows = settings.StartWithWindows;
         _startMinimized = settings.StartMinimized;
@@ -913,6 +924,7 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
         OnPropertyChanged(nameof(CpuAlertPercent));
         OnPropertyChanged(nameof(MemoryAlertPercent));
         OnPropertyChanged(nameof(LowDiskAlertPercent));
+        OnPropertyChanged(nameof(HeatAlertCelsius));
         OnPropertyChanged(nameof(CreateRestorePointBeforeChanges));
         OnPropertyChanged(nameof(StartWithWindows));
         OnPropertyChanged(nameof(StartMinimized));

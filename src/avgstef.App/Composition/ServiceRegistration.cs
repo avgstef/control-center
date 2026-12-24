@@ -181,6 +181,7 @@ public static class ServiceRegistration
         services.AddSingleton<IElevationService, ElevationService>();
         services.AddSingleton<ChangeSafetyService>();
         services.AddSingleton<IFileDialogService, FileDialogService>();
+        services.AddSingleton<IProcessLoad, ProcessLoad>();
         services.AddSingleton<AlertService>();
         services.AddSingleton<UpdateCenterService>();
         services.AddSingleton<MaintenanceReminderService>();
