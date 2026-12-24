@@ -3,6 +3,12 @@
 The build PC has no graphics card, no fans and one monitor. Everything that touches real hardware is therefore checked by
 hand with this list before each release. A release goes out only when every line for its hardware passes.
 
+The job **Trial** already checks on real, empty Windows machines, without anybody looking: installing over Release1.0 with
+settings, games and undo kept; every tweak switched on, switched on again and undone, alone and all together; Game Boost
+with a hard end of avgstef in the middle of a game; every page in the smallest window; a second start while avgstef sits in
+the notification area; and hours of running. What is left for this list needs a graphics card, fans, a restart, a second
+monitor or a real game.
+
 Write down: date, avgstef version, graphics card, driver version, motherboard, Windows version, number of monitors.
 
 **Before you start:** close games and other tuning tools (MSI Afterburner, Fan Control, NVIDIA app tuning). Save your work.

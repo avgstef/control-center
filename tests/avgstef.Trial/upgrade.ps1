@@ -4,7 +4,7 @@ $ProgressPreference = 'SilentlyContinue'
 $silent = '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'
 
 if ($env:RUNNER_ARCH -eq 'ARM64') {
-    # Windows on ARM does not start the setup of the last public version, so only the new one is tried here.
+    # Windows on ARM takes the setup of the last public version for AVG Antivirus and refuses it, so only the new one is tried here.
     Setup (Get-ChildItem out/avgstef-setup-*.exe).FullName 'New setup'
     for ($i = 0; $i -lt 60 -and -not @(Installed).Count; $i++) { Start-Sleep 2 }
     $exe = "$env:ProgramFiles/avgstef/avgstef.exe"

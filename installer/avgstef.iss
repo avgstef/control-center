@@ -11,6 +11,9 @@ AppId={{6E5C1F0B-6A0B-4C4B-9C0E-5A7F3B2D1E90}
 AppName=avgstef
 AppVersion={#AppVersion}
 AppPublisher=avgstef contributors
+; Windows on ARM refuses to start every setup whose company and product both begin with "avg", because it takes them for AVG
+; Antivirus. So the file properties of the setup name the product the other way round. Everything people see stays avgstef.
+VersionInfoProductName=Control Center by avgstef
 AppComments=Windows optimization, software management, maintenance and personalization.
 DefaultDirName={autopf}\avgstef
 DefaultGroupName=avgstef

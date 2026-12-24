@@ -5,7 +5,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <Company>avgstef</Company>
-    <Product>avgstef</Product>
+    <!-- Not "avgstef" alone: Windows takes programs whose company and product both begin with "avg" for AVG Antivirus. -->
+    <Product>Control Center by avgstef</Product>
     <Authors>avgstef contributors</Authors>
     <Copyright>Copyright © 2026 avgstef contributors</Copyright>
     <Version>2.3.0</Version>
