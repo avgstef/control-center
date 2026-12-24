@@ -4,7 +4,7 @@
              xmlns:ui="clr-namespace:avgstef.Resources.Controls;assembly=avgstef.Resources"
              xmlns:vm="clr-namespace:avgstef.App.ViewModels">
   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-    <Grid Margin="24,0,24,24"><Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="980" /></Grid.ColumnDefinitions><StackPanel>
+    <Grid Margin="24,0,24,24"><Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="980" /></Grid.ColumnDefinitions><ui:FlowStack>
       <DockPanel Margin="0,0,0,14">
         <Button DockPanel.Dock="Right" Content="Read again" Command="{Binding RefreshCommand}" Style="{StaticResource Button.Secondary}" VerticalAlignment="Center" />
         <StackPanel Margin="0,0,20,0">
@@ -12,12 +12,13 @@
           <TextBlock Text="Blue screens, sudden restarts, graphics driver and game crashes that Windows wrote down. Nothing leaves this PC." Style="{StaticResource Text.Note}" Margin="0,3,0,0" />
         </StackPanel>
       </DockPanel>
-      <TextBlock Text="{Binding Message}" ui:Announce.Of="{Binding Message}" FontSize="14" TextWrapping="Wrap" Margin="0,0,0,14" Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
+      <TextBlock Text="{Binding Message}" ui:Announce.Of="{Binding Message}" FontSize="14" TextWrapping="Wrap" Margin="0,0,0,14" Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" ui:Motion.Appear="8" />
 
       <ItemsControl ItemsSource="{Binding Items}" Focusable="False">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><ui:FlowStack /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate DataType="{x:Type vm:CrashItem}">
-            <Border Style="{StaticResource Panel}" Margin="0,0,0,14">
+            <Border Style="{StaticResource Panel}" Margin="0,0,0,14" ui:Motion.Row="True">
               <StackPanel>
                 <DockPanel>
                   <ui:GeometryIcon DockPanel.Dock="Left" IconKey="{Binding IconKey}" Width="18" Height="18" StrokeThickness="1.5" Margin="0,0,14,0" Foreground="{DynamicResource Brush.TextSecondary}" />
@@ -57,6 +58,6 @@
       <CheckBox Style="{StaticResource Choice}" IsChecked="{Binding ShowPrograms}" HorizontalAlignment="Left" Visibility="{Binding HasOtherPrograms, Converter={StaticResource BoolToVisibility}}">
         <TextBlock Text="{Binding OtherText}" FontSize="14" />
       </CheckBox>
-    </StackPanel></Grid>
+    </ui:FlowStack></Grid>
   </ScrollViewer>
 </UserControl>

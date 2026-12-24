@@ -25,7 +25,7 @@
         </Button>
         <StackPanel VerticalAlignment="Center">
           <TextBlock Text="{Binding Summary}" ui:Announce.Of="{Binding Summary}" FontWeight="SemiBold" />
-          <TextBlock Text="{Binding Message}" ui:Announce.Of="{Binding Message}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
+          <TextBlock Text="{Binding Message}" ui:Announce.Of="{Binding Message}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" ui:Motion.Appear="8" />
         </StackPanel>
       </DockPanel>
 

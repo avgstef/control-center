@@ -533,9 +533,15 @@ public class SettingsViewModelTests
         vm.OnNavigatedTo();
         Assert.False(vm.CanUndo);
 
+        // One after the other: the app runs both saves on the window's thread, a test on two threads at the same moment.
         vm.LogRetentionDays = 60;
+        for (var i = 0; i < 100 && (settings.Current.LogRetentionDays != 60 || !vm.CanUndo); i++)
+        {
+            await Task.Delay(100);
+        }
+
         vm.Glow = GlowLevel.Vivid;
-        for (var i = 0; i < 100 && settings.Current.LogRetentionDays != 60; i++)
+        for (var i = 0; i < 100 && settings.Current.Glow != GlowLevel.Vivid; i++)
         {
             await Task.Delay(100);
         }

@@ -48,15 +48,15 @@
                   </Grid.ColumnDefinitions>
                   <StackPanel>
                     <TextBlock Text="Frames per second" Style="{StaticResource Text.Caption}" />
-                    <TextBlock Text="{Binding FpsText}" FontSize="28" FontWeight="SemiBold" />
+                    <TextBlock ui:CountUp.Text="{Binding FpsText}" FontSize="28" FontWeight="SemiBold" />
                   </StackPanel>
                   <StackPanel Grid.Column="2">
                     <TextBlock Text="In the slowest 1%" Style="{StaticResource Text.Caption}" />
-                    <TextBlock Text="{Binding LowText}" FontSize="28" FontWeight="SemiBold" />
+                    <TextBlock ui:CountUp.Text="{Binding LowText}" FontSize="28" FontWeight="SemiBold" />
                   </StackPanel>
                   <StackPanel Grid.Column="4">
                     <TextBlock Text="Stutters" Style="{StaticResource Text.Caption}" ToolTip="Pictures that took 2.5 times as long as the ones around them" />
-                    <TextBlock Text="{Binding StutterText}" FontSize="28" FontWeight="SemiBold" />
+                    <TextBlock ui:CountUp.Text="{Binding StutterText}" FontSize="28" FontWeight="SemiBold" />
                   </StackPanel>
                 </Grid>
                 <TextBlock Text="{Binding FpsNote, StringFormat='No frame rates: {0}'}" Style="{StaticResource Text.Note}" Margin="0,12,0,0" Visibility="{Binding FpsNote, Converter={StaticResource NullToCollapsed}}" />

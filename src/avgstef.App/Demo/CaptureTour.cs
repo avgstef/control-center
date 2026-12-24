@@ -234,6 +234,7 @@ internal sealed class CaptureTour
             Save("care result");
 
             await ShowMemoryAsync(shell);
+            await new MotionTour(_folder, _window, _services).RunAsync();
             shell.NavigateCommand.Execute(ModuleIds.Settings);
             await Task.Delay(1500);
             Save("settings");

@@ -23,6 +23,7 @@ Version 2.2 was never published, so its changes come with this one as well.
 - **A switch works at once, a check box chooses for the next step.** Settings save themselves, with an Undo.
 - Drivers that come with Windows are hidden until wanted and no longer look 20 years old.
 - Performance profiles and Clean match in the menu of the notification area.
+- **Movement that explains.** A page comes from the side of the tab or place you clicked, and the line under the tabs glides along. Rows close up when one goes away, bars and numbers run to their value, sliders and the fan curve move to a new profile, and a line runs while avgstef is checking. All of it stops with **Animations** in Settings or in Windows.
 - One focus ring for the keyboard, messages are read out by screen readers, and motion follows the setting in Windows.
 
 ### Fixed

@@ -5,7 +5,7 @@
              xmlns:vm="clr-namespace:avgstef.App.ViewModels"
              xmlns:views="clr-namespace:avgstef.App.Views">
   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-    <Grid Margin="24,4,24,24"><Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="980" /></Grid.ColumnDefinitions><StackPanel>
+    <Grid Margin="24,4,24,24"><Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="980" /></Grid.ColumnDefinitions><ui:FlowStack>
       <Border Style="{StaticResource Panel}">
         <StackPanel>
           <DockPanel Margin="0,0,0,12">
@@ -15,12 +15,13 @@
               <TextBlock Text="Looks at space, updates, drivers and startup. Nothing is changed until you open one and say so." Style="{StaticResource Text.Note}" />
             </StackPanel>
           </DockPanel>
+          <ui:BusyLine IsBusy="{Binding IsScanning}" Brush="{DynamicResource Brush.Accent}" Margin="0,0,0,-2" />
           <ItemsControl ItemsSource="{Binding Checks}" Focusable="False">
             <ItemsControl.ItemTemplate>
               <DataTemplate>
                 <Border Style="{StaticResource Row}" MinHeight="54">
                   <DockPanel>
-                    <Ellipse x:Name="Dot" Width="8" Height="8" Fill="{DynamicResource Brush.BorderStrong}" Margin="2,0,14,0" VerticalAlignment="Center" />
+                    <Ellipse x:Name="Dot" Width="8" Height="8" Fill="{DynamicResource Brush.BorderStrong}" Margin="2,0,14,0" VerticalAlignment="Center" ui:Motion.Beat="{Binding State}" />
                     <Button DockPanel.Dock="Right" Content="{Binding Action}" Command="{Binding OpenCommand}" Style="{StaticResource Button.Ghost}" VerticalAlignment="Center" />
                     <TextBlock DockPanel.Dock="Right" x:Name="Note" Text="{Binding Note}" FontSize="14" Foreground="{DynamicResource Brush.TextSecondary}" VerticalAlignment="Center" Margin="12,0,16,0" />
                     <TextBlock Text="{Binding Name}" FontSize="14" VerticalAlignment="Center" />
@@ -35,14 +36,15 @@
           </ItemsControl>
         </StackPanel>
       </Border>
-      <Border Style="{StaticResource Panel}" Margin="0,14,0,0" Visibility="{Binding HasSpeed, Converter={StaticResource BoolToVisibility}}">
+      <Border Style="{StaticResource Panel}" Margin="0,14,0,0" ui:Motion.Appear="14" Visibility="{Binding HasSpeed, Converter={StaticResource BoolToVisibility}}">
         <StackPanel>
           <TextBlock Text="{Binding SpeedTitle}" Style="{StaticResource Text.Head}" />
           <TextBlock Text="Speed the PC already has: memory profile, refresh rate, connections and power. avgstef only looks; the BIOS stays in your hands." Style="{StaticResource Text.Note}" Margin="0,3,0,8" />
           <ItemsControl ItemsSource="{Binding Speed}" Focusable="False">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><ui:FlowStack /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate DataType="{x:Type vm:SpeedRow}">
-                <Border Style="{StaticResource Row}" Padding="0,11">
+                <Border Style="{StaticResource Row}" Padding="0,11" ui:Motion.Row="True">
                   <DockPanel>
                     <Ellipse x:Name="Dot" DockPanel.Dock="Left" Width="8" Height="8" Fill="{DynamicResource Brush.BorderStrong}" Margin="2,7,14,0" VerticalAlignment="Top" />
                     <Button DockPanel.Dock="Right" Content="Open" Command="{Binding OpenCommand}" Style="{StaticResource Button.Ghost}" VerticalAlignment="Top" Visibility="{Binding HasPage, Converter={StaticResource BoolToVisibility}}" />
@@ -73,6 +75,6 @@
           </ItemsControl>
         </StackPanel>
       </Border>
-    </StackPanel></Grid>
+    </ui:FlowStack></Grid>
   </ScrollViewer>
 </UserControl>

@@ -137,11 +137,13 @@
       <Setter.Value>
         <ControlTemplate TargetType="Button">
           <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource Radius.Control}" BorderThickness="1" BorderBrush="Transparent">
-            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <Grid>
+              <Border CornerRadius="{DynamicResource Radius.Control}" Background="{DynamicResource Brush.SurfaceHover}" Opacity="0" ui:Reveal.On="{TemplateBinding IsMouseOver}" />
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Grid>
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.SurfaceHover}" />
               <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
             </Trigger>
           </ControlTemplate.Triggers>
@@ -200,7 +202,8 @@
                 <ControlTemplate TargetType="ToggleButton">
                   <Border x:Name="Bd" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
                           CornerRadius="{DynamicResource Radius.Control}">
-                    <Path HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0" Data="M0,0 L4,4 L8,0"
+                    <Path HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0" Data="M0,0 L4,4 L8,0" RenderTransformOrigin="0.5,0.5"
+                          ui:Reveal.Turn="180" ui:Reveal.On="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}"
                           Stroke="{DynamicResource Brush.TextMuted}" StrokeThickness="1.5" />
                   </Border>
                   <ControlTemplate.Triggers>
@@ -219,7 +222,7 @@
                               ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" />
             <Popup x:Name="PART_Popup" Placement="Bottom" VerticalOffset="4" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade"
                    IsOpen="{TemplateBinding IsDropDownOpen}" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
-              <Border Margin="0,0,8,8" Padding="4" CornerRadius="{DynamicResource Radius.Control}" MaxHeight="360"
+              <Border Margin="0,0,8,8" Padding="4" CornerRadius="{DynamicResource Radius.Control}" MaxHeight="360" ui:Motion.Rise="-8" ui:Motion.Enter="0"
                       Background="{DynamicResource Brush.Popup}" BorderBrush="{DynamicResource Brush.BorderStrong}" BorderThickness="1"
                       Effect="{DynamicResource Effect.Elevation}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -249,11 +252,13 @@
       <Setter.Value>
         <ControlTemplate TargetType="ToggleButton">
           <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource Radius.Control}" BorderThickness="1" BorderBrush="Transparent">
-            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <Grid>
+              <Border CornerRadius="{DynamicResource Radius.Control}" Background="{DynamicResource Brush.SurfaceHover}" Opacity="0" ui:Reveal.On="{TemplateBinding IsMouseOver}" />
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Grid>
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.SurfaceHover}" />
               <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
             </Trigger>
             <Trigger Property="IsChecked" Value="True">
@@ -277,11 +282,13 @@
       <Setter.Value>
         <ControlTemplate TargetType="Button">
           <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="8">
-            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <Grid>
+              <Border CornerRadius="8" Background="{DynamicResource Brush.SurfaceHover}" Opacity="0" ui:Reveal.On="{TemplateBinding IsMouseOver}" />
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Grid>
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.SurfaceHover}" />
               <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
             </Trigger>
           </ControlTemplate.Triggers>
@@ -548,13 +555,11 @@
               <ToggleButton.Template>
                 <ControlTemplate TargetType="ToggleButton">
                   <StackPanel Orientation="Horizontal" Background="Transparent">
-                    <Path x:Name="Arrow" Data="M0,0 L4,4 0,8" Stroke="{DynamicResource Brush.TextSecondary}" StrokeThickness="1.5" Width="8" Height="10" Margin="1,1,8,0" VerticalAlignment="Center" RenderTransformOrigin="0.3,0.5" />
+                    <Path x:Name="Arrow" Data="M0,0 L4,4 0,8" Stroke="{DynamicResource Brush.TextSecondary}" StrokeThickness="1.5" Width="8" Height="10" Margin="1,1,8,0" VerticalAlignment="Center" RenderTransformOrigin="0.3,0.5"
+                          ui:Reveal.Turn="90" ui:Reveal.On="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}" />
                     <ContentPresenter VerticalAlignment="Center" TextElement.FontSize="14" />
                   </StackPanel>
                   <ControlTemplate.Triggers>
-                    <Trigger Property="IsChecked" Value="True">
-                      <Setter TargetName="Arrow" Property="RenderTransform"><Setter.Value><RotateTransform Angle="90" /></Setter.Value></Setter>
-                    </Trigger>
                     <Trigger Property="IsMouseOver" Value="True">
                       <Setter TargetName="Arrow" Property="Stroke" Value="{DynamicResource Brush.TextPrimary}" />
                     </Trigger>
@@ -562,7 +567,7 @@
                 </ControlTemplate>
               </ToggleButton.Template>
             </ToggleButton>
-            <ContentPresenter x:Name="Body" Visibility="Collapsed" />
+            <ContentPresenter x:Name="Body" Visibility="Collapsed" ui:Motion.Appear="-8" />
           </StackPanel>
           <ControlTemplate.Triggers>
             <Trigger Property="IsExpanded" Value="True">
@@ -574,7 +579,7 @@
     </Setter>
   </Style>
 
-  <!-- A page of an area. The line marks the open one, so it does not depend on colour alone. -->
+  <!-- A page of an area. The line under the open one belongs to the row of tabs (ui:SlidingMark). -->
   <Style x:Key="PageTab" TargetType="RadioButton">
     <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
     <Setter Property="FontSize" Value="14" />
@@ -583,15 +588,17 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="RadioButton">
-          <Border x:Name="Bd" Padding="12,7,12,9" Background="Transparent" BorderBrush="Transparent" BorderThickness="0,0,0,2">
-            <ContentPresenter />
-          </Border>
+          <Grid Background="Transparent">
+            <!-- Keeps the room for the bold name, so the other tabs stand still. -->
+            <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" FontWeight="SemiBold" Margin="12,7,12,11" Visibility="Hidden" />
+            <Border CornerRadius="{DynamicResource Radius.Control}" Margin="2,2,2,5" Background="{DynamicResource Brush.SurfaceHover}" Opacity="0" ui:Reveal.On="{TemplateBinding IsMouseOver}" />
+            <ContentPresenter HorizontalAlignment="Center" Margin="0,7,0,11" />
+          </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
             </Trigger>
             <Trigger Property="IsChecked" Value="True">
-              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
               <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
               <Setter Property="FontWeight" Value="SemiBold" />
             </Trigger>
@@ -768,7 +775,7 @@
         <ControlTemplate TargetType="CheckBox">
           <Border x:Name="Box" Width="20" Height="20" CornerRadius="4" Background="{DynamicResource Brush.SurfaceRaised}"
                   BorderBrush="{DynamicResource Brush.TextMuted}" BorderThickness="1.5">
-            <ui:GeometryIcon x:Name="Mark" IconKey="Icon.Check" Width="13" Height="13" StrokeThickness="2.2" Visibility="Collapsed" />
+            <ui:GeometryIcon x:Name="Mark" IconKey="Icon.Check" Width="13" Height="13" StrokeThickness="2.2" Visibility="Collapsed" ui:Motion.Pop="0.4" />
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
@@ -796,7 +803,7 @@
           <DockPanel Background="Transparent">
             <Border x:Name="Box" Width="20" Height="20" Margin="2,0,14,0" CornerRadius="4" VerticalAlignment="Center" Background="{DynamicResource Brush.SurfaceRaised}"
                     BorderBrush="{DynamicResource Brush.TextMuted}" BorderThickness="1.5">
-              <ui:GeometryIcon x:Name="Mark" IconKey="Icon.Check" Width="13" Height="13" StrokeThickness="2.2" Foreground="{DynamicResource Brush.TextOnAccent}" Visibility="Collapsed" />
+              <ui:GeometryIcon x:Name="Mark" IconKey="Icon.Check" Width="13" Height="13" StrokeThickness="2.2" Foreground="{DynamicResource Brush.TextOnAccent}" Visibility="Collapsed" ui:Motion.Pop="0.4" />
             </Border>
             <ContentPresenter VerticalAlignment="Center" />
           </DockPanel>
@@ -890,10 +897,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ProgressBar">
-          <Grid>
-            <Border x:Name="PART_Track" CornerRadius="3" Background="{TemplateBinding Background}" />
-            <Border x:Name="PART_Indicator" CornerRadius="3" HorizontalAlignment="Left" Background="{TemplateBinding Foreground}" />
-          </Grid>
+          <ui:MeterFill Track="{TemplateBinding Background}" Fill="{TemplateBinding Foreground}" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}" Value="{TemplateBinding Value}" />
         </ControlTemplate>
       </Setter.Value>
     </Setter>

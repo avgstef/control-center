@@ -19,13 +19,12 @@
                   </StackPanel>
                 </DockPanel>
               </Border>
-              <Border x:Name="Ring" BorderBrush="{DynamicResource Brush.Accent}" BorderThickness="1.5" CornerRadius="{DynamicResource Radius.Card}" Opacity="0" />
+              <Border x:Name="Ring" BorderBrush="{DynamicResource Brush.Accent}" BorderThickness="1.5" CornerRadius="{DynamicResource Radius.Card}" Opacity="0" ui:Reveal.On="{Binding IsActive}" />
             </Grid>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.SurfaceHover}" /></Trigger>
               <DataTrigger Binding="{Binding IsActive}" Value="True">
                 <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource Brush.Accent}" />
-                <Setter TargetName="Ring" Property="Opacity" Value="1" />
               </DataTrigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -90,7 +89,7 @@
               <StackPanel Visibility="{Binding IsTesting, Converter={StaticResource BoolToVisibility}}" Margin="0,14,0,0">
                 <ProgressBar Style="{StaticResource Meter}" Maximum="100" Value="{Binding TestProgress, Mode=OneWay}" />
               </StackPanel>
-              <TextBlock Text="{Binding Message}" ui:Announce.Of="{Binding Message}" FontSize="14" TextWrapping="Wrap" Margin="0,14,0,0" Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
+              <TextBlock Text="{Binding Message}" ui:Announce.Of="{Binding Message}" FontSize="14" TextWrapping="Wrap" Margin="0,14,0,0" Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" ui:Motion.Appear="8" />
               <WrapPanel Margin="0,16,0,0" Visibility="{Binding CanTune, Converter={StaticResource BoolToVisibility}}">
                 <Button Content="{Binding ApplyText}" Command="{Binding ApplyCommand}" Style="{StaticResource Button.Go}" Margin="0,0,10,8" />
                 <Button Content="Test this profile" Command="{Binding TestCommand}" Style="{StaticResource Button.Ghost}" Margin="0,0,10,8" ToolTip="Keeps the card at full load for one minute and checks every result" />
@@ -108,11 +107,11 @@
                 <TextBlock Text="Graphics card fan" Style="{StaticResource Text.Head}" VerticalAlignment="Center" />
               </DockPanel>
               <TextBlock Text="The manufacturer decides how fast the fan turns." Style="{StaticResource Text.Note}" Margin="0,14,0,0" Visibility="{Binding IsAutomaticFan, Converter={StaticResource BoolToVisibility}}" />
-              <StackPanel Visibility="{Binding IsFixed, Converter={StaticResource BoolToVisibility}}" Margin="0,16,0,0">
+              <StackPanel ui:Motion.Appear="8" Visibility="{Binding IsFixed, Converter={StaticResource BoolToVisibility}}" Margin="0,16,0,0">
                 <DockPanel><TextBlock DockPanel.Dock="Right" Text="{Binding FixedText}" FontSize="14" FontWeight="SemiBold" /><TextBlock Text="Speed" FontSize="14" /></DockPanel>
                 <Slider Style="{StaticResource Dial}" Minimum="0" Maximum="100" Value="{Binding FixedSpeed, Delay=250}" TickFrequency="1" IsSnapToTickEnabled="True" AutomationProperties.Name="Fan speed" />
               </StackPanel>
-              <StackPanel Visibility="{Binding IsCurve, Converter={StaticResource BoolToVisibility}}" Margin="0,16,0,0">
+              <StackPanel ui:Motion.Appear="8" Visibility="{Binding IsCurve, Converter={StaticResource BoolToVisibility}}" Margin="0,16,0,0">
                 <views:FanCurveEditor Height="250" Setting="{Binding Fan}" Temperature="{Binding LiveTemperature}" Command="{Binding CurveChangedCommand}" Accent="{DynamicResource Brush.Accent}" Line="{DynamicResource Brush.Border}" Text="{DynamicResource Brush.TextSecondary}" AutomationProperties.Name="Fan curve" />
                 <DockPanel Margin="0,10,0,0">
                   <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
@@ -195,7 +194,7 @@
                       <ui:LiveGraph DockPanel.Dock="Right" Width="84" Height="32" Value="{Binding Graph}" Maximum="{Binding Maximum}" Color="{StaticResource Color.Data}" Fills="True" VerticalAlignment="Center" />
                       <StackPanel Margin="13,0,8,0" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal">
-                          <TextBlock Text="{Binding Value}" Style="{StaticResource Text.Number}" FontSize="20" />
+                          <TextBlock ui:CountUp.Text="{Binding Value}" Style="{StaticResource Text.Number}" FontSize="20" />
                           <TextBlock Text="{Binding Unit}" Style="{StaticResource Text.Note}" FontSize="12" TextWrapping="NoWrap" VerticalAlignment="Bottom" Margin="4,0,0,2" />
                         </StackPanel>
                         <TextBlock Style="{StaticResource Text.Note}" FontSize="12"><Run Text="{Binding Name, Mode=OneWay}" /><Run Text="{Binding Judgement, Mode=OneWay}" Foreground="{Binding Level, Converter={StaticResource LevelToText}}" /></TextBlock>
@@ -214,7 +213,7 @@
               <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ApplyAtStart}" Content="Use it when avgstef starts" Margin="0,8,0,0" />
               <StackPanel DataContext="{Binding AfterRestart}" Margin="0,10,0,0" Visibility="{Binding DataContext.ApplyAtStart, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}">
                 <TextBlock Text="{Binding Text}" Style="{StaticResource Text.Note}" FontSize="12" TextWrapping="Wrap" />
-                <TextBlock Text="{Binding Message}" ui:Announce.Of="{Binding Message}" FontSize="12" Foreground="{StaticResource Brush.Attention}" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
+                <TextBlock Text="{Binding Message}" ui:Announce.Of="{Binding Message}" FontSize="12" Foreground="{StaticResource Brush.Attention}" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" ui:Motion.Appear="8" />
                 <Button Content="{Binding ButtonText}" Command="{Binding ChangeCommand}" Style="{StaticResource Button.Ghost}" HorizontalAlignment="Left" Margin="0,10,0,0" Visibility="{Binding CanChange, Converter={StaticResource BoolToVisibility}}" />
               </StackPanel>
               <Button Content="Delete profile" Command="{Binding DeleteProfileCommand}" Style="{StaticResource Button.Text}" HorizontalAlignment="Left" Margin="-14,4,0,0" Visibility="{Binding CanRename, Converter={StaticResource BoolToVisibility}}" />

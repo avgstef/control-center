@@ -26,6 +26,7 @@ public sealed class ShellViewModel : ObservableObject
     private FoundItem? _selectedSearchResult;
     private INotifyPropertyChanged? _watchedPage;
     private Area? _area;
+    private string? _tab;
     private readonly FindAnything _find;
     private string _windowsLabel = "Detecting Windows…";
     private bool _isElevated;
@@ -151,6 +152,15 @@ public sealed class ShellViewModel : ObservableObject
         get => _currentPage;
         private set => SetProperty(ref _currentPage, value);
     }
+
+    /// <summary>1 when the opened page lies further right in the tabs than the last one, -1 further left, 0 in another area.</summary>
+    public int PageSide { get; private set; }
+
+    /// <summary>1 when the opened area lies further down in the sidebar than the last one, -1 further up, 0 in the same area.</summary>
+    public int PageHeightSide { get; private set; } = 1;
+
+    /// <summary>Counts the opened pages, so that a page can move again when it shows another of its own parts.</summary>
+    public int PageStamp { get; private set; }
 
     public string CurrentTitle
     {
@@ -331,6 +341,7 @@ public sealed class ShellViewModel : ObservableObject
     private void SyncTabs()
     {
         var found = _navigation.CurrentModule is { } module ? ModuleSections.Find(module.Id, (_navigation.CurrentPage as IPageWithSections)?.CurrentSection) : null;
+        NoteWay(found);
         if (found?.Area.Id != _area?.Id || found is null)
         {
             _area = found?.Area;
@@ -354,6 +365,34 @@ public sealed class ShellViewModel : ObservableObject
         }
 
         OnPropertyChanged(nameof(RailIndex));
+    }
+
+    /// <summary>Remembers from which side the next page comes, so its movement matches the place that was clicked.</summary>
+    private void NoteWay((Area Area, AreaTab Tab)? found)
+    {
+        var target = found?.Tab.Target ?? _navigation.CurrentModule?.Id;
+        if (target == _tab)
+        {
+            return;
+        }
+
+        // Settings and everything outside the areas lies below them.
+        int Place(Area? area) => area is null ? int.MaxValue : ModuleSections.Areas.ToList().FindIndex(a => a.Id == area.Id);
+        if (found is { } next && next.Area.Id == _area?.Id)
+        {
+            var tabs = next.Area.Tabs.Select(t => t.Target).ToList();
+            (PageSide, PageHeightSide) = (tabs.IndexOf(next.Tab.Target) < tabs.IndexOf(_tab!) ? -1 : 1, 0);
+        }
+        else
+        {
+            (PageSide, PageHeightSide) = (0, _tab is not null && Place(found?.Area) < Place(_area) ? -1 : 1);
+        }
+
+        _tab = target;
+        PageStamp++;
+        OnPropertyChanged(nameof(PageSide));
+        OnPropertyChanged(nameof(PageHeightSide));
+        OnPropertyChanged(nameof(PageStamp));
     }
 
     /// <summary>Name used in greetings: the chosen display name, or the PC name.</summary>

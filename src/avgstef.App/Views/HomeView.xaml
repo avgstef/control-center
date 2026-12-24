@@ -191,7 +191,7 @@
                         <ui:RingGauge Width="54" Height="54" Thickness="5" Target="{Binding Share}" Brush="{Binding Level, Converter={StaticResource LevelToBrush}}" TrackBrush="{DynamicResource Brush.SurfaceHover}" />
                         <StackPanel Margin="13,0,0,0" VerticalAlignment="Center">
                           <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{Binding Value}" Style="{StaticResource Text.Number}" />
+                            <TextBlock ui:CountUp.Text="{Binding Value}" Style="{StaticResource Text.Number}" />
                             <TextBlock Text="{Binding Unit}" Style="{StaticResource Text.Note}" FontSize="12" TextWrapping="NoWrap" VerticalAlignment="Bottom" Margin="4,0,0,4" />
                           </StackPanel>
                           <TextBlock Style="{StaticResource Text.Note}" FontSize="12" TextWrapping="NoWrap"><Run Text="{Binding Name, Mode=OneWay}" /><Run Text="{Binding Judgement, Mode=OneWay}" Foreground="{Binding Level, Converter={StaticResource LevelToText}}" /></TextBlock>
@@ -258,7 +258,7 @@
               </Border>
               <Border Style="{StaticResource Row}"><CheckBox Style="{StaticResource Switch}" IsChecked="{Binding OverlayOn}" Content="Overlay" ToolTip="Live numbers on top of your game (Alt+O)" /></Border>
               <Border Style="{StaticResource Row}"><CheckBox Style="{StaticResource Switch}" IsChecked="{Binding KeepAwake}" Content="Keep PC awake" ToolTip="No sleep and no screen off until you turn this off or close avgstef" /></Border>
-              <TextBlock Text="{Binding Message}" ui:Announce.Of="{Binding Message}" Style="{StaticResource Text.Note}" Foreground="{StaticResource Brush.Attention}" Margin="0,10,0,0" Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
+              <TextBlock Text="{Binding Message}" ui:Announce.Of="{Binding Message}" Style="{StaticResource Text.Note}" Foreground="{StaticResource Brush.Attention}" Margin="0,10,0,0" Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" ui:Motion.Appear="8" />
             </StackPanel>
           </Border>
 

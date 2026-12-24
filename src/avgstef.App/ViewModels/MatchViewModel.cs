@@ -105,6 +105,8 @@ public sealed class MatchViewModel : ObservableObject, IPageLifecycle
 
     public string? Message { get => _message; private set => SetProperty(ref _message, value); }
 
+    public bool IsChecking => _isChecking;
+
     public string ButtonText => _isChecking ? "Checking" : Points.Count > 0 ? "Check again" : "Check now";
 
     public bool IsClean
@@ -198,6 +200,7 @@ public sealed class MatchViewModel : ObservableObject, IPageLifecycle
 
     private void Refresh()
     {
+        OnPropertyChanged(nameof(IsChecking));
         OnPropertyChanged(nameof(ButtonText));
         CheckCommand.NotifyCanExecuteChanged();
     }

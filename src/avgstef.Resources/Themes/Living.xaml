@@ -82,12 +82,13 @@
   <Style x:Key="Dial" TargetType="Slider">
     <Setter Property="Height" Value="24" />
     <Setter Property="IsMoveToPointEnabled" Value="True" />
+    <Setter Property="ui:Glide.On" Value="True" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Slider">
           <Grid Background="Transparent">
             <Border Height="4" CornerRadius="2" Background="{DynamicResource Brush.BorderStrong}" VerticalAlignment="Center" />
-            <Track x:Name="PART_Track">
+            <Track x:Name="PART_Track" Value="{Binding (ui:Glide.Shown), RelativeSource={RelativeSource TemplatedParent}}">
               <Track.DecreaseRepeatButton>
                 <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
                   <RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Grid Background="Transparent"><Border Height="4" CornerRadius="2" Background="{DynamicResource Brush.Accent}" VerticalAlignment="Center" Margin="0,0,-6,0" /></Grid></ControlTemplate></RepeatButton.Template>

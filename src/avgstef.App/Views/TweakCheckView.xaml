@@ -5,7 +5,7 @@
              xmlns:vm="clr-namespace:avgstef.App.ViewModels"
              AllowDrop="True" PreviewDragOver="OnDragOver" PreviewDrop="OnDrop">
   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-    <Grid Margin="24,0,24,24"><Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="980" /></Grid.ColumnDefinitions><StackPanel>
+    <Grid Margin="24,0,24,24"><Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="980" /></Grid.ColumnDefinitions><ui:FlowStack>
       <Border Style="{StaticResource Panel}">
         <StackPanel>
           <TextBlock Text="What does this tweak really do?" Style="{StaticResource Text.Head}" />
@@ -18,20 +18,21 @@
             <Button Content="Show an example" Command="{Binding ExampleCommand}" Style="{StaticResource Button.Ghost}" Margin="0,0,10,0" />
             <Button Content="Clear" Command="{Binding ClearCommand}" Style="{StaticResource Button.Ghost}" />
           </WrapPanel>
-          <TextBlock Text="{Binding Message}" ui:Announce.Of="{Binding Message}" FontSize="14" TextWrapping="Wrap" Margin="0,12,0,0" Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
+          <TextBlock Text="{Binding Message}" ui:Announce.Of="{Binding Message}" FontSize="14" TextWrapping="Wrap" Margin="0,12,0,0" Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" ui:Motion.Appear="8" />
         </StackPanel>
       </Border>
 
-      <Border Style="{StaticResource Panel}" Margin="0,14,0,0" Visibility="{Binding HasLines, Converter={StaticResource BoolToVisibility}}">
+      <Border Style="{StaticResource Panel}" Margin="0,14,0,0" ui:Motion.Appear="14" Visibility="{Binding HasLines, Converter={StaticResource BoolToVisibility}}">
         <StackPanel>
           <DockPanel Margin="0,0,0,8">
             <Button DockPanel.Dock="Right" Content="{Binding PickText}" Command="{Binding PickCommand}" Style="{StaticResource Button.Secondary}" VerticalAlignment="Center" Margin="16,0,0,0" ToolTip="Opens the list of tweaks with these chosen. You review them there, and each has an undo." Visibility="{Binding CanPick, Converter={StaticResource BoolToVisibility}}" />
             <TextBlock Text="{Binding Summary}" ui:Announce.Of="{Binding Summary}" Style="{StaticResource Text.Head}" TextWrapping="Wrap" />
           </DockPanel>
           <ItemsControl ItemsSource="{Binding Lines}" Focusable="False">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><ui:FlowStack /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate DataType="{x:Type vm:CheckedLine}">
-                <Border Style="{StaticResource Row}" Padding="0,10">
+                <Border Style="{StaticResource Row}" Padding="0,10" ui:Motion.Row="True">
                   <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="34" /><ColumnDefinition Width="*" /><ColumnDefinition Width="130" /></Grid.ColumnDefinitions>
                     <TextBlock Text="{Binding Number}" Style="{StaticResource Text.Note}" FontSize="14" />
@@ -52,6 +53,6 @@
           </ItemsControl>
         </StackPanel>
       </Border>
-    </StackPanel></Grid>
+    </ui:FlowStack></Grid>
   </ScrollViewer>
 </UserControl>

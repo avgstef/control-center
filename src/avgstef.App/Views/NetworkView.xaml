@@ -91,7 +91,7 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <TextBlock Text="{Binding DnsMessage}" ui:Announce.Of="{Binding DnsMessage}" FontSize="14" TextWrapping="Wrap" Margin="0,12,0,0" Visibility="{Binding DnsMessage, Converter={StaticResource NullToCollapsed}}" />
+            <TextBlock Text="{Binding DnsMessage}" ui:Announce.Of="{Binding DnsMessage}" FontSize="14" TextWrapping="Wrap" Margin="0,12,0,0" Visibility="{Binding DnsMessage, Converter={StaticResource NullToCollapsed}}" ui:Motion.Appear="8" />
             <Button Content="Back to my own servers" Command="{Binding UndoCommand}" Style="{StaticResource Button.Text}" HorizontalAlignment="Left" Margin="-14,8,0,0" Visibility="{Binding CanUndo, Converter={StaticResource BoolToVisibility}}" />
           </StackPanel>
         </Border>
@@ -107,7 +107,7 @@
             <ContentControl Content="{Binding Router}" ContentTemplate="{StaticResource Ping}" Focusable="False" />
             <ContentControl Content="{Binding Internet}" ContentTemplate="{StaticResource Ping}" Focusable="False" />
             <ItemsControl ItemsSource="{Binding Regions}" ItemTemplate="{StaticResource Ping}" Focusable="False" />
-            <TextBlock Text="{Binding Summary}" ui:Announce.Of="{Binding Summary}" FontSize="14" TextWrapping="Wrap" Margin="0,12,0,0" Visibility="{Binding Summary, Converter={StaticResource NullToCollapsed}}" />
+            <TextBlock Text="{Binding Summary}" ui:Announce.Of="{Binding Summary}" FontSize="14" TextWrapping="Wrap" Margin="0,12,0,0" Visibility="{Binding Summary, Converter={StaticResource NullToCollapsed}}" ui:Motion.Appear="8" />
           </StackPanel>
         </Border>
       </StackPanel>

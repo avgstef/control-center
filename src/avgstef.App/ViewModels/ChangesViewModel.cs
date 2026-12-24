@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Globalization;
 using avgstef.App.Demo;
 using avgstef.App.Services;
@@ -49,17 +50,25 @@ public sealed class ChangeItem(ChangeEntry entry, Func<ChangeItem, Task> undo, A
 }
 
 /// <summary>The changes of one day.</summary>
-public sealed class ChangeDay(string title, IReadOnlyList<ChangeItem> items, Func<ChangeDay, Task> undo)
+public sealed class ChangeDay(DateTime date, string title, Func<ChangeDay, Task> undo) : ObservableObject
 {
+    public DateTime Date { get; } = date;
+
     public string Title { get; } = title;
 
-    public IReadOnlyList<ChangeItem> Items { get; } = items;
+    public ObservableCollection<ChangeItem> Items { get; } = [];
 
     public int Active => Items.Count(i => i.CanUndo);
 
     public bool CanUndo => Active > 1;
 
     public IAsyncRelayCommand UndoCommand => field ??= new AsyncRelayCommand(() => undo(this));
+
+    internal void Show(IReadOnlyList<ChangeItem> items)
+    {
+        ListUpdate.Apply(Items, items, i => i.Entry.Id, (old, now) => old.Entry == now.Entry);
+        OnPropertyChanged(nameof(CanUndo));
+    }
 }
 
 /// <summary>Care, Changes: everything avgstef changed on this PC, with a way back for one change, one day or all of it.</summary>
@@ -89,7 +98,7 @@ public sealed class ChangesViewModel : ObservableObject, IPageLifecycle
         KeepAllCommand = new RelayCommand(KeepAll, () => TrialCount > 0);
     }
 
-    public IReadOnlyList<ChangeDay> Days { get; private set; } = [];
+    public ObservableCollection<ChangeDay> Days { get; } = [];
 
     public IAsyncRelayCommand UndoAllCommand { get; }
 
@@ -158,18 +167,27 @@ public sealed class ChangesViewModel : ObservableObject, IPageLifecycle
     private void Show()
     {
         var today = _time.GetLocalNow().Date;
-        Days = _entries.Where(e => e.IsActive || _showUndone)
-            .GroupBy(e => e.At.LocalDateTime.Date)
-            .OrderByDescending(g => g.Key)
-            .Select(g => new ChangeDay(
-                g.Key == today ? "Today" : g.Key == today.AddDays(-1) ? "Yesterday" : g.Key.ToString(g.Key.Year == today.Year ? "dddd, d MMMM" : "D", CultureInfo.CurrentCulture),
-                g.OrderByDescending(e => e.At).Select(e => new ChangeItem(e, UndoOneAsync, Keep)).ToList(),
-                day => UndoManyAsync($"Put back the changes of {char.ToLower(day.Title[0], CultureInfo.CurrentCulture) + day.Title[1..]}?", day.Items.Where(i => i.CanUndo).Select(i => i.Entry).ToList())))
-            .ToList();
+        var days = _entries.Where(e => e.IsActive || _showUndone).GroupBy(e => e.At.LocalDateTime.Date).OrderByDescending(g => g.Key).ToList();
+
+        // Only what is different changes, so the page can show where a row went and what moved up.
+        var kept = days.Select(g => TitleOf(g.Key, today) is var title && Days.FirstOrDefault(d => d.Date == g.Key && d.Title == title) is { } known ? known : new ChangeDay(g.Key, title, UndoDayAsync)).ToList();
+        for (var i = 0; i < kept.Count; i++)
+        {
+            kept[i].Show(days[i].OrderByDescending(e => e.At).Select(e => new ChangeItem(e, UndoOneAsync, Keep)).ToList());
+        }
+
+        ListUpdate.Apply(Days, kept, d => d, (_, _) => true);
         OnPropertyChanged(string.Empty);
         UndoAllCommand.NotifyCanExecuteChanged();
         KeepAllCommand.NotifyCanExecuteChanged();
     }
+
+    private static string TitleOf(DateTime day, DateTime today) => day == today ? "Today"
+        : day == today.AddDays(-1) ? "Yesterday"
+        : day.ToString(day.Year == today.Year ? "dddd, d MMMM" : "D", CultureInfo.CurrentCulture);
+
+    private Task UndoDayAsync(ChangeDay day)
+        => UndoManyAsync($"Put back the changes of {char.ToLower(day.Title[0], CultureInfo.CurrentCulture) + day.Title[1..]}?", day.Items.Where(i => i.CanUndo).Select(i => i.Entry).ToList());
 
     private void Keep(ChangeItem item)
     {

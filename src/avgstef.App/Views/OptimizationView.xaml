@@ -159,7 +159,7 @@
         </DockPanel>
       </Border>
       <TextBlock Text="{Binding Message}" ui:Announce.Of="{Binding Message}" Style="{StaticResource Text.Secondary}" Margin="2,0,0,10"
-                 Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
+                 Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" ui:Motion.Appear="8" />
     </StackPanel>
 
     <TextBlock Grid.Row="2" Text="No tweaks match."

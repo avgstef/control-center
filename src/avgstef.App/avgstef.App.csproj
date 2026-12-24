@@ -23,7 +23,7 @@
     <DefineConstants>$(DefineConstants);TOURS</DefineConstants>
   </PropertyGroup>
   <ItemGroup Condition="'$(Tours)' != 'true'">
-    <Compile Remove="Demo\CaptureTour.cs;Demo\FilmTour.cs" />
+    <Compile Remove="Demo\CaptureTour.cs;Demo\MotionTour.cs;Demo\FilmTour.cs" />
   </ItemGroup>
 
   <ItemGroup>

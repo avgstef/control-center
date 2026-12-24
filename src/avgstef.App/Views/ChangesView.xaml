@@ -4,7 +4,7 @@
              xmlns:ui="clr-namespace:avgstef.Resources.Controls;assembly=avgstef.Resources"
              xmlns:vm="clr-namespace:avgstef.App.ViewModels">
   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-    <Grid Margin="24,0,24,24"><Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="980" /></Grid.ColumnDefinitions><StackPanel>
+    <Grid Margin="24,0,24,24"><Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="980" /></Grid.ColumnDefinitions><ui:FlowStack>
       <DockPanel Margin="0,0,0,14">
         <Button DockPanel.Dock="Right" Content="Put everything back" Command="{Binding UndoAllCommand}" Style="{StaticResource Button.Secondary}" VerticalAlignment="Center" />
         <StackPanel Margin="0,0,20,0">
@@ -13,7 +13,7 @@
         </StackPanel>
       </DockPanel>
 
-      <Border Style="{StaticResource Panel}" Margin="0,0,0,14" Visibility="{Binding HasTrial, Converter={StaticResource BoolToVisibility}}">
+      <Border Style="{StaticResource Panel}" Margin="0,0,0,14" ui:Motion.Appear="-8" Visibility="{Binding HasTrial, Converter={StaticResource BoolToVisibility}}">
         <DockPanel>
           <Button DockPanel.Dock="Right" Content="Keep them" Command="{Binding KeepAllCommand}" Style="{StaticResource Button.Secondary}" VerticalAlignment="Center" />
           <ui:GeometryIcon DockPanel.Dock="Left" IconKey="Icon.Clock" Width="18" Height="18" Margin="0,0,14,0" Foreground="{DynamicResource Brush.TextSecondary}" />
@@ -21,25 +21,27 @@
         </DockPanel>
       </Border>
 
-      <TextBlock Text="{Binding Message}" ui:Announce.Of="{Binding Message}" FontSize="14" TextWrapping="Wrap" Margin="0,0,0,14" Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
+      <TextBlock Text="{Binding Message}" ui:Announce.Of="{Binding Message}" FontSize="14" TextWrapping="Wrap" Margin="0,0,0,14" Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" ui:Motion.Appear="8" />
 
       <Border Style="{StaticResource Panel}" Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
         <TextBlock Text="When you apply a tweak, remove an app or change something else on this PC with avgstef, it is listed here with a way back." Style="{StaticResource Text.Note}" TextWrapping="Wrap" />
       </Border>
 
       <ItemsControl ItemsSource="{Binding Days}" Focusable="False">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><ui:FlowStack /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate DataType="{x:Type vm:ChangeDay}">
-            <Border Style="{StaticResource Panel}" Margin="0,0,0,14">
+            <Border Style="{StaticResource Panel}" Margin="0,0,0,14" ui:Motion.Row="True">
               <StackPanel>
                 <DockPanel Margin="0,0,0,6">
                   <Button DockPanel.Dock="Right" Content="Put this day back" Command="{Binding UndoCommand}" Style="{StaticResource Button.Ghost}" Visibility="{Binding CanUndo, Converter={StaticResource BoolToVisibility}}" />
                   <TextBlock Text="{Binding Title}" Style="{StaticResource Text.Head}" VerticalAlignment="Center" />
                 </DockPanel>
                 <ItemsControl ItemsSource="{Binding Items}" Focusable="False">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><ui:FlowStack /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="{x:Type vm:ChangeItem}">
-                      <Border Style="{StaticResource Row}" Padding="0,9">
+                      <Border Style="{StaticResource Row}" Padding="0,9" ui:Motion.Row="True">
                         <DockPanel>
                           <ui:GeometryIcon DockPanel.Dock="Left" IconKey="{Binding IconKey}" Width="17" Height="17" StrokeThickness="1.5" Margin="0,0,14,0" Foreground="{DynamicResource Brush.TextSecondary}" />
                           <Button x:Name="Undo" DockPanel.Dock="Right" Content="Put back" Command="{Binding UndoCommand}" Style="{StaticResource Button.Ghost}" VerticalAlignment="Center" Visibility="{Binding CanUndo, Converter={StaticResource BoolToVisibility}}" />
@@ -67,6 +69,6 @@
       <CheckBox Style="{StaticResource Choice}" IsChecked="{Binding ShowUndone}" HorizontalAlignment="Left">
         <TextBlock Text="Also show what is already back" FontSize="14" />
       </CheckBox>
-    </StackPanel></Grid>
+    </ui:FlowStack></Grid>
   </ScrollViewer>
 </UserControl>

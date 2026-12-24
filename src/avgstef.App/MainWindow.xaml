@@ -97,7 +97,7 @@
                  PlacementTarget="{Binding ElementName=SearchBox}"
                  Placement="Bottom" HorizontalOffset="-14" VerticalOffset="-6"
                  StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade" Width="460">
-            <Border Style="{StaticResource PopupPanel}">
+            <Border Style="{StaticResource PopupPanel}" ui:Motion.Rise="-10" ui:Motion.Enter="0">
               <StackPanel>
                 <ListBox ItemsSource="{Binding SearchResults}"
                          SelectedItem="{Binding SelectedSearchResult, Mode=TwoWay}"
@@ -213,9 +213,9 @@
                           IsHitTestVisible="{Binding IsOpen, ElementName=NotificationPopup, Converter={StaticResource InverseBool}}"
                           ToolTip="Notifications" AutomationProperties.Name="Notifications">
               <Grid Width="22" Height="22">
-                <ui:GeometryIcon IconKey="Icon.Bell" Width="19" Height="19" />
+                <ui:GeometryIcon IconKey="Icon.Bell" Width="19" Height="19" ui:Motion.Swing="{Binding Notifications.UnreadCount}" />
                 <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-5,-7,0"
-                        MinWidth="16" Height="16" CornerRadius="8" Padding="4,0"
+                        MinWidth="16" Height="16" CornerRadius="8" Padding="4,0" ui:Motion.Pop="0.3"
                         Background="{DynamicResource Brush.Accent}"
                         Visibility="{Binding Notifications.HasUnread, Converter={StaticResource BoolToVisibility}}">
                   <TextBlock Text="{Binding Notifications.UnreadBadge}" FontSize="12" FontWeight="Bold"
@@ -229,7 +229,7 @@
                    PlacementTarget="{Binding ElementName=BellButton}"
                    Placement="Bottom" HorizontalOffset="-368" VerticalOffset="-6"
                    StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
-              <Border Style="{StaticResource PopupPanel}" Width="392" DataContext="{Binding Notifications}">
+              <Border Style="{StaticResource PopupPanel}" Width="392" DataContext="{Binding Notifications}" ui:Motion.Rise="-10" ui:Motion.Enter="0">
                 <DockPanel>
                   <Grid DockPanel.Dock="Top" Margin="10,6,6,8">
                     <TextBlock Text="Notifications" Style="{StaticResource Text.SectionTitle}" VerticalAlignment="Center" />
@@ -288,7 +288,9 @@
           <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Tabs}" Focusable="False" Margin="24,0,24,16" Visibility="{Binding HasTabs, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="Pages of this area">
             <ItemsControl.Template>
               <ControlTemplate TargetType="ItemsControl">
-                <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1"><ItemsPresenter Margin="-12,0,0,-1" /></Border>
+                <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1">
+                  <Grid Margin="-12,0,0,-1"><ItemsPresenter /><ui:SlidingMark Brush="{DynamicResource Brush.Accent}" /></Grid>
+                </Border>
               </ControlTemplate>
             </ItemsControl.Template>
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel KeyboardNavigation.DirectionalNavigation="Contained" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -299,7 +301,7 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
           <ContentControl DockPanel.Dock="Top" Content="{Binding Hero}" Focusable="False" />
-          <ui:TransitionContentControl x:Name="PageHost" Content="{Binding CurrentPage}" Focusable="False" />
+          <ui:TransitionContentControl x:Name="PageHost" Side="{Binding PageSide}" HeightSide="{Binding PageHeightSide}" Stamp="{Binding PageStamp}" Content="{Binding CurrentPage}" Focusable="False" />
         </DockPanel>
       </Grid>
 
@@ -307,10 +309,10 @@
       <Grid Grid.ColumnSpan="2" DataContext="{Binding Confirmation}"
             Visibility="{Binding IsOpen, Converter={StaticResource BoolToVisibility}}"
             WindowChrome.IsHitTestVisibleInChrome="True" Panel.ZIndex="10" KeyboardNavigation.TabNavigation="Cycle" IsVisibleChanged="OnConfirmationVisibleChanged">
-        <Rectangle Fill="#99000000" />
+        <Rectangle Fill="#99000000" Opacity="0" ui:Reveal.On="{Binding IsOpen}" />
         <Border Width="460" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="26,24" CornerRadius="{DynamicResource Radius.Card}"
                 Background="{DynamicResource Brush.Popup}" BorderBrush="{DynamicResource Brush.PanelEdge}" BorderThickness="1"
-                Effect="{StaticResource Effect.Elevation}" Opacity="0" ui:Reveal.On="{Binding IsOpen}">
+                Effect="{StaticResource Effect.Elevation}" Opacity="0" ui:Reveal.On="{Binding IsOpen}" ui:Motion.Pop="0.95">
           <StackPanel>
             <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
               <Border Style="{StaticResource IconBadge}" Margin="0,0,12,0">

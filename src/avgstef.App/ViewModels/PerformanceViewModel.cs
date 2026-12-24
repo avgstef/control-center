@@ -10,13 +10,15 @@ using CommunityToolkit.Mvvm.Input;
 namespace avgstef.App.ViewModels;
 
 /// <summary>One profile as a tile.</summary>
-public sealed class ProfileTile(PerformanceProfile profile, bool isActive, IRelayCommand use)
+public sealed class ProfileTile(PerformanceProfile profile, bool isActive, IRelayCommand use) : ObservableObject
 {
+    private bool _isActive = isActive;
+
     public string Id => profile.Id;
 
     public string Name => profile.Name;
 
-    public bool IsActive { get; } = isActive;
+    public bool IsActive { get => _isActive; set => SetProperty(ref _isActive, value); }
 
     public IRelayCommand UseCommand { get; } = use;
 
@@ -489,14 +491,15 @@ public sealed class PerformanceViewModel : ObservableObject, IPageLifecycle, IPa
     private void RefreshTiles()
     {
         var config = _store.Current;
-        Profiles.Clear();
-        foreach (var profile in config.Profiles)
+        var tiles = config.Profiles.Select(profile => new ProfileTile(profile, profile.Id == config.Active, new RelayCommand(() =>
         {
-            Profiles.Add(new ProfileTile(profile, profile.Id == config.Active, new RelayCommand(() =>
-            {
-                Message = null;
-                _service.Choose(profile.Id);
-            })));
+            Message = null;
+            _service.Choose(profile.Id);
+        }))).ToList();
+        ListUpdate.Apply(Profiles, tiles, t => t.Id, (a, b) => a.Name == b.Name && a.Note == b.Note);
+        foreach (var tile in Profiles)
+        {
+            tile.IsActive = tile.Id == config.Active;
         }
     }
 

@@ -277,8 +277,16 @@ public sealed class ChangeLedgerTests : IDisposable
         Assert.Equal(1, page.ActiveCount);
         Assert.Contains("today", confirm.LastTitle, StringComparison.Ordinal);
         Assert.Single(page.Days);
+        var yesterday = page.Days[0];
+        var row = yesterday.Items[0];
         page.ShowUndone = true;
-        Assert.Equal(2, page.Days.Count);
+        Assert.Equal(["Today", "Yesterday"], page.Days.Select(d => d.Title));
+
+        // What did not change stays the same row, so that it can glide to its new place.
+        Assert.Same(yesterday, page.Days[1]);
+        Assert.Same(row, page.Days[1].Items[0]);
+        page.ShowUndone = false;
+        Assert.Same(yesterday, Assert.Single(page.Days));
     }
 
     private sealed class RecordingConfirmation : IConfirmationService

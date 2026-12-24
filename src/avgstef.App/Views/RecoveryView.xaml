@@ -19,9 +19,9 @@
       </Border>
 
       <TextBlock Text="{Binding ProgressText}" ui:Announce.Of="{Binding ProgressText}" Style="{StaticResource Text.Secondary}" Margin="2,0,0,10"
-                 Visibility="{Binding ProgressText, Converter={StaticResource NullToCollapsed}}" />
+                 Visibility="{Binding ProgressText, Converter={StaticResource NullToCollapsed}}" ui:Motion.Appear="8" />
       <TextBlock Text="{Binding Message}" ui:Announce.Of="{Binding Message}" Style="{StaticResource Text.Secondary}" Margin="2,0,0,10"
-                 Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
+                 Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" ui:Motion.Appear="8" />
 
       <!-- Status cards -->
       <Grid>

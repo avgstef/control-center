@@ -1,17 +1,23 @@
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 
 namespace avgstef.Resources.Controls;
 
 /// <summary>
 /// A lightweight live line chart. Assign a new array to <see cref="Values"/> to redraw.
-/// Values are plotted oldest-to-newest, right-aligned so the newest point is always at the right edge.
+/// Values are plotted oldest-to-newest, right-aligned so the newest point is always at the right edge. A new value pushes the
+/// line to the left instead of replacing it.
 /// </summary>
 public sealed class Sparkline : FrameworkElement
 {
     public static readonly DependencyProperty ValuesProperty = DependencyProperty.Register(
         nameof(Values), typeof(IReadOnlyList<double>), typeof(Sparkline),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, (d, _) => ((Sparkline)d).Push()));
+
+    // How much of the newest step is still to come: 1 right after a new value, then 0.
+    private static readonly DependencyProperty ShiftProperty = DependencyProperty.Register(
+        "Shift", typeof(double), typeof(Sparkline), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     public static readonly DependencyProperty CapacityProperty = DependencyProperty.Register(
         nameof(Capacity), typeof(int), typeof(Sparkline),
@@ -70,6 +76,14 @@ public sealed class Sparkline : FrameworkElement
         set => SetValue(GridLineBrushProperty, value);
     }
 
+    private void Push()
+    {
+        if (IsLoaded && MotionSettings.CanMove && Values is { Count: > 2 })
+        {
+            BeginAnimation(ShiftProperty, new DoubleAnimation(1, 0, MotionSettings.Scale(TimeSpan.FromMilliseconds(450))) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }, FillBehavior = FillBehavior.Stop });
+        }
+    }
+
     protected override void OnRender(DrawingContext drawingContext)
     {
         var width = ActualWidth;
@@ -108,13 +122,17 @@ public sealed class Sparkline : FrameworkElement
 
         var step = width / (capacity - 1);
         var startX = width - (step * (values.Count - 1));
+        var shift = Math.Clamp((double)GetValue(ShiftProperty), 0, 1);
+        var newest = values.Count - 1;
         const double padding = 2;
         var plotHeight = height - (padding * 2);
 
         Point PointAt(int index)
         {
-            var normalized = Math.Clamp(values[index] / max, 0, 1);
-            return new Point(startX + (index * step), padding + (plotHeight * (1 - normalized)));
+            // The newest point grows out of the one before it, at the right edge.
+            var value = index == newest ? values[index] + ((values[index - 1] - values[index]) * shift) : values[index];
+            var normalized = Math.Clamp(value / max, 0, 1);
+            return new Point(index == newest ? width : Math.Min(width, startX + ((index + shift) * step)), padding + (plotHeight * (1 - normalized)));
         }
 
         var line = new StreamGeometry();
@@ -134,7 +152,7 @@ public sealed class Sparkline : FrameworkElement
             var area = new StreamGeometry();
             using (var context = area.Open())
             {
-                context.BeginFigure(new Point(startX, height), isFilled: true, isClosed: true);
+                context.BeginFigure(new Point(startX + (shift * step), height), isFilled: true, isClosed: true);
                 for (var i = 0; i < values.Count; i++)
                 {
                     context.LineTo(PointAt(i), isStroked: false, isSmoothJoin: true);

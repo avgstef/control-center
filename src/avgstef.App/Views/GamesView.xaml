@@ -99,7 +99,7 @@
                 <Button Content="Windows defaults" Command="{Binding Library.ResetSettingsCommand}" Style="{StaticResource Button.Ghost}" />
               </StackPanel>
               <TextBlock Text="{Binding Library.PriorityNote}" Style="{StaticResource Text.Note}" FontSize="12" Margin="0,10,0,0" />
-              <TextBlock Text="{Binding Library.Message}" ui:Announce.Of="{Binding Library.Message}" Style="{StaticResource Text.Note}" Foreground="{DynamicResource Brush.TextPrimary}" Margin="0,8,0,0" Visibility="{Binding Library.Message, Converter={StaticResource NullToCollapsed}}" />
+              <TextBlock Text="{Binding Library.Message}" ui:Announce.Of="{Binding Library.Message}" Style="{StaticResource Text.Note}" Foreground="{DynamicResource Brush.TextPrimary}" Margin="0,8,0,0" Visibility="{Binding Library.Message, Converter={StaticResource NullToCollapsed}}" ui:Motion.Appear="8" />
             </StackPanel>
           </Border>
 

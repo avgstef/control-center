@@ -70,6 +70,33 @@ public class AreaTests
     }
 
     [Fact]
+    public void A_page_comes_from_the_side_of_the_place_that_was_clicked()
+    {
+        var harness = new ShellHarness();
+        harness.Shell.Initialize();
+        (int, int) Way() => (harness.Shell.PageSide, harness.Shell.PageHeightSide);
+
+        harness.Navigation.NavigateTo(ModuleIds.Tune);
+        Assert.Equal((0, 1), Way());
+        harness.Navigation.NavigateTo(ModuleIds.Personalization);
+        Assert.Equal((1, 0), Way());
+        harness.Navigation.NavigateTo(ModuleIds.Debloat);
+        Assert.Equal((-1, 0), Way());
+        harness.Navigation.NavigateTo(ModuleIds.Games);
+        Assert.Equal((0, -1), Way());
+
+        // The same place again does not move.
+        var stamp = harness.Shell.PageStamp;
+        harness.Navigation.NavigateTo(ModuleIds.Games);
+        Assert.Equal(stamp, harness.Shell.PageStamp);
+
+        harness.Navigation.NavigateTo(ModuleIds.Settings);
+        Assert.Equal((0, 1), Way());
+        harness.Navigation.NavigateTo(ModuleIds.Home);
+        Assert.Equal((0, -1), Way());
+    }
+
+    [Fact]
     public void Home_has_no_tabs()
     {
         var harness = new ShellHarness();

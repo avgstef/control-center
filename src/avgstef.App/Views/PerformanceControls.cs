@@ -4,8 +4,10 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using avgstef.App.Hud;
 using avgstef.Core.Performance;
+using avgstef.Resources.Controls;
 
 namespace avgstef.App.Views;
 
@@ -13,7 +15,11 @@ namespace avgstef.App.Views;
 public sealed class FanCurveEditor : FrameworkElement
 {
     public static readonly DependencyProperty SettingProperty = DependencyProperty.Register(
-        nameof(Setting), typeof(FanSetting), typeof(FanCurveEditor), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+        nameof(Setting), typeof(FanSetting), typeof(FanCurveEditor), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, (d, e) => ((FanCurveEditor)d).Bend(e.OldValue as FanSetting, e.NewValue as FanSetting)));
+
+    // How far the curve is on its way from the last one to this one, 1 when it is there.
+    private static readonly DependencyProperty WayProperty = DependencyProperty.Register(
+        "Way", typeof(double), typeof(FanCurveEditor), new FrameworkPropertyMetadata(1.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     public static readonly DependencyProperty TemperatureProperty = DependencyProperty.Register(
         nameof(Temperature), typeof(double), typeof(FanCurveEditor), new FrameworkPropertyMetadata(double.NaN, FrameworkPropertyMetadataOptions.AffectsRender));
@@ -34,6 +40,7 @@ public sealed class FanCurveEditor : FrameworkElement
     private const double BottomSpace = 24;
     private const double TopSpace = 12;
     private const double RightSpace = 14;
+    private IReadOnlyList<FanPoint> _from = [];
     private int _held = -1;
     private int _chosen;
     private int _hover = -1;
@@ -58,6 +65,24 @@ public sealed class FanCurveEditor : FrameworkElement
 
     public Brush Text { get => (Brush)GetValue(TextProperty); set => SetValue(TextProperty, value); }
 
+    /// <summary>Another curve is not just there: the line bends into it, so the difference can be seen.</summary>
+    private void Bend(FanSetting? old, FanSetting? next)
+    {
+        _from = old is not null && next is not null && old.Curve.Count == next.Curve.Count ? Shown(old.Curve) : [];
+        BeginAnimation(WayProperty, _from.Count > 0 && IsLoaded && _held < 0 && MotionSettings.CanMove
+            ? new DoubleAnimation(0, 1, MotionSettings.Scale(TimeSpan.FromMilliseconds(380))) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }, FillBehavior = FillBehavior.Stop }
+            : null);
+    }
+
+    /// <summary>The curve as it is drawn right now.</summary>
+    private List<FanPoint> Shown(IReadOnlyList<FanPoint> curve)
+    {
+        var way = (double)GetValue(WayProperty);
+        return way >= 1 || _from.Count != curve.Count
+            ? [.. curve]
+            : curve.Select((p, i) => new FanPoint(_from[i].Temperature + ((p.Temperature - _from[i].Temperature) * way), _from[i].Speed + ((p.Speed - _from[i].Speed) * way))).ToList();
+    }
+
     protected override void OnRender(DrawingContext drawingContext)
     {
         drawingContext.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, ActualWidth, ActualHeight));
@@ -79,7 +104,8 @@ public sealed class FanCurveEditor : FrameworkElement
             Write(drawingContext, temperature + "°", new Point(Place(temperature, 0).X - 20, ActualHeight - BottomSpace + 6), 40, TextAlignment.Center);
         }
 
-        var points = setting.Curve.Select(p => Place(p.Temperature, p.Speed)).ToList();
+        var curve = Shown(setting.Curve);
+        var points = curve.Select(p => Place(p.Temperature, p.Speed)).ToList();
         points.Insert(0, new Point(LeftSpace, points[0].Y));
         points.Add(new Point(ActualWidth - RightSpace, points[^1].Y));
         var line = new StreamGeometry();
@@ -105,21 +131,21 @@ public sealed class FanCurveEditor : FrameworkElement
         if (double.IsFinite(Temperature))
         {
             var now = Math.Clamp(Temperature, FanSetting.MinTemperature, FanSetting.MaxTemperature);
-            var at = Place(now, FanSetting.Evaluate(setting.Curve, now));
+            var at = Place(now, FanSetting.Evaluate(curve, now));
             drawingContext.DrawLine(new Pen(Text, 1) { DashStyle = new DashStyle([3, 4], 0) }, new Point(at.X, TopSpace), new Point(at.X, ActualHeight - BottomSpace));
             drawingContext.DrawEllipse(Text, null, at, 4, 4);
         }
 
-        for (var i = 0; i < setting.Curve.Count; i++)
+        for (var i = 0; i < curve.Count; i++)
         {
-            var point = Place(setting.Curve[i].Temperature, setting.Curve[i].Speed);
+            var point = Place(curve[i].Temperature, curve[i].Speed);
             var active = i == _held || i == _hover || (IsKeyboardFocused && i == _chosen);
             if (active)
             {
                 drawingContext.PushOpacity(0.3);
                 drawingContext.DrawEllipse(Accent, null, point, 14, 14);
                 drawingContext.Pop();
-                Write(drawingContext, $"{setting.Curve[i].Temperature:0}°  {setting.Curve[i].Speed:0}%", new Point(Math.Clamp(point.X - 45, 0, ActualWidth - 90), point.Y < 40 ? point.Y + 16 : point.Y - 34), 90, TextAlignment.Center);
+                Write(drawingContext, $"{curve[i].Temperature:0}°  {curve[i].Speed:0}%", new Point(Math.Clamp(point.X - 45, 0, ActualWidth - 90), point.Y < 40 ? point.Y + 16 : point.Y - 34), 90, TextAlignment.Center);
             }
 
             drawingContext.DrawEllipse(Brushes.White, new Pen(Accent, 2.5), point, 6, 6);
@@ -271,11 +297,16 @@ public sealed class FanCurveEditor : FrameworkElement
 /// <summary>Two frame rate graphs on the same scale: before in grey, after in the accent colour.</summary>
 public sealed class FrameGraph : FrameworkElement
 {
-    public static readonly DependencyProperty BeforeProperty = Register(nameof(Before), typeof(IEnumerable), null);
-    public static readonly DependencyProperty AfterProperty = Register(nameof(After), typeof(IEnumerable), null);
+    public static readonly DependencyProperty BeforeProperty = Register(nameof(Before), typeof(IEnumerable), null, (d, _) => ((FrameGraph)d).Run());
+    public static readonly DependencyProperty AfterProperty = Register(nameof(After), typeof(IEnumerable), null, (d, _) => ((FrameGraph)d).Run());
     public static readonly DependencyProperty AccentProperty = Register(nameof(Accent), typeof(Brush), Brushes.Orange);
     public static readonly DependencyProperty QuietProperty = Register(nameof(Quiet), typeof(Brush), Brushes.Gray);
     public static readonly DependencyProperty LineProperty = Register(nameof(Line), typeof(Brush), Brushes.DimGray);
+
+    // How much of the lines is drawn, from the left.
+    private static readonly DependencyProperty DrawnProperty = Register("Drawn", typeof(double), 1.0);
+
+    public FrameGraph() => Loaded += (_, _) => Run();
 
     public IEnumerable? Before { get => (IEnumerable?)GetValue(BeforeProperty); set => SetValue(BeforeProperty, value); }
 
@@ -308,8 +339,11 @@ public sealed class FrameGraph : FrameworkElement
             drawingContext.DrawText(label, new Point(left - 8 - label.Width, y - (label.Height / 2)));
         }
 
+        // The lines run from the left like the scene they were measured in.
+        drawingContext.PushClip(new RectangleGeometry(new Rect(left - 2, 0, ((ActualWidth - left) * (double)GetValue(DrawnProperty)) + 4, ActualHeight)));
         Draw(before, Quiet, 1.6);
         Draw(after, Accent, 2.2);
+        drawingContext.Pop();
 
         void Draw(List<double> values, Brush brush, double thickness)
         {
@@ -330,8 +364,16 @@ public sealed class FrameGraph : FrameworkElement
         }
     }
 
-    private static DependencyProperty Register(string name, Type type, object? standard)
-        => DependencyProperty.Register(name, type, typeof(FrameGraph), new FrameworkPropertyMetadata(standard, FrameworkPropertyMetadataOptions.AffectsRender));
+    private void Run()
+    {
+        if (IsLoaded && MotionSettings.CanMove)
+        {
+            BeginAnimation(DrawnProperty, new DoubleAnimation(0, 1, MotionSettings.Scale(TimeSpan.FromMilliseconds(1100))) { EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }, FillBehavior = FillBehavior.Stop });
+        }
+    }
+
+    private static DependencyProperty Register(string name, Type type, object? standard, PropertyChangedCallback? changed = null)
+        => DependencyProperty.Register(name, type, typeof(FrameGraph), new FrameworkPropertyMetadata(standard, FrameworkPropertyMetadataOptions.AffectsRender, changed));
 }
 
 /// <summary>A button that listens for the next keys and turns them into a shortcut. Esc cancels, Backspace removes it.</summary>
