@@ -17,6 +17,9 @@ public interface IPageLifecycle
 public interface IPageWithSections
 {
     void ShowSection(string sectionId);
+
+    /// <summary>The part that is shown now, with the name <see cref="ShowSection"/> takes.</summary>
+    string? CurrentSection { get; }
 }
 
 public interface INavigationService
@@ -56,19 +59,22 @@ public sealed class NavigationService : INavigationService
 
     public bool NavigateTo(string moduleId)
     {
-        var module = _catalog.Find(moduleId);
+        ArgumentNullException.ThrowIfNull(moduleId);
+        var (name, part) = ModuleSections.Split(moduleId);
+        var module = _catalog.Find(name);
         if (module is null)
         {
             _logger.LogWarning("Ignored navigation to unknown module {ModuleId}", moduleId);
             return false;
         }
 
-        var section = string.Equals(moduleId, module.Id, StringComparison.OrdinalIgnoreCase) ? null : moduleId;
+        var section = part ?? (string.Equals(name, module.Id, StringComparison.OrdinalIgnoreCase) ? null : name);
         if (CurrentModule is not null && string.Equals(CurrentModule.Id, module.Id, StringComparison.OrdinalIgnoreCase))
         {
             if (section is not null)
             {
                 (CurrentPage as IPageWithSections)?.ShowSection(section);
+                Navigated?.Invoke(this, EventArgs.Empty);
             }
 
             return true;

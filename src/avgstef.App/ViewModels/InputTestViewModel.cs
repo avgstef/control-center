@@ -1,3 +1,4 @@
+using avgstef.Core.Formatting;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Windows.Threading;
@@ -215,7 +216,7 @@ public sealed class InputTestViewModel : ObservableObject
 
     public string ChatterText => _chatter == 0
         ? "No key chatter detected"
-        : string.Create(CultureInfo.CurrentCulture, $"{_chatter} possible chatter event(s): a key registered twice within 30 ms. A worn switch can do this.");
+        : string.Create(CultureInfo.CurrentCulture, $"{Amount.Of(_chatter, "possible chatter event")}: a key registered twice within 30 ms. A worn switch can do this.");
 
     public void OnShown()
     {

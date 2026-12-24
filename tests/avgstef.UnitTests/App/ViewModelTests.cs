@@ -121,7 +121,7 @@ public class NavigationTests
 
         harness.Shell.SelectedModule = harness.Catalog.Find(ModuleIds.Gaming);
         Assert.Equal(1, software.NavigatedFrom);
-        Assert.Equal("Game tools", harness.Shell.CurrentTitle);
+        Assert.Equal("Games", harness.Shell.CurrentTitle);
     }
 
     [Fact]
@@ -135,11 +135,13 @@ public class NavigationTests
         harness.Shell.NavigateCommand.Execute(ModuleIds.Monitoring);
 
         Assert.False(harness.Shell.IsHome);
-        var active = Assert.Single(harness.Shell.NavItems, n => n.IsActive);
-        Assert.Equal(ModuleIds.Monitoring, active.Id);
+        var active = Assert.Single(harness.Shell.RailItems, n => n.IsActive);
+        Assert.Equal(ModuleIds.Performance, active.Id);
 
         harness.Shell.OpenSettingsCommand.Execute(null);
-        Assert.Equal(ModuleIds.Settings, Assert.Single(harness.Shell.NavItems, n => n.IsActive).Id);
+        Assert.DoesNotContain(harness.Shell.RailItems, n => n.IsActive);
+        Assert.True(harness.Shell.SettingsItem!.IsActive);
+        Assert.False(harness.Shell.HasTabs);
     }
 
     [Fact]

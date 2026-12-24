@@ -209,6 +209,14 @@ public static class ServiceRegistration
 
         // View models
         services.AddSingleton<NotificationCenterViewModel>();
+        services.AddSingleton(sp =>
+        {
+            var find = new FindAnything(sp.GetRequiredService<IModuleCatalog>(), sp.GetRequiredService<INavigationService>(), () => FindAnything.FromApp(
+                sp.GetRequiredService<GamesViewModel>(), sp.GetRequiredService<PerformanceService>(), sp.GetRequiredService<PerformanceConfigStore>(), sp.GetRequiredService<GamingConfigStore>(),
+                sp.GetRequiredService<HudConfigStore>(), sp.GetRequiredService<IPowerModeSwitcher>(), sp.GetRequiredService<INavigationService>()));
+            find.TweakChosen += (_, tweak) => sp.GetRequiredService<OptimizationViewModel>().Show(tweak);
+            return find;
+        });
         services.AddSingleton<ShellViewModel>();
         services.AddSingleton<HomeViewModel>();
         services.AddSingleton<GamesViewModel>();

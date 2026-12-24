@@ -1,3 +1,4 @@
+using avgstef.Core.Formatting;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Windows.Threading;
@@ -119,7 +120,7 @@ public sealed class DisplayCheckViewModel : ObservableObject
     public string Summary => Displays.Count == 0
         ? "No displays reported."
         : Displays.Any(d => d.IsBelowMaximum)
-            ? $"{Displays.Count(d => d.IsBelowMaximum)} display(s) could run faster."
+            ? $"{Amount.Of(Displays.Count(d => d.IsBelowMaximum), "display")} could run faster."
             : "Every display runs at its best refresh rate.";
 
     public bool WindowedOptimizations

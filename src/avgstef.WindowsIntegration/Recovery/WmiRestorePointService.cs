@@ -1,3 +1,4 @@
+using avgstef.Core.Formatting;
 using System.Globalization;
 using System.Management;
 using System.Runtime.InteropServices;
@@ -37,7 +38,7 @@ public sealed class WmiRestorePointService : IRestorePointService
             {
                 var points = ReadPoints();
                 return new RestorePointStatus(true,
-                    points.Count == 0 ? "No restore points exist. System Protection may be turned off for the system drive." : $"{points.Count} restore point(s) on this PC.",
+                    points.Count == 0 ? "No restore points exist. System Protection may be turned off for the system drive." : $"{Amount.Of(points.Count, "restore point")} on this PC.",
                     points);
             }
             catch (Exception ex) when (ex is ManagementException or COMException or UnauthorizedAccessException)

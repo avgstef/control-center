@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="clr-namespace:avgstef.Resources.Controls;assembly=avgstef.Resources"
-        xmlns:modules="clr-namespace:avgstef.Core.Modules;assembly=avgstef.Core"
+        xmlns:services="clr-namespace:avgstef.App.Services"
         xmlns:vm="clr-namespace:avgstef.App.ViewModels"
         xmlns:views="clr-namespace:avgstef.App.Views"
         Title="avgstef"
@@ -87,7 +87,7 @@
                    Height="34"
                    Tag="Search   Ctrl+K"
                    Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
-                   AutomationProperties.Name="Search modules">
+                   AutomationProperties.Name="Search pages, tweaks, games and settings">
             <TextBox.InputBindings>
               <KeyBinding Key="Enter" Command="{Binding OpenFirstSearchResultCommand}" />
               <KeyBinding Key="Escape" Command="{Binding ClearSearchCommand}" />
@@ -96,40 +96,28 @@
           <Popup IsOpen="{Binding IsSearchOpen, Mode=TwoWay}"
                  PlacementTarget="{Binding ElementName=SearchBox}"
                  Placement="Bottom" HorizontalOffset="-14" VerticalOffset="-6"
-                 StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade" Width="420">
+                 StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade" Width="460">
             <Border Style="{StaticResource PopupPanel}">
               <StackPanel>
                 <ListBox ItemsSource="{Binding SearchResults}"
                          SelectedItem="{Binding SelectedSearchResult, Mode=TwoWay}"
                          Style="{StaticResource NavList}"
                          ItemContainerStyle="{StaticResource PopupListItem}"
-                         MaxHeight="380">
+                         MaxHeight="520">
                   <ListBox.ItemTemplate>
-                    <DataTemplate DataType="{x:Type modules:ModuleDescriptor}">
-                      <Grid>
-                        <Grid.ColumnDefinitions>
-                          <ColumnDefinition Width="34" />
-                          <ColumnDefinition Width="*" />
-                          <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <ui:GeometryIcon IconKey="{Binding IconKey}" Width="18" Height="18" HorizontalAlignment="Left"
-                                         Foreground="{DynamicResource Brush.TextSecondary}" />
-                        <StackPanel Grid.Column="1">
-                          <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
-                          <TextBlock Text="{Binding Summary}" Style="{StaticResource Text.Caption}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                    <DataTemplate DataType="{x:Type services:FoundItem}">
+                      <DockPanel>
+                        <ui:GeometryIcon IconKey="{Binding IconKey}" Width="17" Height="17" Margin="0,0,14,0" Foreground="{DynamicResource Brush.TextSecondary}" />
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding KindText}" Style="{StaticResource Text.Caption}" Margin="14,0,0,0" VerticalAlignment="Center" />
+                        <StackPanel>
+                          <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding Detail}" Style="{StaticResource Text.Caption}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
-                        <TextBlock x:Name="Planned" Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Center"
-                                   Text="{Binding RoadmapPhase, StringFormat='Phase {0}'}" Style="{StaticResource Text.Caption}" Visibility="Collapsed" />
-                      </Grid>
-                      <DataTemplate.Triggers>
-                        <DataTrigger Binding="{Binding Availability}" Value="Planned">
-                          <Setter TargetName="Planned" Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                      </DataTemplate.Triggers>
+                      </DockPanel>
                     </DataTemplate>
                   </ListBox.ItemTemplate>
                 </ListBox>
-                <TextBlock Text="Nothing matches that search." Style="{StaticResource Text.Secondary}" Margin="10,6,10,10"
+                <TextBlock Text="Nothing found. Try a shorter word." Style="{StaticResource Text.Secondary}" Margin="10,6,10,10"
                            Visibility="{Binding HasNoSearchResults, Converter={StaticResource BoolToVisibility}}" />
               </StackPanel>
             </Border>
@@ -287,9 +275,6 @@
 
           </StackPanel>
           <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-            <Button Content="{Binding ParentTitle}" Command="{Binding GoUpCommand}" Style="{StaticResource Button.Text}" FontSize="20" Padding="6,0" Margin="-6,0,0,0" WindowChrome.IsHitTestVisibleInChrome="True"
-                    Visibility="{Binding HasParent, Converter={StaticResource BoolToVisibility}}" />
-            <TextBlock Text="/" FontSize="20" Foreground="{DynamicResource Brush.TextMuted}" Margin="4,0,10,0" VerticalAlignment="Center" Visibility="{Binding HasParent, Converter={StaticResource BoolToVisibility}}" />
             <ui:TransitionContentControl Content="{Binding CurrentTitle}" Step="0" Focusable="False" VerticalAlignment="Center">
               <ui:TransitionContentControl.ContentTemplate><DataTemplate><TextBlock Text="{Binding}" FontFamily="{DynamicResource Font.Display}" FontSize="20" FontWeight="SemiBold" /></DataTemplate></ui:TransitionContentControl.ContentTemplate>
             </ui:TransitionContentControl>
@@ -299,6 +284,19 @@
         <!-- ============================== Page ============================== -->
         <DockPanel Grid.Row="1">
           <DockPanel.LayoutTransform><ScaleTransform ScaleX="{Binding Appearance.Scale}" ScaleY="{Binding Appearance.Scale}" /></DockPanel.LayoutTransform>
+          <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Tabs}" Focusable="False" Margin="24,0,24,16" Visibility="{Binding HasTabs, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="Pages of this area">
+            <ItemsControl.Template>
+              <ControlTemplate TargetType="ItemsControl">
+                <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1"><ItemsPresenter Margin="-12,0,0,-1" /></Border>
+              </ControlTemplate>
+            </ItemsControl.Template>
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel KeyboardNavigation.DirectionalNavigation="Contained" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type vm:AreaTabViewModel}">
+                <RadioButton Style="{StaticResource PageTab}" GroupName="PageTab" Content="{Binding Title}" Command="{Binding OpenCommand}" IsChecked="{Binding IsActive, Mode=OneWay}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
           <ContentControl DockPanel.Dock="Top" Content="{Binding Hero}" Focusable="False" />
           <ui:TransitionContentControl x:Name="PageHost" Content="{Binding CurrentPage}" Focusable="False" />
         </DockPanel>

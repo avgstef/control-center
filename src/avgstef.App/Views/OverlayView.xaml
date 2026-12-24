@@ -6,7 +6,6 @@
              xmlns:hud="clr-namespace:avgstef.App.Hud"
              xmlns:views="clr-namespace:avgstef.App.Views">
   <DockPanel Margin="24,4,24,20">
-    <ui:SegmentBar DockPanel.Dock="Top" ItemsSource="{Binding Tabs}" SelectedIndex="{Binding Tab}" ItemHeight="36" Width="420" HorizontalAlignment="Left" Margin="0,0,0,14" />
     <Grid>
   <Grid Visibility="{Binding IsNumbers, Converter={StaticResource BoolToVisibility}}">
     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="14" /><ColumnDefinition Width="340" /></Grid.ColumnDefinitions>

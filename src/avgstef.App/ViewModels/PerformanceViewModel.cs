@@ -119,8 +119,10 @@ public sealed class BoardFanRow : ObservableObject
 }
 
 /// <summary>The Performance page: profiles, graphics card, fans and processor.</summary>
-public sealed class PerformanceViewModel : ObservableObject, IPageLifecycle
+public sealed class PerformanceViewModel : ObservableObject, IPageLifecycle, IPageWithSections
 {
+    private static readonly string[] Sections = ["graphics", "fans", "processor"];
+
     private static readonly TimeSpan ShortTest = TimeSpan.FromSeconds(60);
 
     private readonly PerformanceService _service;
@@ -210,7 +212,13 @@ public sealed class PerformanceViewModel : ObservableObject, IPageLifecycle
 
     // ------------------------------------------------------------------ live
 
-    public IReadOnlyList<string> Tabs { get; } = ["Graphics card", "Fans", "Processor"];
+    public string? CurrentSection => Sections[_tab];
+
+    public void ShowSection(string sectionId)
+    {
+        var index = Array.IndexOf(Sections, sectionId);
+        Tab = index < 0 ? _tab : index;
+    }
 
     public int Tab
     {

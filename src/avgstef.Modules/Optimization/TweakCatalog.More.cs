@@ -69,7 +69,7 @@ public static partial class TweakCatalog
         new("ai.copilot", "Turn off Copilot", "AI features",
             "Turns off Windows Copilot with Microsoft's own policy (TurnOffWindowsCopilot).",
             "No Copilot button and no Copilot process.",
-            "The separate Copilot app from the Store is not affected; remove it on the Debloating page.",
+            "The separate Copilot app from the Store is not affected; remove it in Tune, Preinstalled apps.",
             RiskLevel.Low, TweakLevel.Balanced, TweakEffect.SignOut,
             [User(@"Software\Policies\Microsoft\Windows\WindowsCopilot", "TurnOffWindowsCopilot", 1, 0)],
             MinimumBuild: 22621, Presets: Bal | Game | Max),

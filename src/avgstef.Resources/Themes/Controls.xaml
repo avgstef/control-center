@@ -535,6 +535,33 @@
     </Setter>
   </Style>
 
+  <!-- A page of an area. The line marks the open one, so it does not depend on colour alone. -->
+  <Style x:Key="PageTab" TargetType="RadioButton">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Border x:Name="Bd" Padding="12,7,12,9" Background="Transparent" BorderBrush="Transparent" BorderThickness="0,0,0,2">
+            <ContentPresenter />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+              <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+              <Setter Property="FontWeight" Value="SemiBold" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <!--
     A section tab: icon and label in a quiet pill; the chosen one is filled.
     <RadioButton Style="{StaticResource TabTile}" ui:Tile.Icon="Icon.Rocket" Content="Game Boost" />

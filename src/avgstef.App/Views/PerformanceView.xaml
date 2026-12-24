@@ -67,7 +67,6 @@
 
         <Border Style="{StaticResource Panel}">
           <StackPanel>
-            <ui:SegmentBar ItemsSource="{Binding Tabs}" SelectedIndex="{Binding Tab}" ItemHeight="36" MaxWidth="460" HorizontalAlignment="Left" MinWidth="420" Margin="0,0,0,20" />
 
             <!-- Graphics card -->
             <StackPanel Visibility="{Binding IsGraphics, Converter={StaticResource BoolToVisibility}}" ui:Motion.Stagger="40">

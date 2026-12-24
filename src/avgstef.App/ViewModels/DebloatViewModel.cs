@@ -1,3 +1,4 @@
+using avgstef.Core.Formatting;
 using System.Collections.Specialized;
 using System.Collections.ObjectModel;
 using System.Globalization;
@@ -372,12 +373,12 @@ public sealed class DebloatViewModel : ObservableObject, IPageLifecycle, IHasHer
             IsBusy = false;
         }
 
-        Message = (failures.Count == 0 ? $"{removed} app(s) removed and verified." : string.Join("\n", failures))
+        Message = (failures.Count == 0 ? $"{Amount.Of(removed, "app")} removed and verified." : string.Join("\n", failures))
                   + (safetyNote is null ? string.Empty : "\n" + safetyNote);
         _notifications.Post(
             failures.Count == 0 ? NotificationSeverity.Success : NotificationSeverity.Warning,
-            failures.Count == 0 ? "Apps removed" : $"{failures.Count} app(s) were not removed",
-            failures.Count == 0 ? $"{removed} app(s) removed and verified. They can be restored in Debloating." : string.Join(" ", failures));
+            failures.Count == 0 ? "Apps removed" : $"{Amount.Of(failures.Count, "app")} {Amount.Is(failures.Count, "was", "were")} not removed",
+            failures.Count == 0 ? $"{Amount.Of(removed, "app")} removed and verified. They can be restored in Tune, Preinstalled apps." : string.Join(" ", failures));
         await LoadAsync();
     }
 

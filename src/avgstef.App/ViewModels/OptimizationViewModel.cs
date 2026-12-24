@@ -1,3 +1,4 @@
+using avgstef.Core.Formatting;
 using System.Collections.Specialized;
 using System.Globalization;
 using System.Collections.ObjectModel;
@@ -347,7 +348,7 @@ public sealed class OptimizationViewModel : ObservableObject, IPageLifecycle, IH
         OnPropertyChanged(nameof(IsScoped));
     }
 
-    /// <summary>True on the Gaming page: one-time actions are left to the Optimization page.</summary>
+    /// <summary>True on the Gaming page: one-time actions are left to the full list.</summary>
     public bool IsScoped => _scope is not null;
 
     private bool InScope(TweakDefinition tweak) => _scope is null || _scope.Contains(tweak.Category);
@@ -393,6 +394,19 @@ public sealed class OptimizationViewModel : ObservableObject, IPageLifecycle, IH
         }
     }
 
+    /// <summary>Opens the list at one tweak, wherever it is.</summary>
+    public void Show(TweakDefinition tweak)
+    {
+        ArgumentNullException.ThrowIfNull(tweak);
+        ShowExpert |= tweak.HasCaution;
+        if (Categories.FirstOrDefault(c => c.Name == AllCategories) is { } all)
+        {
+            SelectCategory(all);
+        }
+
+        SearchText = tweak.Name;
+    }
+
     public bool HasNoVisibleTweaks => Tweaks.Count > 0 && VisibleTweaks.Count == 0;
     /// <summary>Category chips: "All" and every tweak category with its count.</summary>
     public ObservableCollection<DriverClassFilter> Categories { get; } = new();
@@ -413,7 +427,7 @@ public sealed class OptimizationViewModel : ObservableObject, IPageLifecycle, IH
     };
 
     public string PresetSummary => _selectedPreset is { } preset
-        ? $"{TweakCatalog.PresetName(preset)}: {SelectedCount} tweak(s) selected. Already applied, unsupported and administrator-only tweaks are skipped."
+        ? $"{TweakCatalog.PresetName(preset)}: {Amount.Of(SelectedCount, "tweak")} selected. Already applied, unsupported and administrator-only tweaks are skipped."
         : "Pick a preset, or tick tweaks yourself. Nothing changes until you review and apply.";
 
     /// <summary>The category shown in the filter drop-down; setting it filters the list.</summary>
@@ -672,12 +686,12 @@ public sealed class OptimizationViewModel : ObservableObject, IPageLifecycle, IH
             IsBusy = false;
         }
 
-        Message = (failures.Count == 0 ? $"{succeeded} tweak(s) applied and verified." : string.Join("\n", failures))
+        Message = (failures.Count == 0 ? $"{Amount.Of(succeeded, "tweak")} applied and verified." : string.Join("\n", failures))
                   + (safetyNote is null ? string.Empty : "\n" + safetyNote);
         _notifications.Post(
             failures.Count == 0 ? NotificationSeverity.Success : NotificationSeverity.Warning,
-            failures.Count == 0 ? "Tweaks applied" : $"{failures.Count} tweak(s) were not applied",
-            failures.Count == 0 ? $"{succeeded} change(s) applied and verified. Each can be undone in Optimization." : string.Join(" ", failures));
+            failures.Count == 0 ? "Tweaks applied" : $"{Amount.Of(failures.Count, "tweak")} {Amount.Is(failures.Count, "was", "were")} not applied",
+            failures.Count == 0 ? $"{Amount.Of(succeeded, "change")} applied and verified. Each can be undone in Tune, All tweaks." : string.Join(" ", failures));
         await LoadAsync();
     }
 

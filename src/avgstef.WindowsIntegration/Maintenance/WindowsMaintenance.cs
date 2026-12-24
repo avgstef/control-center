@@ -1,3 +1,4 @@
+using avgstef.Core.Formatting;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using avgstef.Core.Maintenance;
@@ -30,7 +31,7 @@ public sealed class WindowsRecycleBin : IRecycleBin
         }
 
         return Query() is { Items: > 0 } left
-            ? OperationResult.Failure($"{left.Items} item(s) are still in the Recycle Bin; they may be in use.")
+            ? OperationResult.Failure($"{Amount.Of(left.Items, "item")} {Amount.Is(left.Items)} still in the Recycle Bin; they may be in use.")
             : OperationResult.Success("The Recycle Bin is empty.");
     }
 

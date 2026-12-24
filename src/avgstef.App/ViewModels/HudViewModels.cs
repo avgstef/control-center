@@ -74,8 +74,10 @@ public sealed class ShortcutRow(HotkeyAction action, HudConfigStore config, Shor
 }
 
 /// <summary>The Overlay page: a live preview and every choice about the overlay. Changes apply at once.</summary>
-public sealed class OverlayViewModel : ObservableObject, IPageLifecycle
+public sealed class OverlayViewModel : ObservableObject, IPageLifecycle, IPageWithSections
 {
+    private static readonly string[] Sections = ["numbers", "crosshair", "shortcuts"];
+
     private readonly HudConfigStore _config;
     private readonly OverlayService _overlay;
     private readonly MetricsHub _hub;
@@ -143,7 +145,13 @@ public sealed class OverlayViewModel : ObservableObject, IPageLifecycle
 
     // ------------------------------------------------------------------ tabs
 
-    public IReadOnlyList<string> Tabs { get; } = ["Numbers", "Crosshair", "Shortcuts"];
+    public string? CurrentSection => Sections[_tab];
+
+    public void ShowSection(string sectionId)
+    {
+        var index = Array.IndexOf(Sections, sectionId);
+        Tab = index < 0 ? _tab : index;
+    }
 
     public int Tab
     {

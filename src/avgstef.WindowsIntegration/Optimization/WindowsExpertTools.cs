@@ -1,3 +1,4 @@
+using avgstef.Core.Formatting;
 using System.ComponentModel;
 using System.Globalization;
 using System.Security;
@@ -105,7 +106,7 @@ public sealed class WindowsExpertTools : IExpertToolRunner
         }
 
         var note = skipped.Count > 0 ? " The active plan was kept (Windows cannot delete it)." : string.Empty;
-        return new TweakResult(true, $"{removed} stock plan(s) removed.{note} Use “Restore default power plans” to bring them back.");
+        return new TweakResult(true, $"{Amount.Of(removed, "stock plan")} removed.{note} Use “Restore default power plans” to bring them back.");
     }
 
     private async Task<TweakResult> ClearIfeoAsync(CancellationToken cancellationToken)

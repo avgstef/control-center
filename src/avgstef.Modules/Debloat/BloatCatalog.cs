@@ -59,7 +59,7 @@ public static class BloatCatalog
         ("Microsoft.WindowsStore", "Microsoft Store: needed to install and restore apps"),
         ("Microsoft.StorePurchaseApp", "Required by the Microsoft Store"),
         ("Microsoft.Services.Store.Engagement", "Required by the Microsoft Store"),
-        ("Microsoft.DesktopAppInstaller", "App Installer: provides WinGet, used by avgstef's Apps & Updates"),
+        ("Microsoft.DesktopAppInstaller", "App Installer: provides WinGet, which avgstef uses to install and update apps"),
         ("Microsoft.SecHealthUI", "Windows Security (Defender) interface"),
         ("Microsoft.Windows.SecHealthUI", "Windows Security (Defender) interface"),
         ("Microsoft.XboxIdentityProvider", "Xbox sign-in used by many PC games"),

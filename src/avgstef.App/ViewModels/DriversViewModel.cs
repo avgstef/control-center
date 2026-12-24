@@ -1,3 +1,4 @@
+using avgstef.Core.Formatting;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using avgstef.App.Services;
@@ -286,7 +287,7 @@ public sealed class DriversViewModel : ObservableObject, IPageLifecycle, IHasHer
                 ? "Not checked yet. Windows Update is the official source for driver updates from your PC's manufacturers."
                 : _driverUpdates.Count == 0
                     ? "Windows Update has no driver updates for this PC right now."
-                    : $"Windows Update offers {_driverUpdates.Count} driver update(s). Install them in Optional updates.";
+                    : $"Windows Update offers {Amount.Of(_driverUpdates.Count, "driver update")}. Install them in Optional updates.";
 
     public string ResultText => _all.Count == 0 ? string.Empty : $"Showing {Drivers.Count.ToString(CultureInfo.CurrentCulture)} of {_all.Count.ToString(CultureInfo.CurrentCulture)} drivers";
 

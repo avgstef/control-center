@@ -356,7 +356,7 @@ public class GamingLogicTests
     {
         var catalog = new ModuleCatalog();
         Assert.Equal(ModuleIds.Software, catalog.Find(ModuleIds.Updates)?.Id);
-        Assert.Equal("Apps & Updates", catalog.Find(ModuleIds.Software)?.Title);
+        Assert.Equal("Apps", catalog.Find(ModuleIds.Software)?.Title);
         Assert.NotNull(catalog.Find(ModuleIds.Gaming));
         Assert.Contains(catalog.Search("update center"), m => m.Id == ModuleIds.Software);
         Assert.Contains(catalog.Search("steam"), m => m.Id == ModuleIds.Gaming);
@@ -380,6 +380,8 @@ public class GamingLogicTests
     private sealed class SectionPage : IPageWithSections
     {
         public List<string> Sections { get; } = [];
+
+        public string? CurrentSection => null;
 
         public void ShowSection(string sectionId) => Sections.Add(sectionId);
     }

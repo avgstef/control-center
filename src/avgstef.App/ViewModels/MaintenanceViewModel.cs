@@ -70,7 +70,7 @@ public sealed class CleanupCategoryViewModel : ObservableObject
             ? "Not scanned yet"
             : _scan.BlockedReason ?? (_scan.FileCount == 0
                 ? "Nothing to clean"
-                : $"{_scan.FileCount.ToString("N0", CultureInfo.CurrentCulture)} file(s){(_scan.Truncated ? " (first 200,000)" : string.Empty)}");
+                : $"{Amount.Of(_scan.FileCount, "file")}{(_scan.Truncated ? " (first 200,000)" : string.Empty)}");
 
     public bool IsSelected
     {
@@ -289,6 +289,8 @@ public sealed class MaintenanceViewModel : ObservableObject, IPageLifecycle, IHa
 
     public bool IsElevated => _elevation.IsElevated;
 
+    public string? CurrentSection => null;
+
     public void ShowSection(string sectionId) => SelectedTab = sectionId;
 
     public string SelectedTab
@@ -334,7 +336,7 @@ public sealed class MaintenanceViewModel : ObservableObject, IPageLifecycle, IHa
 
     public string RecycleBinText => _recycleItems == 0
         ? "Empty"
-        : $"{ByteFormatter.Format(_recycleBytes)} · {_recycleItems.ToString("N0", CultureInfo.CurrentCulture)} item(s)";
+        : $"{ByteFormatter.Format(_recycleBytes)} · {Amount.Of(_recycleItems, "item")}";
 
     public bool HasRecycleItems => _recycleItems > 0;
 
@@ -450,7 +452,7 @@ public sealed class MaintenanceViewModel : ObservableObject, IPageLifecycle, IHa
                 IncludeRecycleBin = false;
             }
 
-            var summary = $"Freed {ByteFormatter.Format(freed)} ({report.Deleted.ToString("N0", CultureInfo.CurrentCulture)} file(s) removed"
+            var summary = $"Freed {ByteFormatter.Format(freed)} ({Amount.Of(report.Deleted, "file")} removed"
                 + (report.Skipped > 0 ? $", {report.Skipped.ToString("N0", CultureInfo.CurrentCulture)} in use and skipped)." : ").");
             parts.Insert(0, summary);
             Message = string.Join(" ", parts);
@@ -602,7 +604,7 @@ public sealed class MaintenanceViewModel : ObservableObject, IPageLifecycle, IHa
                 LargeFiles.Add(row);
             }
 
-            Message = files.Count == 0 ? "No files of 100 MB or more in that folder." : $"Found {files.Count} large file(s).";
+            Message = files.Count == 0 ? "No files of 100 MB or more in that folder." : $"Found {Amount.Of(files.Count, "large file")}.";
         }
         catch (OperationCanceledException)
         {

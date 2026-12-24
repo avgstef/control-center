@@ -17,21 +17,6 @@ using Microsoft.Extensions.Logging;
 
 namespace avgstef.App.ViewModels;
 
-/// <summary>A link from a place to one of its detail pages.</summary>
-public sealed class ModuleLink(ModuleDescriptor module, IRelayCommand open)
-{
-    public string Title => module.Title;
-
-    public string Summary => module.Summary;
-
-    public string IconKey => module.IconKey;
-
-    public IRelayCommand OpenCommand { get; } = open;
-
-    public static IReadOnlyList<ModuleLink> For(IEnumerable<string> ids, IModuleCatalog catalog, INavigationService navigation)
-        => ids.Select(catalog.Find).OfType<ModuleDescriptor>().Select(m => new ModuleLink(m, new RelayCommand(() => navigation.NavigateTo(m.Id)))).ToList();
-}
-
 /// <summary>
 /// The Tune page: four levels, the exact changes each one makes on this PC, and one button that asks before applying.
 /// It works on the same tweaks as the Optimization page, with the same backup, check and undo.
@@ -45,14 +30,11 @@ public sealed class TuneViewModel : ObservableObject, IPageLifecycle
     private bool _isShown;
     private string? _message;
 
-    public TuneViewModel(OptimizationViewModel optimization, IModuleCatalog catalog, INavigationService navigation)
+    public TuneViewModel(OptimizationViewModel optimization)
     {
         _optimization = optimization ?? throw new ArgumentNullException(nameof(optimization));
-        ArgumentNullException.ThrowIfNull(catalog);
-        ArgumentNullException.ThrowIfNull(navigation);
         ApplyCommand = new AsyncRelayCommand(ApplyAsync, () => _optimization.SelectedCount > 0 && !_optimization.IsBusy);
         RestartAsAdminCommand = _optimization.RestartAsAdminCommand;
-        Links = ModuleLink.For([ModuleIds.Performance, .. ModuleSections.TuneModules], catalog, navigation);
         _optimization.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(OptimizationViewModel.SelectedCount) or nameof(OptimizationViewModel.IsBusy))
@@ -65,8 +47,6 @@ public sealed class TuneViewModel : ObservableObject, IPageLifecycle
     }
 
     public IReadOnlyList<string> LevelNames { get; } = ["Eco", "Balanced", "Gaming", "Extreme"];
-
-    public IReadOnlyList<ModuleLink> Links { get; }
 
     public ObservableCollection<TweakItemViewModel> Tweaks { get; } = [];
 
@@ -232,7 +212,6 @@ public sealed class CareViewModel : ObservableObject
         UpdateCenterService updates,
         IDriverInventory drivers,
         IStartupManager startup,
-        IModuleCatalog catalog,
         INavigationService navigation,
         ILogger<CareViewModel> logger)
     {
@@ -240,7 +219,6 @@ public sealed class CareViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(updates);
         ArgumentNullException.ThrowIfNull(drivers);
         ArgumentNullException.ThrowIfNull(startup);
-        ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(navigation);
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         Checks =
@@ -250,13 +228,10 @@ public sealed class CareViewModel : ObservableObject
             new("Drivers", "Review", () => Demo("Every device works", CareState.Good) ?? CheckDriversAsync(drivers), () => navigation.NavigateTo(ModuleIds.Drivers)),
             new("Startup apps", "Review", () => Demo("7 apps start with Windows", CareState.Attention) ?? CheckStartupAsync(startup), () => navigation.NavigateTo(ModuleIds.Startup)),
         ];
-        Links = ModuleLink.For(ModuleSections.CareModules, catalog, navigation);
         ScanCommand = new AsyncRelayCommand(ScanAsync, () => !_isScanning);
     }
 
     public IReadOnlyList<CareCheck> Checks { get; }
-
-    public IReadOnlyList<ModuleLink> Links { get; }
 
     public IAsyncRelayCommand ScanCommand { get; }
 

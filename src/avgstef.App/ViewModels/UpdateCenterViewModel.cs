@@ -1,3 +1,4 @@
+using avgstef.Core.Formatting;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using avgstef.App.Services;
@@ -254,13 +255,13 @@ public sealed class UpdateCenterViewModel : ObservableObject, IPageLifecycle, IH
         ? "Checking WinGet for app updates…"
         : _updates.SoftwareError ?? (_updates.LastChecked is null
             ? "Not checked yet."
-            : AppUpdates.Count == 0 ? "All your apps are up to date." : $"{AppUpdates.Count} app update(s) available.");
+            : AppUpdates.Count == 0 ? "All your apps are up to date." : $"{Amount.Of(AppUpdates.Count, "app update")} available.");
 
     public string WindowsStatus => _updates.IsCheckingWindows
         ? "Asking Windows Update… this can take a minute."
         : _updates.WindowsError ?? (_updates.WindowsScan is null
             ? "Not checked yet. avgstef lists what Windows Update offers; installing happens in Windows Update."
-            : WindowsUpdates.Count == 0 ? "Windows is up to date." : $"Windows Update offers {WindowsUpdates.Count} update(s).");
+            : WindowsUpdates.Count == 0 ? "Windows is up to date." : $"Windows Update offers {Amount.Of(WindowsUpdates.Count, "update")}.");
 
     public string LastCheckedText => _updates.LastChecked is { } last
         ? "Last checked " + last.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)
@@ -385,7 +386,7 @@ public sealed class UpdateCenterViewModel : ObservableObject, IPageLifecycle, IH
             names += $"\n…and {items.Count - 12} more";
         }
 
-        if (!await _confirm.ConfirmAsync($"Update {items.Count} app(s)?", names + "\n\nEach update is verified afterwards. Pinned apps are not included.", "Update"))
+        if (!await _confirm.ConfirmAsync($"Update {Amount.Of(items.Count, "app")}?", names + "\n\nEach update is verified afterwards. Pinned apps are not included.", "Update"))
         {
             return;
         }
@@ -395,7 +396,7 @@ public sealed class UpdateCenterViewModel : ObservableObject, IPageLifecycle, IH
             _queue.Enqueue(SoftwareOperationKind.Upgrade, item.Package);
         }
 
-        _activity.Record(ActivitySeverity.Info, $"Queued {items.Count} app update(s) from the Update Center");
+        _activity.Record(ActivitySeverity.Info, $"Queued {Amount.Of(items.Count, "app update")} from the Update Center");
         Message = "Updates are running below. You can keep using avgstef.";
         RefreshCommands();
         await _queue.WhenIdle;

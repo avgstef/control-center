@@ -1,3 +1,4 @@
+using avgstef.Core.Formatting;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
@@ -116,7 +117,7 @@ public sealed class ProfileItemViewModel
     {
         get
         {
-            var parts = new List<string> { $"{Profile.Choices.Count} setting(s)" };
+            var parts = new List<string> { $"{Amount.Of(Profile.Choices.Count, "setting")}" };
             if (Profile.Wallpaper is not null)
             {
                 parts.Add("wallpaper");
@@ -512,7 +513,7 @@ public sealed class PersonalizationViewModel : ObservableObject, IPageLifecycle,
 
         var profile = result.Profile!;
         var summary = new StringBuilder();
-        summary.Append($"“{profile.Name}” contains {profile.Choices.Count} known setting(s)");
+        summary.Append($"“{profile.Name}” contains {Amount.Of(profile.Choices.Count, "known setting")}");
         summary.Append(profile.Wallpaper is null ? "." : " and a wallpaper.");
         summary.Append("\nProfiles only hold avgstef's documented settings, never commands; nothing is applied until you choose to.");
         foreach (var warning in result.Warnings.Take(6))

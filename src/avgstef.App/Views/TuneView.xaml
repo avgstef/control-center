@@ -15,28 +15,6 @@
             <TextBlock Text="{Binding LevelText}" Style="{StaticResource Text.Note}" Margin="0,10,0,0" />
           </StackPanel>
         </Border>
-        <Border Style="{StaticResource Panel}" Margin="0,14,0,0">
-          <StackPanel>
-            <TextBlock Text="More control" Style="{StaticResource Text.Head}" Margin="0,0,0,8" />
-            <ItemsControl ItemsSource="{Binding Links}" Focusable="False">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                  <Border Style="{StaticResource Row}">
-                    <Button Style="{StaticResource Button.Bare}" Command="{Binding OpenCommand}" Margin="-8,2">
-                      <DockPanel Margin="8,7">
-                        <ui:GeometryIcon IconKey="{Binding IconKey}" Width="17" Height="17" StrokeThickness="1.5" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,2,13,0" VerticalAlignment="Top" />
-                        <StackPanel>
-                          <TextBlock Text="{Binding Title}" FontSize="14" />
-                          <TextBlock Text="{Binding Summary}" Style="{StaticResource Text.Note}" FontSize="12" />
-                        </StackPanel>
-                      </DockPanel>
-                    </Button>
-                  </Border>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-          </StackPanel>
-        </Border>
       </StackPanel>
     </ScrollViewer>
     <Border Grid.Column="2" Style="{StaticResource Panel}">

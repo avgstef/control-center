@@ -75,22 +75,19 @@ internal sealed class CaptureTour
             _window.WindowState = WindowState.Normal;
             (_window.MaxWidth, _window.Width, _window.Height) = (1440, 1440, 900);
             var shell = _services.GetRequiredService<ShellViewModel>();
-            foreach (var id in new[]
-            {
-                ModuleIds.Performance, ModuleIds.FrameTest, ModuleIds.Network, ModuleIds.Gaming, ModuleIds.Software, ModuleIds.Maintenance, ModuleIds.Drivers, ModuleIds.Recovery, ModuleIds.Monitoring,
-                ModuleIds.Dashboard, ModuleIds.Optimization, ModuleIds.Debloat, ModuleIds.Personalization,
-            })
+            foreach (var id in ModuleSections.Areas.SelectMany(a => a.Tabs).Select(t => t.Target).Where(t => t is not (ModuleIds.Home or ModuleIds.Games or ModuleIds.Tune or ModuleIds.Care or ModuleIds.BlindTest or ModuleIds.Widgets) && !t.StartsWith(ModuleIds.Overlay, StringComparison.Ordinal)))
             {
                 shell.NavigateCommand.Execute(id);
                 await Task.Delay(9000);
-                Save("real " + id);
+                var name = ModuleSections.PathOf(id)!.Replace(" › ", " ", StringComparison.Ordinal).ToLowerInvariant();
+                Save("real " + name);
                 var style = _window.FindResource("TabTile");
                 var tabs = Find<RadioButton>(_window).Where(r => ReferenceEquals(r.Style, style)).ToList();
                 foreach (var tab in tabs.Skip(1))
                 {
                     tab.IsChecked = true;
                     await Task.Delay(4000);
-                    Save($"real {id} {tab.Content}");
+                    Save($"real {name} {tab.Content}");
                 }
             }
 
@@ -272,9 +269,12 @@ internal sealed class CaptureTour
             _window.WindowState = WindowState.Maximized;
             await Task.Delay(3000);
             Save("home maximized");
-            shell.SearchQuery = "driver";
+            shell.SearchQuery = "fan";
             await Task.Delay(900);
             SaveScreen("search");
+            shell.SearchQuery = "qwertz";
+            await Task.Delay(600);
+            SaveScreen("search without a result");
             shell.ClearSearchCommand.Execute(null);
             var settings = _services.GetRequiredService<ISettingsService>();
             foreach (var transparency in new[] { 0, 90, 60 })

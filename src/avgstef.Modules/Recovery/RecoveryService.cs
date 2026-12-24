@@ -1,3 +1,4 @@
+using avgstef.Core.Formatting;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -180,13 +181,13 @@ public sealed class RecoveryService
         }
 
         _logger.LogInformation("Registry backup with {Count} keys at {Folder}", saved, folder);
-        var note = failures.Count == 0 ? string.Empty : $" {failures.Count} key(s) could not be exported.";
+        var note = failures.Count == 0 ? string.Empty : $" {Amount.Of(failures.Count, "key")} could not be exported.";
         if (keys.Count < all.Count)
         {
             note += " Machine-wide settings are not in it, because avgstef runs without administrator rights.";
         }
 
-        return new RecoveryResult(true, $"Backed up {saved} registry key(s).{note}");
+        return new RecoveryResult(true, $"Backed up {Amount.Of(saved, "registry key")}.{note}");
     }
 
     public async Task<RecoveryResult> RestoreRegistryAsync(BackupEntry entry, CancellationToken cancellationToken = default)
@@ -224,8 +225,8 @@ public sealed class RecoveryService
         }
 
         return imported == files.Count
-            ? new RecoveryResult(true, $"Imported {imported} registry file(s). Values were written back; values created after the backup were not removed.")
-            : new RecoveryResult(false, $"Imported {imported} of {files.Count} registry file(s).");
+            ? new RecoveryResult(true, $"Imported {Amount.Of(imported, "registry file")}. Values were written back; values created after the backup were not removed.")
+            : new RecoveryResult(false, $"Imported {imported} of {Amount.Of(files.Count, "registry file")}.");
     }
 
     /// <summary>True when every key in a .reg file belongs to the signed-in user.</summary>
@@ -254,7 +255,7 @@ public sealed class RecoveryService
 
         _seal.Set(folder);
         _logger.LogInformation("Driver backup with {Count} drivers at {Folder}", count, folder);
-        return new RecoveryResult(true, $"Backed up {count} third-party driver package(s).");
+        return new RecoveryResult(true, $"Backed up {Amount.Of(count, "third-party driver package")}.");
     }
 
     public async Task<RecoveryResult> RestoreDriversAsync(BackupEntry entry, CancellationToken cancellationToken = default)
@@ -306,7 +307,7 @@ public sealed class RecoveryService
         }
 
         await File.WriteAllTextAsync(path, JsonSerializer.Serialize(snapshot, JsonOptions), cancellationToken).ConfigureAwait(false);
-        return new RecoveryResult(true, $"Snapshot saved: {snapshot.AppliedTweakIds.Count} applied tweak(s), settings and {snapshot.RemovedApps.Count} removed app(s).");
+        return new RecoveryResult(true, $"Snapshot saved: {Amount.Of(snapshot.AppliedTweakIds.Count, "applied tweak")}, settings and {Amount.Of(snapshot.RemovedApps.Count, "removed app")}.");
     }
 
     public async Task<ConfigurationSnapshot> LoadSnapshotAsync(string path, CancellationToken cancellationToken = default)
@@ -398,8 +399,8 @@ public sealed class RecoveryService
         }
 
         return failures.Count == 0
-            ? new RecoveryResult(true, $"Configuration restored: {done} change(s) applied and verified.")
-            : new RecoveryResult(false, $"{done} change(s) restored, {failures.Count} failed: {string.Join(" ", failures)}");
+            ? new RecoveryResult(true, $"Configuration restored: {Amount.Of(done, "change")} applied and verified.")
+            : new RecoveryResult(false, $"{Amount.Of(done, "change")} restored, {failures.Count} failed: {string.Join(" ", failures)}");
     }
 
     // ------------------------------------------------------------------ Helpers

@@ -196,7 +196,7 @@ public sealed class GameCleanupViewModel : ObservableObject
         try
         {
             var report = await _cleanup.CleanAsync(chosen.Select(c => c.Scan!), new Progress<string>(p => Progress = p));
-            var summary = $"Freed {ByteFormatter.Format(report.FreedBytes)} ({report.Deleted.ToString("N0", CultureInfo.CurrentCulture)} file(s) removed"
+            var summary = $"Freed {ByteFormatter.Format(report.FreedBytes)} ({Amount.Of(report.Deleted, "file")} removed"
                 + (report.Skipped > 0 ? $", {report.Skipped.ToString("N0", CultureInfo.CurrentCulture)} in use and skipped)." : ").");
             Message = summary;
             _activity.Record(ActivitySeverity.Success, "Game caches cleared", summary);
@@ -340,7 +340,8 @@ public sealed class GamingViewModel : ObservableObject, IPageLifecycle, IHasHero
 
     public GameSessionsViewModel Sessions { get; }
 
-    public IReadOnlyList<HeroStat> HeroStats => _heroStats;
+    /// <summary>The facts about games are only of use next to the sessions and Game Boost.</summary>
+    public IReadOnlyList<HeroStat> HeroStats => _selectedTab is GamingTab.Sessions or GamingTab.Boost ? _heroStats : [];
 
     public IRelayCommand<string?> SelectTabCommand { get; }
 
@@ -355,6 +356,8 @@ public sealed class GamingViewModel : ObservableObject, IPageLifecycle, IHasHero
             }
         }
     }
+
+    public string? CurrentSection => _selectedTab.ToString();
 
     public void ShowSection(string sectionId)
     {

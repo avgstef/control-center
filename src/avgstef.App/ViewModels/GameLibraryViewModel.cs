@@ -263,7 +263,7 @@ public sealed class GameLibraryViewModel : ObservableObject
         ? "Looking for games in Steam, Epic, GOG, Xbox, Battle.net, EA, Ubisoft and Riot…"
         : _all.Count == 0
             ? "No games found yet."
-            : $"{_all.Count.ToString(CultureInfo.CurrentCulture)} games from {_all.Select(g => g.LauncherName).Distinct().Count().ToString(CultureInfo.CurrentCulture)} launcher(s)"
+            : $"{Amount.Of(_all.Count, "game")} from {Amount.Of(_all.Select(g => g.LauncherName).Distinct().Count(), "launcher")}"
               + (_all.Any(g => g.SizeBytes is not null) ? $" · {ByteFormatter.Format(_all.Sum(g => g.SizeBytes ?? 0))}" : string.Empty);
 
     public string? Message { get => _message; private set => SetProperty(ref _message, value); }

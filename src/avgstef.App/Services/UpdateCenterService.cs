@@ -1,3 +1,4 @@
+using avgstef.Core.Formatting;
 using System.IO;
 using System.Windows.Threading;
 using avgstef.Core.Results;
@@ -149,13 +150,13 @@ public sealed class UpdateCenterService : IDisposable
             if (fresh > 0)
             {
                 _notifications.Post(NotificationSeverity.Info, "App updates available",
-                    $"{SoftwareUpdates.Count} app update(s) are ready in Apps & Updates › Updates.");
+                    $"{Amount.Of(SoftwareUpdates.Count, "app update")} {Amount.Is(SoftwareUpdates.Count)} ready in Care › Apps › Updates.");
             }
 
             if (WindowsScan is { Updates.Count: > 0 } scan && settings.IncludeWindowsUpdateInChecks)
             {
                 _notifications.Post(NotificationSeverity.Info, "Windows updates available",
-                    $"Windows Update has {scan.Updates.Count} update(s). Install them from Windows Update.");
+                    $"Windows Update has {Amount.Of(scan.Updates.Count, "update")}. Install them from Windows Update.");
             }
         }
 
@@ -186,9 +187,9 @@ public sealed class UpdateCenterService : IDisposable
             return;
         }
 
-        _activity.Record(ActivitySeverity.Info, $"Maintenance window: updating {toInstall.Count} app(s)");
+        _activity.Record(ActivitySeverity.Info, $"Maintenance window: updating {Amount.Of(toInstall.Count, "app")}");
         _notifications.Post(NotificationSeverity.Info, "Installing app updates",
-            $"Your maintenance window started, so avgstef is updating {toInstall.Count} app(s). Pinned apps are skipped.");
+            $"Your maintenance window started, so avgstef is updating {Amount.Of(toInstall.Count, "app")}. Pinned apps are skipped.");
 
         foreach (var package in toInstall)
         {

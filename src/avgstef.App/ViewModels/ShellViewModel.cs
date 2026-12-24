@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using avgstef.App.Services;
 using avgstef.Core.Modules;
 using avgstef.Core.SystemInfo;
@@ -22,7 +23,10 @@ public sealed class ShellViewModel : ObservableObject
     private string _currentSubtitle = string.Empty;
     private string _searchQuery = string.Empty;
     private bool _isSearchOpen;
-    private ModuleDescriptor? _selectedSearchResult;
+    private FoundItem? _selectedSearchResult;
+    private INotifyPropertyChanged? _watchedPage;
+    private Area? _area;
+    private readonly FindAnything _find;
     private string _windowsLabel = "Detecting Windows…";
     private bool _isElevated;
     private string _cpuStatus = "—";
@@ -40,7 +44,8 @@ public sealed class ShellViewModel : ObservableObject
         IUiDispatcher dispatcher,
         ConfirmationService confirmation,
         AppearanceState? appearance = null,
-        TimeProvider? time = null)
+        TimeProvider? time = null,
+        FindAnything? find = null)
     {
         _appearance = appearance ?? new AppearanceState();
         _time = time ?? TimeProvider.System;
@@ -52,11 +57,10 @@ public sealed class ShellViewModel : ObservableObject
         Notifications = notifications ?? throw new ArgumentNullException(nameof(notifications));
         _dispatcher = dispatcher ?? throw new ArgumentNullException(nameof(dispatcher));
 
+        _find = find ?? new FindAnything(catalog, navigation);
         Modules = catalog.Modules;
-        NavItems = catalog.Modules.Select(m => new NavItemViewModel(m)).ToList();
-        RailItems = ModuleSections.Rail.Select(catalog.Find).OfType<ModuleDescriptor>().Select(m => new NavItemViewModel(m)).ToList();
+        RailItems = ModuleSections.Areas.Select(a => (Module: catalog.Find(a.Id), a.Title)).Where(a => a.Module is not null).Select(a => new NavItemViewModel(a.Module!, a.Title)).ToList();
         SettingsItem = catalog.Find(ModuleIds.Settings) is { } settings ? new NavItemViewModel(settings) : null;
-        GoUpCommand = new RelayCommand(() => _navigation.NavigateTo(ModuleSections.SectionOf(_navigation.CurrentModule?.Id ?? ModuleIds.Home) ?? ModuleIds.Home));
         GoHomeCommand = new RelayCommand(() => _navigation.NavigateTo(ModuleIds.Home));
         OpenSettingsCommand = new RelayCommand(() => _navigation.NavigateTo(ModuleIds.Settings));
         OpenFirstSearchResultCommand = new RelayCommand(OpenFirstSearchResult);
@@ -92,29 +96,19 @@ public sealed class ShellViewModel : ObservableObject
         private set => SetProperty(ref _hero, value);
     }
 
-    /// <summary>Buttons in the floating dock, one per module.</summary>
-    public IReadOnlyList<NavItemViewModel> NavItems { get; }
-
     /// <summary>The places in the side rail.</summary>
     public IReadOnlyList<NavItemViewModel> RailItems { get; }
 
     public NavItemViewModel? SettingsItem { get; }
 
-    /// <summary>True when the page belongs to a place that can be gone back to.</summary>
-    public bool HasParent => IsDetailPage && _navigation.CurrentModule?.Id != ModuleIds.Settings;
+    /// <summary>The pages of the area that is open.</summary>
+    public ObservableCollection<AreaTabViewModel> Tabs { get; } = new();
+
+    /// <summary>One page needs no tabs.</summary>
+    public bool HasTabs => Tabs.Count > 1;
 
     /// <summary>Which place is lit, or -1 on the Settings page.</summary>
-    public int RailIndex => _navigation.CurrentModule is { } module && ModuleSections.SectionOf(module.Id) is { } section
-        ? RailItems.ToList().FindIndex(i => i.Id == section)
-        : -1;
-
-    /// <summary>True on a page inside a place, which shows a way back.</summary>
-    public bool IsDetailPage => _navigation.CurrentModule is { } module && !ModuleSections.IsPlace(module.Id);
-
-    public string ParentTitle => _navigation.CurrentModule is { } module && _catalog.Find(ModuleSections.SectionOf(module.Id) ?? ModuleIds.Home) is { } parent ? parent.Title : string.Empty;
-
-    /// <summary>Goes from a detail page to the place it belongs to.</summary>
-    public IRelayCommand GoUpCommand { get; }
+    public int RailIndex => _area is { } area ? RailItems.ToList().FindIndex(i => i.Id == area.Id) : -1;
 
     public IRelayCommand GoHomeCommand { get; }
 
@@ -128,7 +122,7 @@ public sealed class ShellViewModel : ObservableObject
     /// <summary>The in-app confirmation dialog shown over the whole window.</summary>
     public ConfirmationService Confirmation { get; }
 
-    public ObservableCollection<ModuleDescriptor> SearchResults { get; } = new();
+    public ObservableCollection<FoundItem> SearchResults { get; } = new();
 
     public IRelayCommand OpenFirstSearchResultCommand { get; }
 
@@ -191,7 +185,7 @@ public sealed class ShellViewModel : ObservableObject
     public bool HasNoSearchResults => !string.IsNullOrWhiteSpace(SearchQuery) && SearchResults.Count == 0;
 
     /// <summary>Selecting a result (mouse or keyboard) opens it.</summary>
-    public ModuleDescriptor? SelectedSearchResult
+    public FoundItem? SelectedSearchResult
     {
         get => _selectedSearchResult;
         set
@@ -250,11 +244,11 @@ public sealed class ShellViewModel : ObservableObject
         _navigation.NavigateTo(ModuleIds.Home);
     }
 
-    public void OpenSearchResult(ModuleDescriptor module)
+    public void OpenSearchResult(FoundItem item)
     {
-        ArgumentNullException.ThrowIfNull(module);
-        _navigation.NavigateTo(module.Id);
+        ArgumentNullException.ThrowIfNull(item);
         ClearSearch();
+        item.Open();
     }
 
     private void OpenFirstSearchResult()
@@ -275,9 +269,9 @@ public sealed class ShellViewModel : ObservableObject
     private void UpdateSearchResults()
     {
         SearchResults.Clear();
-        foreach (var module in _catalog.Search(SearchQuery))
+        foreach (var item in _find.Search(SearchQuery))
         {
-            SearchResults.Add(module);
+            SearchResults.Add(item);
         }
 
         IsSearchOpen = !string.IsNullOrWhiteSpace(SearchQuery);
@@ -297,15 +291,21 @@ public sealed class ShellViewModel : ObservableObject
             _syncingSelection = false;
         }
 
-        foreach (var item in NavItems)
+        if (!ReferenceEquals(_watchedPage, _navigation.CurrentPage))
         {
-            item.IsActive = string.Equals(item.Id, module?.Id, StringComparison.Ordinal);
+            if (_watchedPage is not null)
+            {
+                _watchedPage.PropertyChanged -= OnPageChanged;
+            }
+
+            _watchedPage = _navigation.CurrentPage is IPageWithSections ? _navigation.CurrentPage as INotifyPropertyChanged : null;
+            if (_watchedPage is not null)
+            {
+                _watchedPage.PropertyChanged += OnPageChanged;
+            }
         }
 
-        foreach (var item in RailItems)
-        {
-            item.IsActive = module is not null && string.Equals(item.Id, ModuleSections.SectionOf(module.Id), StringComparison.Ordinal);
-        }
+        SyncTabs();
 
         if (SettingsItem is not null)
         {
@@ -313,14 +313,47 @@ public sealed class ShellViewModel : ObservableObject
         }
 
         OnPropertyChanged(nameof(IsHome));
-        OnPropertyChanged(nameof(HasParent));
-        OnPropertyChanged(nameof(RailIndex));
-        OnPropertyChanged(nameof(IsDetailPage));
-        OnPropertyChanged(nameof(ParentTitle));
         CurrentPage = _navigation.CurrentPage;
-        CurrentTitle = module?.Title ?? string.Empty;
+        CurrentTitle = _area?.Title ?? module?.Title ?? string.Empty;
         CurrentSubtitle = module?.Summary ?? string.Empty;
         RebuildHero();
+    }
+
+    /// <summary>A page can change its own part, for example when a button on it leads to another one.</summary>
+    private void OnPageChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is "Tab" or "SelectedTab")
+        {
+            SyncTabs();
+        }
+    }
+
+    private void SyncTabs()
+    {
+        var found = _navigation.CurrentModule is { } module ? ModuleSections.Find(module.Id, (_navigation.CurrentPage as IPageWithSections)?.CurrentSection) : null;
+        if (found?.Area.Id != _area?.Id || found is null)
+        {
+            _area = found?.Area;
+            Tabs.Clear();
+            foreach (var tab in _area?.Tabs ?? [])
+            {
+                Tabs.Add(new AreaTabViewModel(tab, () => _navigation.NavigateTo(tab.Target)));
+            }
+
+            OnPropertyChanged(nameof(HasTabs));
+        }
+
+        foreach (var tab in Tabs)
+        {
+            tab.IsActive = tab.Target == found?.Tab.Target;
+        }
+
+        foreach (var item in RailItems)
+        {
+            item.IsActive = item.Id == _area?.Id;
+        }
+
+        OnPropertyChanged(nameof(RailIndex));
     }
 
     /// <summary>Name used in greetings: the chosen display name, or the PC name.</summary>

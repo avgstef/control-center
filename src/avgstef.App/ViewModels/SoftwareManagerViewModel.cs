@@ -298,6 +298,8 @@ public sealed class SoftwareManagerViewModel : ObservableObject, IPageLifecycle,
 
     public bool HasNoUpdateCenter => UpdateCenter is null;
 
+    public string? CurrentSection => null;
+
     public void ShowSection(string sectionId)
     {
         if (string.Equals(sectionId, ModuleIds.Updates, StringComparison.OrdinalIgnoreCase))

@@ -1,3 +1,4 @@
+using avgstef.Core.Formatting;
 using System.Globalization;
 using System.IO;
 using System.Security;
@@ -368,7 +369,7 @@ public sealed class GameBoostService : IGameSessionState, IDisposable
 
         if (closed > 0)
         {
-            done.Add($"{closed} app(s) asked to close");
+            done.Add($"{Amount.Of(closed, "app")} asked to close");
         }
 
         session.Boost = state;

@@ -1,3 +1,4 @@
+using avgstef.Core.Formatting;
 using System.Collections.Specialized;
 using System.Collections.ObjectModel;
 using System.Globalization;
@@ -42,8 +43,8 @@ public sealed class BackupItemViewModel
 
     public string Detail => Entry.Kind switch
     {
-        BackupKind.Registry => $"{Entry.ItemCount} key file(s) · {Core.Formatting.ByteFormatter.Format(Entry.SizeBytes)}",
-        BackupKind.Drivers => $"{Entry.ItemCount} driver package(s) · {Core.Formatting.ByteFormatter.Format(Entry.SizeBytes)}",
+        BackupKind.Registry => $"{Amount.Of(Entry.ItemCount, "key file")} · {Core.Formatting.ByteFormatter.Format(Entry.SizeBytes)}",
+        BackupKind.Drivers => $"{Amount.Of(Entry.ItemCount, "driver package")} · {Core.Formatting.ByteFormatter.Format(Entry.SizeBytes)}",
         _ => "avgstef settings, applied tweaks and removed apps",
     };
 
@@ -263,7 +264,7 @@ public sealed class RecoveryViewModel : ObservableObject, IPageLifecycle, IHasHe
 
             case BackupKind.Drivers:
                 if (await _confirm.ConfirmAsync("Restore drivers?",
-                        $"The {item.Entry.ItemCount} driver package(s) from {item.TimeText} will be added back to Windows' driver store and installed where they match a device. Windows keeps newer drivers it considers better.",
+                        $"The {Amount.Of(item.Entry.ItemCount, "driver package")} from {item.TimeText} will be added back to Windows' driver store and installed where they match a device. Windows keeps newer drivers it considers better.",
                         "Restore drivers", isDestructive: true))
                 {
                     await RunAsync("Adding drivers back to Windows…", "Driver restore", ct => _recovery.RestoreDriversAsync(item.Entry, ct));
