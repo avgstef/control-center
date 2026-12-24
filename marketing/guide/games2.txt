@@ -1,0 +1,28 @@
+# Games: Sessions
+slower 26
+open games
+pause 2
+open gaming:Sessions
+begin 520 330
+
+# Sessions has a report for every time you played. You see frames per second, and the slowest one percent, which is how the bad moments felt.
+beat 0 9.36 live
+look @195,95,1230,330
+at .40
+moveto 330 330
+at .60
+moveto 690 330
+
+# Stutters are single pictures that took far too long.
+beat 1 3.31
+moveto 1060 330
+
+# If a game ran slower than before, the report says what was different that day. Here, it was a new graphics driver.
+beat 2 7.73
+look @195,160,1230,120
+moveto 640 250
+
+# It also says what held the game back. In this one, the graphics card was the limit.
+beat 3 5.28
+look full
+moveto 420 425

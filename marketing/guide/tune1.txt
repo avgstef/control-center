@@ -1,0 +1,36 @@
+# Tune: Levels
+slower 26
+open tune
+pause 11
+open home
+pause 2
+begin 620 430
+
+# Tune changes Windows itself. The easy way is Levels. Choose how hard your PC should work. Eco, Balanced, Gaming or Extreme.
+beat 0 9.59
+look full
+click rail:Tune
+at .45
+look @195,60,1230,560
+at .62
+click segment:Balanced
+at .80
+click segment:Gaming
+
+# The list shows every change this level would make. Untick whatever you don't want.
+beat 1 5.25
+moveto 860 330
+at .60
+click tick:Turn on Game Mode
+look full
+
+# Review and apply shows the list once more, then makes the changes. Try until tomorrow does the same, and puts everything back in the morning, unless you keep it.
+beat 2 10.52
+look @600,60,820,420
+at .05
+click button:Review and apply
+look full
+at .50
+click cancel
+at .62
+move button:Try until tomorrow

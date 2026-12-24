@@ -1,0 +1,15 @@
+# Care: Clean up
+slower 26
+open maintenance
+pause 4
+do largefolder
+pause 1
+begin 640 330
+
+# Large files finds the biggest files in a folder you choose, and Storage shows how full each drive is.
+beat 0 7.23
+look full
+click button:Large files
+click button:Find large files
+at .62
+click button:Storage

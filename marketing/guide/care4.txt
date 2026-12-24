@@ -1,0 +1,22 @@
+# Care: Clean up
+slower 26
+open maintenance
+pause 6
+open crashes
+pause 1
+begin 640 430
+
+# Clean up finds temporary files and old caches. Tick what may go, press Clean selected, and confirm.
+beat 0 7.38
+click tab:Clean up
+look full
+at .45
+moveto 640 440
+at .70
+move button:Clean selected
+
+# Startup apps shows what starts together with Windows. Switch off what you don't need. Nothing is deleted.
+beat 1 6.92
+click button:Startup apps
+at .45
+click name:Epic Games Launcher

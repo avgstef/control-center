@@ -25,7 +25,7 @@ namespace avgstef.App.Demo;
 /// by <see cref="Film.Slower"/>, and one picture is taken for every sixtieth of a second of the film. So each movement is as
 /// smooth as on a fast screen, on any machine.
 /// </summary>
-internal sealed class ShowcaseTour(string folder, MainWindow window, IServiceProvider services)
+internal sealed partial class ShowcaseTour(string folder, MainWindow window, IServiceProvider services)
 {
     private const int Rate = 60;
     private const double Scale = 2;
@@ -40,6 +40,7 @@ internal sealed class ShowcaseTour(string folder, MainWindow window, IServicePro
     private Point _pointer = new(860, 640);
     private bool _down;
     private int _late;
+    private string _script = string.Empty;
 
     private ShellViewModel Shell => services.GetRequiredService<ShellViewModel>();
 
@@ -70,6 +71,7 @@ internal sealed class ShowcaseTour(string folder, MainWindow window, IServicePro
                 case "care": await CareAsync(); break;
                 case "match": await MatchAsync(); break;
                 case "sessions": await SessionsAsync(); break;
+                default: _script = scene; await GuideAsync(scene); break;
             }
         }
         catch (Exception ex)
@@ -321,6 +323,14 @@ internal sealed class ShowcaseTour(string folder, MainWindow window, IServicePro
         await Task.Delay(700);
         Pulse.IsByHand = true;
         MotionSettings.SpeedFactor = Film.Slower;
+        if (IsDraft)
+        {
+            _picture = new RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+            _name = name;
+            _wall.Restart();
+            return;
+        }
+
         var (width, height) = ((int)(window.ActualWidth * Scale), (int)(window.ActualHeight * Scale));
         _picture = new RenderTargetBitmap(width, height, 96 * Scale, 96 * Scale, PixelFormats.Pbgra32);
         _pixels = new byte[width * height * 4];
@@ -364,6 +374,19 @@ internal sealed class ShowcaseTour(string folder, MainWindow window, IServicePro
         Film.Now = Film.Now.AddSeconds(1.0 / Rate);
         Pulse.Step(1.0 / Rate);
         await Dispatcher.Yield(DispatcherPriority.Background);
+        _cursor.Add([Math.Round(_pointer.X, 1), Math.Round(_pointer.Y, 1), _down ? 1 : 0]);
+        if (IsDraft)
+        {
+            return;
+        }
+
+        Draw(_picture!);
+        _picture!.CopyPixels(_pixels, _picture.PixelWidth * 4, 0);
+        await _encoder!.StandardInput.BaseStream.WriteAsync(_pixels);
+    }
+
+    private void Draw(RenderTargetBitmap picture)
+    {
         var area = new Rect(0, 0, window.ActualWidth, window.ActualHeight);
         var drawing = new DrawingVisual();
         using (var context = drawing.RenderOpen())
@@ -389,18 +412,19 @@ internal sealed class ShowcaseTour(string folder, MainWindow window, IServicePro
             }
         }
 
-        _picture!.Render(drawing);
-        _picture.CopyPixels(_pixels, _picture.PixelWidth * 4, 0);
-        await _encoder!.StandardInput.BaseStream.WriteAsync(_pixels);
-        _cursor.Add([Math.Round(_pointer.X, 1), Math.Round(_pointer.Y, 1), _down ? 1 : 0]);
+        picture.Render(drawing);
     }
 
     private async Task EndAsync()
     {
-        _encoder!.StandardInput.Close();
-        await _encoder.WaitForExitAsync();
-        _encoder.Dispose();
-        var report = new { frames = _cursor.Count, cursor = _cursor, times = _times, places = _places };
+        if (_encoder is not null)
+        {
+            _encoder.StandardInput.Close();
+            await _encoder.WaitForExitAsync();
+            _encoder.Dispose();
+        }
+
+        var report = new { frames = _cursor.Count, cursor = _cursor, times = _times, places = _places, beats = _beats, looks = _looks };
         await File.WriteAllTextAsync(Path.Combine(folder, _name + ".json"), JsonSerializer.Serialize(report));
         await File.WriteAllTextAsync(Path.Combine(folder, "film.txt"), string.Create(CultureInfo.InvariantCulture, $"{_name}: {_cursor.Count} pictures in {_wall.Elapsed.TotalSeconds:0} s, {_late} late\n"));
     }

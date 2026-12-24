@@ -1,0 +1,26 @@
+# Care: Apps
+slower 26
+open software
+pause 9
+open gaming:Cleanup
+pause 1
+begin 640 430
+
+# Apps installs programs from Microsoft's own catalog. Tick a few, and install them together, without a single setup window.
+beat 0 8.82
+click tab:Apps
+look full
+at .48
+click tick:Select
+at .60
+click tick:Select#3
+at .80
+move button:Install selected (2)
+
+# Updates brings your apps up to date in one go. The shield keeps an app at the version you have.
+beat 1 6.04
+click button:Updates
+at .35
+move button:Update all
+at .65
+move name:Pin

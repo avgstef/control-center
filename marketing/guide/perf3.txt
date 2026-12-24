@@ -1,0 +1,52 @@
+# Performance: Fans
+slower 28
+open performance:fans
+do curve Balanced
+open performance:processor
+card 64 52
+pause 1
+begin 640 430
+
+# On Fans, leave the card on automatic, draw your own curve, or set one fixed speed.
+beat 0 5.92
+click tab:Fans
+look @195,180,900,420
+at .35
+move segment:Automatic
+at .58
+move segment:Curve
+at .82
+move segment:Fixed
+
+# Drag a point up, and the fan turns faster at that temperature. Quiet, Balanced and Cool are good places to start.
+beat 1 7.65
+bend 2 12 -36
+card 60 66
+at .55
+move button:Quiet
+at .75
+click button:Cool
+
+# From 87 degrees the fan always runs at full speed. That protects the card, whatever you draw.
+beat 2 7.27
+moveto 1010 300
+
+# Processor and case fans need a small extra driver that is not part of Windows. Install it only if you want to control them. You can remove it here again.
+beat 3 10.54 live
+show button:Install driver
+look box:Processor and case fans
+at .30
+click button:Install driver
+look full
+hold .9
+at .55
+click confirm
+
+# After that, every fan has its own setting. BIOS leaves it to your mainboard.
+beat 4 5.34
+look @195,300,900,440
+show text:Rear fan
+at .30
+click segment:Cool
+at .75
+move segment:BIOS#1

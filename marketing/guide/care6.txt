@@ -1,0 +1,14 @@
+# Care: Game caches
+slower 26
+open gaming:Cleanup
+pause 4
+open maintenance
+pause 1
+begin 640 430
+
+# Game caches clears old shader files. That can help after a driver update. Games build them again, so the first start may stutter a little.
+beat 0 9.49
+click tab:Game caches
+look full
+at .35
+moveto 980 190

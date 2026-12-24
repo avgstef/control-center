@@ -1,0 +1,20 @@
+# Care: Changes
+slower 26
+open care
+pause 1
+begin 640 430
+
+# Changes is your way back. Everything you changed with this app is listed by day.
+beat 0 5.41
+click tab:Changes
+look full
+
+# Put back one change, a whole day, or everything. Changes on trial go back by themselves, unless you press Keep.
+beat 1 8.02 live
+at .02
+click change:Spotify
+hold .3
+at .25
+click confirm
+at .62
+move button:Keep them

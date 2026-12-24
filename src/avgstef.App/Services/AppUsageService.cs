@@ -23,6 +23,11 @@ public sealed class AppUsageService
     /// <summary>Reads all processes. Processor load needs two calls; the first one reports zero.</summary>
     public IReadOnlyList<AppUsage> Measure(int count)
     {
+        if (Demo.Film.IsOn)
+        {
+            return [.. Demo.Film.Apps.Take(count)];
+        }
+
         var elapsed = _measured == 0 ? TimeSpan.Zero : Stopwatch.GetElapsedTime(_measured);
         _measured = Stopwatch.GetTimestamp();
         var apps = new Dictionary<string, (double Seconds, long Memory, bool Known)>(StringComparer.OrdinalIgnoreCase);

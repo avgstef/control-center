@@ -1,0 +1,12 @@
+# Measure: Blind test
+slower 30
+open blindtest
+do blind 4
+pause 1
+begin 1000 560
+
+# Use the buttons, or F9 and F10 inside your game. The answers stay hidden until the end.
+beat 0 6.84 live
+look full
+at .15
+click button:Full speed

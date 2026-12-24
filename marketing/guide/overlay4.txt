@@ -1,0 +1,12 @@
+# Overlay: Shortcuts
+slower 26
+open widgets
+pause 1
+begin 640 430
+
+# Shortcuts lists all the keys. Click one and press the new keys. Backspace removes it.
+beat 0 5.74
+click tab:Shortcuts
+look @195,60,1000,480
+at .35
+move button:Alt + X

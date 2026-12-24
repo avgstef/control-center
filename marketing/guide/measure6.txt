@@ -1,0 +1,28 @@
+# Measure: Network
+slower 26
+open network
+pause 2
+open frametest
+pause 1
+begin 640 430
+
+# Network shows which programs use your connection right now.
+beat 0 3.71 live
+click tab:Network
+look @195,60,640,480
+at .5
+moveto 520 330
+
+# DNS servers turn names into addresses. Find the fastest measures them from your PC. Use switches to one, and you can always go back to your own.
+beat 1 10.73 live
+look box:DNS
+at .20
+click button:Find the fastest
+at .60
+click button:Use#2
+
+# Test ping measures the way to your router, and to game servers around the world. So you know if the problem is at home, or far away.
+beat 2 8.91 live
+show button:Test ping
+look full
+click button:Test ping

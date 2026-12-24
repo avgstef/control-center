@@ -1,0 +1,26 @@
+# Care: Drivers
+slower 26
+open drivers
+pause 4
+open software
+pause 1
+begin 640 430
+
+# Drivers lists what your hardware uses, and shows devices with a problem. New drivers come only from Windows Update, never from a strange website.
+beat 0 10.09
+click tab:Drivers
+look full
+at .35
+moveto 420 250
+at .62
+moveto 850 250
+
+# Backups makes a restore point, and saves your drivers, the registry values this app uses, and its settings.
+beat 1 7.23
+click tab:Backups
+at .30
+move button:Create
+at .55
+move button:Back up drivers
+at .75
+move button:Back up registry

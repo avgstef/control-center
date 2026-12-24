@@ -1,0 +1,24 @@
+# Measure: Controller
+slower 26
+open gaming:Input
+pause 1
+do circle text:Mouse polling rate
+open gaming:Display
+pause 1
+begin 640 430
+
+# Controller shows every stick and button live. Leave the sticks alone for three seconds, and it tells you if one drifts.
+beat 0 7.78 live
+click tab:Controller
+look full
+at .35
+look @195,95,900,506
+
+# Below, see how often your mouse reports, and how many keys your keyboard can handle at once.
+beat 1 6.10 live
+look full
+show text:Keyboard
+at .50
+click name:Keyboard test area
+keys w a space
+hold .5

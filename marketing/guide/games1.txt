@@ -1,0 +1,44 @@
+# Games: Library
+slower 36
+open home
+pause 3
+begin 620 420
+
+# The library finds your games by itself, from Steam, Epic, GOG, Xbox, Battle.net, EA, Ubisoft and Riot. Add brings in any other program.
+beat 0 11.15 live
+look full
+click rail:Games
+at .72
+move button:Add
+
+# Every game can have its own settings. Pick a performance profile and a refresh rate. They change when the game starts, and go back when it closes.
+beat 1 9.20 live
+look box:While it runs
+at .28
+move name:Performance profile while the game runs
+at .42
+click name:Refresh rate while the game runs
+hold .5
+at .62
+click option:165 Hz
+
+# You can also pick the graphics card, processor priority and display scaling. Classic fullscreen helps some older games that stutter. Then press Save.
+beat 2 9.94 live
+at .12
+move name:Graphics card
+at .25
+move name:Processor priority
+at .36
+move name:Display scaling
+at .52
+click switch:Classic fullscreen
+at .85
+move button:Save
+
+# Under Files and footage, Choose my clip puts your own recording behind the game.
+beat 3 5.35 live
+look full
+moveto 1230 560
+show button:Choose my clip
+at .5
+move button:Choose my clip

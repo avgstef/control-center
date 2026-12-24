@@ -1,0 +1,15 @@
+# Measure: FPS test
+slower 26
+open frametest
+do speedtest Before the tweaks
+open home
+pause 2
+begin 640 430
+
+# Did a change really help? Measure tells you. Start your game, go to a scene you can repeat, and press Control F11.
+beat 0 7.73 live
+look full
+click rail:Measure
+at .60
+moveto 420 440
+look @195,80,900,506

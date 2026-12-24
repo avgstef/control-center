@@ -1,0 +1,37 @@
+# Tune: All tweaks
+slower 26
+open optimization
+pause 9
+open tune
+pause 1
+begin 640 430
+
+# All tweaks has every single one. Search for a word, or pick a category. A green dot means low risk, a yellow one means read first.
+beat 0 9.64
+click tab:All tweaks
+look @195,95,1230,560
+at .30
+move name:Search tweaks
+at .50
+click name:Category
+hold .8
+keys esc
+at .72
+moveto 640 430
+
+# The small button opens the details. The benefit, the drawbacks, and exactly which value changes. An applied tweak has an undo arrow in the same place.
+beat 1 10.97
+click name:Details#2
+hold .5
+look full
+
+# Expert shows tweaks that need more care. Each one has a warning. Defender and the firewall are never turned off.
+beat 2 7.44
+look @700,60,730,410
+at .08
+click name:Show expert tweaks
+
+# For games is the same list, with only what matters for playing.
+beat 3 4.23
+look full
+click tab:For games

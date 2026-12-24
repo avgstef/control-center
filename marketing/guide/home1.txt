@@ -1,0 +1,37 @@
+# Home: Home
+slower 40
+open home
+pause 4
+begin 980 330
+
+# Home is the first page you see. At the top is the game you played last, with your own recording behind it, or a trailer from its publisher.
+beat 0 9.54 live
+look full
+
+# Below the name are your hours, your sessions and your frame rate. Play starts the game. Details opens its page.
+beat 1 7.74 live
+look @200,60,900,360
+at .30
+moveto 470 350
+at .58
+move play
+at .82
+move button:Details
+
+# If your PC can do better, a bar appears here. This screen runs at 60 Hz, but it can do 165. One click changes it.
+beat 2 9.77 live
+look @200,330,1220,200
+at .55
+move button:Use 165 Hz
+
+# Your games are in this row. Click one, and it moves to the top. The plus adds a game that was not found.
+beat 3 7.07 live
+look full
+at .18
+click tile:SuperTuxKart
+at .68
+move button:Add a game
+
+# This week shows how long you played on each day.
+beat 4 2.88 live
+move text:This week

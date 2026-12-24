@@ -1,0 +1,51 @@
+# Home: Home
+slower 36
+open home
+pause 4
+begin 700 560
+
+# Further down, This PC shows how busy the processor, graphics card and memory are, live.
+beat 0 6.46 live
+show text:Quick settings
+at .35
+move text:This PC
+
+# Under it are the programs that use the most right now. Close asks a program to close, so it can still save its work.
+beat 1 7.86 live
+look box:Using the most right now
+at .15
+move text:Google Chrome
+at .55
+move button:Close
+
+# Quick settings has the switches you need most. Refresh rate, performance profile, power, the overlay, and Keep PC awake.
+beat 2 8.30 live
+look box:Quick settings
+at .30
+move name:Refresh rate
+at .46
+move name:Performance profile
+at .62
+move segment:Balanced
+at .73
+move switch:Overlay
+at .84
+move switch:Keep PC awake
+
+# Can't find something? Press Control K and type. It searches pages, tweaks, games and settings.
+beat 3 6.54 live
+look @0,0,900,506
+at .30
+keys ctrl k
+hold .3
+type crosshair
+
+# The bell keeps every message, and your last game and Game Boost are always one click away on the left.
+beat 4 6.62 live
+keys esc
+keys esc
+look full
+at .05
+click name:Notifications
+at .55
+move switch:Game Boost

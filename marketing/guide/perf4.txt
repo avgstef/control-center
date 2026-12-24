@@ -1,0 +1,28 @@
+# Performance: Live readings
+slower 26
+open performance:fans
+card 58 44
+pause 1
+begin 640 430
+
+# Live readings shows each part in detail, from the processor to the health of your drives. Choose here how far back the graphs go.
+beat 0 8.75 live
+click tab:Live readings
+look full
+at .62
+move button:5m
+at .85
+moveto 1100 600
+
+# For drives you see temperature, wear and errors, as the drive reports them.
+beat 1 5.28
+show text:Physical disks
+wheel -2
+look full
+
+# This PC is the short version. Storage, your Windows, and buttons for the Windows tools you use most.
+beat 2 7.11
+look full
+click tab:This PC
+at .5
+moveto 520 640

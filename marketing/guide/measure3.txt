@@ -1,0 +1,10 @@
+# Measure: Blind test
+slower 26
+open frametest
+pause 1
+begin 640 430
+
+# Blind test finds out if you can really see a difference. A setting is picked in secret, you look, and you guess. Twelve times.
+beat 0 8.06
+click tab:Blind test
+look full

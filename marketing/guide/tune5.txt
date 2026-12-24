@@ -1,0 +1,26 @@
+# Tune: Windows look
+slower 26
+open personalization
+pause 4
+open debloat
+pause 1
+begin 640 430
+
+# Windows look changes your wallpaper, dark mode, the taskbar and File Explorer, all in one place.
+beat 0 6.99
+click tab:Windows look
+look full
+at .55
+moveto 900 500
+wheel -5
+
+# Save your look as a profile, use a ready one, or go back to the Windows defaults at any time.
+beat 1 6.48
+wheel 6
+look box:Profiles
+at .10
+move name:Profile name
+at .45
+moveto 900 440
+at .70
+moveto 700 330

@@ -1,0 +1,18 @@
+# Care: Crashes
+slower 26
+open changes
+pause 1
+begin 640 430
+
+# Crashes explains what went wrong. It reads what Windows wrote down, and tells you what was different at that time.
+beat 0 7.29
+click tab:Crashes
+look @195,80,1080,560
+at .45
+moveto 700 330
+
+# Then it names the likely cause, and what you can try. That is experience, not proof.
+beat 1 5.66
+moveto 700 385
+at .40
+click text:What you can try

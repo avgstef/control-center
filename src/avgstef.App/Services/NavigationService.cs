@@ -124,7 +124,7 @@ public sealed class PageViewModelFactory : IPageViewModelFactory
         ArgumentNullException.ThrowIfNull(module);
         return module.Id switch
         {
-            _ when Demo.DemoMode.IsOn && !ModuleSections.IsPlace(module.Id) && module.Id is not (ModuleIds.Settings or ModuleIds.BlindTest) => new DemoPageViewModel(module.Title, module.Id == ModuleIds.Gaming ? DemoParts() : null),
+            _ when Demo.DemoMode.IsOn && !Demo.Film.IsOn && !ModuleSections.IsPlace(module.Id) && module.Id is not (ModuleIds.Settings or ModuleIds.BlindTest) => new DemoPageViewModel(module.Title, module.Id == ModuleIds.Gaming ? DemoParts() : null),
             ModuleIds.Home => _services.GetRequiredService<HomeViewModel>(),
             ModuleIds.Games => _services.GetRequiredService<GamesViewModel>(),
             ModuleIds.Overlay => _services.GetRequiredService<OverlayViewModel>(),

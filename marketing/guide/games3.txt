@@ -1,0 +1,29 @@
+# Games: Game Boost
+slower 26
+open gaming:Sessions
+pause 1
+begin 700 420
+
+# Game Boost gets Windows out of the way while you play. Turn it on for every game, or only for the games you pick.
+beat 0 7.40
+click tab:Game Boost
+look full
+at .40
+click name:Game Boost#2
+at .72
+move button:Only games I pick in the library
+
+# Choose a fast power plan, and which apps should close. They are asked nicely, so they can save. They don't open again by themselves.
+beat 1 8.73
+look box:While a game runs
+at .05
+move button:High performance
+at .30
+click button:Discord
+at .50
+click button:Spotify
+
+# You can also pause Windows Update while you play. When the game closes, your power plan and update settings go back to how they were.
+beat 2 8.48
+at .10
+click switch:Pause Windows Update while playing

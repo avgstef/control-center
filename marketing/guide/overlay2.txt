@@ -1,0 +1,23 @@
+# Overlay: Crosshair
+slower 36
+open overlay:crosshair
+pause 2
+open overlay:numbers
+pause 1
+begin 640 430
+
+# Crosshair puts your own aim point in the middle of the screen. Choose the shape, the colour, the size and the gap.
+beat 0 7.06 live
+click tab:Crosshair
+look full
+at .42
+click segment:Circle
+at .55
+click segment:Cross
+at .68
+slide Crosshair size=16
+slide Crosshair gap=6
+
+# Like the overlay, it works in borderless and windowed games. Some leagues don't allow extra crosshairs, so check their rules.
+beat 1 8.32 live
+moveto 640 770

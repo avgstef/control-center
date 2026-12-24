@@ -1,0 +1,19 @@
+# Measure: Display
+slower 26
+open network
+pause 1
+begin 640 430
+
+# Display checks that each screen runs at its best refresh rate. Pick a rate and apply it. If the picture stays black, it goes back by itself.
+beat 0 9.47
+click tab:Display
+look @195,60,1230,440
+at .45
+click button:165 Hz
+click button:Apply selected rate
+
+# The two switches below help games in a window, and screens with G-Sync or FreeSync.
+beat 1 5.67
+move switch:Optimizations for windowed games
+at .55
+move switch:Variable refresh rate

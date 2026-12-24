@@ -1,0 +1,37 @@
+# Overlay: Numbers
+slower 40
+open overlay
+pause 2
+open home
+pause 3
+begin 640 430
+
+# The overlay puts live numbers on top of your game. Turn it on here, or press Alt and O at any time, even while you play.
+beat 0 8.73 live
+look full
+click rail:Overlay
+at .45
+click name:Show overlay
+
+# Choose a style. One line, a panel, or bars. Then pick a corner, and how much you can see through it.
+beat 1 6.72 live
+at .18
+click segment:Line
+at .32
+click segment:Panel
+at .48
+click segment:Bars
+at .66
+click button:Top left
+at .84
+move name:Overlay opacity
+
+# Switch on the numbers you want. Frames per second, load, temperature, memory, ping, and more.
+beat 2 6.20 live
+show switch:Ping
+at .25
+click switch:FPS
+at .55
+click switch:1% low FPS
+at .8
+move switch:Ping

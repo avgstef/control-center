@@ -1,0 +1,23 @@
+# Overlay: Widgets
+slower 26
+open widgets
+pause 2
+open overlay:crosshair
+pause 1
+begin 640 430
+
+# Widgets are small cards for your desktop. Your PC, your last game, playtime, Game Boost, ping and storage.
+beat 0 7.70
+click tab:Widgets
+look full
+at .45
+click switch:This PC
+at .58
+click switch:Continue playing
+at .72
+click switch:Playtime
+
+# Switch on what you like, then drag the cards where you want them. They can hide while a game runs.
+beat 1 6.45
+at .55
+move switch:Hide while a game runs

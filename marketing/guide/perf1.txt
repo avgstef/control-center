@@ -1,0 +1,47 @@
+# Performance: Graphics card
+slower 26
+open home
+pause 3
+card 66 58
+begin 640 430
+
+# Performance controls your graphics card, processor and fans. Windows asks for administrator rights here. Power and clocks work on NVIDIA cards.
+beat 0 10.29
+look full
+click rail:Performance
+
+# Everything is saved in profiles. Standard, Quiet and Fast are ready to use. New profile copies the chosen one, so you can make your own.
+beat 1 10.06
+look @195,60,1230,300
+at .20
+move profile:Standard
+at .32
+move profile:Quiet
+at .40
+move profile:Fast
+at .60
+click button:New profile
+
+# The power limit is how much energy the card may use. Less is cooler and quieter, and often costs only a few frames.
+beat 2 8.56
+look @195,180,900,360
+at .10
+slide Power limit=85
+
+# Core clock and memory clock make the card faster. Go up in small steps. Nothing changes until you press the button below.
+beat 3 8.40
+slide Core clock offset=45
+slide Memory clock offset=200
+at .80
+moveto 370 505
+
+# For higher clocks, that button is a test. The card runs at full load for one minute, and every result is checked for mistakes.
+beat 4 8.49
+at .25
+click button:Test and keep
+look full
+
+# If the PC ever crashes with faster clocks, the card starts at normal clocks again, and you are asked before they come back.
+beat 5 8.44
+click cancel
+look full

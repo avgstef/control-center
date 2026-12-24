@@ -1,0 +1,11 @@
+# Measure: Blind test
+slower 26
+open blindtest
+do blind 12
+pause 6
+begin 1000 560
+
+# Then you see your score, and how often pure luck would do just as well.
+beat 0 4.64
+look @195,60,1080,500
+moveto 760 420

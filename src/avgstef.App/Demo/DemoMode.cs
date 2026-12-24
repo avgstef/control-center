@@ -131,10 +131,12 @@ internal static class DemoChanges
 /// <summary>Sample crashes for the page in Care.</summary>
 internal static class DemoCrashes
 {
+    private static readonly string Game = Film.IsOn ? "Red Eclipse" : "ELDEN RING";
+
     public static IReadOnlyList<ExplainedCrash> All(DateTimeOffset now) =>
     [
-        new(new Crash(CrashKind.Program, now.AddDays(-1).AddHours(-2), "eldenring crashed", ["The connection to the graphics card was lost. Code 0x887A0005.", "It happened in nvwgf2umx.dll, which belongs to NVIDIA’s graphics driver."], [Suspect.GraphicsDriver, Suspect.Power], "eldenring.exe"),
-            ["ELDEN RING was running with the Fast profile.", "The graphics driver was new: 591.44 instead of 581.80.", "3 hours before, avgstef changed: Hardware-accelerated GPU scheduling."], "ELDEN RING"),
+        new(new Crash(CrashKind.Program, now.AddDays(-1).AddHours(-2), Film.IsOn ? "redeclipse crashed" : "eldenring crashed", ["The connection to the graphics card was lost. Code 0x887A0005.", "It happened in nvwgf2umx.dll, which belongs to NVIDIA’s graphics driver."], [Suspect.GraphicsDriver, Suspect.Power], Film.IsOn ? "redeclipse.exe" : "eldenring.exe"),
+            [$"{Game} was running with the Fast profile.", "The graphics driver was new: 591.44 instead of 581.80.", "3 hours before, avgstef changed: Hardware-accelerated GPU scheduling."], Game),
         new(new Crash(CrashKind.SuddenEnd, now.AddDays(-6), "The PC went off without a warning", ["Windows was not shut down, and it could not write down a reason. This also happens after a power cut or when the PC froze completely."], [Suspect.Power, Suspect.Processor]), [], null),
         new(new Crash(CrashKind.Program, now.AddDays(-9), "notepad crashed", ["The program used memory that does not belong to it. Code 0xC0000005."], [], "notepad.exe"), [], null),
     ];

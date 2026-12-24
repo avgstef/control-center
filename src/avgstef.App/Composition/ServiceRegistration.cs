@@ -143,6 +143,9 @@ public static class ServiceRegistration
                 services.AddSingleton<IPerformanceSource>(readings);
                 services.AddSingleton<IGpuLoadSource>(readings);
                 services.AddSingleton<IGpuTemperatureSource>(readings);
+#if TOURS
+                FilmPc.Register(services);
+#endif
             }
         }
         else

@@ -1,0 +1,27 @@
+# Settings: Look
+slower 26
+open home
+pause 3
+begin 640 430
+
+# Settings changes how the app looks and works. Everything applies at once. Pick a look. Graphite, Black, which is good for OLED screens, or Midnight.
+beat 0 9.93
+look full
+click rail:Settings
+at .52
+click button:Black
+at .82
+click button:Midnight
+
+# Then choose your own accent colour.
+beat 1 2.25
+look @195,60,1000,480
+at .2
+click name:Purple
+
+# Below you change transparency, corners, font and size. You can also slow the animations down, or turn them off.
+beat 2 8.02
+click button:Graphite
+moveto 900 500
+show text:Motion
+look full

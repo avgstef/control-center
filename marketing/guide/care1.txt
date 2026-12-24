@@ -1,0 +1,23 @@
+# Care: Check-up
+slower 26
+open changes
+pause 1
+open home
+pause 2
+begin 640 430
+
+# Care keeps your PC healthy. Press Check now, and it looks at temporary files, app updates, drivers and startup apps. It only looks. Nothing is changed.
+beat 0 10.70 live
+look full
+click rail:Care
+at .22
+look @195,60,1080,560
+click button:Check now
+moveto 1010 600
+
+# Below is speed your PC has, but doesn't use. Here, the memory could run much faster. How to change it shows the steps.
+beat 1 8.56
+look full
+at .55
+click text:How to change it
+hold .4

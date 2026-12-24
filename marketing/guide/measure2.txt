@@ -1,0 +1,21 @@
+# Measure: FPS test
+slower 26
+open frametest
+do speedtest Before the tweaks
+do speedtest After the tweaks
+pause 1
+begin 420 520
+
+# Change one thing, and measure the same scene again. Both runs appear together, with the average, the slowest one percent, and the stutters.
+beat 0 8.73
+look @590,60,840,480
+at .35
+moveto 900 260
+at .55
+moveto 1290 392
+at .75
+moveto 1290 432
+
+# If the difference is no bigger than luck, it says so. Then you can skip that tweak.
+beat 1 5.14
+moveto 900 150

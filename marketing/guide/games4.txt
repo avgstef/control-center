@@ -1,0 +1,25 @@
+# Games: Match check
+slower 26
+open gaming:Boost
+pause 1
+begin 700 420
+
+# Match check is for the minute before a ranked game. It looks for downloads, a slow refresh rate, a muted microphone, a waiting restart, full drives and a bad connection.
+beat 0 11.66 live
+click tab:Match check
+look @195,95,1080,620
+at .18
+click button:Check now
+at .30
+moveto 700 520
+
+# Each problem has a button. It fixes the problem, or opens the page where you can.
+beat 1 5.95
+move button:Unmute
+
+# Clean match pauses the overlay, the crosshair and case fan control until the match is over. It is meant for games with a strict anti-cheat. The maker of the game still decides what is allowed.
+beat 2 12.92
+show switch:Clean match
+look box:Clean match
+at .12
+click switch:Clean match

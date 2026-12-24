@@ -4,7 +4,7 @@ name: Film
 on:
   push:
     branches: ["avgstef-2.0"]
-    paths: ["marketing/**", ".github/workflows/film.yml", "src/avgstef.App/Demo/FilmTour.cs", "src/avgstef.App/Demo/ShowcaseTour.cs"]
+    paths: ["marketing/showcase/**", ".github/workflows/film.yml", "src/avgstef.App/Demo/FilmTour.cs", "src/avgstef.App/Demo/ShowcaseTour.cs"]
   workflow_dispatch:
 
 permissions:

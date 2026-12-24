@@ -1,0 +1,24 @@
+# Tune: Check a tweak
+slower 26
+open tweakcheck
+pause 1
+open tune
+pause 1
+begin 640 430
+
+# Found a tweak on Reddit or YouTube? Paste it here first. Nothing in it is run.
+beat 0 5.34
+click tab:Check a tweak
+look @195,80,1080,560
+at .45
+click button:Show an example
+
+# Each line gets an answer. It does harm, it doesn'thing, or you already have it here, with an undo. This example would have turned off your virus protection.
+beat 1 10.37
+look full
+at .10
+moveto 1040 560
+at .30
+moveto 1040 620
+at .62
+moveto 860 675

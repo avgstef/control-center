@@ -1,0 +1,34 @@
+# Settings: Alerts and startup
+slower 26
+open settings
+pause 1
+begin 900 500
+
+# Alerts tell you when the processor, memory or graphics card is at its limit, and which program causes it. They never interrupt a game.
+beat 0 9.13
+show text:Processor above
+look @195,95,1000,560
+
+# If you like, the app starts together with Windows, and waits quietly in the background.
+beat 1 5.37
+show text:Start minimized
+look @195,95,1000,560
+move switch:Start avgstef with Windows
+
+# What leaves this PC lists every place the app contacts. There is no account, no ads and no tracking, and you can switch off what you don't want.
+beat 2 9.87
+show text:New versions of avgstef
+look @195,95,1000,560
+at .5
+move switch:Covers and trailers
+
+# Keep the restore point switched on. Windows then saves its state before system changes.
+beat 3 5.83
+show text:Create a restore point before system changes
+move switch:Create a restore point before system changes
+
+# If something doesn't work, create a report. It has no names, folders or games in it, and it stays on your PC until you share it.
+beat 4 8.79
+show button:Create a report
+at .3
+move button:Create a report

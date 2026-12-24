@@ -1,0 +1,20 @@
+# Performance: Processor
+slower 26
+open performance:graphics
+card 62 46
+pause 1
+begin 640 430
+
+# The Processor page changes your Windows power plan. Turning turbo off runs much cooler, with fewer frames in some games.
+beat 0 8.62
+click tab:Processor
+look @195,180,900,420
+at .55
+move segment:On
+
+# You can limit the highest speed. Keeping more cores awake can lower stutter, and costs a little power. Undo my changes brings your old values back.
+beat 1 10.16
+slide Highest processor speed=95
+slide Cores that never sleep=100
+at .80
+move text:Undo my changes

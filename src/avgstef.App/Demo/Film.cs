@@ -28,6 +28,17 @@ internal static class Film
 
     public static GraphicsReading? Card { get; set; }
 
+    /// <summary>The apps that use the most on the PC in the film.</summary>
+    public static IReadOnlyList<Services.AppUsage> Apps { get; } =
+    [
+        new("chrome", "Google Chrome", 3.4, 1_482L << 20, true),
+        new("steam", "Steam", 1.1, 612L << 20, true),
+        new("Discord", "Discord", 0.8, 498L << 20, true),
+        new("dwm", "Desktop Window Manager", 1.6, 214L << 20, false),
+        new("explorer", "Windows Explorer", 0.4, 188L << 20, false),
+        new("Spotify", "Spotify", 0.3, 176L << 20, true),
+    ];
+
     /// <summary>Progress of the pretend graphics card test, 0…1.</summary>
     public static double Stress { get; set; }
 }
@@ -50,7 +61,7 @@ internal static class FilmGames
     ];
 
     private static GameInfo Game(string file, string name, long gigabytes)
-        => new("film:" + file, name, GameLauncher.Custom, @"C:\Games\" + name, null, gigabytes << 30, null, null, Path.Combine(Folder, file + "-cover.jpg"), Path.Combine(Folder, file + "-hero.jpg"));
+        => new("film:" + file, name, GameLauncher.Custom, @"C:\Games\" + name, $@"C:\Games\{name}\{file}.exe", gigabytes << 30, null, null, Path.Combine(Folder, file + "-cover.jpg"), Path.Combine(Folder, file + "-hero.jpg"));
 }
 
 /// <summary>Calm readings for the film. The machine that films is busy with filming, and that is nothing to show.</summary>
