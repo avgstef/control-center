@@ -230,7 +230,19 @@ public sealed class SoftwareQueueService
     {
         while (Items.LastOrDefault(i => i.Status == QueueStatus.Pending) is { } next)
         {
-            await RunAsync(next);
+            try
+            {
+                await RunAsync(next);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                // Whatever went wrong, the entry has to end; a running one would block its app until the next start.
+                _logger.LogError(ex, "The queue entry {PackageId} ended unexpectedly", next.Package.Id);
+                if (!next.IsFinished)
+                {
+                    next.Finish(OperationOutcome.Failed, PlainError.Explain(ex));
+                }
+            }
         }
     }
 
@@ -256,7 +268,7 @@ public sealed class SoftwareQueueService
             outcome = OperationOutcome.Cancelled;
             message = "Cancelled. If the installer had already started, it may still finish or roll back on its own.";
         }
-        catch (Exception ex) when (ex is WinGetException or IOException or InvalidOperationException or ArgumentException or System.ComponentModel.Win32Exception)
+        catch (Exception ex) when (ex is not (OutOfMemoryException or OperationCanceledException))
         {
             _logger.LogError(ex, "{Operation} of {PackageId} failed", item.Kind, item.Package.Id);
             outcome = OperationOutcome.Failed;

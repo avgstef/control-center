@@ -17,8 +17,9 @@ public sealed class ProcessRunner : IProcessRunner
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             CreateNoWindow = true,
-            StandardOutputEncoding = Encoding.UTF8,
-            StandardErrorEncoding = Encoding.UTF8,
+            // Byte for byte; every line is decoded by itself, see ToolText.
+            StandardOutputEncoding = Encoding.Latin1,
+            StandardErrorEncoding = Encoding.Latin1,
         };
         foreach (var argument in arguments)
         {
@@ -35,12 +36,13 @@ public sealed class ProcessRunner : IProcessRunner
                 return;
             }
 
+            var line = ToolText.Decode(e.Data);
             lock (output)
             {
-                output.AppendLine(e.Data);
+                output.AppendLine(line);
             }
 
-            onOutputLine?.Invoke(e.Data);
+            onOutputLine?.Invoke(line);
         };
         process.ErrorDataReceived += (_, e) =>
         {
@@ -48,7 +50,7 @@ public sealed class ProcessRunner : IProcessRunner
             {
                 lock (error)
                 {
-                    error.AppendLine(e.Data);
+                    error.AppendLine(ToolText.Decode(e.Data));
                 }
             }
         };
@@ -67,9 +69,9 @@ public sealed class ProcessRunner : IProcessRunner
             {
                 process.Kill(entireProcessTree: true);
             }
-            catch (InvalidOperationException)
+            catch (Exception ex) when (ex is InvalidOperationException or Win32Exception or AggregateException)
             {
-                // Already exited.
+                // It ended already, or it (or an installer it started) has more rights than avgstef and goes on by itself.
             }
 
             throw;

@@ -32,7 +32,8 @@ public sealed class UpdateCenterService : IDisposable
     private readonly SemaphoreSlim _checkGate = new(1, 1);
     private DispatcherTimer? _timer;
     private readonly avgstef.Core.Gaming.IGameSessionState? _gameSession;
-    private DateOnly? _lastAutoInstallDay;
+    private int _failures;
+    private DateTimeOffset _notBefore;
 
     public UpdateCenterService(
         IWinGetClient winget,
@@ -135,7 +136,7 @@ public sealed class UpdateCenterService : IDisposable
 
         var settings = _settings.Current;
         var now = _time.GetLocalNow();
-        if (UpdateSchedule.IsDue(settings.LastUpdateCheck, settings.UpdateCheckIntervalHours, now))
+        if (now >= _notBefore && UpdateSchedule.IsDue(settings.LastUpdateCheck, settings.UpdateCheckIntervalHours, now))
         {
             var before = SoftwareUpdates.Select(p => p.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
             await CheckSoftwareAsync();
@@ -167,7 +168,7 @@ public sealed class UpdateCenterService : IDisposable
         var today = DateOnly.FromDateTime(now.DateTime);
         if (settings.SoftwareUpdateMode != SoftwareUpdateMode.InstallInWindow
             || !UpdateSchedule.IsInWindow(settings.MaintenanceWindowStartHour, settings.MaintenanceWindowEndHour, now.Hour)
-            || _lastAutoInstallDay == today
+            || settings.LastAutomaticUpdate == today
             || _queue.IsBusy)
         {
             return;
@@ -185,17 +186,24 @@ public sealed class UpdateCenterService : IDisposable
             return;
         }
 
-        _lastAutoInstallDay = today;
-        foreach (var package in toInstall)
-        {
-            _queue.Enqueue(SoftwareOperationKind.Upgrade, package);
-        }
-
         _activity.Record(ActivitySeverity.Info, $"Maintenance window: updating {toInstall.Count} app(s)");
         _notifications.Post(NotificationSeverity.Info, "Installing app updates",
             $"Your maintenance window started, so avgstef is updating {toInstall.Count} app(s). Pinned apps are skipped.");
 
-        await _queue.WhenIdle;
+        foreach (var package in toInstall)
+        {
+            if (_gameSession?.HoldBackgroundWork == true)
+            {
+                // A game started in the middle. The rest follows later in the same window, or tomorrow.
+                _logger.LogInformation("Automatic updates wait for the game to end");
+                return;
+            }
+
+            _queue.Enqueue(SoftwareOperationKind.Upgrade, package);
+            await _queue.WhenIdle;
+        }
+
+        await SaveAsync(s => s.LastAutomaticUpdate = today);
         await CheckSoftwareAsync();
     }
 
@@ -218,14 +226,19 @@ public sealed class UpdateCenterService : IDisposable
                 SoftwareError = "WinGet (App Installer) is not installed, so app updates cannot be checked.";
             }
 
+            _failures = 0;
+            _notBefore = default;
             await SaveAsync(s => s.LastUpdateCheck = _time.GetUtcNow());
         }
         catch (OperationCanceledException)
         {
             throw;
         }
-        catch (Exception ex) when (ex is InvalidOperationException or IOException or System.ComponentModel.Win32Exception or TimeoutException)
+        catch (Exception ex) when (ex is WinGetException or InvalidOperationException or IOException or System.ComponentModel.Win32Exception or TimeoutException)
         {
+            // Without internet the next try would fail as well, so the pause doubles: 30 minutes, 1 hour, up to 8 hours.
+            _failures++;
+            _notBefore = _time.GetLocalNow() + TimeSpan.FromMinutes(15 * Math.Pow(2, Math.Min(_failures, 5)));
             _logger.LogWarning(ex, "Checking for app updates failed");
             SoftwareError = "App updates could not be checked: " + PlainError.Explain(ex);
         }
@@ -294,11 +307,9 @@ public sealed class UpdateCenterService : IDisposable
 
     private async Task SaveAsync(Action<AppSettings> change)
     {
-        var copy = _settings.Current.Clone();
-        change(copy);
         try
         {
-            await _settings.SaveAsync(copy);
+            await _settings.UpdateAsync(change);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
