@@ -70,6 +70,8 @@ public static class DemoGames
             var start = new DateTimeOffset(started, now.Offset);
             var latest = game == 0 && days == 1;
             var average = game == 0 ? latest ? 51.0 : 58 + (days % 3) : 90 + (game * 11);
+            // The game in the film is an old and light one.
+            average = Film.IsOn && game == 0 ? Math.Round(average * 2.4) : average;
             var report = new GameSessionReport
             {
                 GameId = games[game].Id,
