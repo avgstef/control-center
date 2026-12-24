@@ -254,6 +254,50 @@ internal static class Tweaks
         return 0;
     }
 
+    /// <summary>Which of the places for the news feed and the widgets this Windows protects.</summary>
+    public static int Probe()
+    {
+        foreach (var (machine, path, name) in new[]
+                 {
+                     (true, @"SOFTWARE\Policies\Microsoft\Windows\Windows Feeds", "EnableFeeds"),
+                     (true, @"SOFTWARE\Policies\Microsoft\Dsh", "AllowNewsAndInterests"),
+                     (false, @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "TaskbarDa"),
+                     (false, @"Software\Microsoft\Windows\CurrentVersion\Feeds", "ShellFeedsTaskbarViewMode"),
+                 })
+        {
+            using var hive = machine ? Registry.LocalMachine : Registry.CurrentUser;
+            var there = hive.OpenSubKey(path) is not null;
+            try
+            {
+                using (var key = hive.CreateSubKey(path))
+                {
+                    var before = key.GetValue(name);
+                    key.SetValue(name, 0, RegistryValueKind.DWord);
+                    Console.WriteLine($"PROBE writable   {path} [{name}], was {before ?? "nothing"}");
+                    if (before is null)
+                    {
+                        key.DeleteValue(name);
+                    }
+                    else
+                    {
+                        key.SetValue(name, before, RegistryValueKind.DWord);
+                    }
+                }
+            }
+            catch (UnauthorizedAccessException)
+            {
+                Console.WriteLine($"PROBE protected  {path} [{name}]");
+            }
+
+            if (!there)
+            {
+                hive.DeleteSubKey(path, throwOnMissingSubKey: false);
+            }
+        }
+
+        return 0;
+    }
+
     /// <summary>What still has a saved original, and why it cannot be undone.</summary>
     public static async Task<int> LeftAsync()
     {

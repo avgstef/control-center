@@ -4,6 +4,9 @@ if ($env:GITHUB_ACTIONS -ne 'true') { throw 'These trials change Windows in many
 
 $script:Problems = @()
 
+# Windows 11 greets a new user with questions about privacy that cover everything. Nobody answers them here, so they are closed.
+Get-Process WWAHost, UserOOBEBroker, WebExperienceHostApp -ErrorAction SilentlyContinue | ForEach-Object { "Closed: $($_.ProcessName)"; Stop-Process $_ -Force -ErrorAction SilentlyContinue }
+
 function Check([bool]$good, [string]$what) {
     if ($good) { "ok       $what" } else { "PROBLEM  $what"; $script:Problems += $what }
 }
@@ -11,6 +14,17 @@ function Check([bool]$good, [string]$what) {
 function Tool([string]$folder) {
     & "out/$folder/avgstef-trial.exe" @args
     $script:Code = $LASTEXITCODE
+}
+
+# Runs a setup, but does not wait forever for a question that nobody answers.
+function Setup([string]$file, [string]$name) {
+    $run = Start-Process $file -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru
+    if ($run.WaitForExit(240000)) { "${name}: code $($run.ExitCode)" }
+    else {
+        "${name}: still running after four minutes"
+        Get-Process | Where-Object MainWindowTitle | ForEach-Object { "Window: $($_.ProcessName): $($_.MainWindowTitle)" }
+        Picture "$name hangs $env:RUNNER_ARCH"
+    }
 }
 
 # Every avgstef that Windows lists under installed apps, for this user and for all users.

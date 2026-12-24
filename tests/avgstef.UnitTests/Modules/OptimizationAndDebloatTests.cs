@@ -25,6 +25,9 @@ public sealed class FakeRegistry : IRegistryAccess
     /// <summary>Simulates a policy that silently ignores writes to a value.</summary>
     public HashSet<string> IgnoredValues { get; } = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Simulates a protected place: the key is made, then the value is refused.</summary>
+    public bool FailAfterWrite { get; set; }
+
     private static string Key(RegistryHive hive, string path) => $"{hive}\\{path.Trim('\\')}";
 
     public void Seed(RegistryHive hive, string path, string name, RegistryValueType type, object value)
@@ -72,6 +75,11 @@ public sealed class FakeRegistry : IRegistryAccess
         if (!IgnoredValues.Contains(valueName))
         {
             values[valueName] = (type, value);
+        }
+
+        if (FailAfterWrite)
+        {
+            throw new UnauthorizedAccessException("Access denied (test).");
         }
     }
 

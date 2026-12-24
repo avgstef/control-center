@@ -27,38 +27,7 @@ internal static class LongRun
 
         // The places are looked up once. Afterwards only the mouse is used, because a program that reads the window all the
         // time makes WPF build much more than a normal user would.
-        var root = AutomationElement.FromHandle(window);
-        var rounds = new List<(string Name, int X, int Y)>();
-        foreach (var area in Areas)
-        {
-            var button = root.FindAll(TreeScope.Descendants, new AndCondition(
-                    new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button), new PropertyCondition(AutomationElement.NameProperty, area)))
-                .Cast<AutomationElement>().OrderBy(e => e.Current.BoundingRectangle.Left).FirstOrDefault();
-            if (button is null)
-            {
-                Console.WriteLine($"PROBLEM: no button “{area}” in the sidebar");
-                continue;
-            }
-
-            var place = Middle(button);
-            rounds.Add((area, place.X, place.Y));
-            Click(place.X, place.Y);
-            var top = root.Current.BoundingRectangle.Top;
-            var tabs = new List<AutomationElement>();
-            for (var i = 0; i < 8 && (i < 2 || tabs.Count == 0); i++)
-            {
-                Thread.Sleep(1300);
-                tabs = root.FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.RadioButton))
-                    .Cast<AutomationElement>().Where(t => !t.Current.IsOffscreen && t.Current.BoundingRectangle.Top < top + 130).ToList();
-            }
-
-            foreach (var tab in tabs)
-            {
-                var spot = Middle(tab);
-                rounds.Add(($"{area}, {tab.Current.Name}", spot.X, spot.Y));
-            }
-        }
-
+        var rounds = FindPages(window);
         Console.WriteLine($"{rounds.Count} pages: {string.Join("; ", rounds.Select(r => r.Name))}");
         var clock = Stopwatch.StartNew();
         var problems = rounds.Count < 30 ? 1 : 0;
@@ -97,6 +66,96 @@ internal static class LongRun
 
         problems += Judge(samples);
         return Close(app, window) ? problems : problems + 1;
+    }
+
+    private static List<(string Name, int X, int Y)> FindPages(nint window)
+    {
+        var root = AutomationElement.FromHandle(window);
+        var rounds = new List<(string Name, int X, int Y)>();
+        foreach (var area in Areas)
+        {
+            var button = root.FindAll(TreeScope.Descendants, new AndCondition(
+                    new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button), new PropertyCondition(AutomationElement.NameProperty, area)))
+                .Cast<AutomationElement>().OrderBy(e => e.Current.BoundingRectangle.Left).FirstOrDefault();
+            if (button is null)
+            {
+                Console.WriteLine($"PROBLEM: no button “{area}” in the sidebar");
+                continue;
+            }
+
+            var place = Middle(button);
+            rounds.Add((area, place.X, place.Y));
+            Click(place.X, place.Y);
+            var top = root.Current.BoundingRectangle.Top;
+            var tabs = new List<AutomationElement>();
+            for (var i = 0; i < 8 && (i < 2 || tabs.Count == 0); i++)
+            {
+                Thread.Sleep(1300);
+                tabs = root.FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.RadioButton))
+                    .Cast<AutomationElement>().Where(t => !t.Current.IsOffscreen && t.Current.BoundingRectangle.Top < top + 130).ToList();
+            }
+
+            foreach (var tab in tabs)
+            {
+                var spot = Middle(tab);
+                rounds.Add(($"{area}, {tab.Current.Name}", spot.X, spot.Y));
+            }
+        }
+
+        return rounds;
+    }
+
+    // ------------------------------------------------------------------ Look: a picture of every page in a small window
+
+    public static int Look(string exe, int width, int height)
+    {
+        using var app = Start(exe);
+        var window = WaitForWindow(app);
+        ShowWindow(window, 1);
+        SetWindowPos(window, 0, 0, 0, width, height, 0x0040);
+        Thread.Sleep(3000);
+        var pages = FindPages(window);
+        Console.WriteLine($"{pages.Count} pages at {width} by {height}");
+        foreach (var (name, x, y) in pages)
+        {
+            Click(x, y);
+            SetCursorPos(width / 2, height - 60);
+            Thread.Sleep(3500);
+            var last = string.Empty;
+            for (var part = 1; part <= 6; part++)
+            {
+                var picture = Picture(width, height);
+                if (picture == last)
+                {
+                    break;
+                }
+
+                last = picture;
+                Console.WriteLine($"@@file {name.Replace(',', ' ')} {part}.jpg");
+                foreach (var line in picture.Chunk(8000))
+                {
+                    Console.WriteLine("@@" + new string(line));
+                }
+
+                mouse_event(0x0800, 0, 0, -480, 0);
+                Thread.Sleep(1200);
+            }
+        }
+
+        return Close(app, window) && pages.Count > 30 ? 0 : 1;
+    }
+
+    private static string Picture(int width, int height)
+    {
+        using var picture = new System.Drawing.Bitmap(width, height);
+        using (var graphics = System.Drawing.Graphics.FromImage(picture))
+        {
+            graphics.CopyFromScreen(0, 0, 0, 0, picture.Size);
+        }
+
+        using var memory = new MemoryStream();
+        picture.Save(memory, System.Drawing.Imaging.ImageFormat.Jpeg);
+        return Convert.ToBase64String(memory.ToArray());
     }
 
     // ------------------------------------------------------------------ Rest: closed to the notification area
@@ -416,6 +475,8 @@ internal static class LongRun
     [DllImport("user32.dll")] private static extern void mouse_event(uint flags, int x, int y, int data, nuint extra);
 
     [DllImport("user32.dll")] private static extern bool ShowWindow(nint window, int how);
+
+    [DllImport("user32.dll")] private static extern bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
 
     [DllImport("user32.dll")] private static extern bool IsWindowVisible(nint window);
 

@@ -117,6 +117,22 @@ public class ExpertTweakTests
         Assert.Empty(await backups.GetTweakIdsWithBackupAsync());
     }
 
+    /// <summary>Found on Windows 11: it lets a program make the key for the news feed, but not the value in it.</summary>
+    [Fact]
+    public async Task A_refused_tweak_leaves_no_empty_key_behind()
+    {
+        var (engine, registry, backups, _) = Create();
+        registry.Seed(RegistryHive.LocalMachine, "SOFTWARE", "x", RegistryValueType.DWord, 0);
+        registry.IgnoredValues.Add("Start");
+        registry.FailAfterWrite = true;
+        registry.FailDelete = true;
+
+        Assert.False((await engine.ApplyAsync(Two())).Succeeded);
+
+        Assert.False(registry.KeyExists(RegistryHive.LocalMachine, @"SOFTWARE\Trial"));
+        Assert.Empty(await backups.GetTweakIdsWithBackupAsync());
+    }
+
     /// <summary>An older avgstef left such a backup behind. Undo must not fail at a place that already holds the original.</summary>
     [Fact]
     public async Task Undo_does_not_write_what_is_already_as_before()

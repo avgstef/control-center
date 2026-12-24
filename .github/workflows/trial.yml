@@ -104,6 +104,9 @@ jobs:
       matrix:
         kind: [walk, rest, play]
         machine: [windows-2025, windows-11-arm]
+        include:
+          - kind: look
+            machine: windows-2025
     runs-on: ${{ matrix.machine }}
     timeout-minutes: 355
     steps:

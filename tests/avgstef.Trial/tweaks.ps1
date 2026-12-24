@@ -3,6 +3,7 @@
 $windows = Get-ItemProperty 'HKLM:/SOFTWARE/Microsoft/Windows NT/CurrentVersion'
 "Windows: $($windows.ProductName) $($windows.DisplayVersion), build $($windows.CurrentBuild).$($windows.UBR), $env:PROCESSOR_ARCHITECTURE"
 
+Tool trial probe
 Tool trial snapshot before.txt
 Tool trial each
 Check ($script:Code -eq 0) "every tweak alone, code $script:Code"

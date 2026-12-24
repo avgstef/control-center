@@ -20,8 +20,10 @@ internal static class Program
                 ["compare", var before, var after] => Tweaks.Compare(before, after),
                 ["each"] => await Tweaks.EachAsync(),
                 ["apply-all"] => await Tweaks.ApplyAllAsync(),
+                ["probe"] => Tweaks.Probe(),
                 ["left"] => await Tweaks.LeftAsync(),
 #if !OLD
+                ["look", var exe, var width, var height] => LongRun.Look(exe, int.Parse(width), int.Parse(height)),
                 ["walk", var exe, var minutes] => LongRun.Walk(exe, int.Parse(minutes)),
                 ["rest", var exe, var minutes] => LongRun.Rest(exe, int.Parse(minutes)),
                 ["play", var exe, var minutes] => LongRun.Play(exe, int.Parse(minutes)),

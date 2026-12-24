@@ -7,8 +7,7 @@ Tool old places old-places.txt
 Tool trial snapshot before.txt old-places.txt
 
 Invoke-WebRequest https://github.com/avgstef/control-center/releases/download/Release1.0/avgstef-cc-installer.exe -OutFile old-setup.exe -UseBasicParsing
-$setup = Start-Process ./old-setup.exe -ArgumentList $silent -PassThru -Wait
-"Old setup: code $($setup.ExitCode)"
+Setup ./old-setup.exe 'Old setup'
 $old = @(Installed)
 $old | ForEach-Object { "Old: $($_.DisplayName) $($_.DisplayVersion) in $($_.InstallLocation)" }
 Check ($old.Count -eq 1) 'the last public version is installed'
@@ -40,8 +39,7 @@ Start-Sleep 15
 $app.CloseMainWindow() | Out-Null
 if (-not $app.WaitForExit(20000)) { $app.Kill() }
 
-$setup = Start-Process (Get-ChildItem out/avgstef-setup-*.exe).FullName -ArgumentList $silent -PassThru -Wait
-"New setup: code $($setup.ExitCode)"
+Setup (Get-ChildItem out/avgstef-setup-*.exe).FullName 'New setup'
 $new = @(Installed)
 $new | ForEach-Object { "Now: $($_.DisplayName) $($_.DisplayVersion) in $($_.InstallLocation)" }
 Check ($new.Count -eq 1) "one avgstef is listed ($($new.Count))"

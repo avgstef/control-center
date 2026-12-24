@@ -141,7 +141,8 @@ public sealed class TweakEngine
         catch (Exception ex) when (IsRegistryError(ex))
         {
             _logger.LogError(ex, "Applying {TweakId} failed; restoring", tweak.Id);
-            RestoreEntries(written.Select(i => registrySnapshot[i]));
+            // The change that was refused counts as well: its key may have been made before Windows refused the value.
+            RestoreEntries(registrySnapshot.Take(written.Count + 1));
             await DeleteBackupIfPutBackAsync(tweak, isFirstTime, registrySnapshot, actions).ConfigureAwait(false);
             return new TweakResult(false, $"Windows refused the change ({ex.Message}). Values already written were restored.");
         }
@@ -219,8 +220,7 @@ public sealed class TweakEngine
         var actionEntries = backup.Where(e => e.IsSystemAction).ToList();
         try
         {
-            // What already has its original value needs no writing, which Windows might refuse in a protected place.
-            RestoreEntries(registryEntries.Where(e => e.CreatedKeyRoot is not null || !IsRestored(e)).ToList(), throwOnError: true);
+            RestoreEntries(registryEntries, throwOnError: true);
         }
         catch (Exception ex) when (IsRegistryError(ex) || ex is FormatException)
         {
@@ -582,13 +582,22 @@ public sealed class TweakEngine
 
             try
             {
+                // What already is as before is not touched, because Windows may refuse any writing in a protected place.
+                var isRestored = IsRestored(entry);
                 if (entry.ValueExisted && entry.Type is { } type && entry.Value is not null)
                 {
-                    _registry.Write(entry.Hive, entry.KeyPath, entry.ValueName, type, RegistryValueFormat.Parse(type, entry.Value));
+                    if (!isRestored)
+                    {
+                        _registry.Write(entry.Hive, entry.KeyPath, entry.ValueName, type, RegistryValueFormat.Parse(type, entry.Value));
+                    }
                 }
                 else
                 {
-                    _registry.DeleteValue(entry.Hive, entry.KeyPath, entry.ValueName);
+                    if (!isRestored)
+                    {
+                        _registry.DeleteValue(entry.Hive, entry.KeyPath, entry.ValueName);
+                    }
+
                     if (entry.CreatedKeyRoot is { } created)
                     {
                         _registry.DeleteEmptyKeys(entry.Hive, entry.KeyPath, created);
