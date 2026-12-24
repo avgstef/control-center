@@ -102,6 +102,72 @@ public class ExpertTweakTests
         }
     }
 
+    /// <summary>Found on a real Windows: one of the values was already there, Windows refused the next one, and the backup stayed.</summary>
+    [Fact]
+    public async Task A_refused_tweak_leaves_nothing_to_undo_even_when_a_part_of_it_was_there_before()
+    {
+        var (engine, registry, backups, _) = Create();
+        var tweak = Two();
+        registry.Seed(RegistryHive.LocalMachine, @"SOFTWARE\Trial\a", "Start", RegistryValueType.DWord, 0);
+        registry.Seed(RegistryHive.LocalMachine, @"SOFTWARE\Trial\b", "Start", RegistryValueType.DWord, 1);
+        registry.FailWrite = (key, _) => key.EndsWith('b');
+
+        Assert.False((await engine.ApplyAsync(tweak)).Succeeded);
+
+        Assert.Empty(await backups.GetTweakIdsWithBackupAsync());
+    }
+
+    /// <summary>An older avgstef left such a backup behind. Undo must not fail at a place that already holds the original.</summary>
+    [Fact]
+    public async Task Undo_does_not_write_what_is_already_as_before()
+    {
+        var (engine, registry, backups, _) = Create();
+        var tweak = Two();
+        foreach (var part in new[] { "a", "b" })
+        {
+            registry.Seed(RegistryHive.LocalMachine, $@"SOFTWARE\Trial\{part}", "Start", RegistryValueType.DWord, 1);
+        }
+
+        await backups.SaveAsync(tweak.Changes.Select(c => new TweakBackupEntry(tweak.Id, c.Hive, c.KeyPath, c.ValueName, true, RegistryValueType.DWord, "1", null, DateTimeOffset.Now)).ToList());
+        registry.FailWrite = (_, _) => true;
+
+        var result = await engine.RevertAsync(tweak);
+
+        Assert.True(result.Succeeded, result.Message);
+        Assert.Empty(await backups.GetTweakIdsWithBackupAsync());
+    }
+
+    private static TweakDefinition Two() => new("trial.two", "Two values", "Trial", "d", "b", "d", RiskLevel.Low, TweakLevel.Safe, TweakEffect.Immediate,
+    [
+        new(RegistryHive.LocalMachine, @"SOFTWARE\Trial\a", "Start", RegistryValueType.DWord, 0, "1"),
+        new(RegistryHive.LocalMachine, @"SOFTWARE\Trial\b", "Start", RegistryValueType.DWord, 0, "1"),
+    ]);
+
+    /// <summary>Found on a real Windows without the SysMain service: compression was off before, and undo still wanted to turn it off.</summary>
+    [Theory]
+    [InlineData("False", 0)]
+    [InlineData("True", 1)]
+    public async Task Undo_of_a_memory_setting_runs_no_tool_when_nothing_has_to_change(string before, int calls)
+    {
+        var tools = new MemoryTools();
+        var runner = new WindowsSystemActionRunner(tools, NullLogger<WindowsSystemActionRunner>.Instance);
+
+        Assert.Null(await runner.RestoreAsync(new SystemAction(SystemActionKind.MemoryAgent, "MemoryCompression", "False", "True"), before));
+
+        Assert.Equal(calls, tools.Scripts.Count(s => s.Contains("-MMAgent -MemoryCompression", StringComparison.Ordinal)));
+    }
+
+    private sealed class MemoryTools : avgstef.Core.Software.IProcessRunner
+    {
+        public List<string> Scripts { get; } = [];
+
+        public Task<avgstef.Core.Software.ProcessResult> RunAsync(string fileName, IReadOnlyList<string> arguments, Action<string>? onOutputLine, CancellationToken cancellationToken)
+        {
+            Scripts.Add(arguments[^1]);
+            return Task.FromResult(new avgstef.Core.Software.ProcessResult(0, "MemoryAgent:MemoryCompression=False\nMemoryAgent:PageCombining=True\n", string.Empty));
+        }
+    }
+
     [Fact]
     public async Task Gpu_patterns_only_touch_the_matching_vendors_driver_key()
     {

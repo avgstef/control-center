@@ -71,6 +71,18 @@ public sealed class WindowsSystemActionRunner : ISystemActionRunner
     public async Task<string?> RestoreAsync(SystemAction action, string? previous, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(action);
+
+        // What is as before needs no tool: "Disable-MMAgent", for example, fails without the SysMain service even when there is
+        // nothing to change. A power plan is different, because avgstef's own copy of the plan has to go as well.
+        if (action.Kind != SystemActionKind.PowerPlan)
+        {
+            var current = await ReadAsync(action, cancellationToken).ConfigureAwait(false);
+            if (current is { Available: true, Error: null } && string.Equals(current.Current, previous, StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+        }
+
         return await SetAsync(action, previous, isRestore: true, cancellationToken).ConfigureAwait(false);
     }
 

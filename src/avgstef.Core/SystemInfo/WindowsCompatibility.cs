@@ -29,7 +29,7 @@ public static class WindowsCompatibility
         if (os.BuildNumber >= Windows10MinimumBuild)
         {
             return new(CompatibilityLevel.Limited,
-                "Windows 10 detected. avgstef targets Windows 11 first, so some upcoming modules may be unavailable on this system.");
+                "avgstef works on Windows 10. What only Windows 11 has, such as Copilot, is marked as not available.");
         }
 
         return new(CompatibilityLevel.Unsupported,

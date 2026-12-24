@@ -40,6 +40,10 @@ Version 2.2 was never published, so its changes come with this one as well.
 - **Restart as administrator** waits long enough for the old window to close.
 - **Tune** keeps what you unticked when you answer the question with Cancel. It used to tick everything again.
 - **Home** shows the memory and the temperature in full on PCs with much memory.
+- **Starting avgstef again opens its window** when it sits in the notification area. Until now nothing happened, and restarting as administrator could end without any window.
+- A message at the start, for example that avgstef could not start, no longer disappears before anybody can read it.
+- **Undo** works for memory compression and page combining when they were off before and the SysMain service is not running. A tweak that Windows refused no longer counts as something to undo.
+- The notice about Windows 10 comes once instead of at every start, and no longer speaks of upcoming modules.
 
 ## 2.2.0 — Trust
 

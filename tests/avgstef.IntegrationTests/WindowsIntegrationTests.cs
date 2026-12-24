@@ -457,3 +457,49 @@ public class ScheduledTaskTests
         Assert.Null(state.Error);
     }
 }
+
+/// <summary>avgstef runs once. Starting it again must reach the first one, also when that one sits in the notification area.</summary>
+public class SecondStartTests
+{
+    [Fact]
+    public void A_second_start_asks_the_first_one_to_show_itself()
+    {
+        var name = "avgstef.test." + Guid.NewGuid().ToString("N");
+        using var asked = new ManualResetEventSlim();
+        using var first = avgstef.App.Services.SingleInstance.Claim(name);
+        Assert.NotNull(first);
+        first.OpenRequested += (_, _) => asked.Set();
+
+        // The lock belongs to a thread, so the second start needs its own.
+        var refused = false;
+        avgstef.App.Services.SingleInstance? second = null;
+        var thread = new Thread(() => second = avgstef.App.Services.SingleInstance.Claim(name, notAllowed: () => refused = true));
+        thread.Start();
+        Assert.True(thread.Join(TimeSpan.FromSeconds(20)));
+
+        Assert.False(refused);
+        Assert.Null(second);
+        Assert.True(asked.Wait(TimeSpan.FromSeconds(5)));
+    }
+
+    [Fact]
+    public void A_start_that_takes_over_waits_for_the_old_one()
+    {
+        var name = "avgstef.test." + Guid.NewGuid().ToString("N");
+        var first = avgstef.App.Services.SingleInstance.Claim(name);
+        Assert.NotNull(first);
+
+        var got = false;
+        var thread = new Thread(() =>
+        {
+            using var second = avgstef.App.Services.SingleInstance.Claim(name, takesOver: true);
+            got = second is not null;
+        });
+        thread.Start();
+        Thread.Sleep(3000);
+        Assert.False(got);
+        first.Dispose();
+        Assert.True(thread.Join(TimeSpan.FromSeconds(20)));
+        Assert.True(got);
+    }
+}

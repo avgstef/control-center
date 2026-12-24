@@ -43,10 +43,16 @@ internal static class LongRun
             var place = Middle(button);
             rounds.Add((area, place.X, place.Y));
             Click(place.X, place.Y);
-            Thread.Sleep(2500);
             var top = root.Current.BoundingRectangle.Top;
-            foreach (var tab in root.FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.RadioButton))
-                         .Cast<AutomationElement>().Where(t => !t.Current.IsOffscreen && t.Current.BoundingRectangle.Top < top + 100))
+            var tabs = new List<AutomationElement>();
+            for (var i = 0; i < 8 && (i < 2 || tabs.Count == 0); i++)
+            {
+                Thread.Sleep(1300);
+                tabs = root.FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.RadioButton))
+                    .Cast<AutomationElement>().Where(t => !t.Current.IsOffscreen && t.Current.BoundingRectangle.Top < top + 130).ToList();
+            }
+
+            foreach (var tab in tabs)
             {
                 var spot = Middle(tab);
                 rounds.Add(($"{area}, {tab.Current.Name}", spot.X, spot.Y));
@@ -110,6 +116,9 @@ internal static class LongRun
         }
 
         Console.WriteLine($"Window hidden: {!IsWindowVisible(window)}");
+        var problems = ComesBack(exe, window);
+        PostMessage(window, 0x0010, 0, 0);
+        Thread.Sleep(3000);
         var clock = Stopwatch.StartNew();
         var samples = new List<Use>();
         var busy = app.TotalProcessorTime;
@@ -128,16 +137,20 @@ internal static class LongRun
 
         var share = (app.TotalProcessorTime - busy) / clock.Elapsed * 100;
         Console.WriteLine($"Processor while resting: {share.ToString("0.0", CultureInfo.InvariantCulture)}% of one core, of {Environment.ProcessorCount} cores");
-        var problems = Judge(samples);
+        problems += Judge(samples) + ComesBack(exe, window);
+        app.Kill();
+        return problems;
+    }
 
-        // A second start must bring the hidden window back.
+    /// <summary>A second start must bring the hidden window back.</summary>
+    private static int ComesBack(string exe, nint window)
+    {
         using var second = Process.Start(new ProcessStartInfo(exe) { UseShellExecute = false })!;
         var ended = second.WaitForExit(30_000);
         Thread.Sleep(4000);
-        Console.WriteLine($"Second start ended itself: {ended}, window is back: {IsWindowVisible(window)}");
-        problems += ended && IsWindowVisible(window) ? 0 : 1;
-        app.Kill();
-        return problems;
+        var back = IsWindowVisible(window);
+        Console.WriteLine($"{(ended && back ? "" : "PROBLEM: ")}Second start ended itself: {ended}, window is back: {back}");
+        return ended && back ? 0 : 1;
     }
 
     // ------------------------------------------------------------------ Play: a game starts and ends, sometimes avgstef is ended hard

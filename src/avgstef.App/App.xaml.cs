@@ -27,6 +27,7 @@ public partial class App : Application
     private ILogger<App>? _logger;
     private INotificationService? _notifications;
     private SingleInstance? _instance;
+    private readonly SplashScreen? _splash;
 #if TOURS
     private CaptureTour? _capture;
 
@@ -81,7 +82,18 @@ public partial class App : Application
             Environment.Exit(UndoEverything.Run(arguments));
         }
 
-        new SplashScreen("Assets/splash.png").Show(autoClose: true);
+        _splash = new SplashScreen("Assets/splash.png");
+        _splash.Show(autoClose: true);
+    }
+
+    /// <summary>
+    /// For messages before the window is there. Windows hangs such a message on the picture that shows while avgstef starts,
+    /// and takes it away together with the picture, before anybody can read it. So the picture goes first.
+    /// </summary>
+    private void SayBeforeTheWindow(string text, MessageBoxImage image)
+    {
+        _splash?.Close(TimeSpan.Zero);
+        MessageBox.Show(text, AppInfo.ProductName, MessageBoxButton.OK, image);
     }
 
     protected override async void OnStartup(StartupEventArgs e)
@@ -109,7 +121,8 @@ public partial class App : Application
             DemoMode.TurnOn();
         }
 
-        _instance = SingleInstance.Claim(DemoMode.IsOn ? "avgstef.demo" : "avgstef", takesOver: e.Args.Contains(SingleInstance.TakeOverArgument, StringComparer.OrdinalIgnoreCase));
+        _instance = SingleInstance.Claim(DemoMode.IsOn ? "avgstef.demo" : "avgstef", takesOver: e.Args.Contains(SingleInstance.TakeOverArgument, StringComparer.OrdinalIgnoreCase),
+            notAllowed: () => SayBeforeTheWindow("avgstef is already running with another Windows account. Its icon is in the notification area; close it there first.", MessageBoxImage.Information));
         if (_instance is null)
         {
             Shutdown();
@@ -248,11 +261,7 @@ public partial class App : Application
         {
             _logger?.LogCritical(ex, "avgstef failed to start");
             var logHint = paths is null ? string.Empty : $"\n\nDiagnostic logs: {paths.LogDirectory}";
-            MessageBox.Show(
-                $"avgstef could not start.\n\n{ex.Message}{logHint}",
-                AppInfo.ProductName,
-                MessageBoxButton.OK,
-                MessageBoxImage.Error);
+            SayBeforeTheWindow($"avgstef could not start.\n\n{ex.Message}{logHint}", MessageBoxImage.Error);
             Shutdown(1);
         }
     }
@@ -435,9 +444,14 @@ public partial class App : Application
         }
 
         var compatibility = WindowsCompatibility.Assess(systemInfo.GetOperatingSystem());
-        if (compatibility.Level != CompatibilityLevel.Supported)
+        if (compatibility.Level == CompatibilityLevel.Unsupported)
         {
             _notifications.Post(NotificationSeverity.Warning, "Compatibility notice", compatibility.Summary);
+        }
+        else if (compatibility.Level == CompatibilityLevel.Limited && loadResult.Outcome == SettingsLoadOutcome.CreatedDefaults)
+        {
+            // Nothing is wrong, so once is enough.
+            _notifications.Post(NotificationSeverity.Info, "avgstef on Windows 10", compatibility.Summary);
         }
 
         if (!systemInfo.IsProcessElevated())

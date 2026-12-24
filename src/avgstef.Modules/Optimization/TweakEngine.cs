@@ -142,7 +142,7 @@ public sealed class TweakEngine
         {
             _logger.LogError(ex, "Applying {TweakId} failed; restoring", tweak.Id);
             RestoreEntries(written.Select(i => registrySnapshot[i]));
-            await DeleteBackupIfNotApplied(tweak, isFirstTime).ConfigureAwait(false);
+            await DeleteBackupIfPutBackAsync(tweak, isFirstTime, registrySnapshot, actions).ConfigureAwait(false);
             return new TweakResult(false, $"Windows refused the change ({ex.Message}). Values already written were restored.");
         }
 
@@ -155,7 +155,7 @@ public sealed class TweakEngine
                 _logger.LogError("Applying {TweakId} failed at {Action}: {Error}", tweak.Id, item.Action.DisplayText, error);
                 await RestoreActionsAsync(done, cancellationToken).ConfigureAwait(false);
                 RestoreEntries(registrySnapshot);
-                await DeleteBackupIfNotApplied(tweak, isFirstTime).ConfigureAwait(false);
+                await DeleteBackupIfPutBackAsync(tweak, isFirstTime, registrySnapshot, actions).ConfigureAwait(false);
                 return new TweakResult(false, $"Windows refused “{item.Action.DisplayText}” ({error}). Everything already changed was put back.");
             }
 
@@ -173,7 +173,7 @@ public sealed class TweakEngine
         {
             await RestoreActionsAsync(done, cancellationToken).ConfigureAwait(false);
             RestoreEntries(registrySnapshot);
-            await DeleteBackupIfNotApplied(tweak, isFirstTime).ConfigureAwait(false);
+            await DeleteBackupIfPutBackAsync(tweak, isFirstTime, registrySnapshot, actions).ConfigureAwait(false);
             return new TweakResult(false, "The change did not stick (a policy or another program may control it). The original values were restored.");
         }
 
@@ -219,7 +219,8 @@ public sealed class TweakEngine
         var actionEntries = backup.Where(e => e.IsSystemAction).ToList();
         try
         {
-            RestoreEntries(registryEntries, throwOnError: true);
+            // What already has its original value needs no writing, which Windows might refuse in a protected place.
+            RestoreEntries(registryEntries.Where(e => e.CreatedKeyRoot is not null || !IsRestored(e)).ToList(), throwOnError: true);
         }
         catch (Exception ex) when (IsRegistryError(ex) || ex is FormatException)
         {
@@ -626,19 +627,40 @@ public sealed class TweakEngine
             : ISystemActionRunner.Matches(actions[i - changes.Count].Action, actions[i - changes.Count].State.Current))).ToList();
     }
 
-    private async Task DeleteBackupIfNotApplied(TweakDefinition tweak, bool isFirstTime)
+    /// <summary>
+    /// The backup was only just created for this attempt. When everything is as before, nothing is left to undo, so it goes.
+    /// The tweak's own status does not tell: some of its values may have been there all along.
+    /// </summary>
+    private async Task DeleteBackupIfPutBackAsync(
+        TweakDefinition tweak, bool isFirstTime, List<TweakBackupEntry> registrySnapshot, List<(SystemAction Action, SystemActionState State)> actions)
     {
         if (!isFirstTime)
         {
             return; // the originals are from an earlier time and stay
         }
 
-        // The backup was only just created for this attempt; if nothing is applied, drop it so state stays accurate.
-        var status = await ReadStatusAsync(tweak, int.MaxValue, hasBackup: true, CancellationToken.None).ConfigureAwait(false);
-        if (status.State is TweakState.NotApplied or TweakState.Unsupported)
+        try
         {
-            await _backups.DeleteAsync(tweak.Id, CancellationToken.None).ConfigureAwait(false);
+            if (!registrySnapshot.All(IsRestored))
+            {
+                return;
+            }
         }
+        catch (Exception ex) when (IsRegistryError(ex))
+        {
+            return;
+        }
+
+        foreach (var (action, state) in actions)
+        {
+            var now = await _actions!.ReadAsync(action, CancellationToken.None).ConfigureAwait(false);
+            if (now.Error is not null || !SameValue(now.Current, state.Current))
+            {
+                return;
+            }
+        }
+
+        await _backups.DeleteAsync(tweak.Id, CancellationToken.None).ConfigureAwait(false);
     }
 
     /// <summary>"1" for a single key, "1 (3 keys)" when all agree, "set on 2 of 3 keys" otherwise, "not installed" for none.</summary>
