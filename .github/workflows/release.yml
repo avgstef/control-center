@@ -69,16 +69,20 @@ jobs:
         shell: pwsh
         run: |
           New-Item release -ItemType Directory | Out-Null
-          Copy-Item artifacts/publish/win-x64/avgstef.exe, artifacts/installer/avgstef-setup-*.exe release
-          $lines = Get-ChildItem release/*.exe | ForEach-Object { "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())  $($_.Name)" }
+          Copy-Item artifacts/installer/avgstef-setup-*.exe release
+          # avgstef without setup: a folder, because its libraries must stay beside it.
+          Compress-Archive (Get-ChildItem artifacts/publish/win-x64/* -Include *.exe,*.dll) 'release/avgstef-${{ steps.version.outputs.version }}-portable.zip'
+          $lines = Get-ChildItem release/*.exe, release/*.zip | ForEach-Object { "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())  $($_.Name)" }
           [IO.File]::WriteAllLines("$PWD/release/SHA256SUMS.txt", $lines)
           Get-Content release/SHA256SUMS.txt
-          Get-ChildItem release/*.exe | ForEach-Object { "$($_.Name): $((Get-AuthenticodeSignature $_).Status)" }
+          Get-ChildItem release/*.exe, artifacts/publish/win-x64/avgstef*.* | ForEach-Object { "$($_.Name): $((Get-AuthenticodeSignature $_).Status)" }
       - name: Proof of origin
         if: github.ref_type == 'tag'
         uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3.2.0
         with:
-          subject-path: release/*.exe
+          subject-path: |
+            release/*.exe
+            release/*.zip
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: avgstef-${{ steps.version.outputs.version }}

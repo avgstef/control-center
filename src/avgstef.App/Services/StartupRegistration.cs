@@ -49,7 +49,7 @@ public sealed class StartupRegistration : IStartupRegistration
     /// <summary>Only a published avgstef.exe can be registered (not "dotnet avgstef.dll" during development).</summary>
     public bool IsSupported => ExecutablePath is not null;
 
-    public bool CanStartElevated => ElevatedStartTask.IsProtected(ExecutablePath);
+    public bool CanStartElevated => ElevatedStartTask.IsProtected(ExecutablePath) && ElevatedStartTask.KeepsLibraries(ExecutablePath);
 
     public bool StartsElevated
     {

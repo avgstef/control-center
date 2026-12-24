@@ -102,16 +102,20 @@ public sealed class TweakEngine
         }
 
         List<TweakBackupEntry> snapshot;
+        bool isFirstTime;
         try
         {
             snapshot = changes.Select(c => Capture(tweak.Id, c)).ToList();
             snapshot.AddRange(actions.Select(a => CaptureAction(tweak.Id, a.Action, a.State)));
 
-            // Keep the very first backup: if a tweak is re-applied, the original values must not be overwritten.
+            // Keep the very first backup: if a tweak is re-applied, the original values must not be overwritten. Places that
+            // were not there the first time, such as the key of a new graphics card, still need their own original.
             var existing = await _backups.GetAsync(tweak.Id, cancellationToken).ConfigureAwait(false);
-            if (existing.Count == 0)
+            isFirstTime = existing.Count == 0;
+            var missing = isFirstTime ? snapshot : WithoutOriginal(snapshot, existing, changes, actions);
+            if (missing.Count > 0)
             {
-                await _backups.SaveAsync(snapshot, cancellationToken).ConfigureAwait(false);
+                await _backups.SaveAsync(missing, cancellationToken).ConfigureAwait(false);
             }
         }
         catch (Exception ex) when (IsRegistryOrStoreError(ex))
@@ -120,6 +124,9 @@ public sealed class TweakEngine
             return new TweakResult(false, $"Nothing was changed: the original values could not be saved ({ex.Message}).");
         }
 
+        // From here on a cancel would leave half of the tweak behind, so it is finished or put back completely.
+        cancellationToken.ThrowIfCancellationRequested();
+        cancellationToken = CancellationToken.None;
         var registrySnapshot = snapshot.Where(e => !e.IsSystemAction).ToList();
         var written = new List<int>();
         try
@@ -135,7 +142,7 @@ public sealed class TweakEngine
         {
             _logger.LogError(ex, "Applying {TweakId} failed; restoring", tweak.Id);
             RestoreEntries(written.Select(i => registrySnapshot[i]));
-            await DeleteBackupIfNotApplied(tweak, cancellationToken).ConfigureAwait(false);
+            await DeleteBackupIfNotApplied(tweak, isFirstTime).ConfigureAwait(false);
             return new TweakResult(false, $"Windows refused the change ({ex.Message}). Values already written were restored.");
         }
 
@@ -148,7 +155,7 @@ public sealed class TweakEngine
                 _logger.LogError("Applying {TweakId} failed at {Action}: {Error}", tweak.Id, item.Action.DisplayText, error);
                 await RestoreActionsAsync(done, cancellationToken).ConfigureAwait(false);
                 RestoreEntries(registrySnapshot);
-                await DeleteBackupIfNotApplied(tweak, cancellationToken).ConfigureAwait(false);
+                await DeleteBackupIfNotApplied(tweak, isFirstTime).ConfigureAwait(false);
                 return new TweakResult(false, $"Windows refused “{item.Action.DisplayText}” ({error}). Everything already changed was put back.");
             }
 
@@ -166,7 +173,7 @@ public sealed class TweakEngine
         {
             await RestoreActionsAsync(done, cancellationToken).ConfigureAwait(false);
             RestoreEntries(registrySnapshot);
-            await DeleteBackupIfNotApplied(tweak, cancellationToken).ConfigureAwait(false);
+            await DeleteBackupIfNotApplied(tweak, isFirstTime).ConfigureAwait(false);
             return new TweakResult(false, "The change did not stick (a policy or another program may control it). The original values were restored.");
         }
 
@@ -605,13 +612,32 @@ public sealed class TweakEngine
         return read.ValueExists && read.Type == entry.Type && string.Equals(RegistryValueFormat.Store(read.Value), entry.Value, StringComparison.Ordinal);
     }
 
-    private async Task DeleteBackupIfNotApplied(TweakDefinition tweak, CancellationToken cancellationToken)
+    /// <summary>
+    /// The entries of <paramref name="snapshot"/> for places without a saved original. A place that already holds the
+    /// tweak's own value is left out, because its real original is not known any more.
+    /// </summary>
+    private static List<TweakBackupEntry> WithoutOriginal(
+        List<TweakBackupEntry> snapshot, IReadOnlyList<TweakBackupEntry> existing, List<RegistryChange> changes, List<(SystemAction Action, SystemActionState State)> actions)
     {
+        static string Place(TweakBackupEntry e) => $"{e.Hive}|{e.KeyPath}|{e.ValueName}";
+        var known = existing.Select(Place).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return snapshot.Where((entry, i) => !known.Contains(Place(entry)) && !(i < changes.Count
+            ? entry.ValueExisted && string.Equals(entry.Value, RegistryValueFormat.Store(changes[i].Value), StringComparison.Ordinal)
+            : ISystemActionRunner.Matches(actions[i - changes.Count].Action, actions[i - changes.Count].State.Current))).ToList();
+    }
+
+    private async Task DeleteBackupIfNotApplied(TweakDefinition tweak, bool isFirstTime)
+    {
+        if (!isFirstTime)
+        {
+            return; // the originals are from an earlier time and stay
+        }
+
         // The backup was only just created for this attempt; if nothing is applied, drop it so state stays accurate.
         var status = await ReadStatusAsync(tweak, int.MaxValue, hasBackup: true, CancellationToken.None).ConfigureAwait(false);
         if (status.State is TweakState.NotApplied or TweakState.Unsupported)
         {
-            await _backups.DeleteAsync(tweak.Id, cancellationToken).ConfigureAwait(false);
+            await _backups.DeleteAsync(tweak.Id, CancellationToken.None).ConfigureAwait(false);
         }
     }
 

@@ -25,6 +25,13 @@ jobs:
           dotnet-version: 10.0.x
       - name: Build
         run: dotnet build avgstef.sln -c Release
+      - name: Known holes in packages
+        shell: pwsh
+        run: |
+          $list = dotnet list avgstef.sln package --vulnerable --include-transitive
+          $list
+          if ($LASTEXITCODE -ne 0) { throw 'The packages could not be checked.' }
+          if ($list -match 'has the following vulnerable packages') { throw 'A package has a known hole.' }
       - name: Unit tests
         run: dotnet test tests/avgstef.UnitTests/avgstef.UnitTests.csproj -c Release --no-build
       - name: Integration tests
@@ -73,8 +80,21 @@ jobs:
           $app = Start-Process $installed -PassThru
           Start-Sleep 12
           "Installed app runs: $(-not $app.HasExited)"
+          $folder = Split-Path $installed
+          $app.Refresh()
+          $strange = $app.Modules | Where-Object { $_.FileName -notlike "$folder\*" -and $_.FileName -notlike "$env:windir\*" -and $_.FileName -notlike "$env:ProgramData\Microsoft\*" }
           $app.CloseMainWindow() | Out-Null
+          "Libraries beside avgstef: $((Get-ChildItem "$folder/*.dll").Name -join ', ')"
+          "Unpacked into the temporary folder: $(Test-Path "$env:TEMP/.net/avgstef")"
+          if ((Test-Path "$env:TEMP/.net/avgstef") -or $strange) { $strange | ForEach-Object { "From elsewhere: $($_.FileName)" }; throw 'avgstef loads libraries from a place that other programs can change.' }
           if (-not $app.WaitForExit(15000)) { $app.Kill() }
+          # A tweak is on when avgstef is removed: the original value must come back.
+          python scripts/tweak-on.py
+          $check = Start-Process $installed -ArgumentList '--undo-everything','check' -Wait -PassThru
+          $undo = Start-Process $installed -ArgumentList '--undo-everything' -Wait -PassThru
+          $value = Get-ItemPropertyValue 'HKCU:/Control Panel/Mouse' MouseSpeed
+          "Undo everything: found $($check.ExitCode), left $($undo.ExitCode), mouse speed $value"
+          if ($check.ExitCode -ne 1 -or $undo.ExitCode -ne 0 -or $value -ne '7') { throw 'Undo everything did not put the original value back.' }
           $safe = Start-Process $installed -ArgumentList '--demo','--safe-drawing' -PassThru
           Start-Sleep 10
           "Runs without the graphics card: $(-not $safe.HasExited)"
@@ -98,7 +118,7 @@ jobs:
         shell: pwsh
         run: |
           $exe = 'artifacts/publish/win-x64/avgstef.exe'
-          "Size: $((Get-Item $exe).Length / 1MB) MB"
+          "Size: $((Get-Item $exe).Length / 1MB) MB, with libraries $((Get-ChildItem artifacts/publish/win-x64 | Measure-Object Length -Sum).Sum / 1MB) MB"
           $first = Start-Process $exe -PassThru
           Start-Sleep 15
           "First instance running: $(-not $first.HasExited)"
@@ -130,7 +150,8 @@ jobs:
         with:
           name: avgstef-demo
           path: |
-            artifacts/publish/win-x64/avgstef.exe
+            artifacts/publish/win-x64/*.exe
+            artifacts/publish/win-x64/*.dll
             artifacts/publish/win-x64/Start demo.cmd
             artifacts/installer/*.exe
           if-no-files-found: error

@@ -1,9 +1,10 @@
 <#
 .SYNOPSIS
-    Publishes avgstef as a self-contained, single-file Windows x64 executable, optionally signs it and builds the installer.
+    Publishes avgstef as a self-contained Windows x64 program, optionally signs it and builds the installer.
 
 .DESCRIPTION
-    Output: artifacts\publish\win-x64\avgstef.exe
+    Output: artifacts\publish\win-x64\avgstef.exe and a few libraries, which must stay beside it.
+    They are not packed into avgstef.exe, because then they would be unpacked where other programs can swap them.
     The result runs on Windows 10 (build 19041+) and Windows 11 x64 without installing .NET.
 
 .PARAMETER Installer
@@ -70,7 +71,13 @@ if (-not (Test-Path $exe)) {
 
 $sizeMb = [math]::Round((Get-Item $exe).Length / 1MB, 1)
 Write-Host "Published $exe ($sizeMb MB)" -ForegroundColor Green
+
+if (-not (Get-ChildItem (Split-Path $exe) -Filter 'avgstef_native.dll')) {
+    throw 'The libraries are missing beside avgstef.exe. Unpacked libraries are not safe, see win-x64.pubxml.'
+}
+
 Sign-File $exe
+Get-ChildItem (Split-Path $exe) -Filter 'avgstef_*.dll' | ForEach-Object { Sign-File $_.FullName }
 
 if ($Installer) {
     $iscc = Find-Tool 'ISCC.exe' @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe", "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe")

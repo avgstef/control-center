@@ -45,6 +45,13 @@ public static class ElevatedStartTask
             .Any(f => f.Length > 0 && full.StartsWith(f + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
     }
 
+    /// <summary>
+    /// True when avgstef's own libraries lie beside it. A build that unpacks them would load them from the temporary folder,
+    /// where every program can swap them, and must never be started with administrator rights by itself.
+    /// </summary>
+    public static bool KeepsLibraries(string? executable)
+        => Path.GetDirectoryName(executable) is { Length: > 0 } folder && File.Exists(Path.Combine(folder, "avgstef_native.dll"));
+
     /// <summary>True when Windows will start exactly this program for the signed-in user.</summary>
     public static bool IsOn(string executable)
         => Use(CurrentUser, task => task is not null && (bool)task.Enabled && Command((string)task.Xml) is { } command && string.Equals(command, executable, StringComparison.OrdinalIgnoreCase));
@@ -55,6 +62,11 @@ public static class ElevatedStartTask
         if (!IsProtected(executable))
         {
             throw new InvalidOperationException("Windows may only start programs from a Programs folder with administrator rights.");
+        }
+
+        if (!KeepsLibraries(executable))
+        {
+            throw new InvalidOperationException("The libraries of avgstef are missing beside it. Install avgstef again.");
         }
 
         var sid = new SecurityIdentifier(user).Value;
