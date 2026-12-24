@@ -38,9 +38,6 @@ jobs:
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
           dotnet-version: 10.0.x
-      - name: The avgstef that people download
-        shell: pwsh
-        run: ./scripts/publish.ps1 -Installer
       - name: The trial program, and the same one made from the last public version
         shell: pwsh
         run: |
@@ -51,10 +48,13 @@ jobs:
           Remove-Item ../old/tests/avgstef.Trial/obj, ../old/tests/avgstef.Trial/bin -Recurse -ErrorAction SilentlyContinue
           dotnet publish ../old/tests/avgstef.Trial -c Release -p:Old=true -o out/old
           if ($LASTEXITCODE -ne 0) { throw 'The trial program does not build with the old source.' }
+      - name: The avgstef that people download
+        shell: pwsh
+        run: |
+          ./scripts/publish.ps1 -Installer
           Copy-Item artifacts/installer/avgstef-setup-*.exe out
           New-Item out/app -ItemType Directory | Out-Null
           Copy-Item artifacts/publish/win-x64/*.exe, artifacts/publish/win-x64/*.dll out/app
-          Get-ChildItem out | Select-Object Name, Length
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: trial

@@ -248,16 +248,16 @@ internal static class LongRun
     {
         var paths = new AppPaths();
         paths.EnsureDirectoriesExist();
-        var hud = new HudConfig();
-        hud.Overlay.Enabled = true;
-        hud.Overlay.Metrics = [.. Enum.GetValues<OverlayMetric>()];
-        hud.Crosshair.Enabled = true;
-        foreach (var id in WidgetIds.All)
+        new HudConfigStore(paths, NullLogger<HudConfigStore>.Instance).Update(hud =>
         {
-            hud.Widget(id).Enabled = true;
-        }
-
-        new HudConfigStore(paths, NullLogger<HudConfigStore>.Instance).Save(hud);
+            hud.Overlay.Enabled = true;
+            hud.Overlay.Metrics = [.. Enum.GetValues<OverlayMetric>()];
+            hud.Crosshair.Enabled = true;
+            foreach (var id in WidgetIds.All)
+            {
+                hud.Widget(id).Enabled = true;
+            }
+        });
     }
 
     private sealed record Use(TimeSpan At, double Memory, int Handles, int Threads, int Drawing, int Windows);
