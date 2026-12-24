@@ -46,6 +46,8 @@ public sealed class RecoveryService
     private readonly ILogger<RecoveryService> _logger;
     private readonly TimeProvider _time;
 
+    private readonly BackupSeal _seal;
+
     public RecoveryService(
         IAppPaths paths,
         IProcessRunner runner,
@@ -66,6 +68,7 @@ public sealed class RecoveryService
         _systemInfo = systemInfo ?? throw new ArgumentNullException(nameof(systemInfo));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _time = time ?? throw new ArgumentNullException(nameof(time));
+        _seal = new BackupSeal(registry);
     }
 
     public string BackupRoot => _paths.BackupDirectory;
@@ -108,6 +111,7 @@ public sealed class RecoveryService
             if (Directory.Exists(full))
             {
                 Directory.Delete(full, recursive: true);
+                _seal.Forget(full);
             }
             else if (File.Exists(full))
             {
@@ -137,7 +141,11 @@ public sealed class RecoveryService
 
     public async Task<RecoveryResult> BackupRegistryAsync(CancellationToken cancellationToken = default)
     {
-        var keys = ManagedRegistryKeys();
+        // Only a backup made with administrator rights can be protected, and only a protected one may write machine-wide
+        // settings later. Without the rights the backup therefore holds the user's own settings only.
+        var isElevated = _systemInfo.IsProcessElevated();
+        var all = ManagedRegistryKeys();
+        var keys = isElevated ? all : all.Where(k => k.StartsWith("HKCU\\", StringComparison.Ordinal)).ToList();
         if (keys.Count == 0)
         {
             return new RecoveryResult(false, "None of the registry keys avgstef manages exist yet, so there is nothing to back up.");
@@ -166,8 +174,18 @@ public sealed class RecoveryService
             return new RecoveryResult(false, "Windows did not export any registry keys.");
         }
 
+        if (isElevated)
+        {
+            _seal.Set(folder);
+        }
+
         _logger.LogInformation("Registry backup with {Count} keys at {Folder}", saved, folder);
         var note = failures.Count == 0 ? string.Empty : $" {failures.Count} key(s) could not be exported.";
+        if (keys.Count < all.Count)
+        {
+            note += " Machine-wide settings are not in it, because avgstef runs without administrator rights.";
+        }
+
         return new RecoveryResult(true, $"Backed up {saved} registry key(s).{note}");
     }
 
@@ -180,12 +198,21 @@ public sealed class RecoveryService
             return new RecoveryResult(false, "This backup contains no registry files.");
         }
 
-        var needsAdmin = files.Any(f => File.ReadAllText(f).Contains("[HKEY_LOCAL_MACHINE", StringComparison.OrdinalIgnoreCase));
+        // What a program of the same user could write anyway needs no proof. Everything else does.
+        var needsAdmin = files.Any(f => !HoldsOnlyUserSettings(File.ReadAllText(f)));
         if (needsAdmin && !_systemInfo.IsProcessElevated())
         {
             return new RecoveryResult(false, "This backup includes machine-wide settings. Restart avgstef as administrator to restore it.");
         }
 
+        IDisposable? unchanged = null;
+        if (needsAdmin && _seal.Check(entry.Path, out unchanged) is { } reason)
+        {
+            _logger.LogWarning("The registry backup {Folder} was refused", entry.Path);
+            return new RecoveryResult(false, reason);
+        }
+
+        using var locked = unchanged;
         var imported = 0;
         foreach (var file in files)
         {
@@ -200,6 +227,12 @@ public sealed class RecoveryService
             ? new RecoveryResult(true, $"Imported {imported} registry file(s). Values were written back; values created after the backup were not removed.")
             : new RecoveryResult(false, $"Imported {imported} of {files.Count} registry file(s).");
     }
+
+    /// <summary>True when every key in a .reg file belongs to the signed-in user.</summary>
+    internal static bool HoldsOnlyUserSettings(string text)
+        => text.Split('\n').Select(l => l.TrimStart()).Where(l => l.StartsWith('['))
+            .All(l => l.TrimStart('[', '-', ' ') is var key
+                && (key.StartsWith("HKEY_CURRENT_USER\\", StringComparison.OrdinalIgnoreCase) || key.StartsWith("HKEY_CURRENT_USER]", StringComparison.OrdinalIgnoreCase)));
 
     // ------------------------------------------------------------------ Drivers
 
@@ -219,6 +252,7 @@ public sealed class RecoveryService
             return new RecoveryResult(false, $"Windows did not export the drivers (pnputil exit code {result.ExitCode}).");
         }
 
+        _seal.Set(folder);
         _logger.LogInformation("Driver backup with {Count} drivers at {Folder}", count, folder);
         return new RecoveryResult(true, $"Backed up {count} third-party driver package(s).");
     }
@@ -231,6 +265,13 @@ public sealed class RecoveryService
             return new RecoveryResult(false, "Restoring drivers needs administrator rights.");
         }
 
+        if (_seal.Check(entry.Path, out var unchanged) is { } reason)
+        {
+            _logger.LogWarning("The driver backup {Folder} was refused", entry.Path);
+            return new RecoveryResult(false, reason);
+        }
+
+        using var locked = unchanged;
         var result = await _runner.RunAsync(SystemTool("pnputil.exe"), ["/add-driver", Path.Combine(entry.Path, "*.inf"), "/subdirs", "/install"], null, cancellationToken).ConfigureAwait(false);
         return result.ExitCode switch
         {
