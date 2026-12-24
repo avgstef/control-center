@@ -46,6 +46,9 @@ public sealed class LiveGraph : LiveElement
         InvalidateVisual();
     }
 
+    // Thirty pictures a second are smooth for a line that moves this slowly.
+    protected override double Interval => 0.033;
+
     protected override void Advance(double seconds)
     {
         if (double.IsNaN(Value))
@@ -58,9 +61,8 @@ public sealed class LiveGraph : LiveElement
             _points.AddRange(Enumerable.Repeat(Value, PointCount));
         }
 
-        // Thirty pictures a second are smooth for a line that moves this slowly.
         _waiting += seconds;
-        if (_waiting < 0.03)
+        if (_waiting < 0.028)
         {
             return;
         }

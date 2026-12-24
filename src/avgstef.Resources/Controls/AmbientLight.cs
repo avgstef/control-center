@@ -46,12 +46,14 @@ public sealed class AmbientLight : LiveElement
 
     protected override Visual GetVisualChild(int index) => _visuals[index];
 
+    // Five pixels a second need no more, and every step makes Windows draw the sidebar again.
+    protected override double Interval => 0.1;
+
     protected override void Advance(double seconds)
     {
         _time += seconds;
         _sinceMove += seconds;
-        // Five pixels a second need no more, and every step makes Windows draw the sidebar again.
-        if (_sinceMove >= 0.1)
+        if (_sinceMove >= 0.09)
         {
             _sinceMove = 0;
             Place();

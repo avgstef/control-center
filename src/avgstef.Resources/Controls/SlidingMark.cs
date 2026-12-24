@@ -99,7 +99,7 @@ public sealed class SlidingMark : FrameworkElement
             return;
         }
 
-        var glide = new RectAnimation(from, target, MotionSettings.Scale(TimeSpan.FromMilliseconds(260))) { EasingFunction = new QuinticEase { EasingMode = EasingMode.EaseInOut }, FillBehavior = FillBehavior.Stop };
+        var glide = new RectAnimation(from, target, MotionSettings.Scale(TimeSpan.FromMilliseconds(260))) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }, FillBehavior = FillBehavior.Stop };
         var number = _glide;
         glide.Completed += (_, _) =>
         {
