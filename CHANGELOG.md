@@ -38,6 +38,8 @@ Version 2.2 was never published, so its changes come with this one as well.
 - Unreadable settings files are kept as a copy, and two changes at the same time no longer overwrite each other.
 - Boot settings are read correctly on Windows in every language.
 - **Restart as administrator** waits long enough for the old window to close.
+- **Tune** keeps what you unticked when you answer the question with Cancel. It used to tick everything again.
+- **Home** shows the memory and the temperature in full on PCs with much memory.
 
 ## 2.2.0 — Trust
 

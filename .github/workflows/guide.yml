@@ -1,10 +1,11 @@
 name: Guide
 
 # avgstef films the videos of its guide: real mouse, real window, sample data. Every text file in marketing/guide is one scene.
+# Changing marketing/guide/only starts it. An empty file films every scene, which takes about 40 minutes.
 on:
   push:
     branches: ["avgstef-2.0"]
-    paths: ["marketing/guide/**", ".github/workflows/guide.yml", "src/avgstef.App/Demo/GuideTour.cs", "src/avgstef.App/Demo/FilmPc.cs"]
+    paths: ["marketing/guide/only"]
   workflow_dispatch:
 
 permissions:
