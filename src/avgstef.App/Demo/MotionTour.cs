@@ -48,8 +48,8 @@ internal sealed class MotionTour(string folder, MainWindow window, IServiceProvi
 
         var page = new Rect(228, 0, 1212, 900);
         await OpenAsync(ModuleIds.Changes);
-        await StripAsync("tab to the right", () => shell.NavigateCommand.Execute(ModuleIds.Crashes), page, [0, 60, 120, 200, 300, 600]);
-        await StripAsync("tab to the left", () => shell.NavigateCommand.Execute(ModuleIds.Changes), page, [0, 60, 120, 200, 300, 600]);
+        await StripAsync("tab to the right", () => shell.NavigateCommand.Execute(ModuleIds.Crashes), page, [0, 40, 80, 130, 200, 350]);
+        await StripAsync("tab to the left", () => shell.NavigateCommand.Execute(ModuleIds.Changes), page, [0, 40, 80, 130, 200, 350]);
         await StripAsync("area further up", () => shell.NavigateCommand.Execute(ModuleSections.Sessions), new Rect(0, 0, 1440, 900), [0, 80, 180, 320, 520, 900]);
 
         await OpenAsync(ModuleIds.Changes);
@@ -167,22 +167,37 @@ internal sealed class MotionTour(string folder, MainWindow window, IServiceProvi
         }
     }
 
-    /// <summary>What the processor does while a page is open and nothing happens on it.</summary>
+    /// <summary>What the processor does while a page is open and nothing happens on it, with and without animations.</summary>
     private async Task RestAsync(ShellViewModel shell)
     {
-        var process = Process.GetCurrentProcess();
-        foreach (var (id, name) in new[] { (ModuleIds.Changes, "Changes"), (ModuleSections.Sessions, "Sessions"), (ModuleIds.Tune, "Tune"), (ModuleIds.Dashboard, "This PC"), (ModuleSections.Graphics, "Graphics card") })
+        // The overlay and the widgets move by themselves and would be counted as well.
+        services.GetRequiredService<OverlayViewModel>().IsEnabled = false;
+        foreach (var widget in services.GetRequiredService<WidgetsViewModel>().Widgets)
+        {
+            widget.Switch.IsOn = false;
+        }
+
+        foreach (var (id, name) in new[] { (ModuleIds.Changes, "Changes"), (ModuleSections.Sessions, "Sessions"), (ModuleIds.Dashboard, "This PC"), (ModuleSections.Graphics, "Graphics card") })
         {
             shell.NavigateCommand.Execute(id);
             await Task.Delay(4000);
-            process.Refresh();
-            var before = process.TotalProcessorTime;
-            var watch = Stopwatch.StartNew();
-            await Task.Delay(5000);
-            process.Refresh();
-            var share = (process.TotalProcessorTime - before) / watch.Elapsed * 100;
-            _lines.Add(string.Create(CultureInfo.InvariantCulture, $"{name} at rest: {share:0.0}% of one processor core"));
+            var with = await LoadAsync();
+            MotionSettings.AnimationsEnabled = false;
+            await Task.Delay(1000);
+            var without = await LoadAsync();
+            MotionSettings.AnimationsEnabled = true;
+            _lines.Add(string.Create(CultureInfo.InvariantCulture, $"{name} at rest: {with:0.0}% of one processor core, {without:0.0}% without animations"));
         }
+    }
+
+    private static async Task<double> LoadAsync()
+    {
+        using var process = Process.GetCurrentProcess();
+        var before = process.TotalProcessorTime;
+        var watch = Stopwatch.StartNew();
+        await Task.Delay(5000);
+        process.Refresh();
+        return (process.TotalProcessorTime - before) / watch.Elapsed * 100;
     }
 
     private async Task StripAsync(string name, Action action, Rect area, int[] moments, double slower = Slower)

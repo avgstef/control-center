@@ -57,6 +57,8 @@ public sealed class SlidingMark : FrameworkElement
         {
             var glides = _chosen is { IsLoaded: true } && !ReferenceEquals(_chosen, chosen) && _row!.IsAncestorOf(_chosen);
             _chosen = chosen;
+            // The layout answers before the line starts. It must not put the line there already.
+            _isGliding = glides;
             Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => Move(glides));
         }
     }

@@ -100,7 +100,8 @@ public static class Motion
         var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
         var opacity = (double)element.GetAnimationBaseValue(UIElement.OpacityProperty);
         var way = from ?? new Vector(0, DefaultRise);
-        element.BeginAnimation(UIElement.OpacityProperty, Path(0, opacity, start, end, ease));
+        // It can be seen early, so that the way it comes from is seen as well.
+        element.BeginAnimation(UIElement.OpacityProperty, Path(0, opacity, start, start + ((end - start) * 0.55), ease));
         var move = Parts(element).Move;
         move.BeginAnimation(TranslateTransform.XProperty, way.X == 0 ? null : Path(way.X, 0, start, end, ease));
         move.BeginAnimation(TranslateTransform.YProperty, way.Y == 0 ? null : Path(way.Y, 0, start, end, ease));

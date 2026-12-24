@@ -20,6 +20,7 @@ public sealed class LiveGraph : LiveElement
 
     private readonly List<double> _points = [];
     private double _phase;
+    private double _waiting;
 
     public LiveGraph()
     {
@@ -57,7 +58,15 @@ public sealed class LiveGraph : LiveElement
             _points.AddRange(Enumerable.Repeat(Value, PointCount));
         }
 
-        _phase += seconds / StepSeconds;
+        // Thirty pictures a second are smooth for a line that moves this slowly.
+        _waiting += seconds;
+        if (_waiting < 0.03)
+        {
+            return;
+        }
+
+        _phase += _waiting / StepSeconds;
+        _waiting = 0;
         while (_phase >= 1)
         {
             _phase -= 1;

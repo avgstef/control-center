@@ -262,7 +262,7 @@ public sealed class PerformanceViewModel : ObservableObject, IPageLifecycle, IPa
 
     public LiveReading Core { get; } = new("Core clock", 3000);
 
-    public IReadOnlyList<LiveReading> Readings => [Temperature, Load, FanSpeed, Power, Core];
+    public IReadOnlyList<LiveReading> Readings => field ??= [Temperature, Load, FanSpeed, Power, Core];
 
     public double LiveTemperature => _service.Latest.Graphics.Temperature ?? double.NaN;
 

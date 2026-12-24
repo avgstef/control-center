@@ -50,7 +50,8 @@ public sealed class AmbientLight : LiveElement
     {
         _time += seconds;
         _sinceMove += seconds;
-        if (_sinceMove >= 0.04)
+        // Five pixels a second need no more, and every step makes Windows draw the sidebar again.
+        if (_sinceMove >= 0.1)
         {
             _sinceMove = 0;
             Place();

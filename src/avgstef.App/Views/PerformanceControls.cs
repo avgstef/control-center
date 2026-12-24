@@ -68,6 +68,12 @@ public sealed class FanCurveEditor : FrameworkElement
     /// <summary>Another curve is not just there: the line bends into it, so the difference can be seen.</summary>
     private void Bend(FanSetting? old, FanSetting? next)
     {
+        // The page is also brought up to date for other reasons. The way to the same curve goes on.
+        if (old is not null && next is not null && old.Curve.SequenceEqual(next.Curve))
+        {
+            return;
+        }
+
         _from = old is not null && next is not null && old.Curve.Count == next.Curve.Count ? Shown(old.Curve) : [];
         BeginAnimation(WayProperty, _from.Count > 0 && IsLoaded && _held < 0 && MotionSettings.CanMove
             ? new DoubleAnimation(0, 1, MotionSettings.Scale(TimeSpan.FromMilliseconds(380))) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }, FillBehavior = FillBehavior.Stop }

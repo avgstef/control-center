@@ -66,7 +66,8 @@ public sealed class TransitionContentControl : ContentControl
             return;
         }
 
-        BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, MotionSettings.Scale(TimeSpan.FromMilliseconds(240))));
+        // Only hides the content until its parts start to move by themselves.
+        BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, MotionSettings.Scale(TimeSpan.FromMilliseconds(70))));
         if (_isWaiting)
         {
             return;
@@ -80,7 +81,7 @@ public sealed class TransitionContentControl : ContentControl
             if (Step > 0 && FirstGroup(this, 0) is { } group)
             {
                 // Sideways the parts belong together; only upwards they follow each other clearly.
-                Motion.PlayChildren(group, Side == 0 ? Step : Step / 2, 0, from);
+                Motion.PlayChildren(group, Side == 0 ? Step : Step / 3, 0, from);
             }
             else if (VisualTreeHelper.GetChildrenCount(this) > 0 && VisualTreeHelper.GetChild(this, 0) is FrameworkElement whole)
             {
