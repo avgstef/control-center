@@ -17,8 +17,9 @@ look @195,95,900,506
 # Below, see how often your mouse reports, and how many keys your keyboard can handle at once.
 beat 1 6.10 live
 look full
-show text:Keyboard
-at .50
+moveto 900 500
+wheel -8
+at .52
 click name:Keyboard test area
-keys w a space
-hold .5
+chord w a space
+hold .3

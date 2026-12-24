@@ -11,7 +11,7 @@ beat 0 8.73 live
 look full
 click rail:Overlay
 at .45
-click name:Show overlay
+click button:Show overlay
 
 # Choose a style. One line, a panel, or bars. Then pick a corner, and how much you can see through it.
 beat 1 6.72 live
@@ -22,7 +22,7 @@ click segment:Panel
 at .48
 click segment:Bars
 at .66
-click button:Top left
+click button:Top right
 at .84
 move name:Overlay opacity
 

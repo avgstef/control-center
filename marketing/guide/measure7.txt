@@ -9,11 +9,15 @@ beat 0 9.47
 click tab:Display
 look @195,60,1230,440
 at .45
-click button:165 Hz
-click button:Apply selected rate
+click button:Use 165 Hz
+hold .6
+click confirm
+look full
 
 # The two switches below help games in a window, and screens with G-Sync or FreeSync.
 beat 1 5.67
 move switch:Optimizations for windowed games
-at .55
+at .5
 move switch:Variable refresh rate
+at .85
+click button:Keep

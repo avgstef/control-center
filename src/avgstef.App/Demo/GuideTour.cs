@@ -80,9 +80,9 @@ internal sealed partial class ShowcaseTour
                 break;
             case "at": await HoldAsync((_beat!.Value.Start / (double)Rate) + (Number(text) * _beat.Value.Seconds) - Now); break;
             case "hold": await HoldAsync(Number(text)); break;
-            case "click": await ClickAsync(() => Seek(text), 0.6); break;
-            case "press": await ClickAsync(() => Seek(text), 0.05); break;
-            case "move": await MoveAsync(() => Middle(Seek(text)), 0.6); break;
+            case "click": await PressOnAsync(() => Spot(Seek(text))); break;
+            case "clickat": var there = Numbers(text); await PressOnAsync(() => new Point(there[0], there[1])); break;
+            case "move": await MoveAsync(() => Spot(Seek(text)), 0.6); break;
             case "moveto": var to = Numbers(text); await MoveAsync(() => new Point(to[0], to[1]), 0.6); break;
             case "show": await ScrollToAsync(text); break;
             case "wheel": await WheelAsync((int)Number(text)); break;
@@ -90,6 +90,7 @@ internal sealed partial class ShowcaseTour
             case "bend": await BendAsync(Numbers(text)); break;
             case "keys": await KeysAsync([.. text.Split(' ').Select(KeyOf)]); break;
             case "type": await TypeAsync(text); break;
+            case "chord": await ChordAsync([.. text.Split(' ').Select(KeyOf)]); break;
             case "card": var card = Numbers(text); Film.Card = Reading(card[0], card[1]); break;
             case "look": Look("look", text); break;
             case "mark": Look("mark", text); break;
@@ -143,8 +144,28 @@ internal sealed partial class ShowcaseTour
 
     // ------------------------------------------------------------------ Hands
 
+    private async Task PressOnAsync(Func<Point> to)
+    {
+        await MoveAsync(to, 0.6);
+        await HoldAsync(0.1);
+        await PressAsync(true);
+        await HoldAsync(0.07);
+        await PressAsync(false);
+    }
+
+    /// <summary>Where a person would point: at the switch itself when it stands at the end of a long line.</summary>
+    private Point Spot(FrameworkElement element) => element is ToggleButton { ActualWidth: > 120 } and not (RadioButton or CheckBox) && element.ActualHeight < 60
+        ? OnWindow(element, new Point(element.ActualWidth - 20, element.ActualHeight / 2))
+        : Middle(element);
+
     private async Task ScrollToAsync(string text)
     {
+        // The wheel only turns the page when the mouse is over it.
+        if (_pointer.Y < 170 || _pointer.X < 270)
+        {
+            await MoveAsync(() => new Point(760, 440), 0.45);
+        }
+
         for (var i = 0; i < 40; i++)
         {
             var element = Seek(text);
@@ -203,6 +224,22 @@ internal sealed partial class ShowcaseTour
         {
             await KeysAsync(letter == ' ' ? (byte)0x20 : (byte)char.ToUpperInvariant(letter));
             await HoldAsync(0.09);
+        }
+    }
+
+    /// <summary>Several keys held at the same time, long enough to be seen.</summary>
+    private async Task ChordAsync(byte[] keys)
+    {
+        foreach (var key in keys)
+        {
+            KeyEvent(key, 0, 0, UIntPtr.Zero);
+            await HoldAsync(0.12);
+        }
+
+        await HoldAsync(0.9);
+        foreach (var key in keys)
+        {
+            KeyEvent(key, 0, 2, UIntPtr.Zero);
         }
     }
 
@@ -343,7 +380,7 @@ internal sealed partial class ShowcaseTour
             "row" => All<TextBlock>().Where(t => t.Text == name).Select(t => (FrameworkElement)VisualTreeHelper.GetParent(t)),
             "switch" => All<TextBlock>().Where(t => t.Text == name).Select(Switch),
             "tick" => All<CheckBox>().Where(c => AutomationProperties.GetName(c) == name),
-            "name" => All<Control>().Where(c => AutomationProperties.GetName(c) == name),
+            "name" => All<FrameworkElement>().Where(c => AutomationProperties.GetName(c) == name),
             "option" => Find<Popup>(window).Where(p => p is { IsOpen: true, Child: not null }).SelectMany(p => Find<ListBoxItem>(p.Child)).Where(i => Find<TextBlock>(i).Any(t => t.Text == name)),
             "curve" => All<FanCurveEditor>(),
             "confirm" => All<Button>().Where(b => b.DataContext is ConfirmationService && b.Command == services.GetRequiredService<ConfirmationService>().ConfirmCommand),

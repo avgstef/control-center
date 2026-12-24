@@ -16,5 +16,6 @@ move segment:On
 beat 1 10.16
 slide Highest processor speed=95
 slide Cores that never sleep=100
+click button:Apply
 at .80
-move text:Undo my changes
+move button:Undo my changes

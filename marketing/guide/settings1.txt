@@ -17,7 +17,7 @@ click button:Midnight
 beat 1 2.25
 look @195,60,1000,480
 at .2
-click name:Purple
+click name:Violet
 
 # Below you change transparency, corners, font and size. You can also slow the animations down, or turn them off.
 beat 2 8.02

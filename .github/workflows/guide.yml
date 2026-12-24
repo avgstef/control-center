@@ -76,7 +76,7 @@ jobs:
           }
           $local = $env:LOCALAPPDATA
           Remove-Item "$local\CrashDumps\*", "$local\D3DSCache\*" -Recurse -Force -ErrorAction SilentlyContinue
-          1..9 | ForEach-Object { Make "$env:RUNNER_TEMP\pc\setup$_.tmp" (610 + 40 * $_) (2 + $_) }
+          1..9 | ForEach-Object { Make "$env:RUNNER_TEMP\pc\setup$_.tmp" (758 + 40 * $_) (2 + $_) }
           1..6 | ForEach-Object { Make "$local\D3DSCache\a$_\cache$_.idx" 290 5 }
           Make "$local\CrashDumps\browser.exe.4120.dmp" 1240 6
           Make "$local\CrashDumps\editor.exe.9032.dmp" 910 11

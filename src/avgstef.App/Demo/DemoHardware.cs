@@ -13,7 +13,7 @@ internal sealed class DemoGraphicsCard : IGraphicsCard
     private double _shown = 42;
     private int _step;
 
-    public GraphicsLimits? Limits { get; } = new("Demo graphics card", true, 30, true, 50, 115, 220, true, -300, 300, -1000, 2000);
+    public GraphicsLimits? Limits { get; } = new(Film.IsOn ? "NVIDIA GeForce RTX 4070" : "Demo graphics card", true, 30, true, 50, 115, 220, true, -300, 300, -1000, 2000);
 
     public GraphicsReading Read()
     {

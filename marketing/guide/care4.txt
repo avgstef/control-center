@@ -20,3 +20,5 @@ beat 1 6.92
 click button:Startup apps
 at .45
 click name:Epic Games Launcher
+hold .5
+click confirm

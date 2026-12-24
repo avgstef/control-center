@@ -17,7 +17,7 @@ wheel -5
 # Save your look as a profile, use a ready one, or go back to the Windows defaults at any time.
 beat 1 6.48
 wheel 6
-look box:Profiles
+look @634,205,780,390
 at .10
 move name:Profile name
 at .45

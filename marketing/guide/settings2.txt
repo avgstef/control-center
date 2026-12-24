@@ -30,5 +30,6 @@ move switch:Create a restore point before system changes
 # If something doesn't work, create a report. It has no names, folders or games in it, and it stays on your PC until you share it.
 beat 4 8.79
 show button:Create a report
+look @265,230,864,450
 at .3
 move button:Create a report

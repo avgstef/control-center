@@ -6,8 +6,9 @@ begin 700 560
 
 # Further down, This PC shows how busy the processor, graphics card and memory are, live.
 beat 0 6.46 live
-show text:Quick settings
-at .35
+wheel -9
+look full
+at .5
 move text:This PC
 
 # Under it are the programs that use the most right now. Close asks a program to close, so it can still save its work.
@@ -16,7 +17,7 @@ look box:Using the most right now
 at .15
 move text:Google Chrome
 at .55
-move button:Close
+move button:Close#2
 
 # Quick settings has the switches you need most. Refresh rate, performance profile, power, the overlay, and Keep PC awake.
 beat 2 8.30 live
@@ -38,7 +39,7 @@ look @0,0,900,506
 at .30
 keys ctrl k
 hold .3
-type crosshair
+type fan
 
 # The bell keeps every message, and your last game and Game Boost are always one click away on the left.
 beat 4 6.62 live

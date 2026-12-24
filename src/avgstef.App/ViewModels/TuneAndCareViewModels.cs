@@ -153,7 +153,7 @@ public sealed class TuneViewModel : ObservableObject, IPageLifecycle
 
     private async Task TryAsync()
     {
-        if (DemoMode.IsOn)
+        if (DemoMode.IsOn && !Film.IsOn)
         {
             Message = "This is the demo, so nothing was changed.";
             return;
@@ -173,7 +173,7 @@ public sealed class TuneViewModel : ObservableObject, IPageLifecycle
 
     private async Task ApplyAsync()
     {
-        if (DemoMode.IsOn)
+        if (DemoMode.IsOn && !Film.IsOn)
         {
             Message = "This is the demo, so nothing was changed.";
             return;
@@ -369,7 +369,7 @@ public sealed class CareViewModel : ObservableObject
     }
 
     private static Task<(CareState, string)>? Demo(string note, CareState state)
-        => DemoMode.IsOn ? Task.FromResult((state, note)) : null;
+        => DemoMode.IsOn && !Film.IsOn ? Task.FromResult((state, note)) : null;
 
     private static async Task<(CareState, string)> CheckFilesAsync(CleanupService cleanup)
     {

@@ -63,7 +63,7 @@ public static class DemoGames
             (1, 2, 190, 92, "Smooth the whole way."),
             (0, 1, 102, 97, "The graphics card was the limit."),
         ];
-        foreach (var (sample, days, minutes, gpu, finding) in sessions)
+        foreach (var (sample, days, minutes, gpu, finding) in sessions.OrderByDescending(s => s.DaysAgo))
         {
             var game = sample % games.Count;
             var started = now.Date.AddDays(-days).AddHours(20);
@@ -154,7 +154,7 @@ internal sealed class DemoDisplayService : IDisplayService
     private int _rate = 60;
 
     public IReadOnlyList<DisplayInfo> List()
-        => [new DisplayInfo(@"\\.\DEMO1", "Demo display", true, 2560, 1440, _rate, [60, 100, 120, 144, 165], true, false, 10)];
+        => [new DisplayInfo(@"\\.\DEMO1", Film.IsOn ? "Main screen" : "Demo display", true, 2560, 1440, _rate, [60, 100, 120, 144, 165], true, false, 10)];
 
     public GameSettingsResult SetRefreshRate(string deviceName, int refreshRate)
     {

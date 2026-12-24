@@ -9,7 +9,7 @@ beat 0 7.40
 click tab:Game Boost
 look full
 at .40
-click name:Game Boost#2
+clickat 1354 203
 at .72
 move button:Only games I pick in the library
 
@@ -17,7 +17,7 @@ move button:Only games I pick in the library
 beat 1 8.73
 look box:While a game runs
 at .05
-move button:High performance
+move text:High performance
 at .30
 click button:Discord
 at .50
