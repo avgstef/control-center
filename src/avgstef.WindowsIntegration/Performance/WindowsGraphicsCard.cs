@@ -42,6 +42,17 @@ public sealed class WindowsGraphicsCard : IGraphicsCard, IDisposable
         }
     }
 
+    public GraphicsLink? ReadLink()
+    {
+        lock (_gate)
+        {
+            Open();
+            return _nvml is { } card
+                ? new GraphicsLink(card.Name, card.ReadMemory()?.Total, card.ReadWindow(), (int?)card.Get("nvmlDeviceGetCurrPcieLinkWidth"), (int?)card.Get("nvmlDeviceGetMaxPcieLinkWidth"))
+                : null;
+        }
+    }
+
     public GraphicsReading Read()
     {
         lock (_gate)

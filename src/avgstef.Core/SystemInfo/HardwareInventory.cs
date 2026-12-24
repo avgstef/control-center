@@ -18,7 +18,10 @@ public sealed record GraphicsAdapter(
     bool DedicatedMemoryMayBeCapped,
     string? CurrentMode);
 
-public sealed record MemoryModule(string Slot, ulong CapacityBytes, int? SpeedMTs, string? Manufacturer, string? PartNumber);
+/// <param name="SpeedMTs">The speed in use.</param>
+/// <param name="RatedMTs">The speed the module reports for itself; many boards repeat the one in use here.</param>
+/// <param name="Bank">The board's own name for the bank, for example "CHANNEL A".</param>
+public sealed record MemoryModule(string Slot, ulong CapacityBytes, int? SpeedMTs, string? Manufacturer, string? PartNumber, int? RatedMTs = null, string? Bank = null);
 
 public enum DiskMediaType
 {

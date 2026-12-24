@@ -124,6 +124,9 @@ internal sealed class Nvml : IDisposable
 
     public int? GetSignedValue(string name) => Function<GetSigned>(name) is { } get && get(Device, out var value) == Success ? value : null;
 
+    /// <summary>The part of the card's memory the processor reaches at once. The structure has the same three numbers.</summary>
+    public ulong? ReadWindow() => Function<Memory>("nvmlDeviceGetBAR1MemoryInfo") is { } get && get(Device, out var window) == Success ? window.Total : null;
+
     public MemoryInfo? ReadMemory() => Function<Memory>("nvmlDeviceGetMemoryInfo") is { } get && get(Device, out var memory) == Success ? memory : null;
 
     public bool Has(string name) => NativeLibrary.TryGetExport(_library, name, out _);

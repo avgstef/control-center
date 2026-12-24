@@ -1,3 +1,4 @@
+using avgstef.Core.Performance;
 using avgstef.Core.Changes;
 using avgstef.Modules.Changes;
 using System.Collections.ObjectModel;
@@ -229,6 +230,30 @@ public sealed class CareCheck(string name, string action, Func<Task<(CareState S
     }
 }
 
+/// <summary>One place where the PC may be slower than it could be.</summary>
+public sealed class SpeedRow(SpeedFinding finding, INavigationService navigation)
+{
+    public string Name => finding.Name;
+
+    public string Text => finding.Text;
+
+    public CareState State => finding.State switch { SpeedState.Fine => CareState.Good, SpeedState.Lost => CareState.Attention, _ => CareState.Waiting };
+
+    public IReadOnlyList<string> Steps => finding.Steps;
+
+    public bool HasSteps => finding.Steps.Count > 0;
+
+    public bool HasPage => finding is { Target: not null, State: SpeedState.Lost };
+
+    public IRelayCommand OpenCommand { get; } = new RelayCommand(() =>
+    {
+        if (finding.Target is { } target)
+        {
+            navigation.NavigateTo(target);
+        }
+    });
+}
+
 /// <summary>The Care page: one button checks space, updates, drivers and startup. It only looks; fixing happens on the detail pages.</summary>
 public sealed class CareViewModel : ObservableObject
 {
@@ -236,6 +261,8 @@ public sealed class CareViewModel : ObservableObject
     private const int ManyStartupApps = 6;
 
     private readonly ILogger<CareViewModel> _logger;
+    private readonly SpeedFactsReader _speed;
+    private readonly INavigationService _navigation;
     private bool _isScanning;
     private bool _hasResult;
 
@@ -244,6 +271,7 @@ public sealed class CareViewModel : ObservableObject
         UpdateCenterService updates,
         IDriverInventory drivers,
         IStartupManager startup,
+        SpeedFactsReader speed,
         INavigationService navigation,
         ILogger<CareViewModel> logger)
     {
@@ -252,6 +280,8 @@ public sealed class CareViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(drivers);
         ArgumentNullException.ThrowIfNull(startup);
         ArgumentNullException.ThrowIfNull(navigation);
+        _speed = speed ?? throw new ArgumentNullException(nameof(speed));
+        _navigation = navigation;
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         Checks =
         [
@@ -267,6 +297,18 @@ public sealed class CareViewModel : ObservableObject
 
     public IAsyncRelayCommand ScanCommand { get; }
 
+    /// <summary>Speed this PC has but does not give, what is missing first.</summary>
+    public IReadOnlyList<SpeedRow> Speed { get; private set; } = [];
+
+    public bool HasSpeed => Speed.Count > 0;
+
+    public string SpeedTitle => Speed.Count(s => s.State == CareState.Attention) switch
+    {
+        0 => "Your PC gives the speed you paid for",
+        1 => "Your PC could be faster in 1 place",
+        var count => $"Your PC could be faster in {count} places",
+    };
+
     public bool IsScanning
     {
         get => _isScanning;
@@ -279,7 +321,7 @@ public sealed class CareViewModel : ObservableObject
         }
     }
 
-    public int Findings => Checks.Count(c => c.State == CareState.Attention);
+    public int Findings => Checks.Count(c => c.State == CareState.Attention) + Speed.Count(s => s.State == CareState.Attention);
 
     public string Headline => _isScanning ? "Checking your PC" : !_hasResult ? "Check your PC" : Findings switch
     {
@@ -295,14 +337,35 @@ public sealed class CareViewModel : ObservableObject
         IsScanning = true;
         Refresh();
         // All four run side by side; the first results are held back a little so each one can be read as it lands.
+        var speed = LookForSpeedAsync();
         await Task.WhenAll(Checks.Select(async (check, i) =>
         {
             await check.RunAsync(TimeSpan.FromMilliseconds(800 + (i * 650)), _logger);
             Refresh();
         }));
+        await speed;
         _hasResult = true;
         IsScanning = false;
         Refresh();
+    }
+
+    private async Task LookForSpeedAsync()
+    {
+        IReadOnlyList<SpeedFinding> found;
+        try
+        {
+            found = LostPerformance.Look(await _speed.ReadAsync());
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            _logger.LogWarning(ex, "The search for lost speed failed");
+            found = [new SpeedFinding("Speed", SpeedState.Unknown, "Could not be checked: " + PlainError.Explain(ex), [])];
+        }
+
+        Speed = found.OrderBy(f => f.State switch { SpeedState.Lost => 0, SpeedState.Unknown => 1, _ => 2 }).Select(f => new SpeedRow(f, _navigation)).ToList();
+        OnPropertyChanged(nameof(Speed));
+        OnPropertyChanged(nameof(HasSpeed));
+        OnPropertyChanged(nameof(SpeedTitle));
     }
 
     private static Task<(CareState, string)>? Demo(string note, CareState state)

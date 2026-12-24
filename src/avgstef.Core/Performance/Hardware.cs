@@ -38,6 +38,9 @@ public interface IGraphicsCard
 
     GraphicsReading Read();
 
+    /// <summary>How the card is connected to the processor, or null when its driver does not say.</summary>
+    GraphicsLink? ReadLink() => null;
+
     /// <summary>Speed in percent, or null for the manufacturer's own control. Returns null on success or a readable error.</summary>
     string? SetFan(double? speed);
 

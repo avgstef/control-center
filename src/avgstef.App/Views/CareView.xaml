@@ -35,6 +35,44 @@
           </ItemsControl>
         </StackPanel>
       </Border>
+      <Border Style="{StaticResource Panel}" Margin="0,14,0,0" Visibility="{Binding HasSpeed, Converter={StaticResource BoolToVisibility}}">
+        <StackPanel>
+          <TextBlock Text="{Binding SpeedTitle}" Style="{StaticResource Text.Head}" />
+          <TextBlock Text="Speed the PC already has: memory profile, refresh rate, connections and power. avgstef only looks; the BIOS stays in your hands." Style="{StaticResource Text.Note}" Margin="0,3,0,8" />
+          <ItemsControl ItemsSource="{Binding Speed}" Focusable="False">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type vm:SpeedRow}">
+                <Border Style="{StaticResource Row}" MinHeight="54">
+                  <DockPanel>
+                    <Ellipse x:Name="Dot" DockPanel.Dock="Left" Width="8" Height="8" Fill="{DynamicResource Brush.BorderStrong}" Margin="2,6,14,0" VerticalAlignment="Top" />
+                    <Button DockPanel.Dock="Right" Content="Open" Command="{Binding OpenCommand}" Style="{StaticResource Button.Ghost}" VerticalAlignment="Top" Visibility="{Binding HasPage, Converter={StaticResource BoolToVisibility}}" />
+                    <StackPanel Margin="0,0,16,0">
+                      <TextBlock Text="{Binding Name}" FontSize="14" />
+                      <TextBlock Text="{Binding Text}" FontSize="14" Foreground="{DynamicResource Brush.TextSecondary}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                      <Expander Header="How to change it" Margin="0,6,0,0" Visibility="{Binding HasSteps, Converter={StaticResource BoolToVisibility}}">
+                        <ItemsControl ItemsSource="{Binding Steps}" Focusable="False" AlternationCount="20" Margin="0,6,0,0">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                              <DockPanel Margin="0,3">
+                                <TextBlock Text="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource AncestorType=ContentPresenter}, Converter={StaticResource IndexToNumber}}" Width="22" FontSize="14" Foreground="{DynamicResource Brush.TextSecondary}" />
+                                <TextBlock Text="{Binding}" FontSize="14" TextWrapping="Wrap" />
+                              </DockPanel>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </Expander>
+                    </StackPanel>
+                  </DockPanel>
+                </Border>
+                <DataTemplate.Triggers>
+                  <DataTrigger Binding="{Binding State}" Value="Good"><Setter TargetName="Dot" Property="Fill" Value="{DynamicResource Brush.Success}" /></DataTrigger>
+                  <DataTrigger Binding="{Binding State}" Value="Attention"><Setter TargetName="Dot" Property="Fill" Value="{StaticResource Brush.Attention}" /></DataTrigger>
+                </DataTemplate.Triggers>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
     </StackPanel></Grid>
   </ScrollViewer>
 </UserControl>

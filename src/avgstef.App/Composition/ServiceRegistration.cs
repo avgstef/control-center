@@ -191,6 +191,7 @@ public static class ServiceRegistration
         services.AddSingleton<FootageService>();
         services.AddSingleton<GameProfileService>();
         services.AddSingleton<SessionMemory>();
+        services.AddSingleton<SpeedFactsReader>();
         services.AddSingleton<ChangeHistoryStore>();
         services.AddSingleton<ChangeLedger>();
         services.AddSingleton<TrialService>();

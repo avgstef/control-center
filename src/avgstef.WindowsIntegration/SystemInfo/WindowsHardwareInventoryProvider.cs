@@ -174,13 +174,15 @@ public sealed class WindowsHardwareInventoryProvider : IHardwareInventoryProvide
 
     private IReadOnlyList<MemoryModule> ReadMemoryModules()
         => Query(CimScope,
-            "SELECT DeviceLocator, Capacity, ConfiguredClockSpeed, Speed, Manufacturer, PartNumber FROM Win32_PhysicalMemory",
+            "SELECT DeviceLocator, BankLabel, Capacity, ConfiguredClockSpeed, Speed, Manufacturer, PartNumber FROM Win32_PhysicalMemory",
             o => new MemoryModule(
                 Str(o, "DeviceLocator") ?? "Unknown slot",
                 U64(o, "Capacity") ?? 0,
                 Positive(Int(o, "ConfiguredClockSpeed")) ?? Positive(Int(o, "Speed")),
                 Meaningful(Str(o, "Manufacturer")),
-                Meaningful(Str(o, "PartNumber"))));
+                Meaningful(Str(o, "PartNumber")),
+                Positive(Int(o, "Speed")),
+                Meaningful(Str(o, "BankLabel"))));
 
     private IReadOnlyList<PhysicalDiskInfo> ReadDisks()
     {
