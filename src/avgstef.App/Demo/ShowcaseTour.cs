@@ -334,7 +334,7 @@ internal sealed partial class ShowcaseTour(string folder, MainWindow window, ISe
         var (width, height) = ((int)(window.ActualWidth * Scale), (int)(window.ActualHeight * Scale));
         _picture = new RenderTargetBitmap(width, height, 96 * Scale, 96 * Scale, PixelFormats.Pbgra32);
         _pixels = new byte[width * height * 4];
-        var start = new ProcessStartInfo("ffmpeg") { UseShellExecute = false, RedirectStandardInput = true };
+        var start = new ProcessStartInfo("ffmpeg") { UseShellExecute = false, RedirectStandardInput = true, CreateNoWindow = true };
         foreach (var part in $"-y -loglevel error -f rawvideo -pix_fmt bgra -s {width}x{height} -r {Rate} -i - -c:v libx264 -preset veryfast -crf 15 -pix_fmt yuv420p".Split(' '))
         {
             start.ArgumentList.Add(part);

@@ -76,6 +76,7 @@ internal sealed partial class ShowcaseTour
                 await Task.Delay(300);
                 var start = Numbers(text);
                 await BeginAsync(Path.GetFileNameWithoutExtension(_script), new Point(start[0], start[1]));
+                window.Activate();
                 break;
             case "beat":
                 // beat name seconds [live]: a sentence that takes that long to say
@@ -175,15 +176,17 @@ internal sealed partial class ShowcaseTour
             await MoveAsync(() => new Point(760, 440), 0.45);
         }
 
+        var before = double.NaN;
         for (var i = 0; i < 40; i++)
         {
-            var element = Seek(text);
-            var y = Middle(element).Y;
-            if (y is > 150 and < 660)
+            // Where it should be, or where the page ends.
+            var y = Middle(Seek(text)).Y;
+            if (y is > 150 and < 660 || Math.Abs(y - before) < 1)
             {
                 break;
             }
 
+            before = y;
             await WheelAsync(y > 400 ? -2 : 2);
         }
 

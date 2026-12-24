@@ -1,0 +1,23 @@
+# Home: Home
+slower 40
+open home
+pause 4
+begin 700 560
+
+# Can't find something? Press Control K and type. It searches pages, tweaks, games and settings.
+beat 0 6.54 live
+look @0,0,900,506
+at .30
+keys ctrl k
+hold .3
+type fan
+
+# The bell keeps every message, and your last game and Game Boost are always one click away on the left.
+beat 1 6.62 live
+keys esc
+keys esc
+look full
+at .05
+click name:Notifications
+at .55
+move switch:Game Boost
