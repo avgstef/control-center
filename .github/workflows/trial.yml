@@ -1,0 +1,117 @@
+name: Trial
+
+# Uses the avgstef that people download on machines that are thrown away afterwards: installs it over the last public
+# version, changes Windows with every tweak and takes everything back, and lets it run for hours.
+# These machines have no graphics card and no fans, so documentation/hardware-test.md is still needed on a real PC.
+on:
+  push:
+    branches: ["avgstef-2.0"]
+    paths: [".github/workflows/trial.yml", "tests/avgstef.Trial/**"]
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: How long avgstef runs in the long trials
+        default: "300"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: trial-${{ github.event_name }}
+  cancel-in-progress: true
+
+env:
+  AVGSTEF_TRIAL: this machine is thrown away
+  MINUTES: ${{ inputs.minutes || '12' }}
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: Release1.0
+          path: old
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+        with:
+          dotnet-version: 10.0.x
+      - name: The avgstef that people download
+        shell: pwsh
+        run: ./scripts/publish.ps1 -Installer
+      - name: The trial program, and the same one made from the last public version
+        shell: pwsh
+        run: |
+          Move-Item old ../old
+          dotnet publish tests/avgstef.Trial -c Release -o out/trial
+          if ($LASTEXITCODE -ne 0) { throw 'The trial program does not build.' }
+          Copy-Item tests/avgstef.Trial ../old/tests/avgstef.Trial -Recurse
+          Remove-Item ../old/tests/avgstef.Trial/obj, ../old/tests/avgstef.Trial/bin -Recurse -ErrorAction SilentlyContinue
+          dotnet publish ../old/tests/avgstef.Trial -c Release -p:Old=true -o out/old
+          if ($LASTEXITCODE -ne 0) { throw 'The trial program does not build with the old source.' }
+          Copy-Item artifacts/installer/avgstef-setup-*.exe out
+          New-Item out/app -ItemType Directory | Out-Null
+          Copy-Item artifacts/publish/win-x64/*.exe, artifacts/publish/win-x64/*.dll out/app
+          Get-ChildItem out | Select-Object Name, Length
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: trial
+          path: out
+          retention-days: 3
+
+  upgrade:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [windows-2025, windows-2022, windows-11-arm]
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: trial
+          path: out
+      - name: Old version, used, then the new one over it
+        shell: pwsh
+        run: ./tests/avgstef.Trial/upgrade.ps1
+
+  tweaks:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [windows-2025, windows-2022, windows-11-arm]
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: trial
+          path: out
+      - name: Every tweak, one by one and all together
+        shell: pwsh
+        run: ./tests/avgstef.Trial/tweaks.ps1
+
+  hours:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [walk, rest, play]
+        machine: [windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: trial
+          path: out
+      - name: ${{ matrix.kind }}
+        shell: pwsh
+        run: ./tests/avgstef.Trial/hours.ps1 ${{ matrix.kind }} $env:MINUTES

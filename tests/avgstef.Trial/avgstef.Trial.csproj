@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Trials that change Windows for real. They run only on machines that are thrown away afterwards, see .github/workflows/trial.yml.
+    The same files are also compiled inside the source of an older avgstef (-p:Old=true), to leave behind what that version left.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <IsPackable>false</IsPackable>
+    <AssemblyName>avgstef-trial</AssemblyName>
+    <RootNamespace>avgstef.Trial</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Old)' == 'true'">
+    <DefineConstants>$(DefineConstants);OLD</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Old)' == 'true'">
+    <Compile Remove="LongRun.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\avgstef.Core\avgstef.Core.csproj" />
+    <ProjectReference Include="..\..\src\avgstef.Infrastructure\avgstef.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\avgstef.WindowsIntegration\avgstef.WindowsIntegration.csproj" />
+    <ProjectReference Include="..\..\src\avgstef.Modules\avgstef.Modules.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+</Project>
