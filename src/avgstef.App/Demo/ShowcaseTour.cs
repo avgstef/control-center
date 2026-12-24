@@ -43,6 +43,16 @@ internal sealed class ShowcaseTour(string folder, MainWindow window, IServicePro
 
     private ShellViewModel Shell => services.GetRequiredService<ShellViewModel>();
 
+    /// <summary>Before the first page is opened: only the own recording is shown, and nothing is fetched from a store.</summary>
+    public static async Task PrepareAsync(IServiceProvider services)
+    {
+        await services.GetRequiredService<ISettingsService>().UpdateAsync(s => s.ShowGameFootage = false);
+        if (Environment.GetEnvironmentVariable("AVGSTEF_FILM_CLIP") is { Length: > 0 } clip)
+        {
+            services.GetRequiredService<FootageService>().Choose(FilmGames.All[0], Path.GetFullPath(clip));
+        }
+    }
+
     public async Task RunAsync(string scene)
     {
         try
@@ -50,13 +60,6 @@ internal sealed class ShowcaseTour(string folder, MainWindow window, IServicePro
             (window.MaxWidth, window.Left, window.Top, window.Width, window.Height) = (1440, 0, 0, 1440, 810);
             window.Topmost = true;
             window.Activate();
-            var settings = services.GetRequiredService<ISettingsService>();
-            await settings.UpdateAsync(s => s.ShowGameFootage = false);
-            if (Environment.GetEnvironmentVariable("AVGSTEF_FILM_CLIP") is { Length: > 0 } clip)
-            {
-                services.GetRequiredService<FootageService>().Choose(FilmGames.All[0], Path.GetFullPath(clip));
-            }
-
             Film.Card = Reading(62, 41);
             await Task.Delay(4000);
             switch (scene)
@@ -123,7 +126,7 @@ internal sealed class ShowcaseTour(string folder, MainWindow window, IServicePro
         await MoveAsync(() => OnWindow(editor, editor.PlaceOf(point)), 0.55);
         await PressAsync(true);
         var from = _pointer;
-        await GlideAsync(from, new Point(from.X + 26, from.Y - 62), 0.85);
+        await GlideAsync(from, new Point(from.X + 14, from.Y - 34), 0.85);
         await HoldAsync(0.15);
         await PressAsync(false);
         Film.Card = Reading(54, 71);

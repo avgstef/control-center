@@ -165,6 +165,13 @@ public partial class App : Application
                 _services.GetRequiredService<MaintenanceReminderService>().Start();
             }
 
+#if TOURS
+            if (filmFolder is not null)
+            {
+                await ShowcaseTour.PrepareAsync(_services);
+            }
+
+#endif
             // Game detection, Game Boost and session reports (also restores anything an interrupted boost changed).
             _ = StartGamingAsync(_services.GetRequiredService<GameBoostService>());
 
