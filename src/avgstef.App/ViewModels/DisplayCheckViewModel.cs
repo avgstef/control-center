@@ -201,7 +201,7 @@ public sealed class DisplayCheckViewModel : ObservableObject
 
         _pending = (item.Display.DeviceName, previous, item.Display.FriendlyName);
         _secondsLeft = RevertSeconds;
-        _countdown = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        _countdown = new DispatcherTimer { Interval = Demo.Film.Time(TimeSpan.FromSeconds(1)) };
         _countdown.Tick += (_, _) =>
         {
             _secondsLeft--;

@@ -14,7 +14,7 @@ at .5
 moveto 520 330
 
 # DNS servers turn names into addresses. Find the fastest measures them from your PC. Use switches to one, and you can always go back to your own.
-beat 1 10.73 live
+beat 1 10.49 live
 look box:DNS
 at .20
 click button:Find the fastest

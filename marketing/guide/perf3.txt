@@ -43,7 +43,7 @@ at .55
 click confirm
 
 # After that, every fan has its own setting. BIOS leaves it to your mainboard.
-beat 4 5.34
+beat 4 5.27
 look @195,300,900,440
 show text:Rear fan
 at .30

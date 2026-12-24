@@ -12,6 +12,7 @@ using avgstef.Modules.Debloat;
 using avgstef.Modules.Gaming;
 using avgstef.Modules.Optimization;
 using avgstef.Modules.Personalization;
+using avgstef.UnitTests.App;
 using avgstef.UnitTests.Fakes;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -63,6 +64,37 @@ public sealed class ChangeLedgerTests : IDisposable
         new DebloatService(new FakeAppxManager(), _removals, NullLogger<DebloatService>.Instance, _time), _look, _startup, _dns, _time);
 
     private TrialService Trials(ChangeLedger ledger) => new(ledger, _boost, _notifications, new RecordingActivityLog(), _time, NullLogger<TrialService>.Instance);
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task What_was_unticked_in_Tune_stays_unticked_after_a_no(bool trial)
+    {
+        var confirm = new AutoConfirmation(false);
+        var tweaks = new OptimizationViewModel(_engine, confirm, new FakeShellLauncher(), new Elevated(), new RecordingActivityLog(), _notifications,
+            new ChangeSafetyService(new FakeRestorePoints(), new FakeSettingsService(), _system));
+        var page = new TuneViewModel(tweaks, Create(), _time);
+        await tweaks.LoadAsync();
+        page.Level = 1;
+        var unwanted = page.Tweaks.First(t => t.IsSelected);
+        var chosen = tweaks.SelectedCount;
+        unwanted.IsSelected = false;
+
+        await (trial ? page.TryCommand : page.ApplyCommand).ExecuteAsync(null);
+
+        Assert.Single(confirm.Titles);
+        Assert.False(unwanted.IsSelected);
+        Assert.Contains(unwanted, page.Tweaks);
+        Assert.Equal(chosen - 1, tweaks.SelectedCount);
+        Assert.Empty(await _backups.GetTweakIdsWithBackupAsync());
+    }
+
+    private sealed class Elevated : IElevationService
+    {
+        public bool IsElevated => true;
+
+        public OperationResult RestartElevated() => OperationResult.Failure("Not in tests.");
+    }
 
     [Fact]
     public async Task Changes_from_before_the_list_existed_are_in_it()

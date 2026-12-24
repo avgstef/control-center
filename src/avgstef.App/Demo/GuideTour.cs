@@ -69,6 +69,11 @@ internal sealed partial class ShowcaseTour
             case "pause": await Task.Delay((int)(Number(text) * 1000)); break;
             case "do": await SetUpAsync(text); break;
             case "begin":
+                // A click on the empty title bar, so that the keyboard belongs to this window.
+                SetCursorPos(620, 24);
+                MouseEvent(0x0002, 0, 0, 0, UIntPtr.Zero);
+                MouseEvent(0x0004, 0, 0, 0, UIntPtr.Zero);
+                await Task.Delay(300);
                 var start = Numbers(text);
                 await BeginAsync(Path.GetFileNameWithoutExtension(_script), new Point(start[0], start[1]));
                 break;
@@ -80,9 +85,9 @@ internal sealed partial class ShowcaseTour
                 break;
             case "at": await HoldAsync((_beat!.Value.Start / (double)Rate) + (Number(text) * _beat.Value.Seconds) - Now); break;
             case "hold": await HoldAsync(Number(text)); break;
-            case "click": await PressOnAsync(() => Spot(Seek(text))); break;
+            case "click": await PressOnAsync(() => Spot(text)); break;
             case "clickat": var there = Numbers(text); await PressOnAsync(() => new Point(there[0], there[1])); break;
-            case "move": await MoveAsync(() => Spot(Seek(text)), 0.6); break;
+            case "move": await MoveAsync(() => Spot(text), 0.6); break;
             case "moveto": var to = Numbers(text); await MoveAsync(() => new Point(to[0], to[1]), 0.6); break;
             case "show": await ScrollToAsync(text); break;
             case "wheel": await WheelAsync((int)Number(text)); break;
@@ -153,15 +158,19 @@ internal sealed partial class ShowcaseTour
         await PressAsync(false);
     }
 
-    /// <summary>Where a person would point: at the switch itself when it stands at the end of a long line.</summary>
-    private Point Spot(FrameworkElement element) => element is ToggleButton { ActualWidth: > 120 } and not (RadioButton or CheckBox) && element.ActualHeight < 60
-        ? OnWindow(element, new Point(element.ActualWidth - 20, element.ActualHeight / 2))
-        : Middle(element);
+    /// <summary>Where a person would point: at the switch at the end of a long line, or at the box at its start.</summary>
+    private Point Spot(string text)
+    {
+        var element = Seek(text);
+        return element is not ToggleButton { ActualWidth: > 120, ActualHeight: < 70 } or RadioButton ? Middle(element)
+            : text.StartsWith("tick:", StringComparison.Ordinal) ? OnWindow(element, new Point(12, element.ActualHeight / 2))
+            : OnWindow(element, new Point(element.ActualWidth - 22, element.ActualHeight / 2));
+    }
 
     private async Task ScrollToAsync(string text)
     {
         // The wheel only turns the page when the mouse is over it.
-        if (_pointer.Y < 170 || _pointer.X < 270)
+        if (_pointer.Y < 260 || _pointer.X < 270)
         {
             await MoveAsync(() => new Point(760, 440), 0.45);
         }
@@ -274,13 +283,15 @@ internal sealed partial class ShowcaseTour
             case "circle":
                 // The mouse really moves here, as fast as Windows lets it, and the page counts it.
                 var middle = Middle(Seek(text));
-                for (var i = 0; i < 2600; i++)
+                SetCursorPos((int)middle.X, (int)middle.Y + 60);
+                for (var i = 0; i < 400; i++)
                 {
-                    SetCursorPos((int)(middle.X + (60 * Math.Cos(i / 60.0)) + (i % 2)), (int)(middle.Y + (22 * Math.Sin(i / 60.0))));
-                    if (i % 8 == 0)
+                    for (var step = 0; step < 16; step++)
                     {
-                        await Task.Delay(1);
+                        MouseEvent(0x0001, (int)Math.Round(4 * Math.Cos(i / 8.0)), (int)Math.Round(4 * Math.Sin(i / 8.0)), 0, UIntPtr.Zero);
                     }
+
+                    await Task.Delay(1);
                 }
 
                 break;

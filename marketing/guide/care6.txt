@@ -6,8 +6,8 @@ open maintenance
 pause 1
 begin 640 430
 
-# Game caches clears old shader files. That can help after a driver update. Games build them again, so the first start may stutter a little.
-beat 0 9.49
+# This page clears old shader files. That can help after a driver update. Games build them again, so the first start may stutter a little.
+beat 0 9.12
 click tab:Game caches
 look full
 at .35

@@ -19,6 +19,7 @@ beat 1 6.10 live
 look full
 moveto 900 500
 wheel -8
+look @270,475,1130,320
 at .52
 click name:Keyboard test area
 chord w a space

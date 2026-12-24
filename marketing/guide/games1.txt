@@ -30,14 +30,15 @@ at .25
 move name:Processor priority
 at .36
 move name:Display scaling
-at .52
+at .50
 click switch:Classic fullscreen
-at .85
+at .76
+show button:Save
+look full
 move button:Save
 
 # Under Files and footage, Choose my clip puts your own recording behind the game.
 beat 3 5.35 live
-look full
 moveto 1230 560
 show button:Choose my clip
 at .5

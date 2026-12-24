@@ -324,7 +324,7 @@ internal sealed class FilmProbe : INetworkProbe
     {
         ["eu-central"] = 14, ["eu-west"] = 38, ["eu-north"] = 33, ["eu-south"] = 17, ["us-east"] = 101, ["us-west"] = 158, ["sa-east"] = 212,
         ["me-south"] = 96, ["ap-northeast"] = 238, ["ap-southeast"] = 171, ["ap-south"] = 129, ["au"] = 262,
-        ["1.1.1.1"] = 8, ["8.8.8.8"] = 13, ["9.9.9.9"] = 11, ["208.67.222.222"] = 19, ["94.140.14.14"] = 27, ["192.168.1.1"] = 4,
+        ["1.1.1.1"] = 8, ["8.8.8.8"] = 13, ["9.9.9.9"] = 11, ["208.67.222.222"] = 19, ["94.140.14.14"] = 27, ["192.168.1.1"] = 23,
     };
 
     public Task<LatencyResult> PingAsync(string name, string host, int count, CancellationToken cancellationToken = default)

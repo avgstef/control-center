@@ -11,10 +11,12 @@ beat 0 8.73
 look @590,60,840,480
 at .35
 moveto 900 260
-at .55
-moveto 1290 392
-at .75
-moveto 1290 432
+at .52
+moveto 1290 424
+at .64
+moveto 1290 464
+at .82
+moveto 1290 544
 
 # If the difference is no bigger than luck, it says so. Then you can skip that tweak.
 beat 1 5.14

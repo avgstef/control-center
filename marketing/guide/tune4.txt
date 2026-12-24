@@ -13,8 +13,8 @@ look @195,60,1230,560
 at .70
 click button:Minimal
 
-# Apps that Windows needs are protected. You see the list before anything is removed, and removed apps stay listed, with Restore.
-beat 1 8.56
+# Apps that Windows needs are protected. You see a list before anything is removed, and removed apps stay listed, with Restore.
+beat 1 8.49
 show text:Protected by avgstef
 move text:Protected by avgstef
 look full

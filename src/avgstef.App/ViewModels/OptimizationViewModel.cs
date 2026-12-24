@@ -656,13 +656,13 @@ public sealed class OptimizationViewModel : ObservableObject, IPageLifecycle, IH
     }
 
     /// <param name="trial">When set, the question says that the changes go back by themselves.</param>
-    /// <returns>The ids of the tweaks that were applied.</returns>
-    internal async Task<IReadOnlyList<string>> ApplySelectedAsync(DateTimeOffset? trial = null)
+    /// <returns>The ids of the tweaks that were applied, or null when nothing was chosen or the answer was no.</returns>
+    internal async Task<IReadOnlyList<string>?> ApplySelectedAsync(DateTimeOffset? trial = null)
     {
         var selected = Tweaks.Where(t => t.IsSelected).ToList();
         if (selected.Count == 0)
         {
-            return [];
+            return null;
         }
 
         var list = string.Join("\n", selected.Select(t => "• " + t.Name));
@@ -676,7 +676,7 @@ public sealed class OptimizationViewModel : ObservableObject, IPageLifecycle, IH
                 experts.Count > 0 ? "I understand, apply" : trial is null ? "Apply" : "Try",
                 isDestructive: experts.Count > 0))
         {
-            return [];
+            return null;
         }
 
         _picked = null;

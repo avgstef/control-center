@@ -13,8 +13,8 @@ look @195,80,1080,560
 at .45
 click button:Show an example
 
-# Each line gets an answer. It does harm, it doesn'thing, or you already have it here, with an undo. This example would have turned off your virus protection.
-beat 1 10.37
+# Each line gets an answer. It does harm, it does nothing, or you already have it here, with an undo. This example would have turned off your virus protection.
+beat 1 10.27
 look full
 at .10
 moveto 1040 560

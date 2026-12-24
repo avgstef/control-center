@@ -160,7 +160,11 @@ public sealed class TuneViewModel : ObservableObject, IPageLifecycle
         }
 
         var until = Trial.EndFor(_time.GetLocalNow());
-        var applied = await _optimization.ApplySelectedAsync(until);
+        if (await _optimization.ApplySelectedAsync(until) is not { } applied)
+        {
+            return;
+        }
+
         Message = _optimization.Message;
         if (applied.Count > 0)
         {
@@ -179,7 +183,12 @@ public sealed class TuneViewModel : ObservableObject, IPageLifecycle
             return;
         }
 
-        await _optimization.ApplySelectedAsync();
+        // After a no the ticks stay as they are, so nothing that was unticked comes back.
+        if (await _optimization.ApplySelectedAsync() is null)
+        {
+            return;
+        }
+
         Message = _optimization.Message;
         Show();
     }
