@@ -1,0 +1,62 @@
+<UserControl x:Class="avgstef.App.Views.CrashesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:avgstef.Resources.Controls;assembly=avgstef.Resources"
+             xmlns:vm="clr-namespace:avgstef.App.ViewModels">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <Grid Margin="24,0,24,24"><Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="980" /></Grid.ColumnDefinitions><StackPanel>
+      <DockPanel Margin="0,0,0,14">
+        <Button DockPanel.Dock="Right" Content="Read again" Command="{Binding RefreshCommand}" Style="{StaticResource Button.Secondary}" VerticalAlignment="Center" />
+        <StackPanel Margin="0,0,20,0">
+          <TextBlock Text="{Binding Headline}" Style="{StaticResource Text.Head}" AutomationProperties.LiveSetting="Polite" />
+          <TextBlock Text="Blue screens, sudden restarts, graphics driver and game crashes that Windows wrote down. Nothing leaves this PC." Style="{StaticResource Text.Note}" Margin="0,3,0,0" />
+        </StackPanel>
+      </DockPanel>
+      <TextBlock Text="{Binding Message}" FontSize="14" TextWrapping="Wrap" Margin="0,0,0,14" Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
+
+      <ItemsControl ItemsSource="{Binding Items}" Focusable="False">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="{x:Type vm:CrashItem}">
+            <Border Style="{StaticResource Panel}" Margin="0,0,0,14">
+              <StackPanel>
+                <DockPanel>
+                  <ui:GeometryIcon DockPanel.Dock="Left" IconKey="{Binding IconKey}" Width="18" Height="18" StrokeThickness="1.5" Margin="0,0,14,0" Foreground="{DynamicResource Brush.TextSecondary}" />
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding When}" Style="{StaticResource Text.Note}" VerticalAlignment="Center" Margin="16,0,0,0" />
+                  <TextBlock Text="{Binding Title}" Style="{StaticResource Text.Head}" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+                <Grid Margin="0,14,0,0">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="150" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                  <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                  <TextBlock Text="Windows recorded" FontSize="14" Foreground="{DynamicResource Brush.TextSecondary}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Recorded}" FontSize="14" TextWrapping="Wrap" />
+                  <TextBlock Grid.Row="1" Text="At that time" FontSize="14" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,10,0,0" Visibility="{Binding HasAround, Converter={StaticResource BoolToVisibility}}" />
+                  <ItemsControl Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Around}" Focusable="False" Margin="0,10,0,0" Visibility="{Binding HasAround, Converter={StaticResource BoolToVisibility}}">
+                    <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" FontSize="14" TextWrapping="Wrap" /></DataTemplate></ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Grid.Row="2" Text="Likely" FontSize="14" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,10,0,0" />
+                  <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Likely}" FontSize="14" TextWrapping="Wrap" Margin="0,10,0,0" />
+                </Grid>
+                <Expander Header="What you can try" Margin="150,12,0,0" Visibility="{Binding HasSteps, Converter={StaticResource BoolToVisibility}}">
+                  <ItemsControl ItemsSource="{Binding Steps}" Focusable="False" AlternationCount="20" Margin="0,6,0,0">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <DockPanel Margin="0,3">
+                          <TextBlock Text="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource AncestorType=ContentPresenter}, Converter={StaticResource IndexToNumber}}" Width="22" FontSize="14" Foreground="{DynamicResource Brush.TextSecondary}" />
+                          <TextBlock Text="{Binding}" FontSize="14" TextWrapping="Wrap" />
+                        </DockPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Expander>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <CheckBox Style="{StaticResource Choice}" IsChecked="{Binding ShowPrograms}" HorizontalAlignment="Left" Visibility="{Binding HasOtherPrograms, Converter={StaticResource BoolToVisibility}}">
+        <TextBlock Text="{Binding OtherText}" FontSize="14" />
+      </CheckBox>
+    </StackPanel></Grid>
+  </ScrollViewer>
+</UserControl>

@@ -50,8 +50,14 @@ public static class ModuleIds
     public const string Network = "network";
     public const string Care = "care";
 
+    /// <summary>Explains tweaks from the internet.</summary>
+    public const string TweakCheck = "tweakcheck";
+
     /// <summary>Everything avgstef changed on this PC.</summary>
     public const string Changes = "changes";
+
+    /// <summary>Crashes Windows recorded, explained.</summary>
+    public const string Crashes = "crashes";
 }
 
 /// <summary>Describes one feature module for navigation, search and roadmap display.</summary>

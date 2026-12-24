@@ -183,7 +183,7 @@ public sealed class CompositionTests : IDisposable
 
         var play = Assert.IsType<HomeViewModel>(shell.CurrentPage);
         Assert.False(string.IsNullOrWhiteSpace(play.EmptyTitle));
-        Assert.Equal(22, shell.Modules.Count);
+        Assert.Equal(24, shell.Modules.Count);
 
         shell.NavigateCommand.Execute("dashboard");
         var dashboard = Assert.IsType<DashboardViewModel>(shell.CurrentPage);

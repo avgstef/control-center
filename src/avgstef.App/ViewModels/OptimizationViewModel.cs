@@ -407,6 +407,26 @@ public sealed class OptimizationViewModel : ObservableObject, IPageLifecycle, IH
         SearchText = tweak.Name;
     }
 
+    /// <summary>Chooses exactly these tweaks, without applying them. They stay chosen until the page is left or they are applied.</summary>
+    public async Task PickAsync(IReadOnlyCollection<string> ids)
+    {
+        _picked = ids ?? throw new ArgumentNullException(nameof(ids));
+        SearchText = string.Empty;
+        await LoadAsync();
+    }
+
+    private void ChoosePicked(IReadOnlyCollection<string> ids)
+    {
+        ShowExpert |= Tweaks.Any(t => t.HasCaution && ids.Contains(t.Tweak.Id));
+        foreach (var tweak in Tweaks)
+        {
+            tweak.IsSelected = tweak.CanSelect && ids.Contains(tweak.Tweak.Id);
+        }
+
+        var left = Tweaks.Count(t => !t.CanSelect && ids.Contains(t.Tweak.Id));
+        Message = $"{Amount.Of(SelectedCount, "tweak")} from the text chosen. Review and apply below.{(left == 0 ? string.Empty : $" {left} more {Amount.Is(left, "needs", "need")} administrator rights or a newer Windows.")}";
+    }
+
     public bool HasNoVisibleTweaks => Tweaks.Count > 0 && VisibleTweaks.Count == 0;
     /// <summary>Category chips: "All" and every tweak category with its count.</summary>
     public ObservableCollection<DriverClassFilter> Categories { get; } = new();
@@ -443,6 +463,8 @@ public sealed class OptimizationViewModel : ObservableObject, IPageLifecycle, IH
             }
         }
     }
+
+    private IReadOnlyCollection<string>? _picked;
 
     private void SelectCategory(DriverClassFilter filter)
     {
@@ -589,9 +611,7 @@ public sealed class OptimizationViewModel : ObservableObject, IPageLifecycle, IH
 
     public void OnNavigatedTo() => _ = LoadAsync();
 
-    public void OnNavigatedFrom()
-    {
-    }
+    public void OnNavigatedFrom() => _picked = null;
 
     internal async Task LoadAsync()
     {
@@ -620,6 +640,10 @@ public sealed class OptimizationViewModel : ObservableObject, IPageLifecycle, IH
             OnPropertyChanged(nameof(ExpertSummary));
             OnPropertyChanged(nameof(RetiredNote));
             OnSelectionChanged();
+            if (_picked is { } picked)
+            {
+                ChoosePicked(picked);
+            }
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or System.Data.Common.DbException)
         {
@@ -655,6 +679,7 @@ public sealed class OptimizationViewModel : ObservableObject, IPageLifecycle, IH
             return [];
         }
 
+        _picked = null;
         IsBusy = true;
         var succeeded = new List<string>();
         var failures = new List<string>();

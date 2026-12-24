@@ -1,0 +1,56 @@
+<UserControl x:Class="avgstef.App.Views.TweakCheckView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:avgstef.App.ViewModels"
+             AllowDrop="True" PreviewDragOver="OnDragOver" PreviewDrop="OnDrop">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <Grid Margin="24,0,24,24"><Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="980" /></Grid.ColumnDefinitions><StackPanel>
+      <Border Style="{StaticResource Panel}">
+        <StackPanel>
+          <TextBlock Text="What does this tweak really do?" Style="{StaticResource Text.Head}" />
+          <TextBlock Text="Paste commands from Reddit or YouTube, or drop a .reg, .bat or .ps1 file here. avgstef only reads the text; nothing in it is run." Style="{StaticResource Text.Note}" TextWrapping="Wrap" Margin="0,3,0,12" />
+          <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}" AcceptsReturn="True" TextWrapping="NoWrap" Height="150" VerticalContentAlignment="Stretch" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                   FontFamily="Cascadia Mono, Consolas" FontSize="14" SpellCheck.IsEnabled="False" MaxLength="400000" AutomationProperties.Name="Text to check" />
+          <WrapPanel Margin="0,12,0,0">
+            <Button Content="Check it" Command="{Binding CheckCommand}" Style="{StaticResource Button.Go}" Margin="0,0,10,0" />
+            <Button Content="Open a file…" Command="{Binding OpenFileCommand}" Style="{StaticResource Button.Secondary}" Margin="0,0,10,0" />
+            <Button Content="Show an example" Command="{Binding ExampleCommand}" Style="{StaticResource Button.Ghost}" Margin="0,0,10,0" />
+            <Button Content="Clear" Command="{Binding ClearCommand}" Style="{StaticResource Button.Ghost}" />
+          </WrapPanel>
+          <TextBlock Text="{Binding Message}" FontSize="14" TextWrapping="Wrap" Margin="0,12,0,0" Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Panel}" Margin="0,14,0,0" Visibility="{Binding HasLines, Converter={StaticResource BoolToVisibility}}">
+        <StackPanel>
+          <DockPanel Margin="0,0,0,8">
+            <Button DockPanel.Dock="Right" Content="{Binding PickText}" Command="{Binding PickCommand}" Style="{StaticResource Button.Secondary}" VerticalAlignment="Center" Margin="16,0,0,0" ToolTip="Opens the list of tweaks with these chosen. You review them there, and each has an undo." Visibility="{Binding CanPick, Converter={StaticResource BoolToVisibility}}" />
+            <TextBlock Text="{Binding Summary}" Style="{StaticResource Text.Head}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+          </DockPanel>
+          <ItemsControl ItemsSource="{Binding Lines}" Focusable="False">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type vm:CheckedLine}">
+                <Border Style="{StaticResource Row}" Padding="0,10">
+                  <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="34" /><ColumnDefinition Width="*" /><ColumnDefinition Width="130" /></Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Number}" Style="{StaticResource Text.Note}" FontSize="14" />
+                    <StackPanel Grid.Column="1" Margin="0,0,16,0">
+                      <TextBlock Text="{Binding Text}" FontSize="14" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding Source}" FontFamily="Cascadia Mono, Consolas" FontSize="12" Foreground="{DynamicResource Brush.TextSecondary}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Source}" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <TextBlock x:Name="Verdict" Grid.Column="2" Text="{Binding VerdictText}" FontSize="14" Foreground="{DynamicResource Brush.TextSecondary}" TextAlignment="Right" />
+                  </Grid>
+                </Border>
+                <DataTemplate.Triggers>
+                  <DataTrigger Binding="{Binding Level}" Value="Bad"><Setter TargetName="Verdict" Property="Foreground" Value="{StaticResource Brush.Danger}" /><Setter TargetName="Verdict" Property="FontWeight" Value="SemiBold" /></DataTrigger>
+                  <DataTrigger Binding="{Binding Level}" Value="Open"><Setter TargetName="Verdict" Property="Foreground" Value="{StaticResource Brush.Attention}" /><Setter TargetName="Verdict" Property="FontWeight" Value="SemiBold" /></DataTrigger>
+                  <DataTrigger Binding="{Binding Level}" Value="Good"><Setter TargetName="Verdict" Property="Foreground" Value="{DynamicResource Brush.Success}" /></DataTrigger>
+                </DataTemplate.Triggers>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </StackPanel></Grid>
+  </ScrollViewer>
+</UserControl>

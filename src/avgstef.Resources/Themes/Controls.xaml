@@ -733,6 +733,7 @@
     <Setter Property="SelectionBrush" Value="{DynamicResource Brush.Accent}" />
     <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
     <Setter Property="Padding" Value="8,6" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="TextBox">
@@ -741,7 +742,7 @@
             <Grid>
               <TextBlock x:Name="Placeholder" Text="{TemplateBinding Tag}" Margin="11,0,8,0" VerticalAlignment="Center"
                          Foreground="{DynamicResource Brush.TextMuted}" IsHitTestVisible="False" Visibility="Collapsed" />
-              <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" Focusable="False" />
+              <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Focusable="False" />
             </Grid>
           </Border>
           <ControlTemplate.Triggers>

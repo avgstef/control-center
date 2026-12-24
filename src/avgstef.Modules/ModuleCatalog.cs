@@ -131,10 +131,22 @@ public sealed class ModuleCatalog : IModuleCatalog
             ["check", "scan", "clean", "updates", "drivers", "startup", "health"],
             []),
 
+        new(ModuleIds.TweakCheck, "Check a tweak",
+            "Paste a script or a registry file from the internet and read what each line does. Nothing is run.",
+            "Icon.Search", 10, ModuleAvailability.Available,
+            ["reddit", "youtube", "script", "registry file", ".reg", "batch", "powershell", "placebo", "explain", "safe", "translator"],
+            []),
+
         new(ModuleIds.Changes, "Changes",
             "Everything avgstef changed on this PC, and the way back for each of it.",
             "Icon.Clock", 10, ModuleAvailability.Available,
             ["undo", "history", "put back", "revert", "rollback", "reset", "what changed", "trial"],
+            []),
+
+        new(ModuleIds.Crashes, "Crashes",
+            "Blue screens, sudden restarts and game crashes that Windows recorded, in plain words.",
+            "Icon.Warning", 10, ModuleAvailability.Available,
+            ["blue screen", "bsod", "crash", "freeze", "restart", "error", "event log", "whea", "hang", "why did my game close"],
             []),
 
         new(ModuleIds.Dashboard, "This PC",

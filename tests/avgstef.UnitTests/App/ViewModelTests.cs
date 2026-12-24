@@ -535,7 +535,10 @@ public class SettingsViewModelTests
 
         vm.LogRetentionDays = 60;
         vm.Glow = GlowLevel.Vivid;
-        await Task.Delay(900);
+        for (var i = 0; i < 100 && settings.Current.LogRetentionDays != 60; i++)
+        {
+            await Task.Delay(100);
+        }
 
         Assert.Equal(60, settings.Current.LogRetentionDays);
         Assert.Equal(GlowLevel.Vivid, settings.Current.Glow);

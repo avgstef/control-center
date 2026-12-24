@@ -135,6 +135,8 @@ public sealed class PageViewModelFactory : IPageViewModelFactory
             ModuleIds.Network => _services.GetRequiredService<NetworkViewModel>(),
             ModuleIds.Tune => _services.GetRequiredService<TuneViewModel>(),
             ModuleIds.Care => _services.GetRequiredService<CareViewModel>(),
+            ModuleIds.TweakCheck => _services.GetRequiredService<TweakCheckViewModel>(),
+            ModuleIds.Crashes => _services.GetRequiredService<CrashesViewModel>(),
             ModuleIds.Changes => _services.GetRequiredService<ChangesViewModel>(),
             ModuleIds.Dashboard => _services.GetRequiredService<DashboardViewModel>(),
             ModuleIds.Settings => _services.GetRequiredService<SettingsViewModel>(),

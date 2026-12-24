@@ -23,6 +23,8 @@ public static class ModuleRelations
         [ModuleIds.FrameTest] = [ModuleIds.BlindTest, ModuleIds.Performance, ModuleIds.Overlay],
         [ModuleIds.Network] = [ModuleIds.Gaming, ModuleIds.Tune, ModuleIds.Monitoring],
         [ModuleIds.Tune] = [ModuleIds.Optimization, ModuleIds.Debloat, ModuleIds.Personalization],
+        [ModuleIds.TweakCheck] = [ModuleIds.Optimization, ModuleIds.Changes],
+        [ModuleIds.Crashes] = [ModuleIds.Drivers, ModuleIds.Changes, ModuleIds.Monitoring],
         [ModuleIds.Changes] = [ModuleIds.Tune, ModuleIds.Recovery, ModuleIds.Debloat],
         [ModuleIds.Care] = [ModuleIds.Maintenance, ModuleIds.Software, ModuleIds.Drivers],
         [ModuleIds.Settings] = [ModuleIds.Personalization, ModuleIds.Recovery, ModuleIds.Dashboard],

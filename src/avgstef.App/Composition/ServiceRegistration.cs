@@ -20,6 +20,7 @@ using avgstef.Core.Software;
 using avgstef.WindowsIntegration.Software;
 using avgstef.Modules;
 using avgstef.Modules.Changes;
+using avgstef.Modules.Crashes;
 using avgstef.Modules.Debloat;
 using avgstef.Modules.Optimization;
 using avgstef.Core.Debloat;
@@ -195,6 +196,7 @@ public static class ServiceRegistration
         services.AddSingleton<ChangeHistoryStore>();
         services.AddSingleton<ChangeLedger>();
         services.AddSingleton<TrialService>();
+        services.AddSingleton<CrashService>();
         services.AddSingleton<AppUsageService>();
         services.AddSingleton<FrameService>();
         services.AddSingleton<MetricsHub>();
@@ -236,6 +238,8 @@ public static class ServiceRegistration
         services.AddSingleton<TuneViewModel>();
         services.AddSingleton<CareViewModel>();
         services.AddSingleton<ChangesViewModel>();
+        services.AddSingleton<CrashesViewModel>();
+        services.AddSingleton<TweakCheckViewModel>();
         services.AddSingleton<DashboardViewModel>();
         services.AddSingleton<SettingsViewModel>();
         services.AddSingleton<HardwareMonitorViewModel>();

@@ -44,7 +44,7 @@ public static class ModuleSections
             [new(Graphics, "Graphics card"), new(Processor, "Processor"), new(Fans, "Fans"), new(ModuleIds.Monitoring, "Live readings"), new(ModuleIds.Dashboard, "This PC")]),
         new(ModuleIds.Tune, "Tune",
             [
-                new(ModuleIds.Tune, "Levels"), new(ModuleIds.Optimization, "All tweaks"), new(GameTweaks, "For games"),
+                new(ModuleIds.Tune, "Levels"), new(ModuleIds.Optimization, "All tweaks"), new(GameTweaks, "For games"), new(ModuleIds.TweakCheck, "Check a tweak"),
                 new(ModuleIds.Debloat, "Preinstalled apps"), new(ModuleIds.Personalization, "Windows look"),
             ]),
         new(ModuleIds.FrameTest, "Measure",
@@ -55,7 +55,7 @@ public static class ModuleSections
         new(ModuleIds.Overlay, "Overlay", [new(Numbers, "Numbers"), new(Crosshair, "Crosshair"), new(ModuleIds.Widgets, "Widgets"), new(Shortcuts, "Shortcuts")]),
         new(ModuleIds.Care, "Care",
             [
-                new(ModuleIds.Care, "Check-up"), new(ModuleIds.Changes, "Changes"), new(ModuleIds.Maintenance, "Clean up"), new(GameCaches, "Game caches"), new(ModuleIds.Software, "Apps"),
+                new(ModuleIds.Care, "Check-up"), new(ModuleIds.Changes, "Changes"), new(ModuleIds.Crashes, "Crashes"), new(ModuleIds.Maintenance, "Clean up"), new(GameCaches, "Game caches"), new(ModuleIds.Software, "Apps"),
                 new(ModuleIds.Drivers, "Drivers"), new(ModuleIds.Recovery, "Backups"),
             ]),
     ];
@@ -87,7 +87,7 @@ public static class ModuleSections
     public static string? SectionOf(string moduleId, string? section = null) => Find(moduleId, section)?.Area.Id;
 
     /// <summary>True for the pages the demo shows in full.</summary>
-    public static bool IsPlace(string moduleId) => Rail.Contains(moduleId, StringComparer.Ordinal) || moduleId is ModuleIds.Network or ModuleIds.Widgets or ModuleIds.Changes;
+    public static bool IsPlace(string moduleId) => Rail.Contains(moduleId, StringComparer.Ordinal) || moduleId is ModuleIds.Network or ModuleIds.Widgets or ModuleIds.Changes or ModuleIds.Crashes or ModuleIds.TweakCheck;
 
     /// <summary>Where a page is found, for example "Tune › Preinstalled apps".</summary>
     public static string? PathOf(string target)
