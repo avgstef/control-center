@@ -45,6 +45,7 @@ Version 2.2 was never published, so its changes come with this one as well.
 - **This PC** on Home shows its four readings two by two in a narrow window instead of breaking the words into letters.
 - The tabs of Performance open at their beginning, not where the last one was scrolled to. Short texts on This PC and Drivers are no longer cut off in a narrow window.
 - **Undo** works for memory compression and page combining when they were off before and the SysMain service is not running. A tweak that Windows refused no longer counts as something to undo, and leaves no empty key behind.
+- **Turn off news and interests** is only offered on Windows 10, which has them. Windows 11 protects this setting and refused it.
 - The notice about Windows 10 comes once instead of at every start, and no longer speaks of upcoming modules.
 
 ## 2.2.0 — Trust

@@ -133,6 +133,23 @@ public class ExpertTweakTests
         Assert.Empty(await backups.GetTweakIdsWithBackupAsync());
     }
 
+    /// <summary>Windows 11 protects the policy for News and interests, which only Windows 10 has.</summary>
+    [Fact]
+    public async Task A_tweak_for_older_windows_is_only_offered_there_but_can_always_be_undone()
+    {
+        var registry = new FakeRegistry();
+        var backups = new InMemoryBackupStore();
+        var news = TweakCatalog.All.Single(t => t.Id == "windows.news-feeds");
+        TweakEngine On(int build) => new(registry, backups, new FakeSystemInfoProvider { Elevated = true, OperatingSystem = new("Windows", "Pro", "test", build, 1, "X64") }, NullLogger<TweakEngine>.Instance, TimeProvider.System, new FakeActionRunner());
+
+        Assert.Equal(TweakState.Unsupported, (await On(26200).GetStatusAsync([news]))[0].State);
+        Assert.False((await On(26200).ApplyAsync(news)).Succeeded);
+
+        Assert.True((await On(19045).ApplyAsync(news)).Succeeded);
+        Assert.Equal(TweakState.Applied, (await On(26200).GetStatusAsync([news]))[0].State);
+        Assert.True((await On(26200).RevertAsync(news)).Succeeded);
+    }
+
     /// <summary>An older avgstef left such a backup behind. Undo must not fail at a place that already holds the original.</summary>
     [Fact]
     public async Task Undo_does_not_write_what_is_already_as_before()

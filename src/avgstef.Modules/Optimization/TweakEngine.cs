@@ -62,7 +62,7 @@ public sealed class TweakEngine
             return new TweakResult(false, $"avgstef no longer offers this. {reason}");
         }
 
-        if (_systemInfo.GetOperatingSystem().BuildNumber < tweak.MinimumBuild)
+        if (!tweak.Supports(_systemInfo.GetOperatingSystem().BuildNumber))
         {
             return new TweakResult(false, "This tweak is not supported on this version of Windows.");
         }
@@ -277,7 +277,7 @@ public sealed class TweakEngine
 
     internal async Task<TweakStatus> ReadStatusAsync(TweakDefinition tweak, int build, bool hasBackup, CancellationToken cancellationToken = default)
     {
-        if (build < tweak.MinimumBuild)
+        if (!tweak.Supports(build) && !hasBackup)
         {
             return new TweakStatus(tweak, TweakState.Unsupported, [], hasBackup);
         }
@@ -330,7 +330,7 @@ public sealed class TweakEngine
     /// <summary>Registry part of a tweak's status. Synchronous: the registry is local and fast.</summary>
     internal TweakStatus ReadStatus(TweakDefinition tweak, int build, bool hasBackup)
     {
-        if (build < tweak.MinimumBuild)
+        if (!tweak.Supports(build) && !hasBackup)
         {
             return new TweakStatus(tweak, TweakState.Unsupported, [], hasBackup);
         }

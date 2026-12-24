@@ -254,7 +254,7 @@ internal static class Tweaks
         return 0;
     }
 
-    /// <summary>Which of the places for the news feed and the widgets this Windows protects.</summary>
+    /// <summary>Which of the places for the news feed and the widgets this Windows protects. Comes last, because it leaves its values there.</summary>
     public static int Probe()
     {
         foreach (var (machine, path, name) in new[]
@@ -265,33 +265,15 @@ internal static class Tweaks
                      (false, @"Software\Microsoft\Windows\CurrentVersion\Feeds", "ShellFeedsTaskbarViewMode"),
                  })
         {
-            using var hive = machine ? Registry.LocalMachine : Registry.CurrentUser;
-            var there = hive.OpenSubKey(path) is not null;
             try
             {
-                using (var key = hive.CreateSubKey(path))
-                {
-                    var before = key.GetValue(name);
-                    key.SetValue(name, 0, RegistryValueKind.DWord);
-                    Console.WriteLine($"PROBE writable   {path} [{name}], was {before ?? "nothing"}");
-                    if (before is null)
-                    {
-                        key.DeleteValue(name);
-                    }
-                    else
-                    {
-                        key.SetValue(name, before, RegistryValueKind.DWord);
-                    }
-                }
+                using var key = (machine ? Registry.LocalMachine : Registry.CurrentUser).CreateSubKey(path);
+                key.SetValue(name, 0, RegistryValueKind.DWord);
+                Console.WriteLine($"PROBE writable   {path} [{name}]");
             }
             catch (UnauthorizedAccessException)
             {
                 Console.WriteLine($"PROBE protected  {path} [{name}]");
-            }
-
-            if (!there)
-            {
-                hive.DeleteSubKey(path, throwOnMissingSubKey: false);
             }
         }
 

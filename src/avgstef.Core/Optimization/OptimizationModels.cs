@@ -104,6 +104,11 @@ public sealed record TweakDefinition(
     /// <summary>Values that earlier versions of avgstef changed with this tweak. They are only used to undo.</summary>
     public IReadOnlyList<RegistryChange> Formerly { get; init; } = [];
 
+    /// <summary>The last build of Windows that lets a program change this. Newer ones protect the place or do not read it any more.</summary>
+    public int MaximumBuild { get; init; } = int.MaxValue;
+
+    public bool Supports(int build) => build >= MinimumBuild && build <= MaximumBuild;
+
     /// <summary>Why avgstef no longer offers this tweak, or null. A retired tweak can only be undone.</summary>
     public string? RetiredBecause { get; init; }
 

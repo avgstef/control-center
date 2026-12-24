@@ -3,7 +3,6 @@
 $windows = Get-ItemProperty 'HKLM:/SOFTWARE/Microsoft/Windows NT/CurrentVersion'
 "Windows: $($windows.ProductName) $($windows.DisplayVersion), build $($windows.CurrentBuild).$($windows.UBR), $env:PROCESSOR_ARCHITECTURE"
 
-Tool trial probe
 Tool trial snapshot before.txt
 Tool trial each
 Check ($script:Code -eq 0) "every tweak alone, code $script:Code"
@@ -30,5 +29,6 @@ if ($undo.ExitCode -ne 0) { Tool trial left }
 Tool trial snapshot after-all.txt
 Tool trial compare before.txt after-all.txt
 Check ($script:Code -eq 0) 'Windows is as before after undo everything'
+Tool trial probe
 LogErrors
 Finish

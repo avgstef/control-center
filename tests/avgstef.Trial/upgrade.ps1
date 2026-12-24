@@ -3,17 +3,33 @@
 $ProgressPreference = 'SilentlyContinue'
 $silent = '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'
 
+if ($env:RUNNER_ARCH -eq 'ARM64') {
+    # Windows on ARM does not start the setup of the last public version, so only the new one is tried here.
+    Setup (Get-ChildItem out/avgstef-setup-*.exe).FullName 'New setup'
+    for ($i = 0; $i -lt 60 -and -not @(Installed).Count; $i++) { Start-Sleep 2 }
+    $exe = "$env:ProgramFiles/avgstef/avgstef.exe"
+    Check (@(Installed).Count -eq 1 -and (Test-Path $exe)) 'the new version is installed'
+    if (-not (Test-Path $exe)) { Picture "new setup did nothing $env:RUNNER_ARCH"; Finish }
+    $app = Start-Process $exe -PassThru
+    Start-Sleep 60
+    Check (-not $app.HasExited) 'the new version runs'
+    Picture "new version $env:RUNNER_ARCH"
+    $app.CloseMainWindow() | Out-Null
+    if (-not $app.WaitForExit(30000)) { $app.Kill() }
+    Start-Process "$env:ProgramFiles/avgstef/unins000.exe" -ArgumentList $silent -Wait
+    Start-Sleep 10
+    Check (@(Installed).Count -eq 0 -and -not (Test-Path $exe)) 'uninstalled'
+    LogErrors
+    Finish
+    return
+}
+
 Tool old places old-places.txt
 Tool trial snapshot before.txt old-places.txt
 
 Invoke-WebRequest https://github.com/avgstef/control-center/releases/download/Release1.0/avgstef-cc-installer.exe -OutFile old-setup.exe -UseBasicParsing
 Setup ./old-setup.exe 'Old setup'
-for ($i = 0; $i -lt 60 -and -not @(Installed).Count; $i++) { Start-Sleep 2 }
 $old = @(Installed)
-if (-not $old.Count) {
-    Get-Process | Where-Object MainWindowTitle | ForEach-Object { "Window: $($_.ProcessName): $($_.MainWindowTitle)" }
-    Picture "upgrade old setup did nothing $env:RUNNER_ARCH"
-}
 $old | ForEach-Object { "Old: $($_.DisplayName) $($_.DisplayVersion) in $($_.InstallLocation)" }
 Check ($old.Count -eq 1) 'the last public version is installed'
 $oldExe = Join-Path $old[0].InstallLocation 'avgstef.exe'

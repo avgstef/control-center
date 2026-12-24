@@ -333,11 +333,15 @@ public static partial class TweakCatalog
             [Machine(@"SOFTWARE\Policies\Microsoft\Windows\CloudContent", "DisableWindowsConsumerFeatures", 1, "not set")]),
 
         new("windows.news-feeds", "Turn off news and interests", "Windows & UI",
-            "Sets the policy that turns off the news feed (Widgets on Windows 11, News and interests on Windows 10).",
+            "Sets the policy that turns off News and interests on the taskbar of Windows 10. Windows 11 protects this setting.",
             "No news feed loading in the background.",
-            "The Widgets board shows no news.",
+            "The taskbar shows no weather and no news.",
             RiskLevel.Low, TweakLevel.Safe, TweakEffect.ExplorerRestart,
-            [Machine(@"SOFTWARE\Policies\Microsoft\Windows\Windows Feeds", "EnableFeeds", 0, "not set")]),
+            [Machine(@"SOFTWARE\Policies\Microsoft\Windows\Windows Feeds", "EnableFeeds", 0, "not set")])
+        {
+            // Windows 11 has no News and interests. It lets a program make the key, then refuses the value and the clean-up.
+            MaximumBuild = 21999,
+        },
 
         // ================================================================== File Explorer
         new("explorer.show-extensions", "Show file extensions", "File Explorer",
