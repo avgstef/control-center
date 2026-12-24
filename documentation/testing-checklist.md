@@ -91,3 +91,7 @@ Then walk through these on Windows. Items marked **(admin)** need "Restart as ad
 - [ ] Clean match with a case fan on a curve: overlay and crosshair disappear, the mainboard controls the fan, and all of it is back after the game.
 - [ ] Ctrl+K finds a tweak, a game, a setting and a profile.
 - [ ] Windows' Narrator reads out the result of the check-up and new notifications.
+- [ ] Click through the tabs of an area to the right and back: the page comes from that side and the line glides along.
+- [ ] Care, Changes: put one change back. Its row goes away and the ones below close up.
+- [ ] Performance: choose another profile. The sliders glide, and the temperature does not start again at zero.
+- [ ] Settings, Animations off: nothing moves on any page, and every number is there at once.

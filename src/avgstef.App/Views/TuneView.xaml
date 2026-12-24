@@ -23,8 +23,8 @@
           <Button DockPanel.Dock="Right" Content="{Binding ApplyText}" Command="{Binding ApplyCommand}" Style="{StaticResource Button.Go}" />
           <Button DockPanel.Dock="Right" Content="Try until tomorrow" ToolTip="Applies the same changes and puts them back by itself tomorrow morning, unless you keep them" Command="{Binding TryCommand}" Style="{StaticResource Button.Secondary}" Margin="0,0,8,0" />
           <Button DockPanel.Dock="Right" Content="Restart as administrator" ToolTip="Some changes need administrator rights" Command="{Binding RestartAsAdminCommand}" Style="{StaticResource Button.Ghost}" Margin="0,0,8,0" Visibility="{Binding NeedsAdmin, Converter={StaticResource BoolToVisibility}}" />
-          <StackPanel>
-            <TextBlock Text="{Binding CountText}" Style="{StaticResource Text.Head}" />
+          <StackPanel Margin="0,0,12,0">
+            <TextBlock Text="{Binding CountText}" Style="{StaticResource Text.Head}" TextWrapping="Wrap" />
             <TextBlock Text="{Binding AlreadyText}" Style="{StaticResource Text.Note}" />
           </StackPanel>
         </DockPanel>
