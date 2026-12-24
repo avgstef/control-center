@@ -33,8 +33,8 @@ public sealed class MatchFactsReader(
         }
 
         var received = LoadingAsync(cancellationToken);
-        var router = Task.Run(async () => probe.FindGateway() is { } gateway ? await probe.PingAsync("Router", gateway, Pings, cancellationToken) : null, cancellationToken);
-        var internet = Task.Run(() => probe.PingAsync("Internet", "1.1.1.1", Pings, cancellationToken), cancellationToken);
+        var router = Task.Run(async () => probe.FindGateway() is { } gateway ? await PingAsync("Router", gateway, cancellationToken) : null, cancellationToken);
+        var internet = Task.Run(() => InternetAsync(cancellationToken), cancellationToken);
         var restart = Try<bool?>(() => registry.FindTopmostMissingKey(RegistryHive.LocalMachine, ServicingKey) is null || registry.FindTopmostMissingKey(RegistryHive.LocalMachine, UpdateKey) is null);
         var screens = Try(displays.List) ?? [];
         var muted = await Task.Run(() => Try(microphone.IsMuted), cancellationToken);
@@ -43,6 +43,20 @@ public sealed class MatchFactsReader(
         var battery = await Task.Run(() => Try(() => performance.Sample().Battery), cancellationToken);
         var (rate, loader) = await received;
         return new MatchFacts(restart, rate, loader, screens, muted, free, await Ping(router), await Ping(internet), battery?.Presence == BatteryPresence.Present ? battery.IsOnAcPower == false : null);
+    }
+
+    /// <summary>Two pings first: when nobody answers, ten more would only make the user wait.</summary>
+    private async Task<LatencyResult> PingAsync(string name, string host, CancellationToken cancellationToken)
+    {
+        var first = await probe.PingAsync(name, host, 2, cancellationToken);
+        return first.Average is null ? first : await probe.PingAsync(name, host, Pings, cancellationToken);
+    }
+
+    /// <summary>Some networks block pings. A connection to the same address then shows whether the internet is there.</summary>
+    private async Task<LatencyResult?> InternetAsync(CancellationToken cancellationToken)
+    {
+        var ping = await PingAsync("Internet", "1.1.1.1", cancellationToken);
+        return ping.Average is not null ? ping : await probe.ConnectAsync(new LatencyTarget("internet", "Internet", "1.1.1.1", 443), 4, cancellationToken);
     }
 
     /// <summary>What arrives over two seconds. The program behind it is only known with administrator rights.</summary>

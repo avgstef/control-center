@@ -94,9 +94,10 @@ public static class MatchCheck
 
         var lost = internet.Samples.Count(s => s is null);
         var atHome = facts.Router is { Average: not null } router && (router.Samples.Any(s => s is null) || router.Jitter > 8);
-        var where = atHome ? " It begins between the PC and your router: use a cable, or move closer to the Wi-Fi." : " Your own network is fine, so it comes from the line or the provider.";
-        return lost > 0 ? new MatchPoint(name, $"{lost} of {internet.Samples.Count} packets got lost.{(facts.Router is null ? string.Empty : where)}", page)
-            : internet.Jitter > 15 ? new MatchPoint(name, $"The delay jumps by {internet.Jitter.Value.ToString("0", CultureInfo.CurrentCulture)} ms from packet to packet.{(facts.Router is null ? string.Empty : where)}", page)
+        var where = facts.Router?.Average is null ? string.Empty // many routers do not answer, which says nothing
+            : atHome ? " It begins between the PC and your router: use a cable, or move closer to the Wi-Fi." : " Your own network is fine, so it comes from the line or the provider.";
+        return lost > 0 ? new MatchPoint(name, $"{lost} of {internet.Samples.Count} packets got lost.{where}", page)
+            : internet.Jitter > 15 ? new MatchPoint(name, $"The delay jumps by {internet.Jitter.Value.ToString("0", CultureInfo.CurrentCulture)} ms from packet to packet.{where}", page)
             : new MatchPoint(name, null, page);
     }
 

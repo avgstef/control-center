@@ -39,7 +39,7 @@
                 <ItemsControl ItemsSource="{Binding Items}" Focusable="False">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="{x:Type vm:ChangeItem}">
-                      <Border Style="{StaticResource Row}" MinHeight="54">
+                      <Border Style="{StaticResource Row}" Padding="0,9">
                         <DockPanel>
                           <ui:GeometryIcon DockPanel.Dock="Left" IconKey="{Binding IconKey}" Width="17" Height="17" StrokeThickness="1.5" Margin="0,0,14,0" Foreground="{DynamicResource Brush.TextSecondary}" />
                           <Button x:Name="Undo" DockPanel.Dock="Right" Content="Put back" Command="{Binding UndoCommand}" Style="{StaticResource Button.Ghost}" VerticalAlignment="Center" Visibility="{Binding CanUndo, Converter={StaticResource BoolToVisibility}}" />

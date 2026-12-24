@@ -48,6 +48,9 @@ public class MatchCheckTests
         Assert.Contains("delay jumps", Point(Good with { Internet = Ping(14, 80, 15, 90) }, "Connection").Text, StringComparison.Ordinal);
         Assert.Contains("neither does your router", Point(Good with { Internet = Ping(null, null), Router = Ping(null, null) }, "Connection").Text, StringComparison.Ordinal);
         Assert.True(Point(Good with { Internet = Ping(14, 22, 15) }, "Connection").IsFine);
+
+        // A router that does not answer pings is no proof for or against the own network.
+        Assert.DoesNotContain("own network", Point(Good with { Internet = Ping(14, null, 15), Router = Ping(null, null) }, "Connection").Text, StringComparison.Ordinal);
     }
 
     [Theory]
