@@ -43,8 +43,11 @@ public interface IGraphicsCard
 
     string? Apply(GraphicsTuning tuning);
 
-    /// <summary>The manufacturer's fan control, power limit and clocks, for everything this process changed.</summary>
-    void Reset();
+    /// <summary>
+    /// The manufacturer's fan control, power limit and clocks, for everything this process changed. Returns null when that
+    /// worked, or a readable error.
+    /// </summary>
+    string? Reset();
 
     /// <summary>
     /// The same, even when an earlier process made the changes. Returns null when the card is back to normal or there is
@@ -70,8 +73,8 @@ public interface IMotherboardFans
 
     string? Set(string id, double? speed);
 
-    /// <summary>Every fan back to the BIOS.</summary>
-    void Reset();
+    /// <summary>Every fan back to the BIOS. Returns null when that worked, or a readable error.</summary>
+    string? Reset();
 
     /// <summary>Installs or removes the driver. Windows shows nothing; avgstef asks before.</summary>
     Task<string?> ChangeDriverAsync(bool install, CancellationToken cancellationToken = default);

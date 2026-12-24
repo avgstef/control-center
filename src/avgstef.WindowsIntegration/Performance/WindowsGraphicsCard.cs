@@ -191,24 +191,27 @@ public sealed class WindowsGraphicsCard : IGraphicsCard, IDisposable
         }
     }
 
-    public void Reset()
+    public string? Reset()
     {
         lock (_gate)
         {
             if (!_opened || _disposed)
             {
-                return;
+                return null;
             }
 
-            if (Apply(new GraphicsTuning()) is { } error)
+            var error = Apply(new GraphicsTuning());
+            if (_limits is { CanSetFan: true })
+            {
+                error = SetFan(null) ?? error;
+            }
+
+            if (error is not null)
             {
                 _logger.LogWarning("The graphics card could not be put back: {Error}", error);
             }
 
-            if (_limits is { CanSetFan: true })
-            {
-                SetFan(null);
-            }
+            return error;
         }
     }
 

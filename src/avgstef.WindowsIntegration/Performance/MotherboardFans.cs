@@ -131,14 +131,26 @@ public sealed class MotherboardFans : IMotherboardFans, IDisposable
         }
     }
 
-    public void Reset()
+    public string? Reset()
     {
         lock (_gate)
         {
+            string? error = null;
             foreach (var id in _controls.Keys)
             {
-                Set(id, null);
+                try
+                {
+                    Set(id, null);
+                }
+                catch (Exception ex) when (ex is not OutOfMemoryException)
+                {
+                    // One fan that does not answer must not keep the others from going back.
+                    _logger.LogWarning(ex, "The fan {Fan} could not be given back to the BIOS", id);
+                    error = ex.Message;
+                }
             }
+
+            return error;
         }
     }
 

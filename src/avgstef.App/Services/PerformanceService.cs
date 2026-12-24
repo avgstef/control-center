@@ -5,6 +5,7 @@ using avgstef.App.Demo;
 using avgstef.Core.Configuration;
 using avgstef.Core.Notifications;
 using avgstef.Core.Performance;
+using avgstef.Core.Results;
 using avgstef.Core.SystemInfo;
 using avgstef.Modules.Gaming;
 using Microsoft.Extensions.Logging;
@@ -41,6 +42,7 @@ public sealed class PerformanceService : IDisposable
     private readonly CancellationTokenSource _end = new();
     private readonly SemaphoreSlim _work = new(1, 1);
     private readonly SemaphoreSlim _wake = new(0, 1);
+    private readonly SemaphoreSlim _switching = new(1, 1);
     private Task? _loop;
     private PerformanceProfile _profile = PerformanceProfiles.Create(PerformanceProfiles.Standard);
     private Dictionary<string, ExtraFan> _boardRules = [];
@@ -51,7 +53,8 @@ public sealed class PerformanceService : IDisposable
     private int _watchers;
     private volatile bool _fansOpen;
     private bool _testing;
-    private bool _disposed;
+    private int _failures;
+    private volatile bool _disposed;
 
     public PerformanceService(
         IGraphicsCard card,
@@ -134,7 +137,7 @@ public sealed class PerformanceService : IDisposable
         _loop = Task.Run(LoopAsync);
         if (config.ApplyAtStart || config.Active == PerformanceProfiles.Standard)
         {
-            await UseAsync(config.Current);
+            await FollowAsync();
         }
         else
         {
@@ -146,6 +149,12 @@ public sealed class PerformanceService : IDisposable
     private async Task PutBackAsync(PerformanceLeftover left, bool askAboutClocks)
     {
         var error = await Task.Run(_card.ForceReset);
+        if (left.PowerBefore is { } mode)
+        {
+            // Unlike clocks, Windows keeps this over a restart.
+            _power.Set(mode);
+        }
+
         if (left.PcRestarted && !left.WindowsEnded && left.Clocks.IsFaster && askAboutClocks)
         {
             _logger.LogWarning("The PC stopped while {Core}/{Memory} MHz were in use", left.Clocks.Core, left.Clocks.Memory);
@@ -262,7 +271,7 @@ public sealed class PerformanceService : IDisposable
 
             if (!DemoMode.IsOn)
             {
-                _guard.Activate(tuning);
+                _guard.Activate(tuning, _powerBefore);
             }
 
             if (await ApplyGraphicsAsync(tuning) is { } error)
@@ -336,25 +345,32 @@ public sealed class PerformanceService : IDisposable
 
         _disposed = true;
         _end.Cancel();
+        var isClean = false;
         try
         {
-            Task.WhenAny(Task.WhenAll(_loop ?? Task.CompletedTask), Task.Delay(3000)).Wait();
-            Task.Run(() =>
+            var reset = Task.Run(async () =>
             {
-                _card.Reset();
-                _fans.Reset();
-            }).Wait(5000);
-            if (!_mustPutBack)
-            {
-                _guard.Clear();
-            }
+                // A reading or a change that is under way ends first; nothing new starts after this.
+                await _work.WaitAsync(TimeSpan.FromSeconds(3));
+                var card = _card.Reset();
+                return card ?? _fans.Reset();
+            });
+            isClean = reset.Wait(TimeSpan.FromSeconds(8)) && reset.Result is null;
         }
         catch (AggregateException ex)
         {
-            _logger.LogError(ex, "The performance changes could not be taken back; the watchdog does it");
+            _logger.LogError(ex, "The performance changes could not be taken back");
         }
 
-        RestorePower();
+        isClean &= RestorePower();
+        if (isClean && !_mustPutBack)
+        {
+            _guard.Clear();
+        }
+        else
+        {
+            _logger.LogWarning("Something is still changed; the watchdog or the next start puts it back");
+        }
     }
 
     /// <summary>Works out which profile should be in use and switches to it.</summary>
@@ -365,6 +381,28 @@ public sealed class PerformanceService : IDisposable
             return;
         }
 
+        // One switch after the other, and each looks again at what is wanted, so the last choice always wins.
+        await _switching.WaitAsync();
+        try
+        {
+            if (!_disposed && (!_testing || force))
+            {
+                await SwitchAsync();
+            }
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            _logger.LogError(ex, "The profile could not be used");
+            Problem = PlainError.Explain(ex);
+        }
+        finally
+        {
+            _switching.Release();
+        }
+    }
+
+    private async Task SwitchAsync()
+    {
         var config = _store.Current;
         var forGame = _boost.ActiveGame is { } game && config.Games.TryGetValue(game.Id, out var id) ? config.Find(id) : null;
         _gameProfile = forGame?.Id;
@@ -390,13 +428,14 @@ public sealed class PerformanceService : IDisposable
         _inUse = wanted;
         if (!DemoMode.IsOn && (ControlsFans || !wanted.IsDefault))
         {
-            _guard.Activate(wanted);
+            _guard.Activate(wanted, _powerBefore);
         }
 
         var error = await ApplyGraphicsAsync(wanted);
         Problem = error ?? skipped;
-        if (error is not null)
+        if (error is not null && await ResetCardAsync() is null)
         {
+            // A refused profile can be in use by half, for example its power limit but not its clocks. Now nothing of it is.
             _inUse = new GraphicsTuning();
         }
 
@@ -415,7 +454,20 @@ public sealed class PerformanceService : IDisposable
         await _work.WaitAsync();
         try
         {
-            return await Task.Run(() => _card.Apply(tuning));
+            return await Task.Run(() => _disposed ? null : _card.Apply(tuning));
+        }
+        finally
+        {
+            _work.Release();
+        }
+    }
+
+    private async Task<string?> ResetCardAsync()
+    {
+        await _work.WaitAsync();
+        try
+        {
+            return await Task.Run(_card.Reset);
         }
         finally
         {
@@ -438,13 +490,20 @@ public sealed class PerformanceService : IDisposable
         }
     }
 
-    private void RestorePower()
+    private bool RestorePower()
     {
-        if (_powerBefore is { } before)
+        if (_powerBefore is not { } before)
         {
-            _powerBefore = null;
-            _power.Set(before);
+            return true;
         }
+
+        if (!_power.Set(before))
+        {
+            return false;
+        }
+
+        _powerBefore = null;
+        return true;
     }
 
     private bool ControlsFans => _profile.Fan.Mode != FanMode.Automatic || _boardRules.Values.Any(r => r.Setting.Mode != FanMode.Automatic);
@@ -456,9 +515,9 @@ public sealed class PerformanceService : IDisposable
             return;
         }
 
-        if (ControlsFans || !_inUse.IsDefault || _testing)
+        if (ControlsFans || !_inUse.IsDefault || _testing || _powerBefore is not null)
         {
-            _guard.Activate(_inUse);
+            _guard.Activate(_inUse, _powerBefore);
         }
         else if (!_mustPutBack)
         {
@@ -555,6 +614,7 @@ public sealed class PerformanceService : IDisposable
                 }
             }
 
+            _failures = 0;
             var latest = new PerformanceReading(reading, _fans.ProcessorTemperature, fans, wanted);
             _dispatcher.Post(() =>
             {
@@ -564,13 +624,31 @@ public sealed class PerformanceService : IDisposable
         }
         catch (Exception ex) when (ex is not (OutOfMemoryException or OperationCanceledException))
         {
-            _logger.LogWarning(ex, "Reading the hardware failed; the fans go back to their own control");
-            _card.SetFan(null);
-            _fans.Reset();
+            // This can go on every second, so only the first time and then once in ten minutes are worth a line.
+            if (_failures++ % 600 == 0)
+            {
+                _logger.LogWarning(ex, "Reading the hardware failed {Count} time(s); the fans go back to their own control", _failures);
+            }
+
+            LetGo(() => _card.SetFan(null));
+            LetGo(_fans.Reset);
         }
         finally
         {
             _work.Release();
+        }
+    }
+
+    /// <summary>Gives fans back. The library that just failed is asked again here, and must not end the control loop.</summary>
+    private void LetGo(Func<string?> giveBack)
+    {
+        try
+        {
+            giveBack();
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            _logger.LogDebug(ex, "A fan did not answer");
         }
     }
 
@@ -593,7 +671,8 @@ public sealed class PerformanceService : IDisposable
 /// <param name="Clocks">What the graphics card was set to.</param>
 /// <param name="PcRestarted">The PC started again since then, which puts the card back by itself.</param>
 /// <param name="WindowsEnded">Windows was shutting down normally.</param>
-public sealed record PerformanceLeftover(GraphicsTuning Clocks, bool PcRestarted, bool WindowsEnded);
+/// <param name="PowerBefore">The Windows power mode from before, when a profile had changed it.</param>
+public sealed record PerformanceLeftover(GraphicsTuning Clocks, bool PcRestarted, bool WindowsEnded, PowerMode? PowerBefore = null);
 
 /// <summary>
 /// Makes sure fans and clocks never stay changed after a crash: a second, tiny avgstef waits for this one to end and
@@ -605,6 +684,7 @@ public sealed class PerformanceGuard
 
     private const double SafeSpeed = 75;
     private const string Ended = "ended";
+    private const string PowerMark = "power=";
 
     private readonly string _marker;
     private readonly ILogger _logger;
@@ -637,7 +717,7 @@ public sealed class PerformanceGuard
                 tuning.Normalize();
             }
 
-            return new PerformanceLeftover(tuning, File.GetLastWriteTimeUtc(marker) < started, parts.Contains(Ended));
+            return new PerformanceLeftover(tuning, File.GetLastWriteTimeUtc(marker) < started, parts.Contains(Ended), PowerIn(parts));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -660,8 +740,12 @@ public sealed class PerformanceGuard
         writer.Write(text);
     }
 
-    internal static string Describe(int owner, GraphicsTuning tuning)
-        => string.Create(CultureInfo.InvariantCulture, $"{owner};{tuning.Power};{tuning.Core};{tuning.Memory}");
+    internal static string Describe(int owner, GraphicsTuning tuning, PowerMode? before = null)
+        => string.Create(CultureInfo.InvariantCulture, $"{owner};{tuning.Power};{tuning.Core};{tuning.Memory}") + (before is { } mode ? $";{PowerMark}{mode}" : string.Empty);
+
+    private static PowerMode? PowerIn(IEnumerable<string> parts)
+        => parts.FirstOrDefault(p => p.StartsWith(PowerMark, StringComparison.Ordinal)) is { } part
+            && Enum.TryParse<PowerMode>(part[PowerMark.Length..], out var mode) && Enum.IsDefined(mode) ? mode : null;
 
     private static int? Number(string text) => int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) ? number : null;
 
@@ -680,12 +764,12 @@ public sealed class PerformanceGuard
         }
     }
 
-    public void Activate(GraphicsTuning tuning)
+    public void Activate(GraphicsTuning tuning, PowerMode? before = null)
     {
         ArgumentNullException.ThrowIfNull(tuning);
         try
         {
-            WriteMark(_marker, Describe(Environment.ProcessId, tuning));
+            WriteMark(_marker, Describe(Environment.ProcessId, tuning, before));
             if (_process is { HasExited: false } || Environment.ProcessPath is not { } path
                 || !string.Equals(Path.GetFileNameWithoutExtension(path), "avgstef", StringComparison.OrdinalIgnoreCase))
             {
@@ -738,8 +822,13 @@ public sealed class PerformanceGuard
         }
 
         // Another avgstef may be running by now, with its own watchdog.
-        if (File.Exists(arguments[at + 2]) && (Number(ReadMark(arguments[at + 2]).Split(';')[0]) ?? id) == id)
+        if (File.Exists(arguments[at + 2]) && ReadMark(arguments[at + 2]).Split(';') is var parts && (Number(parts[0]) ?? id) == id)
         {
+            if (PowerIn(parts) is { } mode)
+            {
+                new WindowsIntegration.SystemInfo.WindowsPowerMode().Set(mode);
+            }
+
             using (var card = new WindowsIntegration.Performance.WindowsGraphicsCard(Microsoft.Extensions.Logging.Abstractions.NullLogger<WindowsIntegration.Performance.WindowsGraphicsCard>.Instance))
             {
                 card.ForceReset();

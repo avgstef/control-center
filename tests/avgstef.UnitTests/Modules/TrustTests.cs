@@ -10,6 +10,7 @@ using avgstef.Core.Notifications;
 using avgstef.Core.Optimization;
 using avgstef.Core.Performance;
 using avgstef.Core.Results;
+using avgstef.Core.SystemInfo;
 using avgstef.Core.Updates;
 using avgstef.Infrastructure.Networking;
 using avgstef.Infrastructure.Persistence;
@@ -295,7 +296,7 @@ public sealed class SafeHandBackTests : IDisposable
         service.AnswerDoubt(useAgain: true);
         await Until(() => _card.Applied.Core == 120);
         Assert.Null(_store.Current.Doubted);
-        await Until(() => PerformanceGuard.ReadMark(_marker) == PerformanceGuard.Describe(Environment.ProcessId, _card.Applied));
+        await Until(() => PerformanceGuard.ReadMark(_marker).StartsWith(PerformanceGuard.Describe(Environment.ProcessId, _card.Applied), StringComparison.Ordinal));
     }
 
     [Fact]
@@ -366,6 +367,102 @@ public sealed class SafeHandBackTests : IDisposable
     }
 
     [Fact]
+    public async Task The_mark_stays_when_closing_could_not_reset_the_card()
+    {
+        UseOverclock();
+        var service = Create();
+        await service.StartAsync();
+        _card.CloseError = "The graphics card does not answer.";
+
+        service.Dispose();
+
+        Assert.True(File.Exists(_marker));
+    }
+
+    [Fact]
+    public async Task A_profile_that_is_refused_by_half_leaves_nothing_behind()
+    {
+        var service = Create();
+        await service.StartAsync();
+        _card.Refuse = t => t.Power == 60 ? "Clocks: refused" : null;
+
+        _store.Update(c => c.Find(PerformanceProfiles.Standard)!.Graphics = new GraphicsTuning { Power = 60 });
+
+        await Until(() => service.Problem is not null && _card.Resets == 1);
+        await Until(() => !File.Exists(_marker));
+        Assert.True(_card.Applied.IsDefault);
+    }
+
+    [Fact]
+    public async Task The_mark_stays_when_a_refused_profile_cannot_be_put_back()
+    {
+        var service = Create();
+        await service.StartAsync();
+        _card.Refuse = t => t.Power == 60 ? "Clocks: refused" : null;
+        _card.CloseError = "The graphics card does not answer.";
+
+        _store.Update(c => c.Find(PerformanceProfiles.Standard)!.Graphics = new GraphicsTuning { Power = 60 });
+
+        await Until(() => service.Problem is not null && _card.Resets == 1);
+        await Task.Delay(100);
+        Assert.True(File.Exists(_marker));
+    }
+
+    [Fact]
+    public async Task The_last_of_two_quick_choices_wins_and_is_marked()
+    {
+        var service = Create();
+        await service.StartAsync();
+        _store.Update(c =>
+        {
+            c.Profiles.Add(new PerformanceProfile { Id = "a", Name = "A", Graphics = new GraphicsTuning { Power = 70 } });
+            c.Profiles.Add(new PerformanceProfile { Id = "b", Name = "B", Graphics = new GraphicsTuning { Power = 60 } });
+        });
+        _card.OnApply = _ => Thread.Sleep(80);
+        _card.Refuse = t => t.Power == 70 ? "refused" : null;
+
+        service.Choose("a");
+        await Task.Delay(20);
+        service.Choose("b");
+
+        await Until(() => _card.Applied.Power == 60 && service.Problem is null);
+        await Task.Delay(300);
+        Assert.Equal("b", service.Profile.Id);
+        Assert.Equal(60, _card.Applied.Power);
+        Assert.True(File.Exists(_marker));
+    }
+
+    [Fact]
+    public async Task Fan_control_goes_on_after_the_hardware_library_failed()
+    {
+        var service = Create();
+        await service.StartAsync();
+        service.Choose(PerformanceProfiles.Quiet);
+        await Until(() => _card.FanSet > 0);
+
+        _card.Broken = true;
+        await Task.Delay(1500);
+        _card.Broken = false;
+        var before = _card.FanSet;
+
+        await Until(() => _card.FanSet > before);
+    }
+
+    [Fact]
+    public async Task The_power_mode_from_before_is_kept_for_the_next_start()
+    {
+        var before = PerformanceGuard.Describe(1, new GraphicsTuning(), PowerMode.Balanced);
+        File.WriteAllText(_marker, before + ";ended");
+
+        var left = PerformanceGuard.ReadLeftover(_marker, DateTime.UtcNow.AddHours(-1));
+
+        Assert.Equal(PowerMode.Balanced, left?.PowerBefore);
+        Assert.True(left?.WindowsEnded);
+        await Create().StartAsync();
+        Assert.False(File.Exists(_marker));
+    }
+
+    [Fact]
     public void An_old_empty_mark_is_understood()
     {
         File.WriteAllText(_marker, string.Empty);
@@ -403,18 +500,42 @@ public sealed class SafeHandBackTests : IDisposable
 
         public string? ResetError { get; set; }
 
-        public GraphicsReading Read() => GraphicsReading.Empty;
+        /// <summary>What closing or taking back reports.</summary>
+        public string? CloseError { get; set; }
 
-        public string? SetFan(double? speed) => null;
+        public Func<GraphicsTuning, string?>? Refuse { get; set; }
+
+        /// <summary>The library throws, whatever it is asked.</summary>
+        public volatile bool Broken;
+
+        public int FanSet { get; private set; }
+
+        public GraphicsReading Read() => Broken ? throw new InvalidOperationException("gone") : GraphicsReading.Empty;
+
+        public string? SetFan(double? speed)
+        {
+            FanSet += Broken ? throw new InvalidOperationException("gone") : 1;
+            return null;
+        }
 
         public string? Apply(GraphicsTuning tuning)
         {
             OnApply?.Invoke(tuning);
+            if (Refuse?.Invoke(tuning) is { } refused)
+            {
+                return refused;
+            }
+
             Applied = tuning.Clone();
             return null;
         }
 
-        public void Reset() => Resets++;
+        public string? Reset()
+        {
+            Resets++;
+            Applied = CloseError is null ? new GraphicsTuning() : Applied;
+            return CloseError;
+        }
 
         public string? ForceReset()
         {

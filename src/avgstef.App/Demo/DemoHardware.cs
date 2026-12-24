@@ -52,17 +52,13 @@ internal sealed class DemoGraphicsCard : IGraphicsCard
         }
     }
 
-    public void Reset()
+    public string? Reset()
     {
         SetFan(null);
-        Apply(new GraphicsTuning());
+        return Apply(new GraphicsTuning());
     }
 
-    public string? ForceReset()
-    {
-        Reset();
-        return null;
-    }
+    public string? ForceReset() => Reset();
 }
 
 internal sealed class DemoMotherboardFans : IMotherboardFans
@@ -88,7 +84,11 @@ internal sealed class DemoMotherboardFans : IMotherboardFans
         return null;
     }
 
-    public void Reset() => _speeds.Clear();
+    public string? Reset()
+    {
+        _speeds.Clear();
+        return null;
+    }
 
     public Task<string?> ChangeDriverAsync(bool install, CancellationToken cancellationToken = default)
     {
