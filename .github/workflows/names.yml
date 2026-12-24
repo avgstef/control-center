@@ -1,0 +1,84 @@
+name: Names
+
+# A one-time look: Windows 11 takes the setup of avgstef for AVG Antivirus. Which part of its name does that?
+on:
+  push:
+    branches: ["avgstef-2.0"]
+    paths: [".github/workflows/names.yml"]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+        with:
+          dotnet-version: 10.0.x
+      - shell: pwsh
+        run: |
+          ./scripts/publish.ps1 -Installer
+          New-Item out -ItemType Directory | Out-Null
+          Copy-Item artifacts/installer/*.exe out
+          Copy-Item (Get-ChildItem artifacts/installer/*.exe).FullName out/otherfilename.exe
+          $iss = Get-Content installer/avgstef.iss -Raw
+          $variants = @{
+            'company'  = "VersionInfoCompany=Stef contributors"
+            'product'  = "VersionInfoProductName=Control Center by avgstef"
+            'texts'    = "VersionInfoCompany=Stef contributors`r`nVersionInfoProductName=Control Center by avgstef`r`nVersionInfoDescription=Control Center Setup"
+          }
+          foreach ($name in $variants.Keys) {
+            Set-Content installer/try.iss ($iss -replace '(?m)^\[Setup\]\r?$', "[Setup]`r`n$($variants[$name])" -replace 'Compression=lzma2/max', 'Compression=lzma2/fast' -replace 'OutputBaseFilename=.*', "OutputBaseFilename=avgstef-setup-$name" -replace 'OutputDir=.*', 'OutputDir=..\out')
+            & 'C:/Program Files (x86)/Inno Setup 6/ISCC.exe' /Q installer/try.iss
+          }
+          Copy-Item out/avgstef-setup-texts.exe out/otherfile-texts.exe
+          Get-ChildItem out | ForEach-Object { "$($_.Name): company '$($_.VersionInfo.CompanyName)', product '$($_.VersionInfo.ProductName)', text '$($_.VersionInfo.FileDescription)', original '$($_.VersionInfo.OriginalFilename)'" }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: names
+          path: out
+          retention-days: 1
+
+  look:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [windows-11-arm, windows-2025]
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: names
+          path: out
+      - shell: pwsh
+        run: |
+          function Send($path, $name) {
+            $memory = New-Object IO.MemoryStream
+            $zip = New-Object IO.Compression.GZipStream $memory, ([IO.Compression.CompressionLevel]::SmallestSize)
+            $bytes = [IO.File]::ReadAllBytes($path); $zip.Write($bytes, 0, $bytes.Length); $zip.Close()
+            "@@file $name"
+            $text = [Convert]::ToBase64String($memory.ToArray())
+            for ($i = 0; $i -lt $text.Length; $i += 8000) { '@@' + $text.Substring($i, [Math]::Min(8000, $text.Length - $i)) }
+          }
+          Get-ChildItem C:\Windows\apppatch -Recurse -Filter *.sdb -ErrorAction SilentlyContinue | ForEach-Object { "$($_.FullName) $($_.Length)" }
+          Send C:\Windows\apppatch\sysmain.sdb "sysmain-x86-$env:RUNNER_ARCH.gz"
+          Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+          foreach ($file in Get-ChildItem out/*.exe) {
+            Get-Process pcaui -ErrorAction SilentlyContinue | Stop-Process -Force
+            $run = Start-Process $file.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru
+            $done = $false
+            for ($i = 0; $i -lt 40 -and -not $done; $i++) { Start-Sleep 2; $done = Test-Path "$env:ProgramFiles/avgstef/unins000.exe" }
+            Start-Sleep 5
+            "RESULT $($file.Name): installed $done"
+            foreach ($p in Get-Process pcaui -ErrorAction SilentlyContinue | Where-Object MainWindowHandle) {
+              $root = [Windows.Automation.AutomationElement]::FromHandle($p.MainWindowHandle)
+              $root.FindAll('Descendants', [Windows.Automation.Condition]::TrueCondition) | ForEach-Object { if ($_.Current.Name) { "  DIALOG $($_.Current.ControlType.ProgrammaticName): $($_.Current.Name)" } }
+            }
+            if ($done) { Start-Process "$env:ProgramFiles/avgstef/unins000.exe" -ArgumentList '/VERYSILENT', '/NORESTART' -Wait; Start-Sleep 5 }
+          }
