@@ -71,6 +71,17 @@ public sealed class ClipPlayer : IDisposable
         _end.Cancel();
     }
 
+    /// <summary>
+    /// The length of one line and of the whole picture in bytes. The converter works in blocks of pixels and may write up to 32
+    /// bytes behind the last pixel of a line, so every line is rounded up and the end gets spare room.
+    /// </summary>
+    internal static (int Stride, int Size) Memory(int width, int height)
+    {
+        const int block = 64;
+        var stride = ((width * 4) + block - 1) / block * block;
+        return (stride, checked((stride * height) + block));
+    }
+
     private void Run()
     {
         var clip = IntPtr.Zero;
@@ -84,8 +95,8 @@ public sealed class ClipPlayer : IDisposable
                 return;
             }
 
-            var stride = width * 4;
-            pixels = Marshal.AllocHGlobal(stride * height);
+            var (stride, size) = Memory(width, height);
+            pixels = Marshal.AllocHGlobal(size);
             var shown = new SemaphoreSlim(1);
             var clock = Stopwatch.StartNew();
             var origin = double.NaN;
