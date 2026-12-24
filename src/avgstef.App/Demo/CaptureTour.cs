@@ -503,6 +503,12 @@ internal sealed class CaptureTour
         })
         {
             shell.NavigateCommand.Execute(target);
+            await Task.Delay(300);
+            if (target == ModuleIds.Match)
+            {
+                await _services.GetRequiredService<MatchViewModel>().CheckCommand.ExecuteAsync(null);
+            }
+
             await Task.Delay(wait);
             Save(name);
         }

@@ -128,7 +128,6 @@ public sealed class MatchViewModel : ObservableObject, IPageLifecycle
             .Select(g => new CleanGameRow(g.Id, g.Name, chosen.Contains(g.Id, StringComparer.OrdinalIgnoreCase), Always)).ToList();
         OnPropertyChanged(nameof(Games));
         OnPropertyChanged(nameof(HasGames));
-        _ = CheckAsync();
     }
 
     public void OnNavigatedFrom()

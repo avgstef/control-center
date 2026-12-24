@@ -11,7 +11,7 @@ the app under **Settings > What leaves this PC**, with a switch for each.
 | App icons | The website of each app in the catalog | Nothing more than the request | When the catalog is shown and nothing is saved yet | App icons |
 | Updates for your apps | Microsoft's WinGet catalog, through Windows' own WinGet | What WinGet sends; see Microsoft's privacy statement | Once a day, or as you choose on the Updates page | Updates for your apps |
 | New versions of avgstef | GitHub (`api.github.com`) | The avgstef version | Once a day | New versions of avgstef |
-| Ping | Cloudflare (`1.1.1.1`) | Nothing more than the ping | Only while you test your network, or show the ping in the overlay or a widget | Do not choose the ping |
+| Ping | Cloudflare (`1.1.1.1`) | Nothing more than the ping | Only while you test your network, run the match check, or show the ping in the overlay or a widget | Do not choose the ping |
 | Name servers and game servers | The servers listed on the Network page | A name lookup or a ping | Only when you start the test | Do not start it |
 
 Installing apps, Windows updates and drivers uses Windows' own services when you ask for it.

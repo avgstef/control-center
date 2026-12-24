@@ -63,8 +63,8 @@ Equivalent to:
 dotnet publish src\avgstef.App -c Release -r win-x64 --self-contained true -p:PublishProfile=win-x64
 ```
 
-Output: `artifacts\publish\win-x64\avgstef.exe`, a self-contained single file with native libraries embedded and
-compression enabled. Trimming is disabled because WPF does not support it.
+Output: `artifacts\publish\win-x64\avgstef.exe`, self-contained and compressed, with its native libraries beside it. They are
+not packed into the file, because Windows would unpack them into a temporary folder that every program can write to. Trimming is disabled because WPF does not support it.
 
 `-p:Tours=true` adds the tours that photograph and film every page for the tests and the videos. The build on GitHub uses
 it; the avgstef that people download is made without it.
@@ -73,7 +73,7 @@ it; the avgstef that people download is made without it.
 
 1. Set the version in `Directory.Build.props` and `installer/avgstef.iss`, and describe it in `CHANGELOG.md`.
 2. Run the [hardware test](hardware-test.md) with the build from GitHub.
-3. Push a tag such as `v2.2.0`. `.github/workflows/release.yml` builds, tests, makes the setup, writes the fingerprints and a
+3. Push a tag such as `v2.3.0`. `.github/workflows/release.yml` builds, tests, makes the setup, writes the fingerprints and a
    proof of origin, and creates a **draft** release. A failed test or a wrong tag stops it.
 4. Read the draft on GitHub and publish it. From then on avgstef tells its users.
 

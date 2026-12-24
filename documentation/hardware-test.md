@@ -59,6 +59,14 @@ Stop at once and choose **Standard** if a fan stands still while the card is hot
 - [ ] Start a match in each game you play with avgstef running, the overlay on, and the motherboard driver **not** installed.
 - [ ] FACEIT: start the anti-cheat with the driver installed and write down whether it complains. avgstef warns about it today; Fan Control's project says version 2.1.0 of the driver solved it.
 
+## 9. New in 2.3
+
+- [ ] Performance, Fans with a curve on a case fan. Start a clean match: the mainboard takes the fan over within two seconds, and it never stands still.
+- [ ] End the clean match: the curve is back.
+- [ ] Care, Check-up: the slot of the graphics card, Resizable BAR and the memory speed are right.
+- [ ] Play for ten minutes with avgstef as administrator, once with **Count the frames of every session** on and once off. The average FPS of the FPS test differs by less than 3%.
+- [ ] The FPS of the session report is within 3% of what the overlay showed.
+
 ## Results
 
 | Date | Version | Hardware | Passed | Failed or not tested |

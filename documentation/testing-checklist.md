@@ -44,7 +44,7 @@ Then walk through these on Windows. Items marked **(admin)** need "Restart as ad
 - [ ] Storage tab shows drives; Storage Sense and Disk Cleanup open.
 
 ## Packaging
-- [ ] `.\scripts\publish.ps1` produces a single avgstef.exe that runs on a PC without .NET.
+- [ ] `.\scripts\publish.ps1` produces a folder with avgstef.exe that runs on a PC without .NET.
 - [ ] `.\scripts\publish.ps1 -Installer` builds the setup; install, start, uninstall (choose keep/remove data).
 
 ## 1.0.0 additions
@@ -76,3 +76,18 @@ Then walk through these on Windows. Items marked **(admin)** need "Restart as ad
 - [ ] Drivers: device-class drop-down filters the list.
 - [ ] Maintenance › Startup apps: switches turn apps on and off and reflect the real state after Refresh.
 - [ ] Hover titles that lost their explanation line (Settings, Game Boost, Recovery…): the tooltip shows it.
+
+## 2.3.0 additions
+
+- [ ] Play a game twice for more than five minutes as administrator, then a third time with a lower frame rate limit. Games › Sessions shows FPS for all three and says that the third had fewer frames.
+- [ ] Without administrator rights the report says that frame rates are missing, and why.
+- [ ] Tune › Try until tomorrow with one tweak. Care › Changes shows it on trial. Set the clock of Windows to the next day at seven: the tweak goes back within a minute and a message says so. Set the clock back.
+- [ ] Care › Changes: put one change back, then a day. Each value is the old one again.
+- [ ] Turn a startup app off and change the DNS: both are in the list and go back from there.
+- [ ] Tune › Check a tweak: drop a .reg file on the page. The lines are explained and nothing in the registry has changed.
+- [ ] Care › Check-up: memory, slot and Resizable BAR agree with GPU-Z and CPU-Z.
+- [ ] Care › Crashes agrees with the Event Viewer.
+- [ ] Mute the microphone, then Games › Match check: it says so, and **Unmute** works.
+- [ ] Clean match with a case fan on a curve: overlay and crosshair disappear, the mainboard controls the fan, and all of it is back after the game.
+- [ ] Ctrl+K finds a tweak, a game, a setting and a profile.
+- [ ] Windows' Narrator reads out the result of the check-up and new notifications.

@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><img alt="Version" src="https://img.shields.io/badge/version-2.0.0-FF7A1A?style=for-the-badge&labelColor=0B0E1A"></a>
+  <a href="../../releases/latest"><img alt="Version" src="https://img.shields.io/badge/version-2.3.0-FF7A1A?style=for-the-badge&labelColor=0B0E1A"></a>
   <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-19E3FF?style=for-the-badge&logo=windows11&logoColor=white&labelColor=0B0E1A">
   <img alt=".NET 10" src="https://img.shields.io/badge/.NET-10%20LTS-9B6BFF?style=for-the-badge&logo=dotnet&logoColor=white&labelColor=0B0E1A">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-2EE59D?style=for-the-badge&labelColor=0B0E1A"></a>
@@ -61,12 +61,12 @@
 </tr>
 <tr>
 <td width="50%" valign="top">
-<h3>⚡ Optimization</h3>
-<p>121 tweaks in 20 categories with one-click presets — <b>Power Saver</b>, <b>Balanced</b>, <b>Gaming</b> and <b>Extreme Performance</b>. Every tweak shows its risk, what it changes and can be undone on its own. Expert tweaks stay hidden until you turn them on.</p>
+<h3>⚡ Tune</h3>
+<p>121 tweaks in 20 categories with one-click presets — <b>Power Saver</b>, <b>Balanced</b>, <b>Gaming</b> and <b>Extreme Performance</b>. Every tweak shows its risk, what it changes and can be undone on its own, or tried <b>until tomorrow</b>. <b>Check a tweak</b> explains what a script from the internet really does, without running it.</p>
 </td>
 <td width="50%" valign="top">
 <h3>🎮 Gaming</h3>
-<p>Finds your games from <b>Steam, Epic, GOG, Xbox / Game Pass, Battle.net, EA, Ubisoft and Riot</b>. Per-game GPU, priority and fullscreen settings, <b>Game Boost</b> while you play, refresh-rate & HDR check, ping and DNS tests, controller and mouse polling tester, session reports.</p>
+<p>Finds your games from <b>Steam, Epic, GOG, Xbox / Game Pass, Battle.net, EA, Ubisoft and Riot</b>. Per-game GPU, priority and fullscreen settings, <b>Game Boost</b> while you play, refresh-rate & HDR check, ping and DNS tests, controller and mouse polling tester. Every session is remembered with its FPS, and avgstef says when a game got slower. <b>Match check</b> and <b>Clean match</b> before you play ranked.</p>
 </td>
 </tr>
 <tr>
@@ -81,27 +81,27 @@
 </tr>
 <tr>
 <td valign="top">
-<h3>🧹 Maintenance</h3>
+<h3>🧹 Clean up</h3>
 <p>Preview-first cleanup of temp files and caches, Recycle Bin, <b>startup apps</b> on/off, large-file finder, storage overview and cleanup reminders.</p>
 </td>
 <td valign="top">
-<h3>🗑️ Debloating</h3>
+<h3>🗑️ Preinstalled apps</h3>
 <p>Remove preinstalled apps you never use. Protected system apps can't be selected, dependencies are checked, and removed apps can be restored.</p>
 </td>
 </tr>
 <tr>
 <td valign="top">
-<h3>📊 Overview & Hardware Monitor</h3>
+<h3>📊 This PC & live readings</h3>
 <p>Live CPU, memory, GPU and network graphs, drive health (temperature, wear, power-on hours), memory modules, BIOS and alerts when something runs hot or full.</p>
 </td>
 <td valign="top">
-<h3>♻️ Recovery</h3>
-<p>Restore points, registry and driver backups, configuration snapshots and a single place to undo everything avgstef has changed.</p>
+<h3>♻️ Care</h3>
+<p>One check for space, updates, drivers and speed your PC has but does not give. <b>Changes</b> lists everything avgstef changed, with a way back for one, a day or all. <b>Crashes</b> explains what Windows recorded. Restore points, backups and snapshots.</p>
 </td>
 </tr>
 <tr>
 <td valign="top">
-<h3>🎨 Personalization</h3>
+<h3>🎨 Windows look</h3>
 <p>Windows theme, taskbar, Start, File Explorer, desktop icons and wallpaper — saved as <b>profiles</b> you can export to another PC.</p>
 </td>
 <td valign="top">
@@ -141,7 +141,7 @@ Put PNGs in assets/screenshots/ and uncomment:
 
 ## ⬇ Download
 
-Get the installer or the single **`avgstef.exe`** from the [Releases](../../releases/latest) page. No .NET installation is needed.
+Get the setup, or the zip to run without installing (unpack the whole folder), from the [Releases](../../releases/latest) page. No .NET installation is needed.
 Choose the installer if fans and clocks should come back after a restart. The files are not signed yet, so Windows can warn; see [how to check them](documentation/build-and-publish.md).
 
 **Requirements:** Windows 11, or Windows 10 version 2004 (build 19041) or newer, x64.
@@ -177,7 +177,7 @@ Visual Studio 2022 17.14+ or Rider can open `avgstef.sln`; set **avgstef.App** a
 <summary><b>Publish a standalone executable or installer</b></summary>
 
 ```powershell
-.\scripts\publish.ps1                                           # artifacts\publish\win-x64\avgstef.exe (single file)
+.\scripts\publish.ps1                                           # artifacts\publish\win-x64\avgstef.exe and its libraries
 .\scripts\publish.ps1 -Installer                                # also builds the setup (needs Inno Setup 6)
 .\scripts\publish.ps1 -Installer -CertificateThumbprint <hash>  # and signs both with your code-signing certificate
 ```

@@ -1,5 +1,43 @@
 # Changelog
 
+## 2.3.0 — Remember, warn, explain
+
+Version 2.2 was never published, so its changes come with this one as well.
+
+### New
+
+- **Every session is remembered.** Average FPS, the slowest 1%, stutters, graphics driver, profile and screen. When a session was clearly different from the last ones, one sentence says so and names what else was different. Counting frames needs administrator rights; without them the report says that they are missing.
+- **Changes** (Care) lists everything avgstef changed on this PC: tweaks, removed apps, startup apps, DNS and the Windows look. Put back one change, a whole day or all of it.
+- **Try until tomorrow** (Tune) applies the same changes and puts them back by itself at six in the morning, also when avgstef was closed. **Keep** makes them stay.
+- **Check a tweak** (Tune) reads commands, .reg, .bat and .ps1 files from the internet and says what each line does: useful, not about speed, does nothing, harmful or unknown. Nothing in the text is ever run. What avgstef has itself can be chosen with its normal review and undo.
+- **Speed you have but do not get** (Care, Check-up): memory below its rated speed, one memory channel, refresh rate, a monitor cable in the mainboard, Resizable BAR, the slot of the graphics card, and limits of the power plan. With the steps to fix it.
+- **Crashes** (Care) reads what Windows recorded about blue screens, sudden restarts, graphics driver and game crashes. It keeps apart what Windows recorded, what was going on at that time, and what is only likely.
+- **Match check** (Games): a waiting restart, downloads, refresh rate, a muted microphone, space, connection and power in three seconds. **Clean match** pauses avgstef's overlay, crosshair and case fan control until the match is over, on request or always for chosen games.
+- **Alerts that help.** They name the program behind the load, notice a graphics card that is hot without a game, also work while the window is minimized, and stay silent during games.
+- **Search for everything** with Ctrl+K: pages, every tweak, settings, your games and simple actions. A tweak is only shown, never applied from there.
+
+### Better
+
+- **Seven areas instead of nine places and hidden pages:** Home, Games, Performance, Tune, Measure, Overlay and Care, each with tabs. Every old place opens its new tab.
+- **Calmer look.** Solid surfaces with readable text, glass only in the sidebar, six text sizes, one set of controls. Orange means action or choice; measurements are grey and only change colour when something is wrong.
+- **A switch works at once, a check box chooses for the next step.** Settings save themselves, with an Undo.
+- Drivers that come with Windows are hidden until wanted and no longer look 20 years old.
+- Performance profiles and Clean match in the menu of the notification area.
+- One focus ring for the keyboard, messages are read out by screen readers, and motion follows the setting in Windows.
+
+### Fixed
+
+- **Undo everything when uninstalling.** The uninstaller offers to put Windows back first and never deletes the saved originals of tweaks that are still active.
+- avgstef's own libraries stay in the protected program folder instead of the temporary folder. The download without setup is therefore a zip with a few files.
+- Some videos could write past their picture memory.
+- Fans, power and clocks: the safety mark stays until the hardware was really reset, profiles change one after another, and errors of the hardware library no longer end the control.
+- Undo also knows registry keys that appeared after the first time, such as those of a new graphics card.
+- Registry and driver backups are checked before they are restored.
+- A cancelled installation no longer blocks the queue. A failed update check says so and waits.
+- Unreadable settings files are kept as a copy, and two changes at the same time no longer overwrite each other.
+- Boot settings are read correctly on Windows in every language.
+- **Restart as administrator** waits long enough for the old window to close.
+
 ## 2.2.0 — Trust
 
 This version adds almost nothing new. It makes sure that what avgstef promises is true.

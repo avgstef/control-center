@@ -12,7 +12,7 @@
             <Button DockPanel.Dock="Right" Content="{Binding ButtonText}" Command="{Binding CheckCommand}" Style="{StaticResource Button.Go}" MinWidth="120" VerticalAlignment="Center" />
             <StackPanel Margin="0,0,16,0">
               <TextBlock Text="{Binding Headline}" ui:Announce.Of="{Binding Headline}" Style="{StaticResource Text.Head}" />
-              <TextBlock Text="Small things that spoil a match and are quick to put right. Takes about three seconds." Style="{StaticResource Text.Note}" Margin="0,3,0,0" />
+              <TextBlock Text="Small things that spoil a match and are quick to put right. Takes about three seconds and pings your router and Cloudflare." Style="{StaticResource Text.Note}" Margin="0,3,0,0" />
             </StackPanel>
           </DockPanel>
           <TextBlock Text="{Binding Message}" ui:Announce.Of="{Binding Message}" FontSize="14" TextWrapping="Wrap" Margin="0,0,0,10" Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />

@@ -465,7 +465,7 @@
                 <TextBlock Text="GitHub is asked once a day which version is the newest." Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" />
               </StackPanel>
             </DockPanel>
-            <TextBlock Text="Cloudflare (1.1.1.1) is pinged only while you test your network or show the ping in the overlay or a widget." Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" Margin="0,14,0,0" />
+            <TextBlock Text="Cloudflare (1.1.1.1) is pinged only while you test your network, run the match check or show the ping in the overlay or a widget." Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" Margin="0,14,0,0" />
           </StackPanel>
         </Border>
 

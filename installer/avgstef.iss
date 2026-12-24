@@ -3,7 +3,7 @@
 ; administrator rights, which fans, power and clocks need after a restart. "Install for me only" is still possible.
 
 #ifndef AppVersion
-  #define AppVersion "2.2.0"
+  #define AppVersion "2.3.0"
 #endif
 
 [Setup]
