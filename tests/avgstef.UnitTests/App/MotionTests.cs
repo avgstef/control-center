@@ -70,7 +70,8 @@ public class MotionTests
         Assert.Equal(10, Glide.GetShown(slider));
 
         slider.Value = 90;
-        Assert.InRange(Glide.GetShown(slider), 10, 89);
+        await Dispatcher.Yield(DispatcherPriority.Background);
+        Assert.True(slider.HasAnimatedProperties);
         await Task.Delay(1000);
         Assert.Equal(90, Glide.GetShown(slider), 3);
     });

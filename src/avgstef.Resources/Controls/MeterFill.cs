@@ -73,7 +73,9 @@ public sealed class MeterFill : FrameworkElement
             return;
         }
 
-        BeginAnimation(ShownProperty, new DoubleAnimation(from ?? Shown, Share, MotionSettings.Scale(TimeSpan.FromMilliseconds(milliseconds))) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+        var start = from ?? Shown;
+        Shown = Share;
+        BeginAnimation(ShownProperty, new DoubleAnimation(start, Share, MotionSettings.Scale(TimeSpan.FromMilliseconds(milliseconds))) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }, FillBehavior = FillBehavior.Stop });
     }
 
     protected override void OnRender(DrawingContext drawingContext)

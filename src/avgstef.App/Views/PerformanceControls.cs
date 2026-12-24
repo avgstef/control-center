@@ -15,7 +15,7 @@ namespace avgstef.App.Views;
 public sealed class FanCurveEditor : FrameworkElement
 {
     public static readonly DependencyProperty SettingProperty = DependencyProperty.Register(
-        nameof(Setting), typeof(FanSetting), typeof(FanCurveEditor), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, (d, e) => ((FanCurveEditor)d).Bend(e.OldValue as FanSetting, e.NewValue as FanSetting)));
+        nameof(Setting), typeof(FanSetting), typeof(FanCurveEditor), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, (d, e) => ((FanCurveEditor)d).Bend(e.NewValue as FanSetting)));
 
     // How far the curve is on its way from the last one to this one, 1 when it is there.
     private static readonly DependencyProperty WayProperty = DependencyProperty.Register(
@@ -41,6 +41,7 @@ public sealed class FanCurveEditor : FrameworkElement
     private const double TopSpace = 12;
     private const double RightSpace = 14;
     private IReadOnlyList<FanPoint> _from = [];
+    private IReadOnlyList<FanPoint> _drawn = [];
     private int _held = -1;
     private int _chosen;
     private int _hover = -1;
@@ -66,16 +67,16 @@ public sealed class FanCurveEditor : FrameworkElement
     public Brush Text { get => (Brush)GetValue(TextProperty); set => SetValue(TextProperty, value); }
 
     /// <summary>Another curve is not just there: the line bends into it, so the difference can be seen.</summary>
-    private void Bend(FanSetting? old, FanSetting? next)
+    private void Bend(FanSetting? next)
     {
-        // The page is also brought up to date for other reasons. The way to the same curve goes on.
-        if (old is not null && next is not null && old.Curve.SequenceEqual(next.Curve))
+        // It starts at what was drawn last. The old setting is no help, because the page may already have changed it.
+        if (next is null || _drawn.Count != next.Curve.Count || _drawn.SequenceEqual(next.Curve))
         {
             return;
         }
 
-        _from = old is not null && next is not null && old.Curve.Count == next.Curve.Count ? Shown(old.Curve) : [];
-        BeginAnimation(WayProperty, _from.Count > 0 && IsLoaded && _held < 0 && MotionSettings.CanMove
+        _from = _drawn;
+        BeginAnimation(WayProperty, IsLoaded && _held < 0 && MotionSettings.CanMove
             ? new DoubleAnimation(0, 1, MotionSettings.Scale(TimeSpan.FromMilliseconds(380))) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }, FillBehavior = FillBehavior.Stop }
             : null);
     }
@@ -111,6 +112,7 @@ public sealed class FanCurveEditor : FrameworkElement
         }
 
         var curve = Shown(setting.Curve);
+        _drawn = curve;
         var points = curve.Select(p => Place(p.Temperature, p.Speed)).ToList();
         points.Insert(0, new Point(LeftSpace, points[0].Y));
         points.Add(new Point(ActualWidth - RightSpace, points[^1].Y));

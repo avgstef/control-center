@@ -40,7 +40,9 @@ public sealed class RingGauge : FrameworkElement
         value = double.IsFinite(value) ? Math.Clamp(value, 0, 1) : 0;
         if (MotionSettings.AnimationsEnabled)
         {
-            BeginAnimation(ValueProperty, new DoubleAnimation(value, MotionSettings.Scale(TimeSpan.FromMilliseconds(900))) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+            var start = Value;
+            Value = value;
+            BeginAnimation(ValueProperty, new DoubleAnimation(start, value, MotionSettings.Scale(TimeSpan.FromMilliseconds(900))) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }, FillBehavior = FillBehavior.Stop });
         }
         else
         {

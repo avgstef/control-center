@@ -67,7 +67,7 @@ public sealed class TransitionContentControl : ContentControl
         }
 
         // Only hides the content until its parts start to move by themselves.
-        BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, MotionSettings.Scale(TimeSpan.FromMilliseconds(70))));
+        BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, MotionSettings.Scale(TimeSpan.FromMilliseconds(40))));
         if (_isWaiting)
         {
             return;

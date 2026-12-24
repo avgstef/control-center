@@ -78,7 +78,7 @@ public static class CountUp
         block.BeginAnimation(AtProperty, null);
         block.SetValue(RunProperty, new Run(to, from, text));
         block.Text = to.At(from);
-        block.BeginAnimation(AtProperty, new DoubleAnimation(0, 1, MotionSettings.Scale(TimeSpan.FromMilliseconds(milliseconds))) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+        block.BeginAnimation(AtProperty, new DoubleAnimation(0, 1, MotionSettings.Scale(TimeSpan.FromMilliseconds(milliseconds))) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }, FillBehavior = FillBehavior.Stop });
     }
 
     private static void Stand(TextBlock block, string text)

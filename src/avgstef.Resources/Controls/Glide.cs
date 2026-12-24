@@ -44,7 +44,9 @@ public static class Glide
             return;
         }
 
-        slider.BeginAnimation(ShownProperty, new DoubleAnimation(GetShown(slider), slider.Value, MotionSettings.Scale(TimeSpan.FromMilliseconds(380))) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+        var start = GetShown(slider);
+        SetShown(slider, slider.Value);
+        slider.BeginAnimation(ShownProperty, new DoubleAnimation(start, slider.Value, MotionSettings.Scale(TimeSpan.FromMilliseconds(380))) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }, FillBehavior = FillBehavior.Stop });
     }
 
     private static void Stand(Slider slider)
