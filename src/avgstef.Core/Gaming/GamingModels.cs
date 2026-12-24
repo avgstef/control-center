@@ -278,6 +278,9 @@ public sealed class GamingConfig
     /// <summary>Record CPU, GPU and memory use during every detected game and show a report afterwards.</summary>
     public bool RecordSessions { get; set; } = true;
 
+    /// <summary>Count the frames of every session as well. Needs administrator rights; without them the report says so.</summary>
+    public bool RecordFrames { get; set; } = true;
+
     public List<CustomGame> CustomGames { get; set; } = [];
 
     /// <summary>Library entries that are not games (for example Wallpaper Engine): never detected as a game session.</summary>
@@ -304,6 +307,7 @@ public sealed class GamingConfig
         PauseWindowsUpdate = PauseWindowsUpdate,
         PauseAvgstefBackgroundWork = PauseAvgstefBackgroundWork,
         RecordSessions = RecordSessions,
+        RecordFrames = RecordFrames,
         IgnoredGameIds = [.. IgnoredGameIds],
         CustomGames = CustomGames.Select(c => new CustomGame { Name = c.Name, ExecutablePath = c.ExecutablePath }).ToList(),
         ExecutableOverrides = new Dictionary<string, string>(ExecutableOverrides, StringComparer.OrdinalIgnoreCase),
@@ -427,6 +431,31 @@ public sealed class GameSessionReport
 
     /// <summary>Share of samples (0–100) where the graphics card was above 95%.</summary>
     public double? GpuSaturatedPercent { get; set; }
+
+    /// <summary>Frames per second while the game was in front, or null when they could not be measured.</summary>
+    public double? FpsAverage { get; set; }
+
+    public double? FpsLow1 { get; set; }
+
+    public double? StuttersPerMinute { get; set; }
+
+    public double MeasuredSeconds { get; set; }
+
+    /// <summary>Why there are no frame rates.</summary>
+    public string? FpsNote { get; set; }
+
+    public string? DriverVersion { get; set; }
+
+    /// <summary>The performance profile that was in use when the game closed.</summary>
+    public string? Profile { get; set; }
+
+    /// <summary>For example 2560 × 1440 at 144 Hz.</summary>
+    public string? Screen { get; set; }
+
+    public string? WindowsBuild { get; set; }
+
+    /// <summary>How it went compared with earlier sessions; null when nothing was clearly different.</summary>
+    public string? Comparison { get; set; }
 
     public List<string> Findings { get; set; } = [];
 

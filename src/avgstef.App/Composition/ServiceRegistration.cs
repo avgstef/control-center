@@ -188,6 +188,7 @@ public static class ServiceRegistration
         services.AddSingleton<IConfirmationService>(sp => sp.GetRequiredService<ConfirmationService>());
         services.AddSingleton<FootageService>();
         services.AddSingleton<GameProfileService>();
+        services.AddSingleton<SessionMemory>();
         services.AddSingleton<AppUsageService>();
         services.AddSingleton<FrameService>();
         services.AddSingleton<MetricsHub>();

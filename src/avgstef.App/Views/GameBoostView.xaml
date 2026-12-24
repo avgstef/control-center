@@ -114,6 +114,12 @@
               <TextBlock Text="Record session reports" FontWeight="SemiBold" ToolTip="Measures processor, graphics card and memory use during every game (even without Boost) and shows what limited it." />
             </StackPanel>
           </CheckBox>
+          <CheckBox Style="{StaticResource ToggleSwitch}" Margin="0,14,0,0" IsChecked="{Binding RecordFrames}" IsEnabled="{Binding RecordSessions}">
+            <StackPanel>
+              <TextBlock Text="Count the frames of every session" FontWeight="SemiBold" />
+              <TextBlock Text="Shows when a game got slower than it used to be. Windows only allows this while avgstef runs as administrator." Style="{StaticResource Text.Note}" Margin="0,2,0,0" />
+            </StackPanel>
+          </CheckBox>
         </StackPanel>
       </Border>
 

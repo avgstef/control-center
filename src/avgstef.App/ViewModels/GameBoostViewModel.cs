@@ -79,6 +79,8 @@ public sealed class GameBoostViewModel : ObservableObject
 
     public bool PauseAvgstefBackgroundWork { get => _config.Current.PauseAvgstefBackgroundWork; set => Change(c => c.PauseAvgstefBackgroundWork = value); }
 
+    public bool RecordFrames { get => _config.Current.RecordFrames; set => Change(c => c.RecordFrames = value); }
+
     public bool RecordSessions { get => _config.Current.RecordSessions; set => Change(c => c.RecordSessions = value); }
 
     public string NewApp { get => _newApp; set => SetProperty(ref _newApp, value ?? string.Empty); }
@@ -201,6 +203,32 @@ public sealed class GameSessionItemViewModel(GameSessionReport report)
     public double GpuBar => (Report.GpuAverage ?? 0) / 100.0;
 
     public double MemoryBar => (Report.MemoryAverage ?? 0) / 100.0;
+
+    public bool HasFrames => Report.FpsAverage is not null;
+
+    public string FpsText => Report.FpsAverage is { } fps ? fps.ToString("0", CultureInfo.CurrentCulture) : "–";
+
+    public string LowText => Report.FpsLow1 is { } low ? low.ToString("0", CultureInfo.CurrentCulture) : "–";
+
+    public string StutterText => Report.StuttersPerMinute switch
+    {
+        null => "–",
+        < 0.1 => "none",
+        < 1 => $"about 1 in {Math.Round(1 / Report.StuttersPerMinute.Value).ToString("0", CultureInfo.CurrentCulture)} min",
+        var many => $"{many.Value.ToString("0.#", CultureInfo.CurrentCulture)} per min",
+    };
+
+    public string? FpsNote => HasFrames ? null : Report.FpsNote;
+
+    public string? Comparison => Report.Comparison;
+
+    /// <summary>What the session ran with, for example "Quiet · driver 591.44 · 2560 × 1440 at 144 Hz".</summary>
+    public string SetupText => string.Join(" · ", new[]
+    {
+        Report.Profile is { } profile ? $"{profile} profile" : null, Report.DriverVersion is { } driver ? $"driver {driver}" : null, Report.Screen,
+    }.OfType<string>());
+
+    public bool HasSetup => SetupText.Length > 0;
 
     public string BoostText => Report.Boosted ? "Boosted" : "Not boosted";
 

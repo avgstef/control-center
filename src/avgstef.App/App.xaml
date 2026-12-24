@@ -81,12 +81,15 @@
         <views:CareView />
       </DataTemplate>
       <DataTemplate DataType="{x:Type vm:DemoPageViewModel}">
-        <Border Style="{StaticResource Panel}" Margin="28,10" VerticalAlignment="Top">
-          <StackPanel>
-            <TextBlock Text="Not in the demo" Style="{StaticResource Text.Head}" />
-            <TextBlock Text="This page works on your real PC, so the demo leaves it out. Start avgstef.exe normally to use it." Style="{StaticResource Text.Note}" />
-          </StackPanel>
-        </Border>
+        <Grid>
+          <Border Style="{StaticResource Panel}" Margin="24,0" VerticalAlignment="Top" Visibility="{Binding HasContent, Converter={StaticResource InverseBoolToVisibility}}">
+            <StackPanel>
+              <TextBlock Text="Not in the demo" Style="{StaticResource Text.Head}" />
+              <TextBlock Text="This page works on your real PC, so the demo leaves it out. Start avgstef.exe normally to use it." Style="{StaticResource Text.Note}" />
+            </StackPanel>
+          </Border>
+          <ContentControl Content="{Binding Content}" Focusable="False" Margin="24,0,16,0" />
+        </Grid>
       </DataTemplate>
       <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
         <views:DashboardView />

@@ -470,7 +470,11 @@ public sealed class HomeViewModel : ObservableObject, IPageLifecycle
         {
             facts.Add(new GameFact("Played", GameBoostService.FormatDuration(TimeSpan.FromMinutes(reports.Sum(r => r.Duration.TotalMinutes)))));
             facts.Add(new GameFact(reports.Count == 1 ? "Session" : "Sessions", reports.Count.ToString(CultureInfo.CurrentCulture)));
-            if (reports.Select(r => r.GpuAverage).FirstOrDefault(g => g is not null) is { } load)
+            if (reports.Select(r => r.FpsAverage).FirstOrDefault(f => f is not null) is { } fps)
+            {
+                facts.Add(new GameFact("Frames per second", fps.ToString("0", CultureInfo.CurrentCulture)));
+            }
+            else if (reports.Select(r => r.GpuAverage).FirstOrDefault(g => g is not null) is { } load)
             {
                 facts.Add(new GameFact("Graphics load", load.ToString("0", CultureInfo.CurrentCulture) + "%"));
             }

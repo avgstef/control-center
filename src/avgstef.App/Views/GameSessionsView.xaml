@@ -36,8 +36,30 @@
                     <TextBlock Style="{StaticResource Text.Caption}">
                       <Run Text="{Binding WhenText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding DurationText, Mode=OneWay}" />
                     </TextBlock>
+                    <TextBlock Text="{Binding SetupText}" Style="{StaticResource Text.Caption}" Visibility="{Binding HasSetup, Converter={StaticResource BoolToVisibility}}" />
                   </StackPanel>
                 </DockPanel>
+
+                <TextBlock Text="{Binding Comparison}" FontSize="16" TextWrapping="Wrap" Margin="0,14,0,0" Visibility="{Binding Comparison, Converter={StaticResource NullToCollapsed}}" />
+
+                <Grid Margin="0,14,0,0" Visibility="{Binding HasFrames, Converter={StaticResource BoolToVisibility}}">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" /><ColumnDefinition Width="16" /><ColumnDefinition Width="*" /><ColumnDefinition Width="16" /><ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <StackPanel>
+                    <TextBlock Text="Frames per second" Style="{StaticResource Text.Caption}" />
+                    <TextBlock Text="{Binding FpsText}" FontSize="28" FontWeight="SemiBold" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2">
+                    <TextBlock Text="In the slowest 1%" Style="{StaticResource Text.Caption}" />
+                    <TextBlock Text="{Binding LowText}" FontSize="28" FontWeight="SemiBold" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="4">
+                    <TextBlock Text="Stutters" Style="{StaticResource Text.Caption}" ToolTip="Pictures that took 2.5 times as long as the ones around them" />
+                    <TextBlock Text="{Binding StutterText}" FontSize="28" FontWeight="SemiBold" />
+                  </StackPanel>
+                </Grid>
+                <TextBlock Text="{Binding FpsNote, StringFormat='No frame rates: {0}'}" Style="{StaticResource Text.Note}" Margin="0,12,0,0" Visibility="{Binding FpsNote, Converter={StaticResource NullToCollapsed}}" />
 
                 <Grid Margin="0,14,0,10">
                   <Grid.ColumnDefinitions>

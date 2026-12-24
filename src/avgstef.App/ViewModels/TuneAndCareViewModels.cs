@@ -320,7 +320,34 @@ public sealed class CareViewModel : ObservableObject
 }
 
 /// <summary>Shown in the demo instead of a detail page, because those pages work on the real PC.</summary>
-public sealed class DemoPageViewModel(string title)
+/// <param name="parts">Parts that only read avgstef's own sample data, by the name of the section.</param>
+public sealed class DemoPageViewModel(string title, IReadOnlyDictionary<string, Func<object>>? parts = null) : ObservableObject, IPageWithSections
 {
+    private object? _content;
+
     public string Title { get; } = title;
+
+    public string? CurrentSection { get; private set; }
+
+    /// <summary>A part that can be shown with sample data, or null.</summary>
+    public object? Content
+    {
+        get => _content;
+        private set
+        {
+            if (SetProperty(ref _content, value))
+            {
+                OnPropertyChanged(nameof(HasContent));
+            }
+        }
+    }
+
+    public bool HasContent => _content is not null;
+
+    public void ShowSection(string sectionId)
+    {
+        CurrentSection = sectionId;
+        Content = parts?.TryGetValue(sectionId, out var create) == true ? create() : null;
+        OnPropertyChanged("SelectedTab");
+    }
 }

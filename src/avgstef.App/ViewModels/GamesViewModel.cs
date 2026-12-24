@@ -190,8 +190,8 @@ public sealed class GamesViewModel : ObservableObject, IPageLifecycle
         Sessions = reports.Take(5).Select(r => new SessionRow(
             r.Started.LocalDateTime.ToString("ddd d MMM, HH:mm", CultureInfo.InvariantCulture),
             GameBoostService.FormatDuration(r.Duration),
-            r.GpuAverage is { } gpu ? string.Create(CultureInfo.CurrentCulture, $"{gpu:0}% graphics") : "–",
-            r.Findings.FirstOrDefault() ?? string.Empty)).ToList();
+            r.FpsAverage is { } fps ? string.Create(CultureInfo.CurrentCulture, $"{fps:0} FPS") : r.GpuAverage is { } gpu ? string.Create(CultureInfo.CurrentCulture, $"{gpu:0}% graphics") : "–",
+            r.Comparison ?? r.Findings.FirstOrDefault() ?? string.Empty)).ToList();
         PlayedText = reports.Count == 0 ? "No sessions recorded yet"
             : $"{GameBoostService.FormatDuration(TimeSpan.FromMinutes(reports.Sum(r => r.Duration.TotalMinutes)))} recorded. {PlayText.LastPlayed(reports[0], now)}.";
         OnPropertyChanged(nameof(Sessions));

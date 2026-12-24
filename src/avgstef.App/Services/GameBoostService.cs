@@ -97,6 +97,15 @@ public sealed class GameBoostService : IGameSessionState, IDisposable
     /// <summary>The library with your chosen programs applied, sorted by name.</summary>
     public IReadOnlyList<GameInfo> Games => _games;
 
+    /// <summary>The game has closed and its report is not finished yet.</summary>
+    public bool IsReporting { get; private set; }
+
+    /// <summary>The programs of the running game.</summary>
+    public IReadOnlySet<int> ActiveProcesses { get; private set; } = new HashSet<int>();
+
+    /// <summary>Raised on the UI thread before the report of a session is saved, so that others can add what they measured.</summary>
+    public event EventHandler<GameSessionReport>? Reporting;
+
     public bool IsScanning { get; private set; }
 
     public bool HasScanned { get; private set; }
@@ -221,7 +230,8 @@ public sealed class GameBoostService : IGameSessionState, IDisposable
             return;
         }
 
-        if (FindRunningGame(processes, [_session.Game]) is null)
+        ActiveProcesses = processes.Where(p => Belongs(p, _session.Game)).Select(p => p.Id).ToHashSet();
+        if (ActiveProcesses.Count == 0)
         {
             // Wait one more tick before ending: some games restart their process (launcher → game).
             _session.MissedTicks++;
@@ -247,34 +257,28 @@ public sealed class GameBoostService : IGameSessionState, IDisposable
         foreach (var game in games)
         {
             var folder = UsableFolder(game);
-            foreach (var process in processes)
+            if (processes.Any(p => Belongs(p, game, folder)))
             {
-                if (game.ExecutablePath is not null && process.Path is not null
-                    && string.Equals(process.Path, game.ExecutablePath, StringComparison.OrdinalIgnoreCase))
-                {
-                    return game;
-                }
-
-                if (game.Launcher == GameLauncher.Custom)
-                {
-                    continue;
-                }
-
-                if (folder is not null && process.Path is not null
-                    && process.Path.StartsWith(folder, StringComparison.OrdinalIgnoreCase)
-                    && !ExecutableGuess.IsSkippedName(process.Name + ".exe"))
-                {
-                    return game;
-                }
-
-                if (process.Path is null && game.ProcessName is not null && string.Equals(process.Name, game.ProcessName, StringComparison.OrdinalIgnoreCase))
-                {
-                    return game;
-                }
+                return game;
             }
         }
 
         return null;
+    }
+
+    private static bool Belongs(RunningProcess process, GameInfo game) => Belongs(process, game, UsableFolder(game));
+
+    private static bool Belongs(RunningProcess process, GameInfo game, string? folder)
+    {
+        if (process.Path is null)
+        {
+            return game.Launcher != GameLauncher.Custom && game.ProcessName is not null && string.Equals(process.Name, game.ProcessName, StringComparison.OrdinalIgnoreCase);
+        }
+
+        return string.Equals(process.Path, game.ExecutablePath, StringComparison.OrdinalIgnoreCase)
+            || (game.Launcher != GameLauncher.Custom && folder is not null
+                && process.Path.StartsWith(folder, StringComparison.OrdinalIgnoreCase)
+                && !ExecutableGuess.IsSkippedName(process.Name + ".exe"));
     }
 
     /// <summary>The install folder with a trailing separator, or null when it is too broad to identify one game.</summary>
@@ -439,6 +443,7 @@ public sealed class GameBoostService : IGameSessionState, IDisposable
             return;
         }
 
+        IsReporting = true;
         _session = null;
         if (session.Boost is { } boost)
         {
@@ -451,14 +456,25 @@ public sealed class GameBoostService : IGameSessionState, IDisposable
         if (_config.Current.RecordSessions && session.Samples.Count > 0)
         {
             var report = SessionAnalysis.Summarize(session.Game.Id, session.Game.Name, session.Started, ended, session.Boost is not null, session.Samples);
+            try
+            {
+                Reporting?.Invoke(this, report);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                _logger.LogError(ex, "The session report could not be completed; it is saved without frame rates");
+            }
+
             _sessions.Add(report);
             if (report.Duration >= TimeSpan.FromMinutes(2))
             {
                 _notifications.Post(NotificationSeverity.Info, $"Session report: {session.Game.Name}",
-                    $"{FormatDuration(report.Duration)} played. {report.Findings.FirstOrDefault()} Details are on the Games page.");
+                    $"{FormatDuration(report.Duration)} played. {report.Comparison ?? report.Findings.FirstOrDefault()} Details are in Games, Sessions.");
             }
         }
 
+        IsReporting = false;
+        ActiveProcesses = new HashSet<int>();
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 

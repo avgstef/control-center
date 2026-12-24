@@ -47,6 +47,8 @@ public static class DemoGames
 
         (int Game, int DaysAgo, int Minutes, double Gpu, string Finding)[] sessions =
         [
+            (0, 11, 64, 96, "The graphics card was the limit."),
+            (0, 7, 88, 97, "The graphics card was the limit."),
             (7, 24, 35, 61, "Nothing held the game back."),
             (6, 20, 80, 74, "Nothing held the game back."),
             (5, 13, 125, 88, "Nothing held the game back."),
@@ -61,7 +63,9 @@ public static class DemoGames
         {
             var started = now.Date.AddDays(-days).AddHours(20);
             var start = new DateTimeOffset(started, now.Offset);
-            store.Add(new GameSessionReport
+            var latest = game == 0 && days == 1;
+            var average = game == 0 ? latest ? 51.0 : 58 + (days % 3) : 90 + (game * 11);
+            var report = new GameSessionReport
             {
                 GameId = All[game].Id,
                 GameName = All[game].Name,
@@ -73,7 +77,17 @@ public static class DemoGames
                 GpuAverage = gpu,
                 GpuPeak = 99,
                 Findings = [finding],
-            });
+                FpsAverage = average,
+                FpsLow1 = Math.Round(average * (latest ? 0.6 : 0.74)),
+                StuttersPerMinute = latest ? 1.4 : 0.2,
+                MeasuredSeconds = minutes * 55,
+                DriverVersion = latest ? "591.44" : "581.80",
+                Profile = "Standard",
+                Screen = "2560 × 1440 at 165 Hz",
+                WindowsBuild = "26200.7462",
+            };
+            report.Comparison = SessionComparison.Explain(report, store.All);
+            store.Add(report);
         }
     }
 }

@@ -108,12 +108,23 @@ public sealed class PageViewModelFactory : IPageViewModelFactory
         _services = services ?? throw new ArgumentNullException(nameof(services));
     }
 
+    private Dictionary<string, Func<object>> DemoParts() => new(StringComparer.OrdinalIgnoreCase)
+    {
+        [nameof(GamingTab.Sessions)] = () =>
+        {
+            var sessions = _services.GetRequiredService<GameSessionsViewModel>();
+            sessions.Load();
+            return sessions;
+        },
+        [nameof(GamingTab.Boost)] = _services.GetRequiredService<GameBoostViewModel>,
+    };
+
     public object Create(ModuleDescriptor module)
     {
         ArgumentNullException.ThrowIfNull(module);
         return module.Id switch
         {
-            _ when Demo.DemoMode.IsOn && !ModuleSections.IsPlace(module.Id) && module.Id is not (ModuleIds.Settings or ModuleIds.BlindTest) => new DemoPageViewModel(module.Title),
+            _ when Demo.DemoMode.IsOn && !ModuleSections.IsPlace(module.Id) && module.Id is not (ModuleIds.Settings or ModuleIds.BlindTest) => new DemoPageViewModel(module.Title, module.Id == ModuleIds.Gaming ? DemoParts() : null),
             ModuleIds.Home => _services.GetRequiredService<HomeViewModel>(),
             ModuleIds.Games => _services.GetRequiredService<GamesViewModel>(),
             ModuleIds.Overlay => _services.GetRequiredService<OverlayViewModel>(),
