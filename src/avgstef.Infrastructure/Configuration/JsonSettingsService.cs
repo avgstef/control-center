@@ -60,17 +60,33 @@ public sealed class JsonSettingsService : ISettingsService, IDisposable
         }
     }
 
-    public async Task SaveAsync(AppSettings settings, CancellationToken cancellationToken = default)
+    public Task SaveAsync(AppSettings settings, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(settings);
+        var given = settings.Clone();
+        return WriteAsync(() => given, cancellationToken);
+    }
 
-        var copy = settings.Clone();
-        AppSettingsValidator.Normalize(copy);
-        copy.SchemaVersion = AppSettings.CurrentSchemaVersion;
+    public Task UpdateAsync(Action<AppSettings> change, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        return WriteAsync(() =>
+        {
+            var newest = _current.Clone();
+            change(newest);
+            return newest;
+        }, cancellationToken);
+    }
 
+    private async Task WriteAsync(Func<AppSettings> make, CancellationToken cancellationToken)
+    {
+        AppSettings copy;
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
+            copy = make();
+            AppSettingsValidator.Normalize(copy);
+            copy.SchemaVersion = AppSettings.CurrentSchemaVersion;
             await WriteAtomicAsync(copy, cancellationToken).ConfigureAwait(false);
             _current = copy;
         }

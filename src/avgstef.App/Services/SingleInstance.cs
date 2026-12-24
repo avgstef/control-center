@@ -11,7 +11,13 @@ namespace avgstef.App.Services;
 public sealed class SingleInstance : IDisposable
 {
     /// <summary>Long enough for the old instance to close when avgstef restarts itself as administrator.</summary>
+    /// <summary>This start takes the place of an avgstef that is closing right now.</summary>
+    public const string TakeOverArgument = "--take-over";
+
     private static readonly TimeSpan HandOver = TimeSpan.FromSeconds(2.5);
+
+    /// <summary>Putting fans, clocks and Game Boost back can take a while before the old avgstef lets go.</summary>
+    private static readonly TimeSpan LongHandOver = TimeSpan.FromSeconds(30);
 
     private readonly Mutex _mutex;
     private readonly EventWaitHandle _open;
@@ -28,7 +34,8 @@ public sealed class SingleInstance : IDisposable
     public event EventHandler? OpenRequested;
 
     /// <summary>Returns null when another instance runs and was asked to show itself.</summary>
-    public static SingleInstance? Claim(string name)
+    /// <param name="takesOver">The other instance is closing, so wait for it instead of asking it to show itself.</param>
+    public static SingleInstance? Claim(string name, bool takesOver = false)
     {
         Mutex? mutex = null;
         try
@@ -47,8 +54,13 @@ public sealed class SingleInstance : IDisposable
             var open = EventWaitHandleAcl.Create(false, EventResetMode.AutoReset, $"Local\\{name}.open", out _, openAccess);
             if (!Owns(mutex, TimeSpan.Zero))
             {
-                open.Set();
-                if (!Owns(mutex, HandOver))
+                var isMine = takesOver && Owns(mutex, LongHandOver);
+                if (!isMine)
+                {
+                    open.Set();
+                }
+
+                if (!isMine && !Owns(mutex, HandOver))
                 {
                     open.Dispose();
                     mutex.Dispose();

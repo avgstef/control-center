@@ -325,7 +325,8 @@ public sealed class GameBoostService : IGameSessionState, IDisposable
         if (config.PowerPlan != BoostPowerPlan.KeepCurrent)
         {
             var previous = await _power.GetActiveAsync();
-            var error = await _power.ActivateAsync(config.PowerPlan);
+            // Without knowing the plan from before, it could not come back after the game.
+            var error = previous is null ? "The power plan was left alone, because Windows did not tell which one is in use" : await _power.ActivateAsync(config.PowerPlan);
             if (error is null)
             {
                 state.PreviousPowerPlan = previous;

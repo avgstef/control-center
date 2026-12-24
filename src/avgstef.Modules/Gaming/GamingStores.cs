@@ -1,45 +1,8 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using avgstef.Core.Configuration;
 using avgstef.Core.Gaming;
 using Microsoft.Extensions.Logging;
 
 namespace avgstef.Modules.Gaming;
-
-/// <summary>Small JSON files for gaming data, written atomically (temporary file, then replace) so a crash never leaves half a file.</summary>
-internal static class JsonFile
-{
-    public static readonly JsonSerializerOptions Options = new()
-    {
-        WriteIndented = true,
-        Converters = { new JsonStringEnumConverter() },
-        PropertyNameCaseInsensitive = true,
-        AllowTrailingCommas = true,
-        ReadCommentHandling = JsonCommentHandling.Skip,
-    };
-
-    public static T? Read<T>(string path, ILogger logger)
-        where T : class
-    {
-        try
-        {
-            return File.Exists(path) ? JsonSerializer.Deserialize<T>(File.ReadAllText(path), Options) : null;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or NotSupportedException)
-        {
-            logger.LogWarning(ex, "Could not read {File}; using defaults", path);
-            return null;
-        }
-    }
-
-    public static void Write<T>(string path, T value)
-    {
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        var temp = path + ".tmp";
-        File.WriteAllText(temp, JsonSerializer.Serialize(value, Options));
-        File.Move(temp, path, overwrite: true);
-    }
-}
 
 /// <summary>Gaming options in <c>%LOCALAPPDATA%\avgstef\gaming.json</c>.</summary>
 public sealed class GamingConfigStore

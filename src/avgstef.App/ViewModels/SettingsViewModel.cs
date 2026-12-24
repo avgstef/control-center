@@ -403,11 +403,10 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
             return;
         }
 
-        var toSave = current.Clone();
-        toSave.CopyAppearanceFrom(_look);
+        var look = _look;
         try
         {
-            await _settings.SaveAsync(toSave).ConfigureAwait(true);
+            await _settings.UpdateAsync(s => s.CopyAppearanceFrom(look)).ConfigureAwait(true);
             var saved = _saved.Clone();
             saved.CopyAppearanceFrom(_settings.Current);
             _saved = saved;
@@ -697,6 +696,12 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
     {
         // Start from what is stored now, so values other pages saved meanwhile (pinned apps, schedules) are kept.
         var settings = _settings.Current.Clone();
+        WriteForm(settings);
+        return settings;
+    }
+
+    private void WriteForm(AppSettings settings)
+    {
         settings.CopyAppearanceFrom(_look);
         settings.AlertsEnabled = AlertsEnabled;
         settings.CpuAlertPercent = CpuAlertPercent;
@@ -717,7 +722,6 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
         settings.CreateRestorePointBeforeChanges = CreateRestorePointBeforeChanges;
         settings.StartWithWindows = StartWithWindows;
         settings.StartMinimized = StartMinimized;
-        return settings;
     }
 
     private async Task SaveAsync()
@@ -727,7 +731,7 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
         _pendingAppearanceSave = null;
         try
         {
-            await _settings.SaveAsync(BuildSettings());
+            await _settings.UpdateAsync(WriteForm);
             _saved = _settings.Current;
             LoadFrom(_saved);
             _activity.Record(ActivitySeverity.Success, "Settings saved");

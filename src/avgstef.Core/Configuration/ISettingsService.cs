@@ -32,5 +32,15 @@ public interface ISettingsService
 
     Task<SettingsLoadResult> LoadAsync(CancellationToken cancellationToken = default);
 
+    /// <summary>Replaces everything. To change single values use <see cref="UpdateAsync"/>, which cannot undo somebody else's change.</summary>
     Task SaveAsync(AppSettings settings, CancellationToken cancellationToken = default);
+
+    /// <summary>Changes the newest settings and saves them. Two changes at the same moment are both kept.</summary>
+    Task UpdateAsync(Action<AppSettings> change, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        var copy = Current.Clone();
+        change(copy);
+        return SaveAsync(copy, cancellationToken);
+    }
 }

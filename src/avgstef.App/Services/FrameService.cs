@@ -97,6 +97,12 @@ public sealed class FrameService : IDisposable
             Aim();
             Read?.Invoke(this, records);
         }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // Nobody waits for a timer, and the next second would fail in the same way.
+            Stop();
+            Problem = "Counting frames stopped: " + Core.Results.PlainError.Explain(ex);
+        }
         finally
         {
             _reading = false;
@@ -363,7 +369,7 @@ public sealed class TrafficService : IDisposable
 {
     private readonly ISystemTrace _trace;
     private readonly DispatcherTimer _timer;
-    private readonly Dictionary<int, string> _names = [];
+    private readonly Dictionary<int, (string Name, int Quiet)> _names = [];
     private readonly Dictionary<string, AppTotals> _apps = new(StringComparer.OrdinalIgnoreCase);
     private readonly Stopwatch _clock = new();
     private bool _running;
@@ -428,7 +434,12 @@ public sealed class TrafficService : IDisposable
         _reading = true;
         try
         {
-            var records = await Task.Run(() => _trace.ReadTraffic().Select(r => (Name: NameOf(r.Process), r.Sent, r.Received)).ToList());
+            var records = await Task.Run(() =>
+            {
+                var traffic = _trace.ReadTraffic();
+                ForgetNames(traffic.Select(r => r.Process).ToHashSet());
+                return traffic.Select(r => (Name: NameOf(r.Process), r.Sent, r.Received)).ToList();
+            });
             var seconds = Math.Max(0.2, _clock.Elapsed.TotalSeconds);
             _clock.Restart();
             foreach (var app in _apps.Values)
@@ -460,9 +471,31 @@ public sealed class TrafficService : IDisposable
                 .Select(a => new Core.Gaming.AppTraffic(a.Key, a.Value.Down, a.Value.Up, a.Value.Total)).ToList();
             Updated?.Invoke(this, EventArgs.Empty);
         }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            Stop();
+            Problem = "Measuring the connection stopped: " + Core.Results.PlainError.Explain(ex);
+            Updated?.Invoke(this, EventArgs.Empty);
+        }
         finally
         {
             _reading = false;
+        }
+    }
+
+    /// <summary>Windows gives the number of an ended program to a new one, so a name is only kept while its program is busy.</summary>
+    private void ForgetNames(HashSet<int> busy)
+    {
+        lock (_names)
+        {
+            foreach (var id in _names.Keys.ToList())
+            {
+                _names[id] = busy.Contains(id) ? _names[id] with { Quiet = 0 } : _names[id] with { Quiet = _names[id].Quiet + 1 };
+                if (_names[id].Quiet > 10)
+                {
+                    _names.Remove(id);
+                }
+            }
         }
     }
 
@@ -477,7 +510,7 @@ public sealed class TrafficService : IDisposable
         {
             if (_names.TryGetValue(id, out var known))
             {
-                return known;
+                return known.Name;
             }
 
             var name = "Ended program";
@@ -502,7 +535,9 @@ public sealed class TrafficService : IDisposable
                 // It ended between the packet and now.
             }
 
-            return _names[id] = DemoMode.IsOn && Demo.DemoTrace.Names.TryGetValue(id, out var sample) ? sample : name;
+            name = DemoMode.IsOn && Demo.DemoTrace.Names.TryGetValue(id, out var sample) ? sample : name;
+            _names[id] = (name, 0);
+            return name;
         }
     }
 

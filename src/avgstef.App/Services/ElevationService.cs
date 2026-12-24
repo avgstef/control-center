@@ -46,7 +46,7 @@ public sealed class ElevationService : IElevationService
 
         try
         {
-            using var process = Process.Start(new ProcessStartInfo(path) { UseShellExecute = true, Verb = "runas" });
+            using var process = Process.Start(new ProcessStartInfo(path, SingleInstance.TakeOverArgument) { UseShellExecute = true, Verb = "runas" });
             _logger.LogInformation("Restarting avgstef with administrator rights at the user's request");
             Application.Current?.Shutdown();
             return OperationResult.Success("Restarting as administrator…");

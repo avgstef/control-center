@@ -57,6 +57,11 @@ public sealed class JsonLinesFileLoggerProvider : ILoggerProvider
 
     public string Directory => _directory;
 
+    /// <summary>Something that fails every second must not fill the disk: 20 MB a day are more than anybody reads.</summary>
+    internal const long MaxFileBytes = 20 * 1024 * 1024;
+
+    private bool _isFull;
+
     public string GetLogFilePath(DateOnly date)
         => Path.Combine(_directory, FilePrefix + date.ToString("yyyyMMdd", CultureInfo.InvariantCulture) + ".log");
 
@@ -97,7 +102,16 @@ public sealed class JsonLinesFileLoggerProvider : ILoggerProvider
             try
             {
                 EnsureWriter(DateOnly.FromDateTime(now.DateTime));
-                _writer!.WriteLine(line);
+                var size = _writer!.BaseStream.Length;
+                if (size < MaxFileBytes || (level == LogLevel.Critical && size < 2 * MaxFileBytes))
+                {
+                    _writer.WriteLine(line);
+                }
+                else if (!_isFull)
+                {
+                    _isFull = true;
+                    _writer.WriteLine(FormatLine(now, LogLevel.Warning, category, default, "The log of today is full; only critical errors follow", null, null));
+                }
             }
             catch (IOException)
             {
@@ -219,6 +233,7 @@ public sealed class JsonLinesFileLoggerProvider : ILoggerProvider
         var stream = new FileStream(GetLogFilePath(date), FileMode.Append, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete);
         _writer = new StreamWriter(stream, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false)) { AutoFlush = true };
         _writerDate = date;
+        _isFull = false;
     }
 }
 

@@ -181,6 +181,9 @@ public sealed class AppSettings
     /// <summary>When avgstef last checked for updates (state, not a preference).</summary>
     public DateTimeOffset? LastUpdateCheck { get; set; }
 
+    /// <summary>The day avgstef last finished updating apps by itself (state, not a preference).</summary>
+    public DateOnly? LastAutomaticUpdate { get; set; }
+
     // ------------------------------------------------------------------ Alerts (Phase 7)
 
     public bool AlertsEnabled { get; set; } = true;

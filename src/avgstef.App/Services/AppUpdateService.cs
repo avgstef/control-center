@@ -82,16 +82,14 @@ public sealed class AppUpdateService : IDisposable
         {
             var answer = await _downloads.GetAsync(Latest, Hosts, LargestAnswer);
             var release = answer is null ? null : AppRelease.Parse(Encoding.UTF8.GetString(answer));
-            var settings = _settings.Current;
-            settings.LastVersionCheck = _time.GetUtcNow();
             Available = release is not null && release.IsNewerThan(_version) ? release : null;
-            var isNews = Available is { } found && settings.NotifiedVersion != found.Version.ToString();
-            if (isNews)
+            var isNews = Available is { } found && _settings.Current.NotifiedVersion != found.Version.ToString();
+            var now = _time.GetUtcNow();
+            await _settings.UpdateAsync(s =>
             {
-                settings.NotifiedVersion = Available!.Version.ToString();
-            }
-
-            await _settings.SaveAsync(settings);
+                s.LastVersionCheck = now;
+                s.NotifiedVersion = isNews ? Available!.Version.ToString() : s.NotifiedVersion;
+            });
             if (isNews)
             {
                 _notifications.Post(NotificationSeverity.Info, $"{Available!.Name} is out", "Open Settings, About avgstef to see what is new and to get it.");

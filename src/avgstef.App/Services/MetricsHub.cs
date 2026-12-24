@@ -47,6 +47,8 @@ public sealed class MetricsHub : IDisposable
     private double? _ping;
     private double? _gpuTemperature;
 
+    private bool _failed;
+
     public MetricsHub(LiveMonitorService monitor, GameBoostService boost, INetworkProbe probe, TimeProvider time, ILogger<MetricsHub> logger, IGpuTemperatureSource? temperature = null, FrameService? frames = null)
     {
         _frames = frames;
@@ -110,6 +112,25 @@ public sealed class MetricsHub : IDisposable
     }
 
     private async void OnSample(object? sender, PerformanceSample sample)
+    {
+        try
+        {
+            await TakeAsync(sample);
+            _failed = false;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // Nobody waits for this, so an error here would count as an error of the whole app, once a second.
+            if (!_failed)
+            {
+                _logger.LogError(ex, "The readings for the overlay and the widgets failed");
+            }
+
+            _failed = true;
+        }
+    }
+
+    private async Task TakeAsync(PerformanceSample sample)
     {
         if (_users == 0)
         {

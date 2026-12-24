@@ -69,11 +69,9 @@ public sealed class MaintenanceReminderService : IDisposable
         if (settings.LastCleanup is null)
         {
             // First run: start counting from today instead of nagging straight away.
-            var copy = settings.Clone();
-            copy.LastCleanup = now;
             try
             {
-                await _settings.SaveAsync(copy);
+                await _settings.UpdateAsync(s => s.LastCleanup ??= now);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {

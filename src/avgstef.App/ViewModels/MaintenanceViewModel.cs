@@ -498,11 +498,10 @@ public sealed class MaintenanceViewModel : ObservableObject, IPageLifecycle, IHa
 
     private async Task SaveLastCleanupAsync()
     {
-        var copy = _settings.Current.Clone();
-        copy.LastCleanup = _time.GetUtcNow();
+        var now = _time.GetUtcNow();
         try
         {
-            await _settings.SaveAsync(copy);
+            await _settings.UpdateAsync(s => s.LastCleanup = now);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -517,11 +516,9 @@ public sealed class MaintenanceViewModel : ObservableObject, IPageLifecycle, IHa
             return;
         }
 
-        var copy = _settings.Current.Clone();
-        copy.CleanupReminderDays = value;
         try
         {
-            await _settings.SaveAsync(copy);
+            await _settings.UpdateAsync(s => s.CleanupReminderDays = value);
             OnPropertyChanged(nameof(ReminderDays));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

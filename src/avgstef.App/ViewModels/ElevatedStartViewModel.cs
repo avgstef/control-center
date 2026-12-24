@@ -63,9 +63,7 @@ public sealed class ElevatedStartViewModel : ObservableObject
             Message = result.Succeeded ? null : result.Message;
             if (result.Succeeded && on && !_settings.Current.StartWithWindows)
             {
-                var settings = _settings.Current;
-                settings.StartWithWindows = true;
-                await _settings.SaveAsync(settings);
+                await _settings.UpdateAsync(s => s.StartWithWindows = true);
             }
 
             // Changes between the Run entry and the task, so avgstef starts exactly once.

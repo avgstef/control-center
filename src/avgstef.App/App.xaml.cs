@@ -75,6 +75,12 @@ public partial class App : Application
             }
         }
 
+        if (arguments.Contains(UndoEverything.Argument, StringComparer.OrdinalIgnoreCase))
+        {
+            // The uninstaller asks for this before it removes avgstef.
+            Environment.Exit(UndoEverything.Run(arguments));
+        }
+
         new SplashScreen("Assets/splash.png").Show(autoClose: true);
     }
 
@@ -102,7 +108,7 @@ public partial class App : Application
             DemoMode.TurnOn();
         }
 
-        _instance = SingleInstance.Claim(DemoMode.IsOn ? "avgstef.demo" : "avgstef");
+        _instance = SingleInstance.Claim(DemoMode.IsOn ? "avgstef.demo" : "avgstef", takesOver: e.Args.Contains(SingleInstance.TakeOverArgument, StringComparer.OrdinalIgnoreCase));
         if (_instance is null)
         {
             Shutdown();
@@ -122,6 +128,8 @@ public partial class App : Application
             _logger = _services.GetRequiredService<ILogger<App>>();
             _notifications = _services.GetRequiredService<INotificationService>();
             RegisterGlobalExceptionHandlers();
+            DamagedFiles.Found += copy => _notifications.Post(NotificationSeverity.Warning, "A settings file could not be read",
+                $"avgstef uses the normal values instead. The old file was kept as {System.IO.Path.GetFileName(copy)}.");
 
             _logger.LogInformation(
                 "{Product} {Version} starting on {OsDescription} ({Runtime})",
@@ -337,6 +345,7 @@ public partial class App : Application
             {
                 var start = new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = false };
                 start.ArgumentList.Add(StartedAgainArgument);
+                start.ArgumentList.Add(SingleInstance.TakeOverArgument);
                 if (drawingStopped || _safeDrawing)
                 {
                     start.ArgumentList.Add(SafeDrawingArgument);

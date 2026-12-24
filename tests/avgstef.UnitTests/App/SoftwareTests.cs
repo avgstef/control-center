@@ -35,6 +35,12 @@ public sealed class FakeWinGetClient : IWinGetClient
 
     public TaskCompletionSource? Gate { get; set; }
 
+    public Exception? ListError { get; set; }
+
+    public int Lists { get; set; }
+
+    public Action? OnOperation { get; set; }
+
     public List<(SoftwareOperationKind Kind, string Id)> Operations { get; } = [];
 
     public Task<string?> GetVersionAsync(CancellationToken cancellationToken = default) => Task.FromResult(Version);
@@ -46,7 +52,7 @@ public sealed class FakeWinGetClient : IWinGetClient
         => Task.FromResult<IReadOnlyList<WinGetPackage>>(Catalog.Where(p => InstalledIds.Contains(p.Id)).ToList());
 
     public Task<IReadOnlyList<WinGetPackage>> ListUpgradesAsync(CancellationToken cancellationToken = default)
-        => Task.FromResult<IReadOnlyList<WinGetPackage>>(Upgrades.ToList());
+        => Lists++ >= 0 && ListError is { } error ? Task.FromException<IReadOnlyList<WinGetPackage>>(error) : Task.FromResult<IReadOnlyList<WinGetPackage>>(Upgrades.ToList());
 
     public Task<bool?> IsInstalledAsync(string packageId, CancellationToken cancellationToken = default)
         => Task.FromResult<bool?>(InstalledIds.Contains(packageId));
@@ -54,6 +60,7 @@ public sealed class FakeWinGetClient : IWinGetClient
     public async Task<WinGetCommandResult> RunOperationAsync(SoftwareOperationKind kind, WinGetPackage package, IProgress<string>? progress, CancellationToken cancellationToken = default)
     {
         Operations.Add((kind, package.Id));
+        OnOperation?.Invoke();
         progress?.Report("Downloading…");
         if (Gate is not null)
         {
