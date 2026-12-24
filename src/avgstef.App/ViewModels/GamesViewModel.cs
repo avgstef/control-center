@@ -3,7 +3,6 @@ using System.Globalization;
 using avgstef.App.Hud;
 using avgstef.App.Services;
 using avgstef.Core.Gaming;
-using avgstef.Core.Modules;
 using avgstef.Modules.Gaming;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -12,9 +11,6 @@ namespace avgstef.App.ViewModels;
 
 /// <summary>One past session in a game's details.</summary>
 public sealed record SessionRow(string When, string Length, string Load, string Finding);
-
-/// <summary>A tool on the Games page, such as the ping test.</summary>
-public sealed record GameTool(string Name, string IconKey, IRelayCommand Open);
 
 /// <summary>The library as a list, with everything about the chosen game next to it.</summary>
 public sealed class GamesViewModel : ObservableObject, IPageLifecycle
@@ -39,8 +35,6 @@ public sealed class GamesViewModel : ObservableObject, IPageLifecycle
         IDisplayService displays,
         FootageService footage,
         IFileDialogService files,
-        INavigationService navigation,
-        GamingViewModel tools,
         TimeProvider time,
         PerformanceConfigStore performance)
     {
@@ -51,23 +45,8 @@ public sealed class GamesViewModel : ObservableObject, IPageLifecycle
         _displays = displays ?? throw new ArgumentNullException(nameof(displays));
         _footage = footage ?? throw new ArgumentNullException(nameof(footage));
         _files = files ?? throw new ArgumentNullException(nameof(files));
-        ArgumentNullException.ThrowIfNull(navigation);
-        ArgumentNullException.ThrowIfNull(tools);
         _time = time ?? throw new ArgumentNullException(nameof(time));
 
-        GameTool Tool(string name, string icon, GamingTab tab) => new(name, icon, new RelayCommand(() =>
-        {
-            tools.SelectedTab = tab;
-            navigation.NavigateTo(ModuleIds.Gaming);
-        }));
-        Tools =
-        [
-            Tool("Game Boost", "Icon.Rocket", GamingTab.Boost),
-            Tool("Display check", "Icon.Monitor", GamingTab.Display),
-            Tool("Ping test", "Icon.Network", GamingTab.Network),
-            Tool("Controller test", "Icon.Gamepad", GamingTab.Input),
-            Tool("Clear game caches", "Icon.Trash", GamingTab.Cleanup),
-        ];
         ChooseClipCommand = new RelayCommand(ChooseClip, () => Library.HasSelection);
         AutomaticClipCommand = new RelayCommand(() => UseClip(null), () => HasOwnClip);
         Library.PropertyChanged += OnLibraryChanged;
@@ -76,8 +55,6 @@ public sealed class GamesViewModel : ObservableObject, IPageLifecycle
     }
 
     public GameLibraryViewModel Library { get; }
-
-    public IReadOnlyList<GameTool> Tools { get; }
 
     public IRelayCommand ChooseClipCommand { get; }
 

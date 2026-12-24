@@ -5,7 +5,7 @@
              xmlns:vm="clr-namespace:avgstef.App.ViewModels">
 
   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-    <StackPanel Margin="28,6,24,24">
+    <StackPanel Margin="24,0,24,24">
 
       <!-- Admin banner -->
       <Border Margin="0,0,0,12" Padding="14,10" CornerRadius="{DynamicResource Radius.Control}" Background="{DynamicResource Brush.WarningTint}" BorderBrush="{DynamicResource Brush.WarningEdge}" BorderThickness="1"

@@ -58,7 +58,6 @@ public sealed class FindAnything
         [ModuleSections.GameCaches] = "shader cache launcher leftovers logs clean",
         [ModuleSections.Display] = "refresh rate hz hdr monitor stuck at 60",
         [ModuleSections.Controller] = "gamepad polling rate mouse input stick drift",
-        [ModuleSections.Ping] = "ping latency region delay test",
         [ModuleSections.Graphics] = "gpu overclock clock power limit undervolt nvidia fan",
         [ModuleSections.Processor] = "cpu turbo boost power plan",
         [ModuleSections.Fans] = "fan curve noise motherboard cooling pump",

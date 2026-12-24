@@ -13,21 +13,6 @@
         <Button DockPanel.Dock="Right" Content="Add" Command="{Binding Library.AddGameCommand}" Style="{StaticResource Button.Ghost}" Margin="8,0,0,0" ToolTip="Add a game avgstef did not find, by choosing its program" />
         <TextBox Style="{StaticResource SearchBox}" Height="34" Tag="Search games" Text="{Binding Library.SearchText, UpdateSourceTrigger=PropertyChanged, Delay=120}" AutomationProperties.Name="Search games" />
       </DockPanel>
-      <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
-        <TextBlock Text="Tools" Style="{StaticResource Text.Note}" Margin="10,0,0,4" />
-        <ItemsControl ItemsSource="{Binding Tools}" Focusable="False">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate>
-              <Button Style="{StaticResource Button.Bare}" Command="{Binding Open}" Height="32">
-                <StackPanel Orientation="Horizontal" Margin="9,0">
-                  <ui:GeometryIcon IconKey="{Binding IconKey}" Width="15" Height="15" StrokeThickness="1.5" Foreground="{DynamicResource Brush.TextSecondary}" />
-                  <TextBlock Text="{Binding Name}" FontSize="14" Margin="11,0,0,1" VerticalAlignment="Center" />
-                </StackPanel>
-              </Button>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-      </StackPanel>
       <ListBox ItemsSource="{Binding Library.Games}" SelectedItem="{Binding Library.SelectedGame}" Style="{StaticResource VirtualList}" AutomationProperties.Name="Games">
         <ListBox.ItemContainerStyle>
           <Style TargetType="ListBoxItem">

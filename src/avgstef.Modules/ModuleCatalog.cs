@@ -98,7 +98,7 @@ public sealed class ModuleCatalog : IModuleCatalog
         new(ModuleIds.Network, "Network",
             "The fastest DNS, the delay to game servers, and which app uses your connection.",
             "Icon.Network", 10, ModuleAvailability.Available,
-            ["dns", "ping", "latency", "internet", "bandwidth", "download", "traffic", "cloudflare"],
+            ["game servers", "region", "dns", "ping", "latency", "internet", "bandwidth", "download", "traffic", "cloudflare"],
             []),
 
         new(ModuleIds.Overlay, "Overlay",

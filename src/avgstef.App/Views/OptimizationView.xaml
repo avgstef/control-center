@@ -8,7 +8,7 @@
     <!-- On the Gaming page (IsScoped) the tweak list sits inside that page's margins. -->
     <Grid.Style>
       <Style TargetType="Grid">
-        <Setter Property="Margin" Value="28,6,24,10" />
+        <Setter Property="Margin" Value="24,0,24,10" />
         <Style.Triggers>
           <DataTrigger Binding="{Binding IsScoped}" Value="True">
             <Setter Property="Margin" Value="0" />

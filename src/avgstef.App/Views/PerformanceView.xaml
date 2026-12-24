@@ -65,7 +65,7 @@
       <Grid Margin="0,4,0,0">
         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="16" /><ColumnDefinition Width="300" /></Grid.ColumnDefinitions>
 
-        <Border Style="{StaticResource Panel}">
+        <Border Style="{StaticResource Panel}" VerticalAlignment="Top">
           <StackPanel>
 
             <!-- Graphics card -->

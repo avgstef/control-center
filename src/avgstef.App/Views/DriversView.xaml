@@ -8,7 +8,7 @@
 
   <!-- The whole page scrolls, so the status cards, filters and the driver list are always reachable at any window size. -->
   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-  <Grid Margin="28,6,24,16">
+  <Grid Margin="24,0,24,16">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
@@ -112,6 +112,7 @@
         <TextBox Style="{StaticResource SearchBox}" Height="38" Tag="Search drivers"
                  Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=200}" AutomationProperties.Name="Search drivers" />
       </DockPanel>
+      <CheckBox Style="{StaticResource Choice}" IsChecked="{Binding ShowInbox}" Margin="0,8,0,0" HorizontalAlignment="Left"><TextBlock Text="{Binding InboxText}" FontSize="14" /></CheckBox>
     </StackPanel>
 
     <!-- List + details: the list has its own height and scrolls inside the page -->

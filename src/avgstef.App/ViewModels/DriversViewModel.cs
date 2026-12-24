@@ -130,6 +130,7 @@ public sealed class DriversViewModel : ObservableObject, IPageLifecycle, IHasHer
     private bool _loaded;
     private string? _message;
     private string _searchText = string.Empty;
+    private bool _showInbox;
     private string _selectedClass = AllClasses;
     private DriverItemViewModel? _selected;
     private IReadOnlyList<ProblemDevice> _problems = [];
@@ -218,6 +219,21 @@ public sealed class DriversViewModel : ObservableObject, IPageLifecycle, IHasHer
     }
 
     public string? Message { get => _message; private set => SetProperty(ref _message, value); }
+
+    /// <summary>Also lists the drivers that are part of Windows. They are updated with Windows, so nothing is to do there.</summary>
+    public bool ShowInbox
+    {
+        get => _showInbox;
+        set
+        {
+            if (SetProperty(ref _showInbox, value))
+            {
+                ApplyFilter();
+            }
+        }
+    }
+
+    public string InboxText => $"Also show {Core.Formatting.Amount.Of(_all.Count(d => d.Driver.IsInbox), "driver")} that {Core.Formatting.Amount.Is(_all.Count(d => d.Driver.IsInbox), "comes", "come")} with Windows";
 
     public string SearchText
     {
@@ -402,6 +418,12 @@ public sealed class DriversViewModel : ObservableObject, IPageLifecycle, IHasHer
             items = items.Where(d => d.DeviceClass == _selectedClass);
         }
 
+        // Whoever searches or picks a kind of device wants to see all of them.
+        if (!_showInbox && query.Length == 0 && _selectedClass == AllClasses)
+        {
+            items = items.Where(d => !d.Driver.IsInbox);
+        }
+
         if (query.Length > 0)
         {
             items = items.Where(d => d.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase)
@@ -421,6 +443,7 @@ public sealed class DriversViewModel : ObservableObject, IPageLifecycle, IHasHer
         }
 
         OnPropertyChanged(nameof(ResultText));
+        OnPropertyChanged(nameof(InboxText));
     }
 
     private async Task CheckDriverUpdatesAsync()

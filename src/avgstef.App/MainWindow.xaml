@@ -33,7 +33,7 @@
       Hover a card for what the number means.
     -->
     <DataTemplate DataType="{x:Type vm:PageHeroViewModel}">
-      <StackPanel Margin="28,0,24,6">
+      <StackPanel Margin="24,0,24,6">
         <ItemsControl ItemsSource="{Binding Stats}" Focusable="False"
                       Visibility="{Binding HasStats, Converter={StaticResource BoolToVisibility}}">
           <ItemsControl.ItemsPanel>

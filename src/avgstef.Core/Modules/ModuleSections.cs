@@ -27,7 +27,6 @@ public static class ModuleSections
     public const string GameCaches = ModuleIds.Gaming + ":Cleanup";
     public const string Display = ModuleIds.Gaming + ":Display";
     public const string Controller = ModuleIds.Gaming + ":Input";
-    public const string Ping = ModuleIds.Gaming + ":Network";
 
     public const string Graphics = ModuleIds.Performance + ":graphics";
     public const string Processor = ModuleIds.Performance + ":processor";
@@ -42,7 +41,7 @@ public static class ModuleSections
         new(ModuleIds.Home, "Home", [new(ModuleIds.Home, "Home")]),
         new(ModuleIds.Games, "Games", [new(ModuleIds.Games, "Library"), new(Sessions, "Sessions"), new(Boost, "Game Boost")]),
         new(ModuleIds.Performance, "Performance",
-            [new(Graphics, "Graphics card"), new(Processor, "Processor"), new(Fans, "Case fans"), new(ModuleIds.Monitoring, "Live readings")]),
+            [new(Graphics, "Graphics card"), new(Processor, "Processor"), new(Fans, "Fans"), new(ModuleIds.Monitoring, "Live readings"), new(ModuleIds.Dashboard, "This PC")]),
         new(ModuleIds.Tune, "Tune",
             [
                 new(ModuleIds.Tune, "Levels"), new(ModuleIds.Optimization, "All tweaks"), new(GameTweaks, "For games"),
@@ -50,14 +49,14 @@ public static class ModuleSections
             ]),
         new(ModuleIds.FrameTest, "Measure",
             [
-                new(ModuleIds.FrameTest, "FPS test"), new(ModuleIds.BlindTest, "Blind test"), new(ModuleIds.Network, "Network"), new(Ping, "Game servers"),
+                new(ModuleIds.FrameTest, "FPS test"), new(ModuleIds.BlindTest, "Blind test"), new(ModuleIds.Network, "Network"),
                 new(Display, "Display"), new(Controller, "Controller"),
             ]),
         new(ModuleIds.Overlay, "Overlay", [new(Numbers, "Numbers"), new(Crosshair, "Crosshair"), new(ModuleIds.Widgets, "Widgets"), new(Shortcuts, "Shortcuts")]),
         new(ModuleIds.Care, "Care",
             [
                 new(ModuleIds.Care, "Check-up"), new(ModuleIds.Changes, "Changes"), new(ModuleIds.Maintenance, "Clean up"), new(GameCaches, "Game caches"), new(ModuleIds.Software, "Apps"),
-                new(ModuleIds.Drivers, "Drivers"), new(ModuleIds.Recovery, "Backups"), new(ModuleIds.Dashboard, "This PC"),
+                new(ModuleIds.Drivers, "Drivers"), new(ModuleIds.Recovery, "Backups"),
             ]),
     ];
 

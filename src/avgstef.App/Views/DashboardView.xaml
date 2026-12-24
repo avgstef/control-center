@@ -5,7 +5,7 @@
              xmlns:vm="clr-namespace:avgstef.App.ViewModels">
 
   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-    <StackPanel Margin="28,0,24,32">
+    <StackPanel Margin="24,0,24,32">
 
       <!-- Compatibility warning (only when the Windows build is not fully supported) -->
       <Border Margin="0,0,0,12" Padding="12,10" CornerRadius="10" Background="{DynamicResource Brush.WarningTint}" BorderBrush="{DynamicResource Brush.WarningEdge}" BorderThickness="1"

@@ -4,7 +4,7 @@
              xmlns:ui="clr-namespace:avgstef.Resources.Controls;assembly=avgstef.Resources">
 
   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-    <StackPanel Margin="28,6,24,32" MaxWidth="900" HorizontalAlignment="Left">
+    <StackPanel Margin="24,0,24,32" MaxWidth="900" HorizontalAlignment="Left">
 
       <Border Style="{StaticResource Card}" Margin="0,0,0,0">
         <StackPanel>

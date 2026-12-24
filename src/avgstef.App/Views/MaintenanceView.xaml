@@ -4,7 +4,7 @@
              xmlns:ui="clr-namespace:avgstef.Resources.Controls;assembly=avgstef.Resources"
              xmlns:vm="clr-namespace:avgstef.App.ViewModels">
 
-  <Grid Margin="28,6,24,12">
+  <Grid Margin="24,0,24,12">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />

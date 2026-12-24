@@ -31,8 +31,8 @@ public class AreaTests
     {
         var parts = ModuleSections.Areas.SelectMany(a => a.Tabs).Where(t => t.ModuleId == ModuleIds.Gaming).Select(t => t.Section).ToList();
 
-        // The library is the first tab of Games.
-        Assert.Equal(Enum.GetNames<GamingTab>().Where(n => n != nameof(GamingTab.Library)).Order(), parts.Order());
+        // The library is the first tab of Games, and the ping test is part of the Network page.
+        Assert.Equal(Enum.GetNames<GamingTab>().Where(n => n is not (nameof(GamingTab.Library) or nameof(GamingTab.Network))).Order(), parts.Order());
     }
 
     [Fact]
