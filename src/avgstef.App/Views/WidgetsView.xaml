@@ -10,7 +10,7 @@
       <StackPanel>
         <Border Style="{StaticResource Panel}">
           <StackPanel>
-            <TextBlock Text="{Binding Summary}" Style="{StaticResource Text.Note}" Margin="0,0,0,8" />
+            <TextBlock Text="{Binding Summary}" ui:Announce.Of="{Binding Summary}" Style="{StaticResource Text.Note}" Margin="0,0,0,8" />
             <ItemsControl ItemsSource="{Binding Widgets}" Focusable="False">
               <ItemsControl.ItemTemplate>
                 <DataTemplate>

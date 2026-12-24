@@ -5,6 +5,7 @@ using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using avgstef.App.Services;
 using avgstef.App.Views;
+using avgstef.Core.Gaming;
 using avgstef.Core.Hud;
 using avgstef.Modules.Gaming;
 using avgstef.Resources.Controls;
@@ -120,8 +121,10 @@ public sealed class OverlayData : ObservableObject
 }
 
 /// <summary>Shows the overlay window on top of the game and keeps it in the chosen corner.</summary>
-public sealed class OverlayService : IDisposable
+public sealed class OverlayService : IDisposable, IMatchPausable
 {
+    private bool _isPaused;
+
     private const double Margin = 24;
 
     private readonly HudConfigStore _config;
@@ -154,6 +157,17 @@ public sealed class OverlayService : IDisposable
         Apply();
     }
 
+    /// <summary>Hidden for a clean match, without touching the user's switch.</summary>
+    public bool IsPaused
+    {
+        get => _isPaused;
+        set
+        {
+            _isPaused = value;
+            Apply();
+        }
+    }
+
     public void Toggle() => _config.Update(c => c.Overlay.Enabled = !c.Overlay.Enabled);
 
     public void Dispose()
@@ -167,7 +181,7 @@ public sealed class OverlayService : IDisposable
         Data.Style = overlay.Style;
         Data.Show(overlay.Metrics);
         Data.Update(_hub.Latest, _time.GetLocalNow());
-        if (!overlay.Enabled || overlay.Metrics.Count == 0 || (overlay.OnlyInGames && !_boost.IsGameRunning))
+        if (_isPaused || !overlay.Enabled || overlay.Metrics.Count == 0 || (overlay.OnlyInGames && !_boost.IsGameRunning))
         {
             Hide();
             return;

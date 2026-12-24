@@ -205,6 +205,7 @@ public partial class App : Application
                 [HotkeyAction.FrameTest] = _services.GetRequiredService<FrameTestService>().Toggle,
                 [HotkeyAction.Open] = window.Reopen,
             });
+            _services.GetRequiredService<CleanMatchService>().Start();
             _ = StartPerformanceAsync(performance);
             _services.GetRequiredService<WidgetService>().Start();
 

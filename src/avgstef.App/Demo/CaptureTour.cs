@@ -233,15 +233,13 @@ internal sealed class CaptureTour
             await Task.Delay(1200);
             Save("care result");
 
+            await ShowMemoryAsync(shell);
             shell.NavigateCommand.Execute(ModuleIds.Settings);
             await Task.Delay(1500);
             Save("settings");
-            shell.NavigateCommand.Execute(ModuleIds.Gaming);
-            await Task.Delay(1500);
-            Save("detail page");
 
             (_window.Width, _window.Height) = (1100, 680);
-            foreach (var id in new[] { ModuleIds.Home, ModuleIds.Games, ModuleIds.Overlay, ModuleIds.Widgets, ModuleIds.BlindTest, ModuleIds.Tune, ModuleIds.Care, ModuleIds.Performance, ModuleIds.FrameTest, ModuleIds.Network })
+            foreach (var id in new[] { ModuleIds.Home, ModuleIds.Games, ModuleIds.Overlay, ModuleIds.Widgets, ModuleIds.BlindTest, ModuleIds.Tune, ModuleIds.Care, ModuleIds.Performance, ModuleIds.FrameTest, ModuleIds.Network, ModuleIds.Match, ModuleIds.Changes, ModuleIds.Crashes, ModuleIds.TweakCheck })
             {
                 shell.NavigateCommand.Execute(id);
                 await Task.Delay(1500);
@@ -496,11 +494,50 @@ internal sealed class CaptureTour
         _services.GetRequiredService<PerformanceService>().Choose("standard");
     }
 
+    /// <summary>Sessions, match check, tweak check, changes and crashes with their sample data.</summary>
+    private async Task ShowMemoryAsync(ShellViewModel shell)
+    {
+        foreach (var (target, name, wait) in new[]
+        {
+            (ModuleSections.Sessions, "sessions", 1500), (ModuleSections.Boost, "game boost", 1500), (ModuleIds.Match, "match check", 4000), (ModuleIds.Changes, "changes", 1500), (ModuleIds.Crashes, "crashes", 1500),
+        })
+        {
+            shell.NavigateCommand.Execute(target);
+            await Task.Delay(wait);
+            Save(name);
+        }
+
+        var clean = _services.GetRequiredService<CleanMatchService>();
+        clean.Toggle();
+        Check("a clean match pauses the overlay, the crosshair and the case fans", _services.GetServices<IMatchPausable>().ToList() is { Count: 3 } parts && parts.All(p => p.IsPaused));
+        clean.Toggle();
+        Check("everything is back after it", _services.GetServices<IMatchPausable>().All(p => !p.IsPaused));
+
+        shell.NavigateCommand.Execute(ModuleIds.TweakCheck);
+        await Task.Delay(800);
+        await _services.GetRequiredService<TweakCheckViewModel>().ExampleCommand.ExecuteAsync(null);
+        await Task.Delay(1200);
+        Save("tweak check");
+        Check("the example is read line by line", _services.GetRequiredService<TweakCheckViewModel>().Lines.Count == 5);
+        await _services.GetRequiredService<TweakCheckViewModel>().PickCommand.ExecuteAsync(null);
+        await Task.Delay(1500);
+        Check("a checked tweak is chosen in the list", _services.GetRequiredService<OptimizationViewModel>().SelectedCount == 1);
+        shell.NavigateCommand.Execute(ModuleIds.Crashes);
+        await Task.Delay(800);
+        foreach (var more in Find<Expander>((DependencyObject)_window.FindName("PageHost")).Take(1))
+        {
+            more.IsExpanded = true;
+        }
+
+        await Task.Delay(800);
+        Save("crashes steps");
+    }
+
     private async Task ClickEverythingAsync(ShellViewModel shell)
     {
         string[] leaveOut = ["Add", "Add a game", "Change", "Choose", "Open", "Export", "Import", "Browse", "Store page", "Show my desktop", "Save as picture", "Copy"];
         var pressed = 0;
-        foreach (var id in new[] { ModuleIds.Home, ModuleIds.Games, ModuleIds.Performance, ModuleIds.Tune, ModuleIds.Care, ModuleIds.FrameTest, ModuleIds.Network, ModuleIds.Overlay, ModuleIds.Widgets, ModuleIds.BlindTest, ModuleIds.Settings, ModuleIds.Gaming })
+        foreach (var id in new[] { ModuleIds.Home, ModuleIds.Games, ModuleIds.Performance, ModuleIds.Tune, ModuleIds.Care, ModuleIds.FrameTest, ModuleIds.Network, ModuleIds.Overlay, ModuleIds.Widgets, ModuleIds.BlindTest, ModuleIds.Settings, ModuleSections.Sessions, ModuleIds.Match, ModuleIds.Changes, ModuleIds.Crashes, ModuleIds.TweakCheck })
         {
             for (var i = 0; i < 120; i++)
             {

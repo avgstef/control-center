@@ -258,7 +258,7 @@
               </Border>
               <Border Style="{StaticResource Row}"><CheckBox Style="{StaticResource Switch}" IsChecked="{Binding OverlayOn}" Content="Overlay" ToolTip="Live numbers on top of your game (Alt+O)" /></Border>
               <Border Style="{StaticResource Row}"><CheckBox Style="{StaticResource Switch}" IsChecked="{Binding KeepAwake}" Content="Keep PC awake" ToolTip="No sleep and no screen off until you turn this off or close avgstef" /></Border>
-              <TextBlock Text="{Binding Message}" Style="{StaticResource Text.Note}" Foreground="{StaticResource Brush.Attention}" Margin="0,10,0,0" Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
+              <TextBlock Text="{Binding Message}" ui:Announce.Of="{Binding Message}" Style="{StaticResource Text.Note}" Foreground="{StaticResource Brush.Attention}" Margin="0,10,0,0" Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
             </StackPanel>
           </Border>
 

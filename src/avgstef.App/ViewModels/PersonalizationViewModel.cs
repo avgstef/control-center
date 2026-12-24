@@ -50,9 +50,31 @@ public sealed class WindowsOptionViewModel : ObservableObject
         Choices = option.Choices
             .Select(c => new OptionChoiceViewModel(c, new AsyncRelayCommand(() => apply(this, c))))
             .ToList();
+        _on = Choices.FirstOrDefault(c => c.Choice.Id is "on" or "show");
+        _off = Choices.FirstOrDefault(c => c.Choice.Id is "off" or "hide");
     }
 
+    private readonly OptionChoiceViewModel? _on;
+    private readonly OptionChoiceViewModel? _off;
+
     public WindowsOption Option { get; }
+
+    /// <summary>Two choices that mean yes and no are a switch; everything else keeps its buttons.</summary>
+    public bool IsSwitch => Choices.Count == 2 && _on is not null && _off is not null;
+
+    /// <summary>Writing asks Windows; the switch then shows what Windows really has.</summary>
+    public bool IsOn
+    {
+        get => _on?.IsSelected == true;
+        set
+        {
+            if (IsSwitch && value != IsOn)
+            {
+                (value ? _on! : _off!).SelectCommand.Execute(null);
+                OnPropertyChanged();
+            }
+        }
+    }
 
     public string Title => Option.Title;
 
@@ -78,6 +100,7 @@ public sealed class WindowsOptionViewModel : ObservableObject
                     choice.IsSelected = choice.Choice.Id == value;
                 }
 
+                OnPropertyChanged(nameof(IsOn));
                 OnPropertyChanged(nameof(IsCustom));
                 OnPropertyChanged(nameof(IsDefault));
             }

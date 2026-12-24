@@ -45,6 +45,9 @@ public sealed class NotificationCenterViewModel : ObservableObject
 
     public string UnreadBadge => UnreadCount > 9 ? "9+" : UnreadCount.ToString(CultureInfo.CurrentCulture);
 
+    /// <summary>The newest notification, for screen readers.</summary>
+    public string? LatestText { get; private set; }
+
     public bool HasItems => Items.Count > 0;
 
     /// <summary>Opening the flyout marks everything as read.</summary>
@@ -63,6 +66,8 @@ public sealed class NotificationCenterViewModel : ObservableObject
     internal void Add(AppNotification notification)
     {
         Items.Insert(0, new NotificationItemViewModel(notification, Dismiss));
+        LatestText = $"{notification.Title}. {notification.Message}";
+        OnPropertyChanged(nameof(LatestText));
         while (Items.Count > MaxItems)
         {
             Items.RemoveAt(Items.Count - 1);

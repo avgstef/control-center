@@ -8,7 +8,7 @@
       <DockPanel Margin="0,0,0,14">
         <Button DockPanel.Dock="Right" Content="Put everything back" Command="{Binding UndoAllCommand}" Style="{StaticResource Button.Secondary}" VerticalAlignment="Center" />
         <StackPanel Margin="0,0,20,0">
-          <TextBlock Text="{Binding Headline}" Style="{StaticResource Text.Head}" />
+          <TextBlock Text="{Binding Headline}" ui:Announce.Of="{Binding Headline}" Style="{StaticResource Text.Head}" />
           <TextBlock Text="Tweaks, removed apps, startup apps, DNS and the Windows look. Whatever another program changes is not in this list." Style="{StaticResource Text.Note}" Margin="0,3,0,0" />
         </StackPanel>
       </DockPanel>
@@ -21,7 +21,7 @@
         </DockPanel>
       </Border>
 
-      <TextBlock Text="{Binding Message}" FontSize="14" TextWrapping="Wrap" Margin="0,0,0,14" Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" AutomationProperties.LiveSetting="Polite" />
+      <TextBlock Text="{Binding Message}" ui:Announce.Of="{Binding Message}" FontSize="14" TextWrapping="Wrap" Margin="0,0,0,14" Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
 
       <Border Style="{StaticResource Panel}" Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
         <TextBlock Text="When you apply a tweak, remove an app or change something else on this PC with avgstef, it is listed here with a way back." Style="{StaticResource Text.Note}" TextWrapping="Wrap" />

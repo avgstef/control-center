@@ -1,3 +1,4 @@
+using avgstef.App.Services;
 using System.Drawing;
 using System.IO;
 using avgstef.Modules.Gaming;
@@ -13,8 +14,15 @@ public sealed class TrayService : IDisposable
     private Forms.NotifyIcon? _icon;
     private bool _explained;
 
-    public TrayService(HudConfigStore config, OverlayService overlay)
+    private readonly PerformanceService _performance;
+    private readonly PerformanceConfigStore _profiles;
+    private readonly CleanMatchService _clean;
+
+    public TrayService(HudConfigStore config, OverlayService overlay, PerformanceService performance, PerformanceConfigStore profiles, CleanMatchService clean)
     {
+        _performance = performance ?? throw new ArgumentNullException(nameof(performance));
+        _profiles = profiles ?? throw new ArgumentNullException(nameof(profiles));
+        _clean = clean ?? throw new ArgumentNullException(nameof(clean));
         _config = config ?? throw new ArgumentNullException(nameof(config));
         _overlay = overlay ?? throw new ArgumentNullException(nameof(overlay));
     }
@@ -28,10 +36,23 @@ public sealed class TrayService : IDisposable
         var overlay = new Forms.ToolStripMenuItem("Overlay (Alt+O)", null, (_, _) => _overlay.Toggle());
         var menu = new Forms.ContextMenuStrip { ShowImageMargin = false, ShowCheckMargin = true };
         menu.Items.Add("Open avgstef", null, (_, _) => OpenRequested?.Invoke(this, EventArgs.Empty));
+        var profiles = new Forms.ToolStripMenuItem("Performance profile");
+        var clean = new Forms.ToolStripMenuItem("Clean match", null, (_, _) => _clean.Toggle());
         menu.Items.Add(overlay);
+        menu.Items.Add(profiles);
+        menu.Items.Add(clean);
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add("Exit", null, (_, _) => ExitRequested?.Invoke(this, EventArgs.Empty));
-        menu.Opening += (_, _) => overlay.Checked = _config.Current.Overlay.Enabled;
+        menu.Opening += (_, _) =>
+        {
+            overlay.Checked = _config.Current.Overlay.Enabled;
+            clean.Checked = _clean.IsOn;
+            profiles.DropDownItems.Clear();
+            foreach (var profile in _profiles.Current.Profiles)
+            {
+                profiles.DropDownItems.Add(new Forms.ToolStripMenuItem(profile.Name, null, (_, _) => _performance.Choose(profile.Id)) { Checked = profile.Id == _performance.Profile.Id });
+            }
+        };
         _icon = new Forms.NotifyIcon { Text = AppInfo.ProductName, Icon = LoadIcon(), ContextMenuStrip = menu, Visible = true };
         _icon.MouseClick += (_, e) =>
         {

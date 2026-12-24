@@ -39,7 +39,7 @@ public static class ModuleSections
     public static IReadOnlyList<Area> Areas { get; } =
     [
         new(ModuleIds.Home, "Home", [new(ModuleIds.Home, "Home")]),
-        new(ModuleIds.Games, "Games", [new(ModuleIds.Games, "Library"), new(Sessions, "Sessions"), new(Boost, "Game Boost")]),
+        new(ModuleIds.Games, "Games", [new(ModuleIds.Games, "Library"), new(Sessions, "Sessions"), new(Boost, "Game Boost"), new(ModuleIds.Match, "Match check")]),
         new(ModuleIds.Performance, "Performance",
             [new(Graphics, "Graphics card"), new(Processor, "Processor"), new(Fans, "Fans"), new(ModuleIds.Monitoring, "Live readings"), new(ModuleIds.Dashboard, "This PC")]),
         new(ModuleIds.Tune, "Tune",
@@ -87,7 +87,7 @@ public static class ModuleSections
     public static string? SectionOf(string moduleId, string? section = null) => Find(moduleId, section)?.Area.Id;
 
     /// <summary>True for the pages the demo shows in full.</summary>
-    public static bool IsPlace(string moduleId) => Rail.Contains(moduleId, StringComparer.Ordinal) || moduleId is ModuleIds.Network or ModuleIds.Widgets or ModuleIds.Changes or ModuleIds.Crashes or ModuleIds.TweakCheck;
+    public static bool IsPlace(string moduleId) => Rail.Contains(moduleId, StringComparer.Ordinal) || moduleId is ModuleIds.Network or ModuleIds.Widgets or ModuleIds.Changes or ModuleIds.Crashes or ModuleIds.TweakCheck or ModuleIds.Match;
 
     /// <summary>Where a page is found, for example "Tune › Preinstalled apps".</summary>
     public static string? PathOf(string target)

@@ -131,6 +131,12 @@ public sealed class ModuleCatalog : IModuleCatalog
             ["check", "scan", "clean", "updates", "drivers", "startup", "health"],
             []),
 
+        new(ModuleIds.Match, "Match check",
+            "A quick look before a match, and a clean match for games with a strict anti-cheat.",
+            "Icon.Check", 10, ModuleAvailability.Available,
+            ["ready", "before a match", "ranked", "anti-cheat", "anticheat", "vanguard", "ban", "clean match", "microphone", "muted", "download", "packet loss"],
+            []),
+
         new(ModuleIds.TweakCheck, "Check a tweak",
             "Paste a script or a registry file from the internet and read what each line does. Nothing is run.",
             "Icon.Search", 10, ModuleAvailability.Available,

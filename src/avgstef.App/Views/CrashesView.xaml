@@ -8,11 +8,11 @@
       <DockPanel Margin="0,0,0,14">
         <Button DockPanel.Dock="Right" Content="Read again" Command="{Binding RefreshCommand}" Style="{StaticResource Button.Secondary}" VerticalAlignment="Center" />
         <StackPanel Margin="0,0,20,0">
-          <TextBlock Text="{Binding Headline}" Style="{StaticResource Text.Head}" AutomationProperties.LiveSetting="Polite" />
+          <TextBlock Text="{Binding Headline}" ui:Announce.Of="{Binding Headline}" Style="{StaticResource Text.Head}" />
           <TextBlock Text="Blue screens, sudden restarts, graphics driver and game crashes that Windows wrote down. Nothing leaves this PC." Style="{StaticResource Text.Note}" Margin="0,3,0,0" />
         </StackPanel>
       </DockPanel>
-      <TextBlock Text="{Binding Message}" FontSize="14" TextWrapping="Wrap" Margin="0,0,0,14" Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
+      <TextBlock Text="{Binding Message}" ui:Announce.Of="{Binding Message}" FontSize="14" TextWrapping="Wrap" Margin="0,0,0,14" Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
 
       <ItemsControl ItemsSource="{Binding Items}" Focusable="False">
         <ItemsControl.ItemTemplate>

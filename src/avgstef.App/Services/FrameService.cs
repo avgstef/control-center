@@ -386,6 +386,8 @@ public sealed class TrafficService : IDisposable
 
     public string? Problem { get; private set; }
 
+    public bool IsRunning => _running;
+
     /// <summary>The busiest programs first.</summary>
     public IReadOnlyList<Core.Gaming.AppTraffic> Apps { get; private set; } = [];
 

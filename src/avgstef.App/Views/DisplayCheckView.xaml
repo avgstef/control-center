@@ -24,8 +24,8 @@
           <StackPanel Orientation="Horizontal"><ui:GeometryIcon IconKey="Icon.Refresh" Width="13" Height="13" Margin="0,0,6,0" /><TextBlock Text="Check again" /></StackPanel>
         </Button>
         <StackPanel VerticalAlignment="Center">
-          <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" />
-          <TextBlock Text="{Binding Message}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
+          <TextBlock Text="{Binding Summary}" ui:Announce.Of="{Binding Summary}" FontWeight="SemiBold" />
+          <TextBlock Text="{Binding Message}" ui:Announce.Of="{Binding Message}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
         </StackPanel>
       </DockPanel>
 

@@ -28,7 +28,7 @@
             <TextBlock Text="{Binding AlreadyText}" Style="{StaticResource Text.Note}" />
           </StackPanel>
         </DockPanel>
-        <TextBlock DockPanel.Dock="Top" Text="{Binding Message}" Style="{StaticResource Text.Note}" Foreground="{StaticResource Brush.Attention}" Margin="0,0,0,8" Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Message}" ui:Announce.Of="{Binding Message}" Style="{StaticResource Text.Note}" Foreground="{StaticResource Brush.Attention}" Margin="0,0,0,8" Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
         <ListBox ItemsSource="{Binding Tweaks}" Style="{StaticResource VirtualList}" ItemContainerStyle="{StaticResource PlainListItem}" Focusable="False">
           <ListBox.ItemTemplate>
             <DataTemplate>

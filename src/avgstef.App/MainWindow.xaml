@@ -206,6 +206,7 @@
           </StackPanel>
           <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,6,0" WindowChrome.IsHitTestVisibleInChrome="True">
           <Grid>
+            <TextBlock Text="{Binding Notifications.LatestText}" ui:Announce.Of="{Binding Notifications.LatestText}" Width="1" Height="1" Opacity="0" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top" />
             <ToggleButton x:Name="BellButton"
                           Style="{StaticResource Toggle.Icon}"
                           IsChecked="{Binding Notifications.IsOpen, Mode=TwoWay}"
@@ -330,7 +331,7 @@
                     <Style.Triggers>
                       <DataTrigger Binding="{Binding IsDestructive}" Value="True">
                         <Setter Property="Background" Value="{StaticResource Brush.Danger}" />
-                        <Setter Property="Foreground" Value="White" />
+                        <Setter Property="Foreground" Value="{DynamicResource Brush.TextOnAccent}" />
                       </DataTrigger>
                     </Style.Triggers>
                   </Style>

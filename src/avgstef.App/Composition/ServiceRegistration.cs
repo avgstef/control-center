@@ -34,6 +34,7 @@ using avgstef.WindowsIntegration.Recovery;
 using avgstef.Modules.Recovery;
 using avgstef.Core.Recovery;
 using avgstef.WindowsIntegration.Shell;
+using avgstef.WindowsIntegration.Sound;
 using avgstef.WindowsIntegration.SystemInfo;
 using avgstef.Core.Performance;
 using avgstef.WindowsIntegration.Performance;
@@ -197,6 +198,12 @@ public static class ServiceRegistration
         services.AddSingleton<ChangeLedger>();
         services.AddSingleton<TrialService>();
         services.AddSingleton<CrashService>();
+        services.AddSingleton<MatchFactsReader>();
+        services.AddSingleton<IMicrophone, Microphone>();
+        services.AddSingleton<IMatchPausable>(sp => sp.GetRequiredService<OverlayService>());
+        services.AddSingleton<IMatchPausable>(sp => sp.GetRequiredService<CrosshairService>());
+        services.AddSingleton<IMatchPausable>(sp => sp.GetRequiredService<PerformanceService>());
+        services.AddSingleton<CleanMatchService>();
         services.AddSingleton<AppUsageService>();
         services.AddSingleton<FrameService>();
         services.AddSingleton<MetricsHub>();
@@ -240,6 +247,7 @@ public static class ServiceRegistration
         services.AddSingleton<ChangesViewModel>();
         services.AddSingleton<CrashesViewModel>();
         services.AddSingleton<TweakCheckViewModel>();
+        services.AddSingleton<MatchViewModel>();
         services.AddSingleton<DashboardViewModel>();
         services.AddSingleton<SettingsViewModel>();
         services.AddSingleton<HardwareMonitorViewModel>();

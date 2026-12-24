@@ -183,11 +183,50 @@ public sealed class CompositionTests : IDisposable
 
         var play = Assert.IsType<HomeViewModel>(shell.CurrentPage);
         Assert.False(string.IsNullOrWhiteSpace(play.EmptyTitle));
-        Assert.Equal(24, shell.Modules.Count);
+        Assert.Equal(25, shell.Modules.Count);
 
         shell.NavigateCommand.Execute("dashboard");
         var dashboard = Assert.IsType<DashboardViewModel>(shell.CurrentPage);
         Assert.NotEmpty(dashboard.Drives);
+    }
+
+    /// <summary>The new pages read the real Windows: its event logs, its sound, its network and its hardware. They change nothing.</summary>
+    [Fact]
+    public async Task Crashes_the_match_check_and_the_speed_check_read_real_windows()
+    {
+        var paths = AppPaths.ForRoot(_root);
+        paths.EnsureDirectoriesExist();
+        var levelSwitch = new LogLevelSwitch();
+        using var fileLogger = new JsonLinesFileLoggerProvider(paths.LogDirectory, levelSwitch, TimeProvider.System);
+        using var services = ServiceRegistration.Build(paths, levelSwitch, fileLogger, Dispatcher.CurrentDispatcher, includeWindows: false);
+
+        // A program that ends with an error of its own is written into the log by Windows, and the page finds it there.
+        using (var crash = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("powershell.exe", "-NoProfile -Command \"[Environment]::FailFast('avgstef test')\"") { UseShellExecute = false, CreateNoWindow = true })!)
+        {
+            await crash.WaitForExitAsync();
+        }
+
+        var service = services.GetRequiredService<avgstef.Modules.Crashes.CrashService>();
+        IReadOnlyList<avgstef.Modules.Crashes.ExplainedCrash> crashes = [];
+        for (var i = 0; i < 15 && !crashes.Any(c => c.Crash.Program?.StartsWith("powershell", StringComparison.OrdinalIgnoreCase) == true); i++)
+        {
+            await Task.Delay(1000);
+            crashes = await service.ReadAsync([]);
+        }
+
+        Assert.Contains(crashes, c => c.Crash.Program?.StartsWith("powershell", StringComparison.OrdinalIgnoreCase) == true);
+
+        var facts = await services.GetRequiredService<avgstef.App.Services.MatchFactsReader>().ReadAsync();
+        Assert.NotNull(facts.RestartWaiting);
+        Assert.NotNull(facts.Received);
+        Assert.True(facts.SystemDriveFree > 0);
+        Assert.NotEmpty(avgstef.Core.Gaming.MatchCheck.Look(facts));
+
+        var speed = avgstef.Core.Performance.LostPerformance.Look(await services.GetRequiredService<avgstef.App.Services.SpeedFactsReader>().ReadAsync());
+        Assert.Contains(speed, f => f.Name == "Memory speed");
+
+        Assert.NotNull(await new avgstef.App.Services.ProcessLoad().LargestAsync());
+        Assert.NotNull(await services.GetRequiredService<avgstef.Modules.Changes.ChangeLedger>().ReadAsync());
     }
 
     [Fact]

@@ -292,6 +292,9 @@ public sealed class GamingConfig
     /// <summary>Refresh rate to use while a game runs, by game id. It is put back when the game closes.</summary>
     public Dictionary<string, int> RefreshRates { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Games that always get a clean match, without avgstef's overlay, crosshair and fan driver.</summary>
+    public List<string> CleanGames { get; set; } = [];
+
     /// <summary>Video chosen by the user for a game's picture, by game id.</summary>
     public Dictionary<string, string> Clips { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
@@ -308,6 +311,7 @@ public sealed class GamingConfig
         PauseAvgstefBackgroundWork = PauseAvgstefBackgroundWork,
         RecordSessions = RecordSessions,
         RecordFrames = RecordFrames,
+        CleanGames = [.. CleanGames],
         IgnoredGameIds = [.. IgnoredGameIds],
         CustomGames = CustomGames.Select(c => new CustomGame { Name = c.Name, ExecutablePath = c.ExecutablePath }).ToList(),
         ExecutableOverrides = new Dictionary<string, string>(ExecutableOverrides, StringComparer.OrdinalIgnoreCase),
@@ -325,6 +329,7 @@ public sealed class GamingConfig
         AppsToClose = (AppsToClose ?? []).Select(GamingRules.CleanProcessName).OfType<string>()
             .Where(n => !GamingRules.IsProtectedProcess(n))
             .Distinct(StringComparer.OrdinalIgnoreCase).Take(MaxAppsToClose).ToList();
+        CleanGames = (CleanGames ?? []).Where(id => !string.IsNullOrWhiteSpace(id)).Distinct(StringComparer.OrdinalIgnoreCase).Take(1000).ToList();
         IgnoredGameIds = (IgnoredGameIds ?? []).Where(id => !string.IsNullOrWhiteSpace(id)).Distinct(StringComparer.OrdinalIgnoreCase).Take(1000).ToList();
         CustomGames = (CustomGames ?? [])
             .Where(c => c is not null && !string.IsNullOrWhiteSpace(c.ExecutablePath) && c.ExecutablePath.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))

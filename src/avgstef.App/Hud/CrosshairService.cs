@@ -1,3 +1,4 @@
+using avgstef.Core.Gaming;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -61,8 +62,10 @@ public sealed class CrosshairDrawing : FrameworkElement
 }
 
 /// <summary>Shows the crosshair in the middle of the game's screen. Clicks go through it and the game is not touched.</summary>
-public sealed class CrosshairService : IDisposable
+public sealed class CrosshairService : IDisposable, IMatchPausable
 {
+    private bool _isPaused;
+
     private const double Side = 201;
 
     private readonly HudConfigStore _config;
@@ -89,6 +92,17 @@ public sealed class CrosshairService : IDisposable
         Apply();
     }
 
+    /// <summary>Hidden for a clean match, without touching the user's switch.</summary>
+    public bool IsPaused
+    {
+        get => _isPaused;
+        set
+        {
+            _isPaused = value;
+            Apply();
+        }
+    }
+
     public void Toggle() => _config.Update(c => c.Crosshair.Enabled = !c.Crosshair.Enabled);
 
     public void Dispose() => Hide();
@@ -96,7 +110,7 @@ public sealed class CrosshairService : IDisposable
     private void Apply()
     {
         var crosshair = _config.Current.Crosshair;
-        if (!crosshair.Enabled || (crosshair.OnlyInGames && !_boost.IsGameRunning))
+        if (_isPaused || !crosshair.Enabled || (crosshair.OnlyInGames && !_boost.IsGameRunning))
         {
             Hide();
             return;

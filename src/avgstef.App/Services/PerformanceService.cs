@@ -3,6 +3,7 @@ using System.Globalization;
 using System.IO;
 using avgstef.App.Demo;
 using avgstef.Core.Configuration;
+using avgstef.Core.Gaming;
 using avgstef.Core.Notifications;
 using avgstef.Core.Performance;
 using avgstef.Core.Results;
@@ -22,7 +23,7 @@ public sealed record PerformanceReading(GraphicsReading Graphics, double? Proces
 /// Uses a performance profile: fans, graphics card and Windows power mode. Changes are taken back when avgstef closes,
 /// and by a small watchdog process when avgstef ends without closing. New clocks are only kept after a test.
 /// </summary>
-public sealed class PerformanceService : IDisposable
+public sealed class PerformanceService : IDisposable, IMatchPausable
 {
     private const double HottestInTest = 90;
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(1);
@@ -52,6 +53,7 @@ public sealed class PerformanceService : IDisposable
     private bool _mustPutBack;
     private int _watchers;
     private volatile bool _fansOpen;
+    private volatile bool _boardPaused;
     private bool _testing;
     private int _failures;
     private volatile bool _disposed;
@@ -336,6 +338,17 @@ public sealed class PerformanceService : IDisposable
 
     public bool IsDriverInstalled => _fans.IsDriverInstalled;
 
+    /// <summary>For a clean match the mainboard controls the case fans itself, and avgstef leaves the fan driver alone.</summary>
+    public bool IsPaused
+    {
+        get => _boardPaused;
+        set
+        {
+            _boardPaused = value;
+            Wake();
+        }
+    }
+
     public void Dispose()
     {
         if (_disposed)
@@ -591,7 +604,17 @@ public sealed class PerformanceService : IDisposable
             }
 
             IReadOnlyList<FanReading> fans = [];
-            if (_fans.IsDriverInstalled && (_fansOpen || Volatile.Read(ref _watchers) > 0 || _boardRules.Count > 0))
+            if (_boardPaused)
+            {
+                if (_fansOpen)
+                {
+                    // First give the fans back, then stay away from the driver.
+                    LetGo(_fans.Reset);
+                    _fansOpen = false;
+                    FanProblem = "Paused for a clean match. The mainboard controls the fans now.";
+                }
+            }
+            else if (_fans.IsDriverInstalled && (_fansOpen || Volatile.Read(ref _watchers) > 0 || _boardRules.Count > 0))
             {
                 FanProblem = _fans.Open();
                 _fansOpen = true;
@@ -615,7 +638,7 @@ public sealed class PerformanceService : IDisposable
             }
 
             _failures = 0;
-            var latest = new PerformanceReading(reading, _fans.ProcessorTemperature, fans, wanted);
+            var latest = new PerformanceReading(reading, _boardPaused ? null : _fans.ProcessorTemperature, fans, wanted);
             _dispatcher.Post(() =>
             {
                 Latest = latest;

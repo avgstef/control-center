@@ -50,6 +50,9 @@ public static class ModuleIds
     public const string Network = "network";
     public const string Care = "care";
 
+    /// <summary>The check before a match and the clean match.</summary>
+    public const string Match = "match";
+
     /// <summary>Explains tweaks from the internet.</summary>
     public const string TweakCheck = "tweakcheck";
 

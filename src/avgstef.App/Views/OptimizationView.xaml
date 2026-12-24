@@ -158,7 +158,7 @@
           <TextBlock Text="{Binding RetiredNote}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" VerticalAlignment="Center" />
         </DockPanel>
       </Border>
-      <TextBlock Text="{Binding Message}" Style="{StaticResource Text.Secondary}" Margin="2,0,0,10"
+      <TextBlock Text="{Binding Message}" ui:Announce.Of="{Binding Message}" Style="{StaticResource Text.Secondary}" Margin="2,0,0,10"
                  Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
     </StackPanel>
 
