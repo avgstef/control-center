@@ -374,12 +374,17 @@ internal sealed class ShowcaseTour(string folder, MainWindow window, IServicePro
             // A menu or the search list is a window of its own and has to be laid on top.
             foreach (var popup in Find<Popup>(window).Where(p => p is { IsOpen: true, Child: FrameworkElement { IsLoaded: true } }))
             {
-                var child = (FrameworkElement)popup.Child;
-                var bounds = VisualTreeHelper.GetDescendantBounds(child);
+                // The outermost part of that window, because the child itself is moved inside it by its margin.
+                Visual root = popup.Child;
+                while (VisualTreeHelper.GetParent(root) is Visual parent)
+                {
+                    root = parent;
+                }
+
+                var bounds = VisualTreeHelper.GetDescendantBounds(root);
                 if (!bounds.IsEmpty)
                 {
-                    var corner = child.PointToScreen(bounds.TopLeft);
-                    context.DrawRectangle(new VisualBrush(child) { ViewboxUnits = BrushMappingMode.Absolute, Viewbox = bounds, Stretch = Stretch.Fill }, null, new Rect(corner, bounds.Size));
+                    context.DrawRectangle(new VisualBrush(root) { ViewboxUnits = BrushMappingMode.Absolute, Viewbox = bounds, Stretch = Stretch.Fill }, null, new Rect(root.PointToScreen(bounds.TopLeft), bounds.Size));
                 }
             }
         }
