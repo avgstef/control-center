@@ -30,7 +30,7 @@ public sealed class BusyLine : LiveElement
 
     protected override void Advance(double seconds)
     {
-        _time += seconds / MotionSettings.SpeedFactor;
+        _time += Pulse.IsByHand ? seconds : seconds / MotionSettings.SpeedFactor;
         InvalidateVisual();
     }
 

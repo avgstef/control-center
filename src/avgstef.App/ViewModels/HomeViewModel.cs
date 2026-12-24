@@ -188,7 +188,7 @@ public sealed class HomeViewModel : ObservableObject, IPageLifecycle
         _hub.Updated += (_, _) => RefreshReadings();
         _gaming.Changed += (_, _) => OnPropertyChanged(nameof(BoostOn));
         _hud.Changed += (_, _) => OnPropertyChanged(nameof(OverlayOn));
-        _clock = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(1) };
+        _clock = new DispatcherTimer(DispatcherPriority.Background) { Interval = Film.Time(TimeSpan.FromSeconds(1)) };
         _clock.Tick += (_, _) => Tick();
     }
 

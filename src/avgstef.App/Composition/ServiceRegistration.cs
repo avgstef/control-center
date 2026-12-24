@@ -137,6 +137,13 @@ public static class ServiceRegistration
             services.AddSingleton<IProcessorPower, DemoProcessorPower>();
             services.AddSingleton<ISystemTrace, DemoTrace>();
             services.AddSingleton<IDnsSwitcher, DemoDns>();
+            if (Film.IsOn)
+            {
+                var readings = new FilmReadings();
+                services.AddSingleton<IPerformanceSource>(readings);
+                services.AddSingleton<IGpuLoadSource>(readings);
+                services.AddSingleton<IGpuTemperatureSource>(readings);
+            }
         }
         else
         {

@@ -4,7 +4,7 @@ name: Build
 on:
   push:
     branches: ["avgstef-2.0"]
-    paths-ignore: ["marketing/**", ".github/workflows/film.yml", "src/avgstef.App/Demo/FilmTour.cs"]
+    paths-ignore: ["marketing/**", ".github/workflows/film.yml", "src/avgstef.App/Demo/FilmTour.cs", "src/avgstef.App/Demo/ShowcaseTour.cs"]
   workflow_dispatch:
 
 permissions:

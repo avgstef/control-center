@@ -1,10 +1,10 @@
 name: Film
 
-# avgstef records its own pages for its videos. Runs when a file in marketing or the film script changes.
+# avgstef films itself for its videos: real mouse, real window, sample data. Runs when a film script or its material changes.
 on:
   push:
     branches: ["avgstef-2.0"]
-    paths: ["marketing/**", ".github/workflows/film.yml", "src/avgstef.App/Demo/FilmTour.cs"]
+    paths: ["marketing/**", ".github/workflows/film.yml", "src/avgstef.App/Demo/FilmTour.cs", "src/avgstef.App/Demo/ShowcaseTour.cs"]
   workflow_dispatch:
 
 permissions:
@@ -14,6 +14,10 @@ jobs:
   film:
     runs-on: windows-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        scene: [home, fans, tune, care, match, sessions]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
@@ -26,11 +30,16 @@ jobs:
       - name: Film
         shell: pwsh
         env:
-          AVGSTEF_FILM: "overlay"
+          AVGSTEF_SHOW: ${{ matrix.scene }}
+          AVGSTEF_FILM_SLOWER: "24"
+          AVGSTEF_FILM_ART: ${{ github.workspace }}\marketing\showcase
+          AVGSTEF_FILM_CLIP: ${{ github.workspace }}\clip.mp4
         run: |
           Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction SilentlyContinue
           Start-Sleep 2
           $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + $env:Path
+          # The game's recording runs slower by the same amount as everything else.
+          ffmpeg -y -loglevel error -i marketing/showcase/redeclipse-clip.mp4 -vf "setpts=$env:AVGSTEF_FILM_SLOWER*PTS" -fps_mode passthrough -an -c:v libx264 -crf 18 -preset fast clip.mp4
           $app = Start-Process artifacts/publish/win-x64/avgstef.exe -ArgumentList '--film','film' -PassThru
           if (-not $app.WaitForExit(1500000)) { $app.Kill(); Write-Warning 'Filming took too long' }
           Get-ChildItem film | Select-Object Name, Length

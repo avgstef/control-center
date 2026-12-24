@@ -1,4 +1,8 @@
+using System.IO;
+using avgstef.Core.Gaming;
+using avgstef.Core.Monitoring;
 using avgstef.Core.Performance;
+using avgstef.Core.SystemInfo;
 
 namespace avgstef.App.Demo;
 
@@ -9,6 +13,15 @@ namespace avgstef.App.Demo;
 internal static class Film
 {
     public static bool IsOn { get; set; }
+
+    /// <summary>
+    /// How much slower than in real life everything runs while it is filmed. A picture takes longer to make than to show, and
+    /// this gives it the time. 1 when nothing is filmed.
+    /// </summary>
+    public static double Slower { get; set; } = 1;
+
+    /// <summary>A waiting time as long as it looks in the film.</summary>
+    public static TimeSpan Time(TimeSpan time) => time * Slower;
 
     /// <summary>The time in the film.</summary>
     public static DateTimeOffset Now { get; set; } = new(2026, 12, 23, 20, 0, 0, TimeSpan.Zero);
@@ -22,4 +35,37 @@ internal static class Film
 internal sealed class FilmTime : TimeProvider
 {
     public override DateTimeOffset GetUtcNow() => Film.Now;
+}
+
+/// <summary>Three free games whose pictures may be shown in a video. The files come from marketing/showcase.</summary>
+internal static class FilmGames
+{
+    private static readonly string Folder = Environment.GetEnvironmentVariable("AVGSTEF_FILM_ART") ?? string.Empty;
+
+    public static IReadOnlyList<GameInfo> All { get; } =
+    [
+        Game("redeclipse", "Red Eclipse", 2),
+        Game("supertuxkart", "SuperTuxKart", 1),
+        Game("warzone2100", "Warzone 2100", 1),
+    ];
+
+    private static GameInfo Game(string file, string name, long gigabytes)
+        => new("film:" + file, name, GameLauncher.Custom, @"C:\Games\" + name, null, gigabytes << 30, null, null, Path.Combine(Folder, file + "-cover.jpg"), Path.Combine(Folder, file + "-hero.jpg"));
+}
+
+/// <summary>Calm readings for the film. The machine that films is busy with filming, and that is nothing to show.</summary>
+internal sealed class FilmReadings : IPerformanceSource, IGpuLoadSource, IGpuTemperatureSource
+{
+    private int _step;
+
+    PerformanceSample IPerformanceSource.Sample()
+    {
+        var wave = Math.Sin(++_step / 2.3);
+        const ulong gigabyte = 1UL << 30;
+        return new PerformanceSample(Film.Now, 14 + (5 * wave), new MemoryStatus(32 * gigabyte, (ulong)((20.6 + (0.2 * wave)) * gigabyte)), new NetworkThroughput(420_000 + (90_000 * wave), 38_000), BatteryStatus.NoBattery);
+    }
+
+    double? IGpuLoadSource.Sample() => 9 + (4 * Math.Sin(_step / 1.7));
+
+    double? IGpuTemperatureSource.Sample() => 44;
 }

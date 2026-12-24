@@ -66,7 +66,7 @@ public sealed class ChangeDay(DateTime date, string title, Func<ChangeDay, Task>
 
     internal void Show(IReadOnlyList<ChangeItem> items)
     {
-        ListUpdate.Apply(Items, items, i => i.Entry.Id, (old, now) => old.Entry == now.Entry);
+        ListUpdate.Apply(Items, items, i => i.Entry.Id, (old, now) => old.Entry.ShowsTheSameAs(now.Entry));
         OnPropertyChanged(nameof(CanUndo));
     }
 }
@@ -80,6 +80,7 @@ public sealed class ChangesViewModel : ObservableObject, IPageLifecycle
     private readonly IActivityLog _activity;
     private readonly TimeProvider _time;
     private IReadOnlyList<ChangeEntry> _entries = [];
+    private IReadOnlyList<ChangeEntry>? _sample;
     private bool _showUndone;
     private bool _isBusy;
     private bool _isLoaded;
@@ -153,7 +154,7 @@ public sealed class ChangesViewModel : ObservableObject, IPageLifecycle
     {
         try
         {
-            _entries = DemoMode.IsOn ? DemoChanges.All(_time.GetLocalNow()) : await Task.Run(() => _ledger.ReadAsync());
+            _entries = DemoMode.IsOn ? _sample ??= DemoChanges.All(_time.GetLocalNow()) : await Task.Run(() => _ledger.ReadAsync());
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
@@ -222,7 +223,16 @@ public sealed class ChangesViewModel : ObservableObject, IPageLifecycle
     {
         if (DemoMode.IsOn)
         {
-            Message = "This is the demo, so nothing was changed.";
+            // Only the sample list changes, so the page can be tried out.
+            var ids = entries.Select(e => e.Id).ToHashSet();
+            _sample = _entries.Select(e => e.Clone()).ToList();
+            foreach (var entry in _sample.Where(e => ids.Contains(e.Id)))
+            {
+                entry.UndoneAt = _time.GetLocalNow();
+            }
+
+            await LoadAsync();
+            Message = Film.IsOn ? $"{Amount.Of(entries.Count, "change")} put back and checked." : "Taken off the list. This is the demo, so nothing on your PC was changed.";
             return;
         }
 

@@ -100,6 +100,7 @@ public partial class App : Application
 #if TOURS
         var filmFolder = FilmTour.FolderFrom(e.Args);
         Film.IsOn = filmFolder is not null;
+        Film.Slower = Film.IsOn && double.TryParse(Environment.GetEnvironmentVariable("AVGSTEF_FILM_SLOWER"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var slower) ? Math.Clamp(slower, 1, 60) : 1;
         var captureFolder = CaptureTour.FolderFrom(e.Args);
         isDemo |= Film.IsOn || (captureFolder is not null && !CaptureTour.IsReal(e.Args));
 #endif
@@ -151,12 +152,12 @@ public partial class App : Application
 
             LogFileMaintenance.DeleteExpiredLogs(paths.LogDirectory, settings.LogRetentionDays, DateTimeOffset.Now, _logger);
 
-            _services.GetRequiredService<LiveMonitorService>().Start(TimeSpan.FromSeconds(settings.MonitoringRefreshSeconds));
-            if (DemoMode.IsOn && !Film.IsOn)
+            _services.GetRequiredService<LiveMonitorService>().Start(Film.Time(TimeSpan.FromSeconds(settings.MonitoringRefreshSeconds)));
+            if (DemoMode.IsOn)
             {
-                DemoGames.AddSessions(_services.GetRequiredService<GameSessionStore>(), DateTimeOffset.Now);
+                DemoGames.AddSessions(_services.GetRequiredService<GameSessionStore>(), Film.IsOn ? Film.Now : DateTimeOffset.Now);
             }
-            else if (!DemoMode.IsOn)
+            else
             {
                 _services.GetRequiredService<AlertService>().Start();
                 _services.GetRequiredService<UpdateCenterService>().Start();
@@ -212,7 +213,15 @@ public partial class App : Application
 #if TOURS
             if (filmFolder is not null)
             {
-                await new FilmTour(filmFolder, window, _services).RunAsync();
+                if (Environment.GetEnvironmentVariable("AVGSTEF_SHOW") is { Length: > 0 } scene)
+                {
+                    await new ShowcaseTour(filmFolder, window, _services).RunAsync(scene);
+                }
+                else
+                {
+                    await new FilmTour(filmFolder, window, _services).RunAsync();
+                }
+
                 window.Exit();
                 return;
             }

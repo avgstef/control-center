@@ -286,7 +286,9 @@ public sealed class ChangeLedgerTests : IDisposable
         Assert.Same(yesterday, page.Days[1]);
         Assert.Same(row, page.Days[1].Items[0]);
         page.ShowUndone = false;
+        await page.LoadAsync();
         Assert.Same(yesterday, Assert.Single(page.Days));
+        Assert.Same(row, yesterday.Items[0]);
     }
 
     private sealed class RecordingConfirmation : IConfirmationService

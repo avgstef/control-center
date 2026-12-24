@@ -40,6 +40,10 @@ public sealed class ChangeEntry
 
     public bool IsActive => UndoneAt is null;
 
+    /// <summary>True when nothing that is shown differs. Every reading of the list makes new objects.</summary>
+    public bool ShowsTheSameAs(ChangeEntry other)
+        => other is not null && (Id, Kind, Name, Detail, At, UndoneAt, Until) == (other.Id, other.Kind, other.Name, other.Detail, other.At, other.UndoneAt, other.Until);
+
     public ChangeEntry Clone() => (ChangeEntry)MemberwiseClone();
 }
 

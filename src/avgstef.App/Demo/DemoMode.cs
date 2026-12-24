@@ -43,6 +43,7 @@ public static class DemoGames
     /// <summary>Sample sessions, so the reports, the playtime widget and "last played" have something to show.</summary>
     public static void AddSessions(GameSessionStore store, DateTimeOffset now)
     {
+        var games = Film.IsOn ? FilmGames.All : All;
         if (store.All.Count > 0)
         {
             return;
@@ -62,16 +63,17 @@ public static class DemoGames
             (1, 2, 190, 92, "Smooth the whole way."),
             (0, 1, 102, 97, "The graphics card was the limit."),
         ];
-        foreach (var (game, days, minutes, gpu, finding) in sessions)
+        foreach (var (sample, days, minutes, gpu, finding) in sessions)
         {
+            var game = sample % games.Count;
             var started = now.Date.AddDays(-days).AddHours(20);
             var start = new DateTimeOffset(started, now.Offset);
             var latest = game == 0 && days == 1;
             var average = game == 0 ? latest ? 51.0 : 58 + (days % 3) : 90 + (game * 11);
             var report = new GameSessionReport
             {
-                GameId = All[game].Id,
-                GameName = All[game].Name,
+                GameId = games[game].Id,
+                GameName = games[game].Name,
                 Started = start,
                 Ended = start.AddMinutes(minutes),
                 Samples = minutes * 20,
@@ -139,7 +141,7 @@ internal static class DemoCrashes
 internal sealed class DemoLibraryScanner : IGameLibraryScanner
 {
     public Task<IReadOnlyList<GameInfo>> ScanAsync(IReadOnlyList<CustomGame> custom, CancellationToken cancellationToken = default)
-        => Task.FromResult(Film.IsOn ? [] : DemoGames.All);
+        => Task.FromResult(Film.IsOn ? FilmGames.All : DemoGames.All);
 }
 
 /// <summary>A pretend 165 Hz display that starts at 60 Hz. Nothing reaches the real screen.</summary>

@@ -213,7 +213,7 @@ public sealed class CareCheck(string name, string action, Func<Task<(CareState S
     {
         State = CareState.Checking;
         Note = "Checking";
-        var shown = Task.Delay(atLeast);
+        var shown = Task.Delay(Film.Time(atLeast));
         (CareState State, string Note) result;
         try
         {

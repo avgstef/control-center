@@ -28,7 +28,7 @@ public sealed class MatchFactsReader(
     {
         if (DemoMode.IsOn)
         {
-            await Task.Delay(1500, cancellationToken);
+            await Task.Delay(Film.Time(TimeSpan.FromSeconds(1.5)), cancellationToken);
             return new MatchFacts(false, 9.4 * 1024 * 1024, "Steam", displays.List(), true, 214L << 30, Sample(1), Sample(14), null);
         }
 

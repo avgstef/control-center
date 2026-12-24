@@ -20,6 +20,7 @@ public static class Pulse
     private static TimeSpan _last;
     private static bool _hooked;
     private static bool _suspended;
+    private static bool _byHand;
 
     public static bool IsSuspended
     {
@@ -27,6 +28,17 @@ public static class Pulse
         set
         {
             _suspended = value;
+            Update();
+        }
+    }
+
+    /// <summary>For recordings: nothing moves by itself any more, only with <see cref="Step"/>.</summary>
+    public static bool IsByHand
+    {
+        get => _byHand;
+        set
+        {
+            _byHand = value;
             Update();
         }
     }
@@ -49,7 +61,7 @@ public static class Pulse
 
     private static void Update()
     {
-        var run = !_suspended && Subscribers.Count > 0;
+        var run = !_suspended && !_byHand && Subscribers.Count > 0;
         var interval = run ? Subscribers.Min(s => s.Interval) : 0;
 
         // Listening to every frame keeps Windows drawing all the time. A slow light or a graph does not need that.
