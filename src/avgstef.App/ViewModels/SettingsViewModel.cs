@@ -54,6 +54,9 @@ public sealed class AppearanceChoice : ObservableObject
 /// </summary>
 public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHeroStats
 {
+    private AppSettings? _opened;
+    private CancellationTokenSource? _pendingSave;
+    private string _saveStatus = string.Empty;
     private static readonly TimeSpan AppearanceSaveDelay = TimeSpan.FromMilliseconds(350);
 
     private readonly IAppearancePreview? _preview;
@@ -131,6 +134,7 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
         SaveCommand = new AsyncRelayCommand(SaveAsync, () => IsDirty && !IsSaving);
         RevertCommand = new RelayCommand(Revert, () => IsDirty && !IsSaving);
         RestoreDefaultsCommand = new RelayCommand(RestoreDefaults, () => !IsSaving);
+        UndoCommand = new AsyncRelayCommand(UndoAsync, () => CanUndo && !IsSaving);
         OpenConfigurationFolderCommand = new RelayCommand(() => OpenFolder(_paths.ConfigurationDirectory));
         OpenLogFolderCommand = new RelayCommand(() => OpenFolder(_paths.LogDirectory));
         OpenDataFolderCommand = new RelayCommand(() => OpenFolder(_paths.ApplicationDataDirectory));
@@ -300,7 +304,7 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
 
     public string ActivePresetName => AppearancePresets.All.FirstOrDefault(p => p.Matches(_look))?.Name ?? "Custom mix";
 
-    public string AppearanceStatus { get; private set; } = "Changes to your look are saved automatically.";
+    public string AppearanceStatus { get; private set; } = "Every change works at once and is saved.";
 
     /// <summary>Saves pending appearance changes now instead of after the short delay. Used when leaving the page and by tests.</summary>
     internal async Task FlushAppearanceAsync()
@@ -410,7 +414,9 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
             var saved = _saved.Clone();
             saved.CopyAppearanceFrom(_settings.Current);
             _saved = saved;
-            SetAppearanceStatus("Look saved.");
+            SetAppearanceStatus("Saved. It works already.");
+            SaveStatus = "Saved. It works already.";
+            ShowUndo();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -488,6 +494,14 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
     public IRelayCommand RevertCommand { get; }
 
     public IRelayCommand RestoreDefaultsCommand { get; }
+
+    /// <summary>Back to how everything on this page was when it was opened.</summary>
+    public IAsyncRelayCommand UndoCommand { get; }
+
+    /// <summary>Something was changed since the page was opened.</summary>
+    public bool CanUndo => _opened is { } before && !SameSettings(before, _settings.Current);
+
+    public string SaveStatus { get => _saveStatus; private set => SetProperty(ref _saveStatus, value); }
 
     public IRelayCommand OpenConfigurationFolderCommand { get; }
 
@@ -676,6 +690,8 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
 
     public void OnNavigatedTo()
     {
+        _opened = _settings.Current;
+        ShowUndo();
         _ = AfterRestart.RefreshAsync();
         if (!IsDirty)
         {
@@ -690,7 +706,71 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
         {
             _ = FlushAppearanceAsync();
         }
+
+        if (_pendingSave is not null)
+        {
+            _ = SaveNowAsync();
+        }
     }
+
+    /// <summary>State such as the last update check changes by itself and is nothing to undo.</summary>
+    private static bool SameSettings(AppSettings a, AppSettings b)
+        => a.HasSameAppearance(b) && a.AlertsEnabled == b.AlertsEnabled && a.CpuAlertPercent == b.CpuAlertPercent
+            && a.MemoryAlertPercent == b.MemoryAlertPercent && a.LowDiskAlertPercent == b.LowDiskAlertPercent
+            && a.MonitoringRefreshSeconds == b.MonitoringRefreshSeconds && a.MinimumLogLevel == b.MinimumLogLevel
+            && a.ShowInformationalNotifications == b.ShowInformationalNotifications && a.LogRetentionDays == b.LogRetentionDays
+            && a.DownloadAppIcons == b.DownloadAppIcons && a.ShowGameFootage == b.ShowGameFootage
+            && a.CheckForNewVersion == b.CheckForNewVersion && (a.UpdateCheckIntervalHours > 0) == (b.UpdateCheckIntervalHours > 0)
+            && a.CreateRestorePointBeforeChanges == b.CreateRestorePointBeforeChanges && a.StartWithWindows == b.StartWithWindows
+            && a.StartMinimized == b.StartMinimized;
+
+    private void ShowUndo()
+    {
+        OnPropertyChanged(nameof(CanUndo));
+        UndoCommand.NotifyCanExecuteChanged();
+    }
+
+    private async Task UndoAsync()
+    {
+        if (_opened is not { } before)
+        {
+            return;
+        }
+
+        _pendingSave?.Cancel();
+        _pendingSave = null;
+        LoadFrom(before);
+        await SaveAsync();
+        SaveStatus = "Your earlier settings are back.";
+    }
+
+    /// <summary>Saves a moment after the last change, so moving a slider writes the file once.</summary>
+    private async Task SaveSoonAsync()
+    {
+        _pendingSave?.Cancel();
+        var pending = _pendingSave = new CancellationTokenSource();
+        try
+        {
+            await Task.Delay(AppearanceSaveDelay, pending.Token).ConfigureAwait(true);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        await SaveNowAsync();
+    }
+
+    private async Task SaveNowAsync()
+    {
+        _pendingSave?.Cancel();
+        _pendingSave = null;
+        if (IsDirty)
+        {
+            await SaveAsync();
+        }
+    }
+
 
     internal AppSettings BuildSettings()
     {
@@ -735,7 +815,7 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
             _saved = _settings.Current;
             LoadFrom(_saved);
             _activity.Record(ActivitySeverity.Success, "Settings saved");
-            _notifications.Post(NotificationSeverity.Success, "Settings saved", "Your preferences were written to settings.json and applied.");
+            SaveStatus = "Saved. It works already.";
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -746,6 +826,7 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
         finally
         {
             IsSaving = false;
+            ShowUndo();
         }
     }
 
@@ -759,7 +840,7 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
 
     private void RestoreDefaults()
     {
-        // Fills the form with defaults; the user still reviews and saves.
+        // Works at once like every other change here, and Undo brings the old values back.
         var defaults = new AppSettings();
         RefreshSeconds = defaults.MonitoringRefreshSeconds;
         MinimumLogLevel = defaults.MinimumLogLevel;
@@ -845,6 +926,7 @@ public sealed class SettingsViewModel : ObservableObject, IPageLifecycle, IHasHe
         {
             OnPropertyChanged(nameof(IsDirty));
             RefreshCommandStates();
+            _ = SaveSoonAsync();
         }
     }
 

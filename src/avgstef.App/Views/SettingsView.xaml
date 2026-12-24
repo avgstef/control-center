@@ -9,7 +9,7 @@
     <Style x:Key="ChoiceTile" TargetType="Button">
       <Setter Property="Margin" Value="0,0,10,10" />
       <Setter Property="Cursor" Value="Hand" />
-      <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
       <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
       <Setter Property="Template">
         <Setter.Value>
@@ -21,9 +21,6 @@
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
                 <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Brush.BorderStrong}" />
-              </Trigger>
-              <Trigger Property="IsKeyboardFocused" Value="True">
-                <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Brush.AccentBorderSoft}" />
               </Trigger>
               <DataTrigger Binding="{Binding IsSelected}" Value="True">
                 <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
@@ -40,7 +37,7 @@
       <Setter Property="Height" Value="38" />
       <Setter Property="Margin" Value="0,0,8,8" />
       <Setter Property="Cursor" Value="Hand" />
-      <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
@@ -49,9 +46,6 @@
               <Ellipse Margin="5"><Ellipse.Fill><SolidColorBrush Color="{Binding PrimaryColor}" /></Ellipse.Fill></Ellipse>
             </Grid>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsKeyboardFocused" Value="True">
-                <Setter TargetName="Ring" Property="Opacity" Value="0.5" />
-              </Trigger>
               <DataTrigger Binding="{Binding IsSelected}" Value="True">
                 <Setter TargetName="Ring" Property="Opacity" Value="1" />
               </DataTrigger>
@@ -64,52 +58,18 @@
   </UserControl.Resources>
 
   <DockPanel>
-    <!-- Save bar -->
-    <Border DockPanel.Dock="Bottom" Margin="28,0,24,20" Padding="18,12" CornerRadius="{DynamicResource Radius.Card}"
-            Background="{DynamicResource Brush.SurfaceRaised}" BorderBrush="{DynamicResource Brush.BorderStrong}" BorderThickness="1">
-      <DockPanel>
-        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-          <Button Content="Restore defaults" Style="{StaticResource Button.Secondary}" Margin="0,0,8,0"
-                  Command="{Binding RestoreDefaultsCommand}"
-                  ToolTip="Fill the form with default values. Nothing is saved until you press Save." />
-          <Button Content="Revert" Style="{StaticResource Button.Secondary}" Margin="0,0,8,0" Command="{Binding RevertCommand}" />
-          <Button Content="Save changes" Style="{StaticResource Button.Primary}" Command="{Binding SaveCommand}" MinWidth="120" />
-        </StackPanel>
-        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-          <Ellipse Width="8" Height="8" Margin="0,0,10,0">
-            <Ellipse.Style>
-              <Style TargetType="Ellipse">
-                <Setter Property="Fill" Value="{StaticResource Brush.Success}" />
-                <Style.Triggers>
-                  <DataTrigger Binding="{Binding IsDirty}" Value="True">
-                    <Setter Property="Fill" Value="{DynamicResource Brush.Accent}" />
-                  </DataTrigger>
-                </Style.Triggers>
-              </Style>
-            </Ellipse.Style>
-          </Ellipse>
-          <TextBlock>
-            <TextBlock.Style>
-              <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Secondary}">
-                <Setter Property="Text" Value="All changes saved" />
-                <Style.Triggers>
-                  <DataTrigger Binding="{Binding IsDirty}" Value="True">
-                    <Setter Property="Text" Value="You have unsaved changes" />
-                    <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
-                  </DataTrigger>
-                  <DataTrigger Binding="{Binding IsSaving}" Value="True">
-                    <Setter Property="Text" Value="Saving…" />
-                  </DataTrigger>
-                </Style.Triggers>
-              </Style>
-            </TextBlock.Style>
-          </TextBlock>
-        </StackPanel>
-      </DockPanel>
+    <!-- Every change works at once. What it was before is one click away. -->
+    <Border DockPanel.Dock="Bottom" Margin="24,0,24,20" Padding="20,10" CornerRadius="{DynamicResource Radius.Card}" HorizontalAlignment="Left"
+            Background="{DynamicResource Brush.SurfaceRaised}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+            Visibility="{Binding CanUndo, Converter={StaticResource BoolToVisibility}}">
+      <StackPanel Orientation="Horizontal">
+        <TextBlock Text="{Binding SaveStatus}" AutomationProperties.LiveSetting="Polite" VerticalAlignment="Center" Margin="0,0,24,0" />
+        <Button Content="Undo" Style="{StaticResource Button.Secondary}" Command="{Binding UndoCommand}" ToolTip="Back to how these settings were when you opened this page" />
+      </StackPanel>
     </Border>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-      <Grid Margin="24,4,24,20"><Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="980" /></Grid.ColumnDefinitions><StackPanel>
+      <Grid Margin="24,4,24,20"><Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="860" /></Grid.ColumnDefinitions><StackPanel>
 
         <!-- ============================== Personalize avgstef ============================== -->
         <Border Style="{StaticResource Card}" Margin="0,0,0,16">
@@ -117,12 +77,14 @@
             <DockPanel Margin="0,0,0,16">
               <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Padding="12,6" VerticalAlignment="Top"
                       Content="Reset look" Command="{Binding ResetAppearanceCommand}" ToolTip="Back to the default look" />
+              <Button DockPanel.Dock="Right" Style="{StaticResource Button.Text}" VerticalAlignment="Top" Margin="0,0,4,0"
+                      Content="Reset other settings" Command="{Binding RestoreDefaultsCommand}" ToolTip="Everything on this page except the look goes back to its normal value. You can undo it." />
               <StackPanel>
                 <StackPanel Orientation="Horizontal">
                   <ui:GeometryIcon IconKey="Icon.Brush" Width="18" Height="18" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,0,8,0" />
                   <TextBlock Text="Personalize avgstef" Style="{StaticResource Text.SectionTitle}" />
                   <Border Style="{StaticResource Chip.Accent}" Margin="10,0,0,0" Padding="8,2">
-                    <TextBlock Text="{Binding ActivePresetName}" FontSize="11.5" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding ActivePresetName}" FontSize="12" FontWeight="SemiBold" />
                   </Border>
                 </StackPanel>
                 <TextBlock Text="{Binding AppearanceStatus}" Style="{StaticResource Text.Caption}" Margin="0,4,0,0" />
@@ -209,7 +171,7 @@
             </Grid.ColumnDefinitions>
             <StackPanel Margin="0,4,16,0">
               <TextBlock Text="Transparency" FontWeight="SemiBold" />
-              <TextBlock Text="How much of your wallpaper shows through." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+              <TextBlock Text="How much of your wallpaper shows through the sidebar." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
             </StackPanel>
             <StackPanel Grid.Column="1">
             <WrapPanel>
@@ -253,7 +215,7 @@
             </Grid.ColumnDefinitions>
             <StackPanel Margin="0,4,16,0">
               <TextBlock Text="Light" FontWeight="SemiBold" />
-              <TextBlock Text="The glow in your accent colour." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+              <TextBlock Text="The light in the sidebar, in your accent colour." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
             </StackPanel>
             <StackPanel Grid.Column="1">
             <WrapPanel>

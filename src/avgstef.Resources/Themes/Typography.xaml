@@ -11,6 +11,29 @@
   <FontFamily x:Key="Font.Display">Segoe UI Variable Display, Segoe UI</FontFamily>
   <FontFamily x:Key="Font.Mono">Cascadia Mono, Consolas</FontFamily>
 
+  <!-- Six sizes: 40 for the one big number, 28 for figures, 20 for page titles, 16 for groups, 14 for text, 12 for notes. -->
+
+  <!-- The mark of the keyboard: one white ring for every control. Windows shows it only while the keyboard is used. -->
+  <Style x:Key="Focus">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Rectangle Margin="-3" Stroke="{DynamicResource Brush.TextPrimary}" StrokeThickness="2" RadiusX="8" RadiusY="8" SnapsToDevicePixels="True" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- The same inside rows that fill their list, where a ring outside would be cut off. -->
+  <Style x:Key="Focus.Inside" BasedOn="{StaticResource Focus}">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Rectangle Margin="1" Stroke="{DynamicResource Brush.TextPrimary}" StrokeThickness="2" RadiusX="6" RadiusY="6" SnapsToDevicePixels="True" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <Style x:Key="Text.PageTitle" TargetType="TextBlock">
     <Setter Property="FontFamily" Value="{DynamicResource Font.Display}" />
     <Setter Property="FontSize" Value="20" />
@@ -20,14 +43,14 @@
 
   <Style x:Key="Text.Hero" TargetType="TextBlock">
     <Setter Property="FontFamily" Value="{DynamicResource Font.Display}" />
-    <Setter Property="FontSize" Value="30" />
+    <Setter Property="FontSize" Value="28" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
   </Style>
 
   <Style x:Key="Text.SectionTitle" TargetType="TextBlock">
     <Setter Property="FontFamily" Value="{DynamicResource Font.Display}" />
-    <Setter Property="FontSize" Value="15" />
+    <Setter Property="FontSize" Value="16" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
   </Style>
@@ -41,7 +64,7 @@
 
   <Style x:Key="Text.Body" TargetType="TextBlock">
     <Setter Property="FontFamily" Value="{DynamicResource Font.UI}" />
-    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontSize" Value="14" />
     <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
     <Setter Property="TextWrapping" Value="Wrap" />
   </Style>
@@ -59,7 +82,7 @@
 
   <Style x:Key="Text.Metric" TargetType="TextBlock">
     <Setter Property="FontFamily" Value="{DynamicResource Font.Display}" />
-    <Setter Property="FontSize" Value="30" />
+    <Setter Property="FontSize" Value="28" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
   </Style>

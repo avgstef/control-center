@@ -55,7 +55,7 @@
             <DataTemplate>
               <Border Style="{StaticResource Row}">
                 <Grid>
-                  <CheckBox x:Name="Pick" Style="{StaticResource Switch}" IsChecked="{Binding IsSelected}" AutomationProperties.Name="{Binding Name}" Margin="0,5,8,5">
+                  <CheckBox x:Name="Pick" Style="{StaticResource Choice}" IsChecked="{Binding IsSelected}" AutomationProperties.Name="{Binding Name}" Margin="0,5,8,5">
                     <StackPanel>
                       <TextBlock Text="{Binding Name}" FontSize="14" TextWrapping="Wrap" />
                       <TextBlock Text="{Binding Description}" Style="{StaticResource Text.Note}" FontSize="12" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Description}" />
@@ -63,7 +63,7 @@
                   </CheckBox>
                   <DockPanel x:Name="Fixed" Visibility="Collapsed" Margin="0,5,8,5">
                     <TextBlock x:Name="State" DockPanel.Dock="Right" Text="On" Style="{StaticResource Text.Note}" VerticalAlignment="Center" Margin="12,0,0,0" />
-                    <TextBlock Text="{Binding Name}" FontSize="14" Foreground="{DynamicResource Brush.TextSecondary}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Name}" FontSize="14" Foreground="{DynamicResource Brush.TextSecondary}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="36,0,0,0" />
                   </DockPanel>
                 </Grid>
               </Border>

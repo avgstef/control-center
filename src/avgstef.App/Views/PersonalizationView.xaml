@@ -129,11 +129,11 @@
                               <TextBlock Text="{Binding Title}" FontWeight="SemiBold" ToolTip="{Binding Description}" />
                               <Border Style="{StaticResource Chip}" Margin="8,0,0,0" Padding="6,1"
                                       Visibility="{Binding IsCustom, Converter={StaticResource BoolToVisibility}}">
-                                <TextBlock Text="Custom value" FontSize="11" />
+                                <TextBlock Text="Custom value" FontSize="12" />
                               </Border>
                               <Border Style="{StaticResource Chip}" Margin="8,0,0,0" Padding="6,1"
                                       Visibility="{Binding EffectText, Converter={StaticResource NullToCollapsed}}">
-                                <TextBlock Text="{Binding EffectText}" FontSize="11" />
+                                <TextBlock Text="{Binding EffectText}" FontSize="12" />
                               </Border>
                             </StackPanel>
                             <TextBlock Text="{Binding Note}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Note}" Margin="22,2,0,0"

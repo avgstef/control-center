@@ -242,7 +242,7 @@ public sealed class PerformanceViewModel : ObservableObject, IPageLifecycle
 
     public bool NeedsAdmin => !_elevation.IsElevated && !Demo.DemoMode.IsOn;
 
-    public LiveReading Temperature { get; } = new("Temperature", 100);
+    public LiveReading Temperature { get; } = new("Temperature", 100, LiveReading.JudgeGraphicsHeat);
 
     public LiveReading Load { get; } = new("Load", 100);
 

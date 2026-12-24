@@ -28,12 +28,12 @@
           <StackPanel>
             <DockPanel>
               <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                <TextBlock Text="Down" Style="{StaticResource Text.Note}" VerticalAlignment="Center" /><TextBlock Text="{Binding DownText}" FontSize="15" FontWeight="SemiBold" Margin="7,0,18,0" />
-                <TextBlock Text="Up" Style="{StaticResource Text.Note}" VerticalAlignment="Center" /><TextBlock Text="{Binding UpText}" FontSize="15" FontWeight="SemiBold" Margin="7,0,0,0" />
+                <TextBlock Text="Down" Style="{StaticResource Text.Note}" VerticalAlignment="Center" /><TextBlock Text="{Binding DownText}" FontSize="16" FontWeight="SemiBold" Margin="7,0,18,0" />
+                <TextBlock Text="Up" Style="{StaticResource Text.Note}" VerticalAlignment="Center" /><TextBlock Text="{Binding UpText}" FontSize="16" FontWeight="SemiBold" Margin="7,0,0,0" />
               </StackPanel>
-              <TextBlock Text="Traffic" Style="{StaticResource Text.Head}" FontSize="15" />
+              <TextBlock Text="Traffic" Style="{StaticResource Text.Head}" FontSize="16" />
             </DockPanel>
-            <ui:LiveGraph Height="54" Margin="0,14,0,8" Value="{Binding DownGraph}" Maximum="{Binding DownMost}" Color="{DynamicResource Color.Accent}" Fills="True" />
+            <ui:LiveGraph Height="54" Margin="0,14,0,8" Value="{Binding DownGraph}" Maximum="{Binding DownMost}" Color="{StaticResource Color.Data}" Fills="True" />
             <Grid MinHeight="300">
               <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding HasTraffic, Converter={StaticResource InverseBoolToVisibility}}">
                 <TextBlock Text="{Binding TrafficNote}" Style="{StaticResource Text.Note}" HorizontalAlignment="Center" />
@@ -67,7 +67,7 @@
             <DockPanel Margin="0,0,0,8">
               <Button DockPanel.Dock="Right" Content="Find the fastest" Command="{Binding TestDnsCommand}" Style="{StaticResource Button.Go}" />
               <StackPanel>
-                <TextBlock Text="DNS" Style="{StaticResource Text.Head}" FontSize="15" />
+                <TextBlock Text="DNS" Style="{StaticResource Text.Head}" FontSize="16" />
                 <TextBlock Text="{Binding AdapterText}" Style="{StaticResource Text.Note}" FontSize="12" Margin="0,2,10,0" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
               </StackPanel>
             </DockPanel>
@@ -77,8 +77,8 @@
                   <Border Style="{StaticResource Row}" MinHeight="46">
                     <DockPanel>
                       <Grid DockPanel.Dock="Right" Width="74">
-                        <Button Content="Use" Command="{Binding UseCommand}" Style="{StaticResource Button.Ghost}" MinHeight="30" FontSize="13" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="{Binding IsActive, Converter={StaticResource InverseBoolToVisibility}}" />
-                        <TextBlock Text="In use" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Accent}" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="{Binding IsActive, Converter={StaticResource BoolToVisibility}}" />
+                        <Button Content="Use" Command="{Binding UseCommand}" Style="{StaticResource Button.Ghost}" MinHeight="30" FontSize="14" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="{Binding IsActive, Converter={StaticResource InverseBoolToVisibility}}" />
+                        <TextBlock Text="In use" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Accent}" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="{Binding IsActive, Converter={StaticResource BoolToVisibility}}" />
                       </Grid>
                       <TextBlock x:Name="Speed" DockPanel.Dock="Right" Text="{Binding Speed}" FontSize="14" Width="70" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Brush.TextSecondary}" />
                       <StackPanel VerticalAlignment="Center">
@@ -102,7 +102,7 @@
             <DockPanel Margin="0,0,0,8">
               <Button DockPanel.Dock="Right" Content="Test ping" Command="{Binding RunLatencyCommand}" Style="{StaticResource Button.Go}" />
               <Button DockPanel.Dock="Right" Content="Stop" Command="{Binding CancelCommand}" Style="{StaticResource Button.Text}" Margin="0,0,6,0" Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}" />
-              <TextBlock Text="Delay to game servers" Style="{StaticResource Text.Head}" FontSize="15" VerticalAlignment="Center" />
+              <TextBlock Text="Delay to game servers" Style="{StaticResource Text.Head}" FontSize="16" VerticalAlignment="Center" />
             </DockPanel>
             <ContentControl Content="{Binding Router}" ContentTemplate="{StaticResource Ping}" Focusable="False" />
             <ContentControl Content="{Binding Internet}" ContentTemplate="{StaticResource Ping}" Focusable="False" />

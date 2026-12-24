@@ -25,7 +25,7 @@
               <StackPanel Orientation="Horizontal">
                 <Ellipse Width="7" Height="7" Margin="0,0,6,0" VerticalAlignment="Center"
                          Fill="{Binding BadgeSeverity, Converter={StaticResource SeverityToBrush}}" />
-                <TextBlock Text="{Binding Badge}" FontSize="11" />
+                <TextBlock Text="{Binding Badge}" FontSize="12" />
               </StackPanel>
             </Border>
             <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
@@ -73,11 +73,11 @@
       </DockPanel>
 
       <!-- Errors and partial-read warnings -->
-      <Border Margin="0,0,0,14" Padding="12,10" CornerRadius="{DynamicResource Radius.Control}" Background="#1FFF4D6A" BorderBrush="#66FF4D6A" BorderThickness="1"
+      <Border Margin="0,0,0,14" Padding="12,10" CornerRadius="{DynamicResource Radius.Control}" Background="{DynamicResource Brush.DangerTint}" BorderBrush="{DynamicResource Brush.DangerEdge}" BorderThickness="1"
               Visibility="{Binding ErrorMessage, Converter={StaticResource NullToCollapsed}}">
         <TextBlock Text="{Binding ErrorMessage}" Style="{StaticResource Text.Body}" />
       </Border>
-      <Border Margin="0,0,0,14" Padding="12,10" CornerRadius="{DynamicResource Radius.Control}" Background="#1FFFC145" BorderBrush="#66FFC145" BorderThickness="1"
+      <Border Margin="0,0,0,14" Padding="12,10" CornerRadius="{DynamicResource Radius.Control}" Background="{DynamicResource Brush.WarningTint}" BorderBrush="{DynamicResource Brush.WarningEdge}" BorderThickness="1"
               Visibility="{Binding Warnings, Converter={StaticResource NullToCollapsed}}">
         <ItemsControl ItemsSource="{Binding Warnings}">
           <ItemsControl.ItemTemplate>
@@ -100,7 +100,7 @@
           <StackPanel>
             <DockPanel Margin="0,0,0,12">
               <Border Style="{StaticResource IconBadge}"><ui:GeometryIcon IconKey="Icon.Cpu" /></Border>
-              <TextBlock DockPanel.Dock="Right" Text="{Binding CpuUsageText}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <TextBlock DockPanel.Dock="Right" Text="{Binding CpuUsageText}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
               <TextBlock Text="Processor" Style="{StaticResource SectionHeader}" />
             </DockPanel>
             <ui:Sparkline Height="48" Margin="0,0,0,14" Values="{Binding CpuHistory}" Maximum="100"
@@ -141,7 +141,7 @@
               <TextBlock Text="Graphics" Style="{StaticResource SectionHeader}" />
             </DockPanel>
             <DockPanel Margin="0,0,0,6">
-              <TextBlock DockPanel.Dock="Right" Text="{Binding GpuUsageText}" FontSize="18" FontWeight="SemiBold" ToolTip="GPU load comes from Windows' GPU performance counters, the same numbers Task Manager shows. It is only measured while this page is open." />
+              <TextBlock DockPanel.Dock="Right" Text="{Binding GpuUsageText}" FontSize="20" FontWeight="SemiBold" ToolTip="GPU load comes from Windows' GPU performance counters, the same numbers Task Manager shows. It is only measured while this page is open." />
               <TextBlock Text="3D load (busiest GPU)" Style="{StaticResource Text.Secondary}" VerticalAlignment="Center" />
             </DockPanel>
             <ui:Sparkline Height="48" Margin="0,0,0,14" Values="{Binding GpuHistory}" Maximum="100"

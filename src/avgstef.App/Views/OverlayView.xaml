@@ -88,19 +88,19 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
             <StackPanel>
-              <DockPanel Margin="0,12,0,0"><TextBlock DockPanel.Dock="Right" Text="{Binding CrosshairSize}" FontSize="13" FontWeight="SemiBold" /><TextBlock Text="Size" Style="{StaticResource Text.Note}" /></DockPanel>
+              <DockPanel Margin="0,12,0,0"><TextBlock DockPanel.Dock="Right" Text="{Binding CrosshairSize}" FontSize="14" FontWeight="SemiBold" /><TextBlock Text="Size" Style="{StaticResource Text.Note}" /></DockPanel>
               <Slider Style="{StaticResource Dial}" Minimum="1" Maximum="40" Value="{Binding CrosshairSize}" TickFrequency="1" IsSnapToTickEnabled="True" AutomationProperties.Name="Crosshair size" />
             </StackPanel>
             <StackPanel Visibility="{Binding HasGap, Converter={StaticResource BoolToVisibility}}">
-              <DockPanel Margin="0,12,0,0"><TextBlock DockPanel.Dock="Right" Text="{Binding CrosshairGap}" FontSize="13" FontWeight="SemiBold" /><TextBlock Text="Gap" Style="{StaticResource Text.Note}" /></DockPanel>
+              <DockPanel Margin="0,12,0,0"><TextBlock DockPanel.Dock="Right" Text="{Binding CrosshairGap}" FontSize="14" FontWeight="SemiBold" /><TextBlock Text="Gap" Style="{StaticResource Text.Note}" /></DockPanel>
               <Slider Style="{StaticResource Dial}" Minimum="0" Maximum="30" Value="{Binding CrosshairGap}" TickFrequency="1" IsSnapToTickEnabled="True" AutomationProperties.Name="Crosshair gap" />
             </StackPanel>
             <StackPanel Visibility="{Binding HasThickness, Converter={StaticResource BoolToVisibility}}">
-              <DockPanel Margin="0,12,0,0"><TextBlock DockPanel.Dock="Right" Text="{Binding CrosshairThickness}" FontSize="13" FontWeight="SemiBold" /><TextBlock Text="Thickness" Style="{StaticResource Text.Note}" /></DockPanel>
+              <DockPanel Margin="0,12,0,0"><TextBlock DockPanel.Dock="Right" Text="{Binding CrosshairThickness}" FontSize="14" FontWeight="SemiBold" /><TextBlock Text="Thickness" Style="{StaticResource Text.Note}" /></DockPanel>
               <Slider Style="{StaticResource Dial}" Minimum="1" Maximum="10" Value="{Binding CrosshairThickness}" TickFrequency="1" IsSnapToTickEnabled="True" AutomationProperties.Name="Crosshair thickness" />
             </StackPanel>
             <StackPanel>
-              <DockPanel Margin="0,12,0,0"><TextBlock DockPanel.Dock="Right" Text="{Binding CrosshairOpacity}" FontSize="13" FontWeight="SemiBold" /><TextBlock Text="Opacity" Style="{StaticResource Text.Note}" /></DockPanel>
+              <DockPanel Margin="0,12,0,0"><TextBlock DockPanel.Dock="Right" Text="{Binding CrosshairOpacity}" FontSize="14" FontWeight="SemiBold" /><TextBlock Text="Opacity" Style="{StaticResource Text.Note}" /></DockPanel>
               <Slider Style="{StaticResource Dial}" Minimum="20" Maximum="100" Value="{Binding CrosshairOpacity}" TickFrequency="1" IsSnapToTickEnabled="True" AutomationProperties.Name="Crosshair opacity" />
             </StackPanel>
             <Border Style="{StaticResource Row}" Margin="0,8,0,0"><CheckBox Style="{StaticResource Switch}" IsChecked="{Binding CrosshairDot}" Content="Dot in the middle" /></Border>

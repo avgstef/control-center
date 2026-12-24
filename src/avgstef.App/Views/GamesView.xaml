@@ -31,7 +31,7 @@
       <ListBox ItemsSource="{Binding Library.Games}" SelectedItem="{Binding Library.SelectedGame}" Style="{StaticResource VirtualList}" AutomationProperties.Name="Games">
         <ListBox.ItemContainerStyle>
           <Style TargetType="ListBoxItem">
-            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
             <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
             <Setter Property="Template">
               <Setter.Value>
@@ -73,7 +73,6 @@
     <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Visibility="{Binding Library.HasSelection, Converter={StaticResource BoolToVisibility}}">
       <StackPanel>
         <Grid Height="300">
-          <ui:SoftGlow Style="{StaticResource Halo}" Margin="26,34,26,-8" Opacity="0.26" />
           <Grid ui:Rounded.Corners="16" Background="#B0100D0B">
           <views:FootageView Media="{Binding Media}" />
           <Rectangle IsHitTestVisible="False">
@@ -86,7 +85,7 @@
           <DockPanel VerticalAlignment="Bottom" Margin="22,0,22,18" TextElement.Foreground="White">
             <Button DockPanel.Dock="Right" Content="Play" Command="{Binding Library.LaunchCommand}" CommandParameter="{Binding Library.SelectedGame}" Style="{StaticResource Button.Go}" FontSize="16" MinHeight="46" MinWidth="140" VerticalAlignment="Bottom" />
             <StackPanel>
-              <TextBlock Text="{Binding Library.SelectedGame.Name}" FontFamily="{DynamicResource Font.Display}" FontSize="34" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding Library.SelectedGame.Name}" FontFamily="{DynamicResource Font.Display}" FontSize="40" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
               <TextBlock Text="{Binding PlayedText}" FontSize="14" Foreground="#D9FFFFFF" TextTrimming="CharacterEllipsis" />
             </StackPanel>
           </DockPanel>

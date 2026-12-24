@@ -6,16 +6,15 @@
              xmlns:views="clr-namespace:avgstef.App.Views">
   <UserControl.Resources>
     <DataTemplate DataType="{x:Type vm:ProfileTile}">
-      <Button Command="{Binding UseCommand}" Margin="0,0,12,12" Width="222" Cursor="Hand" FocusVisualStyle="{x:Null}" ui:Motion.Lift="1.02" AutomationProperties.Name="{Binding Name}">
+      <Button Command="{Binding UseCommand}" Margin="0,0,12,12" Width="222" Cursor="Hand" FocusVisualStyle="{StaticResource Focus}" ui:Motion.Lift="1.02" AutomationProperties.Name="{Binding Name}">
         <Button.Template>
           <ControlTemplate TargetType="Button">
             <Grid>
-              <ui:SoftGlow x:Name="Light" Style="{StaticResource Halo}" Radius="16" Margin="6,10,6,-2" Opacity="0" />
               <Border x:Name="Bd" Background="{DynamicResource Brush.Panel}" BorderBrush="{DynamicResource Brush.PanelEdge}" BorderThickness="1" CornerRadius="{DynamicResource Radius.Card}" Padding="14,12">
                 <DockPanel>
                   <ui:GeometryIcon x:Name="Icon" IconKey="{Binding IconKey}" Width="19" Height="19" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,0,13,0" VerticalAlignment="Center" />
                   <StackPanel>
-                    <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextPrimary}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextPrimary}" TextTrimming="CharacterEllipsis" />
                     <TextBlock Text="{Binding Note}" Style="{StaticResource Text.Note}" FontSize="12" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Note}" />
                   </StackPanel>
                 </DockPanel>
@@ -27,9 +26,7 @@
               <DataTrigger Binding="{Binding IsActive}" Value="True">
                 <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource Brush.Accent}" />
                 <Setter TargetName="Ring" Property="Opacity" Value="1" />
-                <Setter TargetName="Light" Property="Opacity" Value="0.4" />
               </DataTrigger>
-              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.TextPrimary}" /></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Button.Template>
@@ -190,19 +187,19 @@
         <StackPanel Grid.Column="2">
           <Border Style="{StaticResource Panel}">
             <StackPanel>
-              <TextBlock Text="Right now" Style="{StaticResource Text.Head}" FontSize="15" Margin="0,0,0,10" />
+              <TextBlock Text="Right now" Style="{StaticResource Text.Head}" FontSize="16" Margin="0,0,0,10" />
               <ItemsControl ItemsSource="{Binding Readings}" Focusable="False">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
                     <DockPanel Margin="0,7">
-                      <ui:RingGauge DockPanel.Dock="Left" Width="46" Height="46" Thickness="4.5" Target="{Binding Share}" Brush="{DynamicResource Brush.Accent}" TrackBrush="{DynamicResource Brush.SurfaceHover}" />
-                      <ui:LiveGraph DockPanel.Dock="Right" Width="84" Height="32" Value="{Binding Graph}" Maximum="{Binding Maximum}" Color="{DynamicResource Color.Accent}" Fills="True" VerticalAlignment="Center" />
+                      <ui:RingGauge DockPanel.Dock="Left" Width="46" Height="46" Thickness="4.5" Target="{Binding Share}" Brush="{Binding Level, Converter={StaticResource LevelToBrush}}" TrackBrush="{DynamicResource Brush.SurfaceHover}" />
+                      <ui:LiveGraph DockPanel.Dock="Right" Width="84" Height="32" Value="{Binding Graph}" Maximum="{Binding Maximum}" Color="{StaticResource Color.Data}" Fills="True" VerticalAlignment="Center" />
                       <StackPanel Margin="13,0,8,0" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal">
-                          <TextBlock Text="{Binding Value}" Style="{StaticResource Text.Number}" FontSize="19" />
+                          <TextBlock Text="{Binding Value}" Style="{StaticResource Text.Number}" FontSize="20" />
                           <TextBlock Text="{Binding Unit}" Style="{StaticResource Text.Note}" FontSize="12" TextWrapping="NoWrap" VerticalAlignment="Bottom" Margin="4,0,0,2" />
                         </StackPanel>
-                        <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Note}" FontSize="12" />
+                        <TextBlock Style="{StaticResource Text.Note}" FontSize="12"><Run Text="{Binding Name, Mode=OneWay}" /><Run Text="{Binding Judgement, Mode=OneWay}" Foreground="{Binding Level, Converter={StaticResource LevelToText}}" /></TextBlock>
                       </StackPanel>
                     </DockPanel>
                   </DataTemplate>
@@ -213,7 +210,7 @@
           </Border>
           <Border Style="{StaticResource Panel}" Margin="0,14,0,0">
             <StackPanel>
-              <TextBlock Text="This profile" Style="{StaticResource Text.Head}" FontSize="15" Margin="0,0,0,10" />
+              <TextBlock Text="This profile" Style="{StaticResource Text.Head}" FontSize="16" Margin="0,0,0,10" />
               <TextBox Style="{StaticResource FieldBox}" Text="{Binding ProfileName, UpdateSourceTrigger=LostFocus}" IsEnabled="{Binding CanRename}" MaxLength="30" AutomationProperties.Name="Profile name" />
               <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ApplyAtStart}" Content="Use it when avgstef starts" Margin="0,8,0,0" />
               <StackPanel DataContext="{Binding AfterRestart}" Margin="0,10,0,0" Visibility="{Binding DataContext.ApplyAtStart, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}">

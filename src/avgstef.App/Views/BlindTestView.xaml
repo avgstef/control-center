@@ -23,7 +23,7 @@
                         <Ellipse x:Name="Dot" Width="8" Height="8" Fill="{DynamicResource Brush.Accent}" Visibility="Hidden" />
                       </Grid>
                       <StackPanel>
-                        <TextBlock FontSize="15" FontWeight="SemiBold"><Run Text="{Binding NameA, Mode=OneWay}" /><Run Text=" or " Foreground="{DynamicResource Brush.TextSecondary}" /><Run Text="{Binding NameB, Mode=OneWay}" /></TextBlock>
+                        <TextBlock FontSize="16" FontWeight="SemiBold"><Run Text="{Binding NameA, Mode=OneWay}" /><Run Text=" or " Foreground="{DynamicResource Brush.TextSecondary}" /><Run Text="{Binding NameB, Mode=OneWay}" /></TextBlock>
                         <TextBlock Text="{Binding Question}" Style="{StaticResource Text.Note}" />
                       </StackPanel>
                     </DockPanel>
@@ -49,10 +49,10 @@
           <StackPanel VerticalAlignment="Center" Margin="0,20">
             <views:MotionSample Height="150" HalfFrames="{Binding ShowHalfFrames}" Margin="0,0,0,24" Visibility="{Binding IsPractice, Converter={StaticResource BoolToVisibility}}" />
             <TextBlock Text="{Binding RoundText}" Style="{StaticResource Text.Note}" HorizontalAlignment="Center" />
-            <TextBlock Text="Which one was that?" FontFamily="{DynamicResource Font.Display}" FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,2,0,18" />
+            <TextBlock Text="Which one was that?" FontFamily="{DynamicResource Font.Display}" FontSize="28" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,2,0,18" />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-              <Button Content="{Binding NameA}" Command="{Binding GuessACommand}" Style="{StaticResource Button.Ghost}" FontSize="17" MinWidth="190" MinHeight="60" Margin="5,0" />
-              <Button Content="{Binding NameB}" Command="{Binding GuessBCommand}" Style="{StaticResource Button.Ghost}" FontSize="17" MinWidth="190" MinHeight="60" Margin="5,0" />
+              <Button Content="{Binding NameA}" Command="{Binding GuessACommand}" Style="{StaticResource Button.Ghost}" FontSize="16" MinWidth="190" MinHeight="60" Margin="5,0" />
+              <Button Content="{Binding NameB}" Command="{Binding GuessBCommand}" Style="{StaticResource Button.Ghost}" FontSize="16" MinWidth="190" MinHeight="60" Margin="5,0" />
             </StackPanel>
             <ItemsControl ItemsSource="{Binding Dots}" HorizontalAlignment="Center" Margin="0,24,0,0" Focusable="False">
               <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -81,11 +81,11 @@
           <DockPanel>
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="24,0,0,0">
               <TextBlock Text="{Binding Score}" FontFamily="{DynamicResource Font.Display}" FontWeight="SemiBold" FontSize="64" />
-              <TextBlock Text="of 12" FontSize="18" Foreground="{DynamicResource Brush.TextSecondary}" VerticalAlignment="Bottom" Margin="8,0,0,14" />
+              <TextBlock Text="of 12" FontSize="20" Foreground="{DynamicResource Brush.TextSecondary}" VerticalAlignment="Bottom" Margin="8,0,0,14" />
             </StackPanel>
             <StackPanel VerticalAlignment="Center">
               <TextBlock Text="{Binding TestName}" Style="{StaticResource Text.Note}" />
-              <TextBlock Text="{Binding ResultTitle}" FontFamily="{DynamicResource Font.Display}" FontSize="32" FontWeight="SemiBold" Margin="0,2,0,6" />
+              <TextBlock Text="{Binding ResultTitle}" FontFamily="{DynamicResource Font.Display}" FontSize="28" FontWeight="SemiBold" Margin="0,2,0,6" />
               <TextBlock Text="{Binding ResultText}" Style="{StaticResource Text.Note}" FontSize="14" MinHeight="38" />
             </StackPanel>
           </DockPanel>

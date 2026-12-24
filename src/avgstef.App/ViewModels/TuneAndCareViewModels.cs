@@ -99,8 +99,8 @@ public sealed class TuneViewModel : ObservableObject, IPageLifecycle
     public string CountText => _optimization.SelectedCount switch
     {
         0 => Tweaks.Count == 0 && _optimization.IsBusy ? "Reading your settings" : "Nothing left to change",
-        1 => "1 change ready",
-        var count => $"{count.ToString(CultureInfo.CurrentCulture)} changes ready",
+        1 => "1 change chosen, nothing applied yet",
+        var count => $"{count.ToString(CultureInfo.CurrentCulture)} changes chosen, nothing applied yet",
     };
 
     public string ApplyText => _optimization.IsBusy ? "Reading your settings" : "Review and apply";

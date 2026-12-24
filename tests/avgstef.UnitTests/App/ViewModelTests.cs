@@ -521,7 +521,29 @@ public class SettingsViewModelTests
         Assert.Equal(5, settings.Current.MonitoringRefreshSeconds);
         Assert.False(settings.Current.EnableAnimations);
         Assert.False(vm.IsDirty);
-        Assert.Contains(notifications.Posted, n => n.Severity == NotificationSeverity.Success);
+        Assert.Empty(notifications.Posted);
+    }
+
+    [Fact]
+    public async Task A_change_saves_itself_and_can_be_undone()
+    {
+        var (vm, settings, _) = Create();
+        vm.OnNavigatedTo();
+        Assert.False(vm.CanUndo);
+
+        vm.LogRetentionDays = 60;
+        vm.Glow = GlowLevel.Vivid;
+        await Task.Delay(900);
+
+        Assert.Equal(60, settings.Current.LogRetentionDays);
+        Assert.Equal(GlowLevel.Vivid, settings.Current.Glow);
+        Assert.True(vm.CanUndo);
+
+        await vm.UndoCommand.ExecuteAsync(null);
+
+        Assert.Equal(new AppSettings().LogRetentionDays, settings.Current.LogRetentionDays);
+        Assert.Equal(new AppSettings().Glow, settings.Current.Glow);
+        Assert.False(vm.CanUndo);
     }
 
     [Fact]

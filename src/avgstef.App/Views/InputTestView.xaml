@@ -45,7 +45,7 @@
                   </Canvas>
                 </Grid>
                 <TextBlock Text="{Binding LeftStickText}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" Margin="0,4,0,0" />
-                <TextBlock Text="Drift?" Foreground="{StaticResource Brush.Warning}" FontSize="11" HorizontalAlignment="Center"
+                <TextBlock Text="Drift?" Foreground="{StaticResource Brush.Warning}" FontSize="12" HorizontalAlignment="Center"
                            Visibility="{Binding LeftDrift, Converter={StaticResource BoolToVisibility}}" />
               </StackPanel>
               <!-- Right stick -->
@@ -57,26 +57,26 @@
                   </Canvas>
                 </Grid>
                 <TextBlock Text="{Binding RightStickText}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" Margin="0,4,0,0" />
-                <TextBlock Text="Drift?" Foreground="{StaticResource Brush.Warning}" FontSize="11" HorizontalAlignment="Center"
+                <TextBlock Text="Drift?" Foreground="{StaticResource Brush.Warning}" FontSize="12" HorizontalAlignment="Center"
                            Visibility="{Binding RightDrift, Converter={StaticResource BoolToVisibility}}" />
               </StackPanel>
               <!-- Buttons -->
               <StackPanel>
                 <WrapPanel Width="140">
-                  <Border Style="{StaticResource PadButton}" Tag="{Binding A}"><TextBlock Text="A" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11" /></Border>
-                  <Border Style="{StaticResource PadButton}" Tag="{Binding B}"><TextBlock Text="B" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11" /></Border>
-                  <Border Style="{StaticResource PadButton}" Tag="{Binding X}"><TextBlock Text="X" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11" /></Border>
-                  <Border Style="{StaticResource PadButton}" Tag="{Binding Y}"><TextBlock Text="Y" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11" /></Border>
-                  <Border Style="{StaticResource PadButton}" Tag="{Binding LB}"><TextBlock Text="LB" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11" /></Border>
-                  <Border Style="{StaticResource PadButton}" Tag="{Binding RB}"><TextBlock Text="RB" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11" /></Border>
-                  <Border Style="{StaticResource PadButton}" Tag="{Binding LS}"><TextBlock Text="LS" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11" /></Border>
-                  <Border Style="{StaticResource PadButton}" Tag="{Binding RS}"><TextBlock Text="RS" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11" /></Border>
-                  <Border Style="{StaticResource PadButton}" Tag="{Binding Up}"><TextBlock Text="▲" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="10" /></Border>
-                  <Border Style="{StaticResource PadButton}" Tag="{Binding Down}"><TextBlock Text="▼" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="10" /></Border>
-                  <Border Style="{StaticResource PadButton}" Tag="{Binding Left}"><TextBlock Text="◀" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="10" /></Border>
-                  <Border Style="{StaticResource PadButton}" Tag="{Binding Right}"><TextBlock Text="▶" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="10" /></Border>
-                  <Border Style="{StaticResource PadButton}" Tag="{Binding Back}"><TextBlock Text="⧉" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11" /></Border>
-                  <Border Style="{StaticResource PadButton}" Tag="{Binding Start}"><TextBlock Text="≡" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11" /></Border>
+                  <Border Style="{StaticResource PadButton}" Tag="{Binding A}"><TextBlock Text="A" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" /></Border>
+                  <Border Style="{StaticResource PadButton}" Tag="{Binding B}"><TextBlock Text="B" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" /></Border>
+                  <Border Style="{StaticResource PadButton}" Tag="{Binding X}"><TextBlock Text="X" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" /></Border>
+                  <Border Style="{StaticResource PadButton}" Tag="{Binding Y}"><TextBlock Text="Y" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" /></Border>
+                  <Border Style="{StaticResource PadButton}" Tag="{Binding LB}"><TextBlock Text="LB" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" /></Border>
+                  <Border Style="{StaticResource PadButton}" Tag="{Binding RB}"><TextBlock Text="RB" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" /></Border>
+                  <Border Style="{StaticResource PadButton}" Tag="{Binding LS}"><TextBlock Text="LS" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" /></Border>
+                  <Border Style="{StaticResource PadButton}" Tag="{Binding RS}"><TextBlock Text="RS" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" /></Border>
+                  <Border Style="{StaticResource PadButton}" Tag="{Binding Up}"><TextBlock Text="▲" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" /></Border>
+                  <Border Style="{StaticResource PadButton}" Tag="{Binding Down}"><TextBlock Text="▼" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" /></Border>
+                  <Border Style="{StaticResource PadButton}" Tag="{Binding Left}"><TextBlock Text="◀" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" /></Border>
+                  <Border Style="{StaticResource PadButton}" Tag="{Binding Right}"><TextBlock Text="▶" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" /></Border>
+                  <Border Style="{StaticResource PadButton}" Tag="{Binding Back}"><TextBlock Text="⧉" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" /></Border>
+                  <Border Style="{StaticResource PadButton}" Tag="{Binding Start}"><TextBlock Text="≡" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" /></Border>
                 </WrapPanel>
                 <TextBlock Text="LT" Style="{StaticResource Text.Caption}" />
                 <ProgressBar Style="{StaticResource Meter}" Maximum="1" Value="{Binding LeftTrigger, Mode=OneWay}" Width="130" HorizontalAlignment="Left" Margin="0,2,0,4" />
@@ -119,7 +119,7 @@
             <Border Height="150" Margin="0,10,0,8" CornerRadius="{DynamicResource Radius.Control}" Background="{DynamicResource Brush.Surface}"
                     BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Cursor="Cross">
               <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                <TextBlock Text="{Binding MouseText}" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="12,0" ToolTip="Counts the reports your mouse sends while it moves over avgstef. Gaming mice usually report 1000 times per second." />
+                <TextBlock Text="{Binding MouseText}" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="12,0" ToolTip="Counts the reports your mouse sends while it moves over avgstef. Gaming mice usually report 1000 times per second." />
                 <TextBlock Text="{Binding MousePeakText}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" Margin="0,4,0,0" />
               </StackPanel>
             </Border>
@@ -138,7 +138,7 @@
                     PreviewKeyDown="OnKeyDown" PreviewKeyUp="OnKeyUp" MouseDown="OnKeyboardBoxMouseDown" LostKeyboardFocus="OnKeyboardBoxLostFocus"
                     AutomationProperties.Name="Keyboard test area">
               <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="12,0">
-                <TextBlock Text="{Binding HeldText}" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+                <TextBlock Text="{Binding HeldText}" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
                 <TextBlock Text="Click here, then press keys" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" Margin="0,4,0,0" />
               </StackPanel>
             </Border>
@@ -153,7 +153,7 @@
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
                   <Border Margin="0,0,4,4" Padding="6,2" CornerRadius="5" Background="{DynamicResource Brush.SurfaceHover}">
-                    <TextBlock Text="{Binding}" FontSize="11" />
+                    <TextBlock Text="{Binding}" FontSize="12" />
                   </Border>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>

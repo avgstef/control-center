@@ -157,6 +157,26 @@ public sealed class SeverityToBrushConverter : IValueConverter
         => Binding.DoNothing;
 }
 
+/// <summary>The colour of a measurement: grey while it is fine, yellow or red when it is not.</summary>
+public sealed class LevelToBrushConverter : IValueConverter
+{
+    /// <summary>The resource used while the value is fine.</summary>
+    public string Normal { get; set; } = "Brush.Data";
+
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        var key = value switch
+        {
+            ViewModels.ReadingLevel.Attention => "Brush.Warning",
+            ViewModels.ReadingLevel.Problem => "Brush.Danger",
+            _ => Normal,
+        };
+        return Application.Current?.TryFindResource(key) as Brush ?? Brushes.Gray;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
+}
+
 /// <summary>
 /// Loads an image file as a small thumbnail (decoded at the width given as parameter, default 160 px), so a library
 /// of game covers does not keep full-size pictures in memory. Returns null for missing files.

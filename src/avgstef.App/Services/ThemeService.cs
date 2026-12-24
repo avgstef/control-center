@@ -67,16 +67,19 @@ public sealed class ThemeService
         [AccentTheme.Ice] = (Rgb(0x8FD3FF), Rgb(0xB8A6FF), "Ice"),
     };
 
-    /// <param name="Base">The colour of the window behind its glass.</param>
-    /// <param name="Popup">Menus and dialogs, which are not see-through.</param>
-    private sealed record Palette(uint Base, uint Popup);
+    /// <param name="Rail">The sidebar behind its glass.</param>
+    /// <param name="Page">The page itself.</param>
+    /// <param name="Panel">A group of content.</param>
+    /// <param name="Raised">Buttons, chosen rows, menus and dialogs.</param>
+    /// <param name="Hover">What the mouse is on.</param>
+    internal sealed record Palette(uint Rail, uint Page, uint Panel, uint Raised, uint Hover);
 
-    private static readonly IReadOnlyDictionary<SurfaceStyle, Palette> Palettes = new Dictionary<SurfaceStyle, Palette>
+    internal static readonly IReadOnlyDictionary<SurfaceStyle, Palette> Palettes = new Dictionary<SurfaceStyle, Palette>
     {
-        [SurfaceStyle.Midnight] = new(0xFF0A0E16, 0xFF18202C),
-        [SurfaceStyle.Graphite] = new(0xFF100D0B, 0xFF231D19),
-        [SurfaceStyle.Oled] = new(0xFF000000, 0xFF141210),
-        [SurfaceStyle.Aurora] = new(0xFF100B19, 0xFF221A31),
+        [SurfaceStyle.Midnight] = new(0xFF0A0E16, 0xFF0F141D, 0xFF18202C, 0xFF232D3C, 0xFF2D394B),
+        [SurfaceStyle.Graphite] = new(0xFF110F0D, 0xFF171412, 0xFF221E1B, 0xFF2E2925, 0xFF3A342F),
+        [SurfaceStyle.Oled] = new(0xFF000000, 0xFF000000, 0xFF141210, 0xFF211E1C, 0xFF2E2A27),
+        [SurfaceStyle.Aurora] = new(0xFF100B19, 0xFF161021, 0xFF221A31, 0xFF2F2542, 0xFF3C3053),
     };
 
     public static (Color Primary, Color Secondary) ResolveAccent(AppSettings settings)
@@ -97,7 +100,8 @@ public sealed class ThemeService
     public void Apply(AppSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
-        MotionSettings.AnimationsEnabled = settings.EnableAnimations;
+        // Who turned animations off in Windows wants none here either. The demo has to show them on every PC.
+        MotionSettings.AnimationsEnabled = settings.EnableAnimations && (Demo.DemoMode.IsOn || SystemParameters.ClientAreaAnimation);
         SmoothScroll.Glide = settings.Scrolling;
         MotionSettings.SpeedFactor = settings.AnimationSpeed switch
         {
@@ -134,7 +138,7 @@ public sealed class ThemeService
         resources["Brush.AccentSecondary"] = Frozen(new SolidColorBrush(secondary));
         resources["Brush.AccentSoft"] = Frozen(new SolidColorBrush(WithAlpha(Colors.White, 0x1C)));
         resources["Brush.AccentBorderSoft"] = Frozen(new SolidColorBrush(WithAlpha(Colors.White, 0x38)));
-        resources["Brush.AccentGradient"] = Frozen(new LinearGradientBrush(Blend(primary, Colors.White, 0.22), Blend(primary, Colors.Black, 0.06), 65));
+        resources["Brush.AccentGradient"] = resources["Brush.Accent"];
         resources["Brush.AccentTint"] = Frozen(new SolidColorBrush(WithAlpha(primary, 0x26)));
         resources["Brush.AccentEdge"] = Frozen(new SolidColorBrush(WithAlpha(primary, 0x8C)));
         resources["Brush.AccentRail"] = Frozen(new LinearGradientBrush(WithAlpha(primary, 0x3D), WithAlpha(primary, 0x0A), 0));
@@ -147,10 +151,18 @@ public sealed class ThemeService
     {
         var p = Palettes[settings.Surface];
         var glass = Math.Clamp(settings.Transparency, 0, 100);
-        resources["Brush.Background"] = Solid(p.Base);
-        resources["Brush.WindowTint"] = Frozen(new SolidColorBrush(WithAlpha(Argb(p.Base), (byte)(255 - (glass * 1.05)))));
-        resources["Brush.Popup"] = Solid(p.Popup);
-        resources["Brush.NodeFill"] = Solid(p.Popup);
+        resources["Brush.Background"] = Solid(p.Page);
+        // Only the sidebar is glass, and never so clear that a bright wallpaper swallows its text.
+        resources["Brush.WindowTint"] = Frozen(new SolidColorBrush(WithAlpha(Argb(p.Rail), (byte)(255 - (glass * 0.9)))));
+        foreach (var (key, color) in new[]
+                 {
+                     ("Brush.Surface", p.Panel), ("Brush.Panel", p.Panel), ("Brush.Card", p.Panel), ("Brush.Hero", p.Panel), ("Brush.GlassFill", p.Panel),
+                     ("Brush.SurfaceRaised", p.Raised), ("Brush.GlassTile", p.Raised), ("Brush.Popup", p.Raised), ("Brush.NodeFill", p.Raised),
+                     ("Brush.SurfaceHover", p.Hover),
+                 })
+        {
+            resources[key] = Solid(color);
+        }
     }
 
     private static void ApplyCorners(ResourceDictionary resources, CornerStyle corners)
@@ -158,8 +170,8 @@ public sealed class ThemeService
         var (card, hero, control) = corners switch
         {
             CornerStyle.Sharp => (2.0, 2.0, 2.0),
-            CornerStyle.Soft => (18.0, 20.0, 12.0),
-            _ => (13.0, 15.0, 8.0),
+            CornerStyle.Soft => (16.0, 18.0, 10.0),
+            _ => (10.0, 12.0, 6.0),
         };
         resources["Radius.Card"] = new CornerRadius(card);
         resources["Radius.Hero"] = new CornerRadius(hero);

@@ -18,6 +18,8 @@
       <conv:NullOrEmptyToCollapsedConverter x:Key="NullToCollapsed" />
       <conv:EqualsToBooleanConverter x:Key="EqualsToBool" />
       <conv:SeverityToBrushConverter x:Key="SeverityToBrush" />
+      <conv:LevelToBrushConverter x:Key="LevelToBrush" Normal="Brush.Data" />
+      <conv:LevelToBrushConverter x:Key="LevelToText" Normal="Brush.TextSecondary" />
       <conv:EqualsToVisibilityConverter x:Key="EqualsToVisibility" />
       <conv:FileToImageConverter x:Key="FileToImage" />
       <conv:FileToThumbnailConverter x:Key="FileToThumbnail" />

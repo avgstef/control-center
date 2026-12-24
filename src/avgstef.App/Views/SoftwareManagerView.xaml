@@ -23,12 +23,12 @@
                     Visibility="{Binding CanSelect, Converter={StaticResource BoolToVisibility}}" />
           <StackPanel Grid.Column="1" VerticalAlignment="Center">
             <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-            <TextBlock Text="{Binding Id}" Style="{StaticResource Text.Mono}" FontSize="11.5" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding Id}" Style="{StaticResource Text.Mono}" FontSize="12" TextTrimming="CharacterEllipsis" />
           </StackPanel>
           <TextBlock Grid.Column="2" Text="{Binding VersionText}" Style="{StaticResource Text.Secondary}" VerticalAlignment="Center"
                      Margin="16,0" MaxWidth="220" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
           <Border Grid.Column="3" Style="{StaticResource Chip}" Padding="8,2" Margin="0,0,14,0" VerticalAlignment="Center">
-            <TextBlock Text="{Binding SourceText}" FontSize="11" />
+            <TextBlock Text="{Binding SourceText}" FontSize="12" />
           </Border>
           <Button Grid.Column="4" Content="{Binding ActionText}" Style="{StaticResource Button.Secondary}" Padding="14,6"
                   MinWidth="92" Command="{Binding ActionCommand}" />
@@ -50,7 +50,7 @@
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
       <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
       <Setter Property="ItemContainerStyle" Value="{StaticResource PlainListItem}" />
       <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
       <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True" />
@@ -116,7 +116,7 @@
             <TextBlock Text="Queue &amp; history" />
             <Border Margin="8,0,0,0" CornerRadius="8" Padding="6,0" Background="{DynamicResource Brush.Accent}"
                     Visibility="{Binding Queue.Count, Converter={StaticResource NullToCollapsed}}">
-              <TextBlock Text="{Binding Queue.Count}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource Brush.TextOnAccent}" />
+              <TextBlock Text="{Binding Queue.Count}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource Brush.TextOnAccent}" />
             </Border>
           </StackPanel>
         </RadioButton>
@@ -125,7 +125,7 @@
 
     <!-- WinGet missing, messages, loading -->
     <StackPanel Grid.Row="1">
-      <Border Margin="0,0,0,12" Padding="14,12" CornerRadius="{DynamicResource Radius.Control}" Background="#1FFF4D6A" BorderBrush="#66FF4D6A" BorderThickness="1"
+      <Border Margin="0,0,0,12" Padding="14,12" CornerRadius="{DynamicResource Radius.Control}" Background="{DynamicResource Brush.DangerTint}" BorderBrush="{DynamicResource Brush.DangerEdge}" BorderThickness="1"
               Visibility="{Binding IsWinGetMissing, Converter={StaticResource BoolToVisibility}}">
         <DockPanel>
           <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Padding="14,6" Content="Get App Installer"
@@ -173,7 +173,7 @@
       <!-- Popular apps catalog (before searching) -->
       <DockPanel Grid.Row="1" Visibility="{Binding IsShowingCatalog, Converter={StaticResource BoolToVisibility}}">
         <ListBox DockPanel.Dock="Top" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory, Mode=TwoWay}"
-                 Background="Transparent" BorderThickness="0" Margin="0,0,0,10" FocusVisualStyle="{x:Null}"
+                 Background="Transparent" BorderThickness="0" Margin="0,0,0,10" FocusVisualStyle="{StaticResource Focus}"
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
           <ListBox.ItemsPanel>
             <ItemsPanelTemplate>
@@ -187,7 +187,7 @@
           </ListBox.Template>
           <ListBox.ItemContainerStyle>
             <Style TargetType="ListBoxItem">
-              <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+              <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
               <Setter Property="Cursor" Value="Hand" />
               <Setter Property="Template">
                 <Setter.Value>
@@ -237,7 +237,7 @@
                                 Visibility="{Binding IsInstalled, Converter={StaticResource InverseBoolToVisibility}}" />
                       <Grid Width="38" Height="38">
                         <Border x:Name="Avatar" CornerRadius="11" Background="{Binding AvatarColor}" Opacity="0.92">
-                          <TextBlock Text="{Binding Initial}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource Brush.TextOnAccent}"
+                          <TextBlock Text="{Binding Initial}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource Brush.TextOnAccent}"
                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <!-- Publisher icon, shown on a light tile so dark logos stay visible -->
@@ -248,7 +248,7 @@
                       </Grid>
                       <StackPanel Margin="12,0,8,0" VerticalAlignment="Center">
                         <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Text="{Binding Id}" Style="{StaticResource Text.Mono}" FontSize="10.5" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Id}" Style="{StaticResource Text.Mono}" FontSize="12" TextTrimming="CharacterEllipsis" />
                       </StackPanel>
                     </DockPanel>
                     <TextBlock Grid.Row="1" Text="{Binding Description}" Style="{StaticResource Text.Caption}" Margin="0,8,0,0"
@@ -259,7 +259,7 @@
                       <Border x:Name="InstalledChip" Style="{StaticResource Chip}" HorizontalAlignment="Left" Padding="10,3" Visibility="Collapsed">
                         <StackPanel Orientation="Horizontal">
                           <ui:GeometryIcon IconKey="Icon.Check" Width="12" Height="12" Margin="0,0,6,0" Foreground="{StaticResource Brush.Success}" />
-                          <TextBlock Text="Installed" FontSize="11.5" />
+                          <TextBlock Text="Installed" FontSize="12" />
                         </StackPanel>
                       </Border>
                     </Grid>

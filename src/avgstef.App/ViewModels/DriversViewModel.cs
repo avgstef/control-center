@@ -19,7 +19,8 @@ public sealed class DriverItemViewModel
     public DriverItemViewModel(DriverInfo driver, DateTimeOffset now)
     {
         Driver = driver;
-        var age = driver.AgeYears(now);
+        // Drivers that come with Windows all carry the same date from 2006, whatever their real age.
+        var age = driver.IsInbox ? null : driver.AgeYears(now);
         AgeText = age switch
         {
             null => null,
@@ -38,7 +39,7 @@ public sealed class DriverItemViewModel
 
     public string Version => Driver.Version ?? "—";
 
-    public string DateText => Driver.Date?.ToString("d", CultureInfo.CurrentCulture) ?? "—";
+    public string DateText => Driver.IsInbox ? "Comes with Windows" : Driver.Date?.ToString("d", CultureInfo.CurrentCulture) ?? "—";
 
     public string? AgeText { get; }
 

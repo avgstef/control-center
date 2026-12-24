@@ -146,10 +146,10 @@
                 <TextBlock Text="{Binding Version}" Style="{StaticResource Text.Mono}" HorizontalAlignment="Right" />
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                   <Border Style="{StaticResource Chip}" Padding="6,0" Margin="0,2,6,0" Visibility="{Binding IsUnsigned, Converter={StaticResource BoolToVisibility}}">
-                    <TextBlock Text="Unsigned" FontSize="10.5" Foreground="{StaticResource Brush.Warning}" />
+                    <TextBlock Text="Unsigned" FontSize="12" Foreground="{StaticResource Brush.Warning}" />
                   </Border>
                   <Border Style="{StaticResource Chip}" Padding="6,0" Margin="0,2,6,0" Visibility="{Binding AgeText, Converter={StaticResource NullToCollapsed}}">
-                    <TextBlock Text="{Binding AgeText}" FontSize="10.5" />
+                    <TextBlock Text="{Binding AgeText}" FontSize="12" />
                   </Border>
                   <TextBlock Text="{Binding DateText}" Style="{StaticResource Text.Caption}" />
                 </StackPanel>

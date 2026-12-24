@@ -11,12 +11,12 @@
         <Border Style="{StaticResource Panel}">
           <StackPanel>
             <StackPanel Orientation="Horizontal">
-              <TextBlock Text="{Binding LiveFps}" FontFamily="{DynamicResource Font.Display}" FontSize="52" FontWeight="Bold" Typography.NumeralAlignment="Tabular" />
-              <TextBlock Text="FPS" Style="{StaticResource Text.Note}" FontSize="15" VerticalAlignment="Bottom" Margin="8,0,0,10" />
+              <TextBlock Text="{Binding LiveFps}" FontFamily="{DynamicResource Font.Display}" FontSize="40" FontWeight="Bold" Typography.NumeralAlignment="Tabular" />
+              <TextBlock Text="FPS" Style="{StaticResource Text.Note}" FontSize="16" VerticalAlignment="Bottom" Margin="8,0,0,10" />
             </StackPanel>
             <TextBlock Text="{Binding LiveName}" FontSize="14" TextTrimming="CharacterEllipsis" />
             <TextBlock Text="{Binding LiveLow}" Style="{StaticResource Text.Note}" Margin="0,2,0,0" />
-            <ui:LiveGraph Height="52" Margin="0,14,0,0" Value="{Binding LiveValue}" Maximum="240" Color="{DynamicResource Color.Accent}" Fills="True" />
+            <ui:LiveGraph Height="52" Margin="0,14,0,0" Value="{Binding LiveValue}" Maximum="240" Color="{StaticResource Color.Data}" Fills="True" />
           </StackPanel>
         </Border>
         <Border Style="{StaticResource Panel}" Margin="0,14,0,0">
@@ -41,7 +41,7 @@
           <DockPanel>
             <Button DockPanel.Dock="Right" Content="Open" Command="{Binding BlindTestCommand}" Style="{StaticResource Button.Ghost}" VerticalAlignment="Center" Margin="12,0,0,0" />
             <StackPanel>
-              <TextBlock Text="Blind test" Style="{StaticResource Text.Head}" FontSize="15" />
+              <TextBlock Text="Blind test" Style="{StaticResource Text.Head}" FontSize="16" />
               <TextBlock Text="Find out whether you can really tell two refresh rates apart." Style="{StaticResource Text.Note}" Margin="0,3,0,0" />
             </StackPanel>
           </DockPanel>
@@ -51,13 +51,13 @@
       <StackPanel Grid.Column="2">
         <Border Style="{StaticResource Panel}" Visibility="{Binding HasRuns, Converter={StaticResource InverseBoolToVisibility}}" Padding="28,26">
           <StackPanel MaxWidth="560" HorizontalAlignment="Left">
-            <TextBlock Text="Did it really help?" FontFamily="{DynamicResource Font.Display}" FontSize="24" FontWeight="SemiBold" />
+            <TextBlock Text="Did it really help?" FontFamily="{DynamicResource Font.Display}" FontSize="28" FontWeight="SemiBold" />
             <TextBlock Text="Measure a scene in your game. Change one thing: a tweak, a profile, a driver. Measure the same scene again, and avgstef shows what the change did to your frames and stutter." FontSize="14" TextWrapping="Wrap" LineHeight="21" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,10,0,0" />
           </StackPanel>
         </Border>
         <Border Style="{StaticResource Panel}" Visibility="{Binding HasRuns, Converter={StaticResource BoolToVisibility}}">
           <StackPanel>
-            <TextBlock Text="{Binding Verdict}" FontFamily="{DynamicResource Font.Display}" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Verdict}" FontFamily="{DynamicResource Font.Display}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
             <views:FrameGraph Height="190" Margin="0,18,0,0" Before="{Binding BeforeGraph}" After="{Binding AfterGraph}" Accent="{DynamicResource Brush.Accent}" Quiet="{DynamicResource Brush.TextMuted}" Line="{DynamicResource Brush.Border}" />
             <StackPanel Orientation="Horizontal" Margin="38,6,0,14">
               <StackPanel Orientation="Horizontal" Visibility="{Binding CanCompare, Converter={StaticResource BoolToVisibility}}">
@@ -72,9 +72,9 @@
                     <Grid>
                       <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="90" /><ColumnDefinition Width="90" /><ColumnDefinition Width="90" /></Grid.ColumnDefinitions>
                       <TextBlock Text="{Binding Name}" FontSize="14" VerticalAlignment="Center" />
-                      <TextBlock Grid.Column="1" Text="{Binding Before}" FontSize="15" Foreground="{DynamicResource Brush.TextSecondary}" TextAlignment="Right" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
-                      <TextBlock Grid.Column="2" Text="{Binding After}" FontSize="15" FontWeight="SemiBold" TextAlignment="Right" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
-                      <TextBlock x:Name="Change" Grid.Column="3" Text="{Binding Change}" FontSize="15" FontWeight="SemiBold" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Brush.TextMuted}" Typography.NumeralAlignment="Tabular" />
+                      <TextBlock Grid.Column="1" Text="{Binding Before}" FontSize="16" Foreground="{DynamicResource Brush.TextSecondary}" TextAlignment="Right" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
+                      <TextBlock Grid.Column="2" Text="{Binding After}" FontSize="16" FontWeight="SemiBold" TextAlignment="Right" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
+                      <TextBlock x:Name="Change" Grid.Column="3" Text="{Binding Change}" FontSize="16" FontWeight="SemiBold" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Brush.TextMuted}" Typography.NumeralAlignment="Tabular" />
                     </Grid>
                   </Border>
                   <DataTemplate.Triggers>
@@ -89,17 +89,17 @@
 
         <Border Style="{StaticResource Panel}" Margin="0,14,0,0" Visibility="{Binding HasRuns, Converter={StaticResource BoolToVisibility}}">
           <StackPanel>
-            <TextBlock Text="Measurements" Style="{StaticResource Text.Head}" FontSize="15" Margin="0,0,0,8" />
+            <TextBlock Text="Measurements" Style="{StaticResource Text.Head}" FontSize="16" Margin="0,0,0,8" />
             <ItemsControl ItemsSource="{Binding Runs}" Focusable="False">
               <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="{x:Type vm:FrameRunRow}">
                   <Border Style="{StaticResource Row}" Padding="0,7">
                     <DockPanel>
                       <Button DockPanel.Dock="Right" Command="{Binding DeleteCommand}" Style="{StaticResource Button.IconSmall}" ToolTip="Delete this measurement" AutomationProperties.Name="Delete measurement" Margin="8,0,0,0" VerticalAlignment="Center"><ui:GeometryIcon IconKey="Icon.Trash" Width="14" Height="14" /></Button>
-                      <Button x:Name="After" DockPanel.Dock="Right" Content="After" Command="{Binding AfterCommand}" Style="{StaticResource Button.Text}" FontSize="13" Padding="10,0" MinHeight="30" VerticalAlignment="Center" />
-                      <Button x:Name="Before" DockPanel.Dock="Right" Content="Before" Command="{Binding BeforeCommand}" Style="{StaticResource Button.Text}" FontSize="13" Padding="10,0" MinHeight="30" VerticalAlignment="Center" Margin="10,0,2,0" />
-                      <StackPanel DockPanel.Dock="Right" Width="74"><TextBlock Text="{Binding Low}" FontSize="15" TextAlignment="Right" /><TextBlock Text="1% low" Style="{StaticResource Text.Note}" FontSize="12" TextAlignment="Right" /></StackPanel>
-                      <StackPanel DockPanel.Dock="Right" Width="74"><TextBlock Text="{Binding Average}" FontSize="15" FontWeight="SemiBold" TextAlignment="Right" /><TextBlock Text="average" Style="{StaticResource Text.Note}" FontSize="12" TextAlignment="Right" /></StackPanel>
+                      <Button x:Name="After" DockPanel.Dock="Right" Content="After" Command="{Binding AfterCommand}" Style="{StaticResource Button.Text}" FontSize="14" Padding="10,0" MinHeight="30" VerticalAlignment="Center" />
+                      <Button x:Name="Before" DockPanel.Dock="Right" Content="Before" Command="{Binding BeforeCommand}" Style="{StaticResource Button.Text}" FontSize="14" Padding="10,0" MinHeight="30" VerticalAlignment="Center" Margin="10,0,2,0" />
+                      <StackPanel DockPanel.Dock="Right" Width="74"><TextBlock Text="{Binding Low}" FontSize="16" TextAlignment="Right" /><TextBlock Text="1% low" Style="{StaticResource Text.Note}" FontSize="12" TextAlignment="Right" /></StackPanel>
+                      <StackPanel DockPanel.Dock="Right" Width="74"><TextBlock Text="{Binding Average}" FontSize="16" FontWeight="SemiBold" TextAlignment="Right" /><TextBlock Text="average" Style="{StaticResource Text.Note}" FontSize="12" TextAlignment="Right" /></StackPanel>
                       <StackPanel VerticalAlignment="Center">
                         <TextBox Text="{Binding Label, UpdateSourceTrigger=LostFocus}" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Brush.TextPrimary}" CaretBrush="{DynamicResource Brush.TextPrimary}" FontSize="14" Padding="0" Margin="-2,0,8,0" MaxLength="40" ToolTip="Click to name it, for example: after the tweak" AutomationProperties.Name="Name of this measurement" />
                         <TextBlock Text="{Binding When}" Style="{StaticResource Text.Note}" FontSize="12" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
