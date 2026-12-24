@@ -178,7 +178,7 @@
             <ItemsControl ItemsSource="{Binding QuickActions}">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
-                  <UniformGrid Columns="3" />
+                  <ui:FitGrid MaxColumns="3" MinItemWidth="190" RowGap="0" />
                 </ItemsPanelTemplate>
               </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>

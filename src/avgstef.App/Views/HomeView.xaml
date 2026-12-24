@@ -211,7 +211,7 @@
                 <TextBlock DockPanel.Dock="Right" Text="" Width="64" />
                 <TextBlock DockPanel.Dock="Right" Text="Memory" Style="{StaticResource Text.Note}" FontSize="12" Width="84" TextAlignment="Right" VerticalAlignment="Bottom" />
                 <TextBlock DockPanel.Dock="Right" Text="Processor" Style="{StaticResource Text.Note}" FontSize="12" Width="84" TextAlignment="Right" VerticalAlignment="Bottom" />
-                <TextBlock Text="Using the most right now" Style="{StaticResource Text.Head}" FontSize="16" />
+                <TextBlock Text="Using the most right now" Style="{StaticResource Text.Head}" FontSize="16" TextWrapping="Wrap" />
               </DockPanel>
               <ItemsControl ItemsSource="{Binding Apps}" Focusable="False" MinHeight="240">
                 <ItemsControl.ItemTemplate>

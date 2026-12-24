@@ -31,6 +31,18 @@ public static class SmoothScroll
 
     public static void SetIsEnabled(DependencyObject element, bool value) => element.SetValue(IsEnabledProperty, value);
 
+    /// <summary>For content that was exchanged: the new content starts at its beginning, without gliding there.</summary>
+    public static void JumpToTop(ScrollViewer viewer)
+    {
+        ArgumentNullException.ThrowIfNull(viewer);
+        if (Animators.TryGetValue(viewer, out var animator))
+        {
+            animator.Stop();
+        }
+
+        viewer.ScrollToTop();
+    }
+
     private static void OnIsEnabledChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not ScrollViewer viewer)

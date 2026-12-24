@@ -33,7 +33,7 @@
     </DataTemplate>
   </UserControl.Resources>
 
-  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+  <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
     <StackPanel Margin="24,4,24,28">
       <Border Style="{StaticResource Panel}" Margin="0,0,0,14" Visibility="{Binding NeedsAdmin, Converter={StaticResource BoolToVisibility}}">
         <DockPanel>

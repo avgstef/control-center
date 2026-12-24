@@ -15,6 +15,9 @@ public sealed class FitGrid : Panel
     public static readonly DependencyProperty RowGapProperty = DependencyProperty.Register(
         nameof(RowGap), typeof(double), typeof(FitGrid), new FrameworkPropertyMetadata(16d, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
+    public static readonly DependencyProperty MaxColumnsProperty = DependencyProperty.Register(
+        nameof(MaxColumns), typeof(int), typeof(FitGrid), new FrameworkPropertyMetadata(int.MaxValue, FrameworkPropertyMetadataOptions.AffectsMeasure));
+
     public double MinItemWidth
     {
         get => (double)GetValue(MinItemWidthProperty);
@@ -27,10 +30,16 @@ public sealed class FitGrid : Panel
         set => SetValue(RowGapProperty, value);
     }
 
-    /// <summary>How many columns fit.</summary>
-    public static int ColumnsFor(int items, double width, double minItemWidth)
+    public int MaxColumns
     {
-        var columns = Math.Max(items, 1);
+        get => (int)GetValue(MaxColumnsProperty);
+        set => SetValue(MaxColumnsProperty, value);
+    }
+
+    /// <summary>How many columns fit.</summary>
+    public static int ColumnsFor(int items, double width, double minItemWidth, int maxColumns = int.MaxValue)
+    {
+        var columns = Math.Max(Math.Min(items, maxColumns), 1);
         while (columns > 1 && width / columns < minItemWidth)
         {
             columns = (columns + 1) / 2;
@@ -42,7 +51,7 @@ public sealed class FitGrid : Panel
     protected override Size MeasureOverride(Size availableSize)
     {
         var shown = Shown();
-        var columns = ColumnsFor(shown.Count, availableSize.Width, MinItemWidth);
+        var columns = ColumnsFor(shown.Count, availableSize.Width, MinItemWidth, MaxColumns);
         double height = 0, widest = 0;
         foreach (var row in shown.Chunk(columns))
         {
@@ -61,7 +70,7 @@ public sealed class FitGrid : Panel
     protected override Size ArrangeOverride(Size finalSize)
     {
         var shown = Shown();
-        var columns = ColumnsFor(shown.Count, finalSize.Width, MinItemWidth);
+        var columns = ColumnsFor(shown.Count, finalSize.Width, MinItemWidth, MaxColumns);
         var width = finalSize.Width / columns;
         double top = 0;
         foreach (var row in shown.Chunk(columns))

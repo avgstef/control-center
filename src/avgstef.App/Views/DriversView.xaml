@@ -33,7 +33,7 @@
             <Border Style="{StaticResource IconBadge}"><ui:GeometryIcon IconKey="Icon.Warning" /></Border>
             <TextBlock Text="Device problems" Style="{StaticResource Text.Overline}" Margin="12,0,0,0" VerticalAlignment="Center" />
           </DockPanel>
-          <TextBlock Text="{Binding ProblemSummary}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding ProblemSummary}" />
+          <TextBlock Text="{Binding ProblemSummary}" FontWeight="SemiBold" TextWrapping="Wrap" />
           <ScrollViewer MaxHeight="110" VerticalScrollBarVisibility="Auto" Focusable="False" Margin="0,6,0,0"
                         Visibility="{Binding HasProblems, Converter={StaticResource BoolToVisibility}}">
             <ItemsControl ItemsSource="{Binding Problems}" Focusable="False">
@@ -66,7 +66,7 @@
             <Border Style="{StaticResource IconBadge}"><ui:GeometryIcon IconKey="Icon.Download" /></Border>
             <TextBlock Text="Driver updates" Style="{StaticResource Text.Overline}" Margin="12,0,0,0" VerticalAlignment="Center" />
           </DockPanel>
-          <TextBlock Text="{Binding DriverUpdateSummary}" TextTrimming="CharacterEllipsis" ToolTip="{Binding DriverUpdateSummary}" />
+          <TextBlock Text="{Binding DriverUpdateSummary}" TextWrapping="Wrap" />
           <ScrollViewer MaxHeight="90" VerticalScrollBarVisibility="Auto" Focusable="False" Margin="0,6,0,0">
             <ItemsControl ItemsSource="{Binding DriverUpdates}" Focusable="False">
               <ItemsControl.ItemTemplate>

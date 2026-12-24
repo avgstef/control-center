@@ -43,6 +43,7 @@ Version 2.2 was never published, so its changes come with this one as well.
 - **Starting avgstef again opens its window** when it sits in the notification area. Until now nothing happened, and restarting as administrator could end without any window.
 - A message at the start, for example that avgstef could not start, no longer disappears before anybody can read it.
 - **This PC** on Home shows its four readings two by two in a narrow window instead of breaking the words into letters.
+- The tabs of Performance open at their beginning, not where the last one was scrolled to. Short texts on This PC and Drivers are no longer cut off in a narrow window.
 - **Undo** works for memory compression and page combining when they were off before and the SysMain service is not running. A tweak that Windows refused no longer counts as something to undo, and leaves no empty key behind.
 - The notice about Windows 10 comes once instead of at every start, and no longer speaks of upcoming modules.
 

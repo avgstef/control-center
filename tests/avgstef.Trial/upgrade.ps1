@@ -8,7 +8,12 @@ Tool trial snapshot before.txt old-places.txt
 
 Invoke-WebRequest https://github.com/avgstef/control-center/releases/download/Release1.0/avgstef-cc-installer.exe -OutFile old-setup.exe -UseBasicParsing
 Setup ./old-setup.exe 'Old setup'
+for ($i = 0; $i -lt 60 -and -not @(Installed).Count; $i++) { Start-Sleep 2 }
 $old = @(Installed)
+if (-not $old.Count) {
+    Get-Process | Where-Object MainWindowTitle | ForEach-Object { "Window: $($_.ProcessName): $($_.MainWindowTitle)" }
+    Picture "upgrade old setup did nothing $env:RUNNER_ARCH"
+}
 $old | ForEach-Object { "Old: $($_.DisplayName) $($_.DisplayVersion) in $($_.InstallLocation)" }
 Check ($old.Count -eq 1) 'the last public version is installed'
 $oldExe = Join-Path $old[0].InstallLocation 'avgstef.exe'
@@ -40,6 +45,7 @@ $app.CloseMainWindow() | Out-Null
 if (-not $app.WaitForExit(20000)) { $app.Kill() }
 
 Setup (Get-ChildItem out/avgstef-setup-*.exe).FullName 'New setup'
+for ($i = 0; $i -lt 30 -and -not (Test-Path "$env:ProgramFiles/avgstef/avgstef.exe"); $i++) { Start-Sleep 2 }
 $new = @(Installed)
 $new | ForEach-Object { "Now: $($_.DisplayName) $($_.DisplayVersion) in $($_.InstallLocation)" }
 Check ($new.Count -eq 1) "one avgstef is listed ($($new.Count))"
