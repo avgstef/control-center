@@ -1,3 +1,5 @@
+using avgstef.Core.Changes;
+using avgstef.Modules.Changes;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
@@ -26,12 +28,17 @@ public sealed class TuneViewModel : ObservableObject, IPageLifecycle
     private static readonly TweakPreset[] Presets = [TweakPreset.PowerSaver, TweakPreset.Balanced, TweakPreset.Gaming, TweakPreset.ExtremePerformance];
 
     private readonly OptimizationViewModel _optimization;
+    private readonly ChangeLedger _ledger;
+    private readonly TimeProvider _time;
     private int _level = 2;
     private bool _isShown;
     private string? _message;
 
-    public TuneViewModel(OptimizationViewModel optimization)
+    public TuneViewModel(OptimizationViewModel optimization, ChangeLedger ledger, TimeProvider time)
     {
+        _ledger = ledger ?? throw new ArgumentNullException(nameof(ledger));
+        _time = time ?? throw new ArgumentNullException(nameof(time));
+        TryCommand = new AsyncRelayCommand(TryAsync, () => _optimization!.SelectedCount > 0 && !_optimization.IsBusy);
         _optimization = optimization ?? throw new ArgumentNullException(nameof(optimization));
         ApplyCommand = new AsyncRelayCommand(ApplyAsync, () => _optimization.SelectedCount > 0 && !_optimization.IsBusy);
         RestartAsAdminCommand = _optimization.RestartAsAdminCommand;
@@ -42,6 +49,7 @@ public sealed class TuneViewModel : ObservableObject, IPageLifecycle
                 OnPropertyChanged(nameof(CountText));
                 OnPropertyChanged(nameof(ApplyText));
                 ApplyCommand.NotifyCanExecuteChanged();
+                TryCommand.NotifyCanExecuteChanged();
             }
         };
     }
@@ -51,6 +59,9 @@ public sealed class TuneViewModel : ObservableObject, IPageLifecycle
     public ObservableCollection<TweakItemViewModel> Tweaks { get; } = [];
 
     public IAsyncRelayCommand ApplyCommand { get; }
+
+    /// <summary>Applies the changes until tomorrow morning; then they go back by themselves.</summary>
+    public IAsyncRelayCommand TryCommand { get; }
 
     public IAsyncRelayCommand RestartAsAdminCommand { get; }
 
@@ -136,6 +147,27 @@ public sealed class TuneViewModel : ObservableObject, IPageLifecycle
         OnPropertyChanged(nameof(AlreadyText));
         OnPropertyChanged(nameof(NeedsAdmin));
         ApplyCommand.NotifyCanExecuteChanged();
+        TryCommand.NotifyCanExecuteChanged();
+    }
+
+    private async Task TryAsync()
+    {
+        if (DemoMode.IsOn)
+        {
+            Message = "This is the demo, so nothing was changed.";
+            return;
+        }
+
+        var until = Trial.EndFor(_time.GetLocalNow());
+        var applied = await _optimization.ApplySelectedAsync(until);
+        Message = _optimization.Message;
+        if (applied.Count > 0)
+        {
+            await _ledger.TryUntilAsync(applied, until);
+            Message = Trial.Summary(applied.Count, until, _time.GetLocalNow()) + "\n" + Message;
+        }
+
+        Show();
     }
 
     private async Task ApplyAsync()

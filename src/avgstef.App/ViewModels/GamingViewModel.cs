@@ -1,3 +1,4 @@
+using avgstef.Modules.Changes;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
@@ -49,6 +50,8 @@ public sealed class GameCleanupViewModel : ObservableObject
     private string? _message;
     private string? _progress;
 
+    private readonly ChangeLedger? _ledger;
+
     public GameCleanupViewModel(
         GameBoostService boost,
         IProcessInspector processes,
@@ -59,8 +62,10 @@ public sealed class GameCleanupViewModel : ObservableObject
         INotificationService notifications,
         IElevationService elevation,
         TimeProvider time,
-        ILogger<CleanupService> cleanupLogger)
+        ILogger<CleanupService> cleanupLogger,
+        ChangeLedger? ledger = null)
     {
+        _ledger = ledger;
         _boost = boost ?? throw new ArgumentNullException(nameof(boost));
         _processes = processes ?? throw new ArgumentNullException(nameof(processes));
         _delete = delete ?? throw new ArgumentNullException(nameof(delete));
@@ -244,7 +249,7 @@ public sealed class GameCleanupViewModel : ObservableObject
     private async Task ToggleLauncherAsync(StartupItemViewModel item, bool enable)
     {
         if (!enable && !await _confirm.ConfirmAsync($"Stop {item.Name} starting with Windows?",
-                "The launcher stays installed and opens when you start a game or open it yourself. You can turn this back on here, in Maintenance, Task Manager or Settings.",
+                "The launcher stays installed and opens when you start a game or open it yourself. You can turn this back on here, in Care, Task Manager or Settings.",
                 "Turn off"))
         {
             item.RefreshState();
@@ -257,6 +262,7 @@ public sealed class GameCleanupViewModel : ObservableObject
         {
             item.IsEnabled = enable;
             item.Item = item.Item with { IsEnabled = enable };
+            _ledger?.NoteStartup(item.Item, enable);
             _activity.Record(ActivitySeverity.Success, $"Launcher {item.Name} {(enable ? "starts with Windows again" : "no longer starts with Windows")}");
         }
         else

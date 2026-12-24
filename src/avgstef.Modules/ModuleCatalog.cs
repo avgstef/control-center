@@ -131,6 +131,12 @@ public sealed class ModuleCatalog : IModuleCatalog
             ["check", "scan", "clean", "updates", "drivers", "startup", "health"],
             []),
 
+        new(ModuleIds.Changes, "Changes",
+            "Everything avgstef changed on this PC, and the way back for each of it.",
+            "Icon.Clock", 10, ModuleAvailability.Available,
+            ["undo", "history", "put back", "revert", "rollback", "reset", "what changed", "trial"],
+            []),
+
         new(ModuleIds.Dashboard, "This PC",
             "Live overview of this PC: Windows, processor, memory, storage, network and battery.",
             "Icon.Dashboard", 1, ModuleAvailability.Available,

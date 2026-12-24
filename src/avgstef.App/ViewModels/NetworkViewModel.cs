@@ -1,3 +1,4 @@
+using avgstef.Modules.Changes;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using avgstef.App.Demo;
@@ -53,8 +54,11 @@ public sealed class NetworkViewModel : ObservableObject, IPageLifecycle
     private bool _isTestingDns;
     private bool _isShown;
 
-    public NetworkViewModel(IDnsSwitcher dns, INetworkProbe probe, TrafficService traffic, DnsBackupStore backup, NetworkTestViewModel ping, IElevationService elevation)
+    private readonly ChangeLedger? _ledger;
+
+    public NetworkViewModel(IDnsSwitcher dns, INetworkProbe probe, TrafficService traffic, DnsBackupStore backup, NetworkTestViewModel ping, IElevationService elevation, ChangeLedger? ledger = null)
     {
+        _ledger = ledger;
         _dns = dns ?? throw new ArgumentNullException(nameof(dns));
         _probe = probe ?? throw new ArgumentNullException(nameof(probe));
         _traffic = traffic ?? throw new ArgumentNullException(nameof(traffic));
@@ -213,7 +217,13 @@ public sealed class NetworkViewModel : ObservableObject, IPageLifecycle
             _backup.Update(b => (b.Adapter, b.V4, b.V6) = (before.Name, [.. before.V4], [.. before.V6]));
         }
 
-        var error = await _dns.SetAsync(_adapter.Name, service?.V4 ?? [], _adapter.HasV6 || _adapter.V6.Count > 0 ? service?.V6 ?? [] : null);
+        var from = _adapter;
+        var error = await _dns.SetAsync(from.Name, service?.V4 ?? [], from.HasV6 || from.V6.Count > 0 ? service?.V6 ?? [] : null);
+        if (error is null && !Demo.DemoMode.IsOn)
+        {
+            _ledger?.NoteDns(from, service?.V4 ?? []);
+        }
+
         await ReadAsync();
         DnsMessage = error ?? (service is null ? "Your router decides again." : $"{service.Name} is in use.");
     }
@@ -221,7 +231,13 @@ public sealed class NetworkViewModel : ObservableObject, IPageLifecycle
     private async Task UndoAsync()
     {
         var before = _backup.Current;
+        var from = _adapter;
         var error = await _dns.SetAsync(before.Adapter, before.V4, _adapter is { HasV6: true } ? before.V6 : null);
+        if (error is null && from is not null && !Demo.DemoMode.IsOn)
+        {
+            _ledger?.NoteDns(from, before.V4);
+        }
+
         await ReadAsync();
         DnsMessage = error ?? "Your own servers are back.";
     }

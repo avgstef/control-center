@@ -317,7 +317,7 @@ public sealed class OptimizationViewModel : ObservableObject, IPageLifecycle, IH
         _activity = activity ?? throw new ArgumentNullException(nameof(activity));
         _notifications = notifications ?? throw new ArgumentNullException(nameof(notifications));
 
-        ApplySelectedCommand = new AsyncRelayCommand(ApplySelectedAsync, () => SelectedCount > 0 && !IsBusy);
+        ApplySelectedCommand = new AsyncRelayCommand(() => ApplySelectedAsync(), () => SelectedCount > 0 && !IsBusy);
         RefreshCommand = new AsyncRelayCommand(LoadAsync, () => !IsBusy);
         RestartExplorerCommand = new AsyncRelayCommand(RestartExplorerAsync);
         RestartAsAdminCommand = new AsyncRelayCommand(RestartAsAdminAsync);
@@ -631,12 +631,14 @@ public sealed class OptimizationViewModel : ObservableObject, IPageLifecycle, IH
         }
     }
 
-    internal async Task ApplySelectedAsync()
+    /// <param name="trial">When set, the question says that the changes go back by themselves.</param>
+    /// <returns>The ids of the tweaks that were applied.</returns>
+    internal async Task<IReadOnlyList<string>> ApplySelectedAsync(DateTimeOffset? trial = null)
     {
         var selected = Tweaks.Where(t => t.IsSelected).ToList();
         if (selected.Count == 0)
         {
-            return;
+            return [];
         }
 
         var list = string.Join("\n", selected.Select(t => "• " + t.Name));
@@ -645,16 +647,16 @@ public sealed class OptimizationViewModel : ObservableObject, IPageLifecycle, IH
         var cautions = experts.Count == 0 ? string.Empty
             : "\n\nCaution:\n" + string.Join("\n", experts.Select(t => $"⚠ {t.Name}: {t.Caution}"));
         if (!await _confirm.ConfirmAsync(
-                selected.Count == 1 ? $"Apply “{selected[0].Name}”?" : $"Apply {selected.Count} tweaks?",
-                $"{list}\n\navgstef saves the current values first, checks each change after writing it, and you can undo every tweak here.{risky}{cautions}",
-                experts.Count > 0 ? "I understand, apply" : "Apply",
+                (selected.Count == 1 ? $"{(trial is null ? "Apply" : "Try")} “{selected[0].Name}”" : $"{(trial is null ? "Apply" : "Try")} {selected.Count} tweaks") + (trial is null ? "?" : " until tomorrow?"),
+                $"{list}\n\navgstef saves the current values first, checks each change after writing it, and you can undo every tweak here.{(trial is { } end ? $"\n\nThey go back by themselves on {end:dddd} at {end:HH:mm}, also when avgstef is closed until then. To keep them, press Keep in Care, Changes." : string.Empty)}{risky}{cautions}",
+                experts.Count > 0 ? "I understand, apply" : trial is null ? "Apply" : "Try",
                 isDestructive: experts.Count > 0))
         {
-            return;
+            return [];
         }
 
         IsBusy = true;
-        var succeeded = 0;
+        var succeeded = new List<string>();
         var failures = new List<string>();
         string? safetyNote;
         try
@@ -672,7 +674,7 @@ public sealed class OptimizationViewModel : ObservableObject, IPageLifecycle, IH
                 _activity.Record(result.Succeeded ? ActivitySeverity.Success : ActivitySeverity.Error, result.Succeeded ? $"Applied: {item.Name}" : $"Not applied: {item.Name}", result.Message);
                 if (result.Succeeded)
                 {
-                    succeeded++;
+                    succeeded.Add(item.Tweak.Id);
                     ExplorerRestartSuggested |= item.Tweak.Effect == TweakEffect.ExplorerRestart;
                 }
                 else
@@ -686,13 +688,14 @@ public sealed class OptimizationViewModel : ObservableObject, IPageLifecycle, IH
             IsBusy = false;
         }
 
-        Message = (failures.Count == 0 ? $"{Amount.Of(succeeded, "tweak")} applied and verified." : string.Join("\n", failures))
+        Message = (failures.Count == 0 ? $"{Amount.Of(succeeded.Count, "tweak")} applied and verified." : string.Join("\n", failures))
                   + (safetyNote is null ? string.Empty : "\n" + safetyNote);
         _notifications.Post(
             failures.Count == 0 ? NotificationSeverity.Success : NotificationSeverity.Warning,
             failures.Count == 0 ? "Tweaks applied" : $"{Amount.Of(failures.Count, "tweak")} {Amount.Is(failures.Count, "was", "were")} not applied",
-            failures.Count == 0 ? $"{Amount.Of(succeeded, "change")} applied and verified. Each can be undone in Tune, All tweaks." : string.Join(" ", failures));
+            failures.Count == 0 ? $"{Amount.Of(succeeded.Count, "change")} applied and verified. Each can be undone in Tune, All tweaks." : string.Join(" ", failures));
         await LoadAsync();
+        return succeeded;
     }
 
     internal async Task UndoAsync(TweakItemViewModel item)

@@ -1,3 +1,4 @@
+using avgstef.Modules.Changes;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
@@ -200,6 +201,8 @@ public sealed class MaintenanceViewModel : ObservableObject, IPageLifecycle, IHa
     private CancellationTokenSource? _largeScan;
     private bool _startupLoaded;
 
+    private readonly ChangeLedger? _ledger;
+
     public MaintenanceViewModel(
         CleanupService cleanup,
         IRecycleBin recycleBin,
@@ -213,8 +216,10 @@ public sealed class MaintenanceViewModel : ObservableObject, IPageLifecycle, IHa
         IActivityLog activity,
         INotificationService notifications,
         TimeProvider time,
-        ILogger<MaintenanceViewModel> logger)
+        ILogger<MaintenanceViewModel> logger,
+        ChangeLedger? ledger = null)
     {
+        _ledger = ledger;
         _cleanup = cleanup ?? throw new ArgumentNullException(nameof(cleanup));
         _recycleBin = recycleBin ?? throw new ArgumentNullException(nameof(recycleBin));
         _startup = startup ?? throw new ArgumentNullException(nameof(startup));
@@ -559,6 +564,7 @@ public sealed class MaintenanceViewModel : ObservableObject, IPageLifecycle, IHa
         {
             item.IsEnabled = enable;
             item.Item = item.Item with { IsEnabled = enable };
+            _ledger?.NoteStartup(item.Item, enable);
             _activity.Record(ActivitySeverity.Success, $"Startup app {item.Name} turned {(enable ? "on" : "off")}");
         }
         else

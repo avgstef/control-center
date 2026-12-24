@@ -19,6 +19,7 @@ using avgstef.Infrastructure.Software;
 using avgstef.Core.Software;
 using avgstef.WindowsIntegration.Software;
 using avgstef.Modules;
+using avgstef.Modules.Changes;
 using avgstef.Modules.Debloat;
 using avgstef.Modules.Optimization;
 using avgstef.Core.Debloat;
@@ -189,6 +190,9 @@ public static class ServiceRegistration
         services.AddSingleton<FootageService>();
         services.AddSingleton<GameProfileService>();
         services.AddSingleton<SessionMemory>();
+        services.AddSingleton<ChangeHistoryStore>();
+        services.AddSingleton<ChangeLedger>();
+        services.AddSingleton<TrialService>();
         services.AddSingleton<AppUsageService>();
         services.AddSingleton<FrameService>();
         services.AddSingleton<MetricsHub>();
@@ -229,6 +233,7 @@ public static class ServiceRegistration
         services.AddSingleton<NetworkViewModel>();
         services.AddSingleton<TuneViewModel>();
         services.AddSingleton<CareViewModel>();
+        services.AddSingleton<ChangesViewModel>();
         services.AddSingleton<DashboardViewModel>();
         services.AddSingleton<SettingsViewModel>();
         services.AddSingleton<HardwareMonitorViewModel>();

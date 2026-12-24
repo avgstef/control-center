@@ -49,6 +49,9 @@ public static class ModuleIds
     /// <summary>DNS, delay and who uses the connection.</summary>
     public const string Network = "network";
     public const string Care = "care";
+
+    /// <summary>Everything avgstef changed on this PC.</summary>
+    public const string Changes = "changes";
 }
 
 /// <summary>Describes one feature module for navigation, search and roadmap display.</summary>

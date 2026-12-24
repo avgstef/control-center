@@ -8,6 +8,10 @@ using Microsoft.Extensions.Logging;
 
 namespace avgstef.Modules.Personalization;
 
+/// <summary>One option that was changed, for the list of changes.</summary>
+/// <param name="Before">The choice from before, or null when Windows had a value that belongs to none.</param>
+public sealed record LookChange(string OptionId, string Title, string? Before, string After, string BeforeText, string AfterText);
+
 /// <summary>
 /// Reads and changes the Windows appearance options in <see cref="WindowsOptionCatalog"/>, and manages profiles.
 /// Every change is read back to verify it, an option that fails is put back the way it was, and the state before each
@@ -15,6 +19,9 @@ namespace avgstef.Modules.Personalization;
 /// </summary>
 public sealed class PersonalizationService
 {
+    /// <summary>Raised for every option that was changed and checked. On the thread that did it.</summary>
+    public event EventHandler<LookChange>? Changed;
+
     public const string ProfileFormat = "avgstef.personalization";
     public const int ProfileSchemaVersion = 1;
     public const int MaxProfileBytes = 64 * 1024;
@@ -271,13 +278,14 @@ public sealed class PersonalizationService
 
             var applied = new List<string>();
             var needsRestart = false;
-            foreach (var (option, target, _) in plan)
+            foreach (var (option, target, before) in plan)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var error = ApplyOne(target);
                 if (error is null)
                 {
                     applied.Add($"{option.Title}: {target.Label}");
+                    Changed?.Invoke(this, new LookChange(option.Id, option.Title, before, target.Id, option.FindChoice(before ?? string.Empty)?.Label ?? "something else", target.Label));
                     needsRestart |= option.Effect == TweakEffect.ExplorerRestart;
                 }
                 else
@@ -293,6 +301,7 @@ public sealed class PersonalizationService
                 if (set.Succeeded && string.Equals(CurrentWallpaper(), wallpaper, StringComparison.OrdinalIgnoreCase))
                 {
                     wallpaperChanged = true;
+                    Changed?.Invoke(this, new LookChange("wallpaper", "Wallpaper", currentWallpaper, wallpaper!, Path.GetFileName(currentWallpaper) is { Length: > 0 } old ? old : "none", Path.GetFileName(wallpaper!)));
                 }
                 else
                 {

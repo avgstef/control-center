@@ -189,6 +189,7 @@ public partial class App : Application
             Views.FootageView.VideoFailed += (_, path) => Dispatcher.BeginInvoke(() => footage.ReportBroken(path));
             _services.GetRequiredService<GameProfileService>().Start();
             _services.GetRequiredService<SessionMemory>().Start();
+            _services.GetRequiredService<TrialService>().Start();
             var overlay = _services.GetRequiredService<OverlayService>();
             overlay.Start();
             var crosshair = _services.GetRequiredService<CrosshairService>();

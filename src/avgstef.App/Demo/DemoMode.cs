@@ -1,4 +1,5 @@
 using avgstef.App.Services;
+using avgstef.Core.Changes;
 using avgstef.Core.Gaming;
 using avgstef.Core.SystemInfo;
 using avgstef.Modules.Gaming;
@@ -89,6 +90,35 @@ public static class DemoGames
             report.Comparison = SessionComparison.Explain(report, store.All);
             store.Add(report);
         }
+    }
+}
+
+/// <summary>Sample changes for the list in Care.</summary>
+internal static class DemoChanges
+{
+    public static IReadOnlyList<ChangeEntry> All(DateTimeOffset now)
+    {
+        ChangeEntry One(ChangeKind kind, string name, string detail, double hoursAgo, bool trial = false, bool undone = false) => new()
+        {
+            Kind = kind,
+            Target = name,
+            Name = name,
+            Detail = detail,
+            At = now.AddHours(-hoursAgo),
+            Until = trial ? Trial.EndFor(now) : null,
+            UndoneAt = undone ? now.AddHours(-hoursAgo + 1) : null,
+        };
+
+        return
+        [
+            One(ChangeKind.Tweak, "Hardware-accelerated GPU scheduling", "GPU & graphics: was not set, now 2", 0.4, trial: true),
+            One(ChangeKind.Tweak, "Turn off mouse acceleration", "Input: 3 values", 0.41, trial: true),
+            One(ChangeKind.Dns, "DNS of Ethernet", "Was your router, now Cloudflare", 26),
+            One(ChangeKind.StartupApp, "Spotify", "Was started with Windows, now does not", 26.2),
+            One(ChangeKind.StartupApp, "Teams", "Was started with Windows, now does not", 26.3, undone: true),
+            One(ChangeKind.RemovedApp, "Solitaire Collection", "Preinstalled app, removed", 290),
+            One(ChangeKind.WindowsLook, "Taskbar alignment", "Was centre, now left", 291),
+        ];
     }
 }
 

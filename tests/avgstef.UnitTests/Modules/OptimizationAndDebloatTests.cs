@@ -75,8 +75,15 @@ public sealed class FakeRegistry : IRegistryAccess
         }
     }
 
+    public bool FailDelete { get; set; }
+
     public void DeleteValue(RegistryHive hive, string keyPath, string valueName)
     {
+        if (FailDelete)
+        {
+            throw new UnauthorizedAccessException("Access denied (test).");
+        }
+
         if (_keys.TryGetValue(Key(hive, keyPath), out var values))
         {
             values.Remove(valueName);
