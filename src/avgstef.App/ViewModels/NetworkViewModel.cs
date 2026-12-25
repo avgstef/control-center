@@ -113,14 +113,14 @@ public sealed class NetworkViewModel : ObservableObject, IPageLifecycle
     public void OnNavigatedTo()
     {
         _isShown = true;
-        _traffic.Start();
+        _traffic.Start(this);
         _ = ReadAsync();
     }
 
     public void OnNavigatedFrom()
     {
         _isShown = false;
-        _traffic.Stop();
+        _traffic.Stop(this);
         DnsMessage = null;
     }
 

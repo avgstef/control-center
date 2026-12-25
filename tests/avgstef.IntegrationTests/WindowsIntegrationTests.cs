@@ -147,6 +147,7 @@ public class WindowsPerformanceSourceTests
 }
 
 /// <summary>Builds the real dependency-injection container, as the application does at startup.</summary>
+[Collection(WindowsTracing.Name)]
 public sealed class CompositionTests : IDisposable
 {
     private readonly string _root = Path.Combine(Path.GetTempPath(), "avgstef-it-" + Guid.NewGuid().ToString("N"));
@@ -257,7 +258,17 @@ public sealed class CompositionTests : IDisposable
     }
 }
 
+/// <summary>
+/// avgstef keeps one trace of Windows for the whole program. These tests share a process, so without this the match check of one
+/// would read and end the trace of the other.
+/// </summary>
+internal static class WindowsTracing
+{
+    public const string Name = "Windows tracing";
+}
+
 /// <summary>The native parts against real Windows. They need administrator rights, which the build machine has.</summary>
+[Collection(WindowsTracing.Name)]
 public class PerformanceIntegrationTests
 {
     [Fact]
@@ -291,10 +302,10 @@ public class PerformanceIntegrationTests
         using var trace = new avgstef.WindowsIntegration.Performance.SystemTrace(NullLogger<avgstef.WindowsIntegration.Performance.SystemTrace>.Instance);
         Assert.Null(trace.StartTraffic());
         await Task.Delay(1500);
-        // Real internet traffic: Windows does not reliably report connections inside the same PC.
+        // Real internet traffic: Windows does not reliably report connections inside the same PC. A tag, so its size stays the same.
         using var http = new System.Net.Http.HttpClient();
         http.DefaultRequestHeaders.UserAgent.ParseAdd("avgstef-test");
-        var file = await http.GetByteArrayAsync(new Uri("https://github.com/avgstef/control-center/archive/refs/heads/main.zip"));
+        var file = await http.GetByteArrayAsync(new Uri("https://github.com/avgstef/control-center/archive/refs/tags/Release1.0.zip"));
         using var udp = new System.Net.Sockets.UdpClient();
         for (var i = 0; i < 100; i++)
         {

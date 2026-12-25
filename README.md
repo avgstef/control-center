@@ -177,7 +177,7 @@ Subtitles and more about the videos: [videos](videos/README.md).
 
 ## Tested how?
 
-783 automatic tests run on GitHub for every change of the code. On empty test machines (Windows 11 on ARM, Windows Server 2022 and 2025) avgstef also set and undid its tweaks for real, was updated from version 1.0, was ended hard hundreds of times, and ran for five hours. What is left is in the [hardware test](documentation/hardware-test.md): fans, clocks and real games on a real gaming PC.
+785 automatic tests run on GitHub for every change of the code. On empty test machines (Windows 11 on ARM, Windows Server 2022 and 2025) avgstef also set and undid its tweaks for real, was updated from version 1.0, was ended hard hundreds of times, and ran for five hours. What is left is in the [hardware test](documentation/hardware-test.md): fans, clocks and real games on a real gaming PC.
 
 Something does not work? **Settings, Create a report** writes a file without names, folders or games. Add it to an [issue](https://github.com/avgstef/control-center/issues/new/choose).
 

@@ -57,6 +57,7 @@ The first public version since 1.0. The versions 2.0, 2.1 and 2.2 were never pub
 - **Turn off news and interests** is only offered on Windows 10, which has them. Windows 11 protects this setting and refused it.
 - **The setup starts on Windows on ARM.** Windows took it for AVG Antivirus, because both names begin with the same letters, and refused it.
 - The notice about Windows 10 comes once instead of at every start, and no longer speaks of upcoming modules.
+- **Network** keeps showing which program uses the connection when a match check runs at the same time.
 
 ## 2.2.0 — Trust
 

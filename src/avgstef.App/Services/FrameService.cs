@@ -364,9 +364,13 @@ public sealed class FrameTestService : IDisposable
     }
 }
 
-/// <summary>Which programs use the internet connection, once a second while the Network page is open.</summary>
+/// <summary>
+/// Which programs use the internet connection, once a second. The Network page and the match check can need it at the same
+/// time, so each says who it is, and it ends only when nobody needs it any more.
+/// </summary>
 public sealed class TrafficService : IDisposable
 {
+    private readonly HashSet<object> _users = new(ReferenceEqualityComparer.Instance);
     private readonly ISystemTrace _trace;
     private readonly DispatcherTimer _timer;
     private readonly Dictionary<int, (string Name, int Quiet)> _names = [];
@@ -395,8 +399,9 @@ public sealed class TrafficService : IDisposable
 
     public double Up { get; private set; }
 
-    public void Start()
+    public void Start(object user)
     {
+        _users.Add(user);
         if (_running)
         {
             return;
@@ -414,7 +419,22 @@ public sealed class TrafficService : IDisposable
         Updated?.Invoke(this, EventArgs.Empty);
     }
 
-    public void Stop()
+    public void Stop(object user)
+    {
+        _users.Remove(user);
+        if (_users.Count == 0)
+        {
+            End();
+        }
+    }
+
+    public void Dispose()
+    {
+        _users.Clear();
+        End();
+    }
+
+    private void End()
     {
         _timer.Stop();
         if (_running)
@@ -423,8 +443,6 @@ public sealed class TrafficService : IDisposable
             _trace.StopTraffic();
         }
     }
-
-    public void Dispose() => Stop();
 
     private async Task ReadAsync()
     {
@@ -475,7 +493,7 @@ public sealed class TrafficService : IDisposable
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            Stop();
+            End();
             Problem = "Measuring the connection stopped: " + Core.Results.PlainError.Explain(ex);
             Updated?.Invoke(this, EventArgs.Empty);
         }

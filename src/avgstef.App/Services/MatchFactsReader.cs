@@ -62,12 +62,7 @@ public sealed class MatchFactsReader(
     /// <summary>What arrives over two seconds. The program behind it is only known with administrator rights.</summary>
     private async Task<(double? Rate, string? Loader)> LoadingAsync(CancellationToken cancellationToken)
     {
-        var wasRunning = traffic.IsRunning;
-        if (!wasRunning)
-        {
-            traffic.Start();
-        }
-
+        traffic.Start(this);
         try
         {
             var before = Try<long?>(Received);
@@ -78,10 +73,7 @@ public sealed class MatchFactsReader(
         }
         finally
         {
-            if (!wasRunning)
-            {
-                traffic.Stop();
-            }
+            traffic.Stop(this);
         }
     }
 
