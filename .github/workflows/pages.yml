@@ -1,0 +1,36 @@
+name: Pages
+
+# A one-time look at the pages of the setup.
+on:
+  push:
+    branches: ["avgstef-2.0"]
+    paths: [".github/workflows/pages.yml"]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  look:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - shell: pwsh
+        run: |
+          gh run download 51834597968 --repo avgstef/control-center --name avgstef-2.3.0 --dir full
+          Get-Process WWAHost, UserOOBEBroker -ErrorAction SilentlyContinue | Stop-Process -Force
+          Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+          function Picture($name) {
+            $size = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $picture = New-Object Drawing.Bitmap $size.Width, $size.Height
+            [Drawing.Graphics]::FromImage($picture).CopyFromScreen(0, 0, 0, 0, $picture.Size)
+            $memory = New-Object IO.MemoryStream; $picture.Save($memory, [Drawing.Imaging.ImageFormat]::Jpeg)
+            "@@file $name.jpg"; $text = [Convert]::ToBase64String($memory.ToArray())
+            for ($i = 0; $i -lt $text.Length; $i += 8000) { '@@' + $text.Substring($i, [Math]::Min(8000, $text.Length - $i)) }
+          }
+          Start-Process (Get-ChildItem full/avgstef-setup-*.exe).FullName -ArgumentList '/ALLUSERS'
+          Start-Sleep 12
+          foreach ($n in 1..5) { Picture "page $n"; [Windows.Forms.SendKeys]::SendWait('%n'); Start-Sleep 3 }
+          Picture 'page 6'
