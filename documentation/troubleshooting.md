@@ -26,7 +26,7 @@ dashboard. Logs are in `%LOCALAPPDATA%\avgstef\logs`. For more detail, set **Min
 | Task Manager quick action reports "permission prompt was cancelled" | Task Manager asks for administrator rights on some systems; the UAC prompt was dismissed. |
 | Icons or text look blurry on a second monitor | avgstef is Per-Monitor-V2 DPI aware. Check the display scaling in Windows Settings, then restart avgstef after moving between monitors with different scaling. |
 | Fonts look different on Windows 10 | Windows 10 lacks *Segoe UI Variable*; avgstef falls back to *Segoe UI*. This is expected. |
-| SmartScreen warning | The Phase 1 executable is not code-signed yet. Choose *More info → Run anyway* if you built it yourself. |
+| SmartScreen warning | The files are not signed yet. First [check the download](build-and-publish.md#install-users). If the fingerprint is right, choose *More info → Run anyway*. |
 
 ## Resetting avgstef
 

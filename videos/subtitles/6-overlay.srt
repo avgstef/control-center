@@ -1,0 +1,63 @@
+1
+00:00:01,580 --> 00:00:05,101
+The overlay puts live numbers on top of your game.
+
+2
+00:00:05,101 --> 00:00:09,961
+Turn it on here, or press Alt and O at any time, even while you play.
+
+3
+00:00:10,380 --> 00:00:13,146
+Choose a style. One line, a panel, or bars.
+
+4
+00:00:13,146 --> 00:00:16,749
+Then pick a corner, and how much you can see through it.
+
+5
+00:00:17,163 --> 00:00:19,135
+Switch on the numbers you want.
+
+6
+00:00:19,135 --> 00:00:23,017
+Frames per second, load, temperature, memory, ping, and more.
+
+7
+00:00:23,430 --> 00:00:27,112
+Crosshair puts your own aim point in the middle of the screen.
+
+8
+00:00:27,112 --> 00:00:30,140
+Choose the shape, the colour, the size and the gap.
+
+9
+00:00:30,546 --> 00:00:34,402
+Like the overlay, it works in borderless and windowed games.
+
+10
+00:00:34,402 --> 00:00:38,514
+Some leagues don't allow extra crosshairs, so check their rules.
+
+11
+00:00:38,930 --> 00:00:41,799
+Widgets are small cards for your desktop.
+
+12
+00:00:41,799 --> 00:00:46,278
+Your PC, your last game, playtime, Game Boost, ping and storage.
+
+13
+00:00:46,696 --> 00:00:50,784
+Switch on what you like, then drag the cards where you want them.
+
+14
+00:00:50,784 --> 00:00:52,797
+They can hide while a game runs.
+
+15
+00:00:53,213 --> 00:00:55,075
+Shortcuts lists all the keys.
+
+16
+00:00:55,075 --> 00:00:58,608
+Click one and press the new keys. Backspace removes it.

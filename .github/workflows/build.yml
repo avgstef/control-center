@@ -3,8 +3,8 @@ name: Build
 # Builds, tests and publishes avgstef on a real Windows machine for every push to a work branch.
 on:
   push:
-    branches: ["avgstef-2.0"]
-    paths-ignore: ["marketing/**", ".github/workflows/film.yml", ".github/workflows/guide.yml", ".github/workflows/trial.yml", "tests/avgstef.Trial/**", "src/avgstef.App/Demo/FilmTour.cs", "src/avgstef.App/Demo/ShowcaseTour.cs", "src/avgstef.App/Demo/GuideTour.cs", "src/avgstef.App/Demo/FilmPc.cs"]
+    branches: ["main", "avgstef-2.0"]
+    paths-ignore: ["**/*.md", "assets/photos/**", "assets/previews/**", "videos/**", ".github/ISSUE_TEMPLATE/**", "marketing/**", ".github/workflows/film.yml", ".github/workflows/guide.yml", ".github/workflows/trial.yml", "tests/avgstef.Trial/**", "src/avgstef.App/Demo/FilmTour.cs", "src/avgstef.App/Demo/ShowcaseTour.cs", "src/avgstef.App/Demo/GuideTour.cs", "src/avgstef.App/Demo/FilmPc.cs"]
   workflow_dispatch:
 
 permissions:

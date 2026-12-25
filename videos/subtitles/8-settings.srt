@@ -1,0 +1,67 @@
+1
+00:00:01,580 --> 00:00:04,531
+Settings changes how the app looks and works.
+
+2
+00:00:04,531 --> 00:00:07,155
+Everything applies at once. Pick a look.
+
+3
+00:00:07,155 --> 00:00:11,155
+Graphite, Black, which is good for OLED screens, or Midnight.
+
+4
+00:00:11,563 --> 00:00:13,466
+Then choose your own accent colour.
+
+5
+00:00:13,879 --> 00:00:17,647
+Below you change transparency, corners, font and size.
+
+6
+00:00:17,647 --> 00:00:21,554
+You can also slow the animations down, or turn them off.
+
+7
+00:00:21,963 --> 00:00:26,978
+Alerts tell you when the processor, memory or graphics card is at its limit,
+
+8
+00:00:26,978 --> 00:00:30,739
+and which program causes it. They never interrupt a game.
+
+9
+00:00:31,146 --> 00:00:34,063
+If you like, the app starts together with Windows,
+
+10
+00:00:34,063 --> 00:00:36,163
+and waits quietly in the background.
+
+11
+00:00:36,580 --> 00:00:40,268
+What leaves this PC lists every place the app contacts.
+
+12
+00:00:40,268 --> 00:00:43,219
+There is no account, no ads and no tracking,
+
+13
+00:00:43,219 --> 00:00:46,102
+and you can switch off what you don't want.
+
+14
+00:00:46,513 --> 00:00:48,745
+Keep the restore point switched on.
+
+15
+00:00:48,745 --> 00:00:51,997
+Windows then saves its state before system changes.
+
+16
+00:00:52,413 --> 00:00:55,269
+If something doesn't work, create a report.
+
+17
+00:00:55,269 --> 00:01:00,849
+It has no names, folders or games in it, and it stays on your PC until you share it.

@@ -1,0 +1,143 @@
+1
+00:00:01,580 --> 00:00:05,811
+Performance controls your graphics card, processor and fans.
+
+2
+00:00:05,811 --> 00:00:08,844
+Windows asks for administrator rights here.
+
+3
+00:00:08,844 --> 00:00:11,524
+Power and clocks work on NVIDIA cards.
+
+4
+00:00:11,930 --> 00:00:14,249
+Everything is saved in profiles.
+
+5
+00:00:14,249 --> 00:00:17,293
+Standard, Quiet and Fast are ready to use.
+
+6
+00:00:17,293 --> 00:00:21,642
+New profile copies the chosen one, so you can make your own.
+
+7
+00:00:22,046 --> 00:00:25,790
+The power limit is how much energy the card may use.
+
+8
+00:00:25,790 --> 00:00:30,254
+Less is cooler and quieter, and often costs only a few frames.
+
+9
+00:00:30,663 --> 00:00:33,977
+Core clock and memory clock make the card faster.
+
+10
+00:00:33,977 --> 00:00:35,397
+Go up in small steps.
+
+11
+00:00:35,397 --> 00:00:38,711
+Nothing changes until you press the button below.
+
+12
+00:00:39,130 --> 00:00:41,801
+For higher clocks, that button is a test.
+
+13
+00:00:41,801 --> 00:00:47,275
+The card runs at full load for one minute, and every result is checked for mistakes.
+
+14
+00:00:47,680 --> 00:00:53,120
+If the PC ever crashes with faster clocks, the card starts at normal clocks again,
+
+15
+00:00:53,120 --> 00:00:55,774
+and you are asked before they come back.
+
+16
+00:00:56,180 --> 00:00:59,723
+The Processor page changes your Windows power plan.
+
+17
+00:00:59,723 --> 00:01:04,448
+Turning turbo off runs much cooler, with fewer frames in some games.
+
+18
+00:01:04,863 --> 00:01:07,029
+You can limit the highest speed.
+
+19
+00:01:07,029 --> 00:01:11,699
+Keeping more cores awake can lower stutter, and costs a little power.
+
+20
+00:01:11,699 --> 00:01:14,677
+Undo my changes brings your old values back.
+
+21
+00:01:15,096 --> 00:01:20,667
+On Fans, leave the card on automatic, draw your own curve, or set one fixed speed.
+
+22
+00:01:21,080 --> 00:01:25,122
+Drag a point up, and the fan turns faster at that temperature.
+
+23
+00:01:25,122 --> 00:01:28,382
+Quiet, Balanced and Cool are good places to start.
+
+24
+00:01:28,796 --> 00:01:32,559
+From 87 degrees the fan always runs at full speed.
+
+25
+00:01:32,559 --> 00:01:35,720
+That protects the card, whatever you draw.
+
+26
+00:01:36,130 --> 00:01:41,393
+Processor and case fans need a small extra driver that is not part of Windows.
+
+27
+00:01:41,393 --> 00:01:44,363
+Install it only if you want to control them.
+
+28
+00:01:44,363 --> 00:01:46,320
+You can remove it here again.
+
+29
+00:01:46,730 --> 00:01:49,482
+After that, every fan has its own setting.
+
+30
+00:01:49,482 --> 00:01:51,645
+BIOS leaves it to your mainboard.
+
+31
+00:01:52,063 --> 00:01:54,709
+Live readings shows each part in detail,
+
+32
+00:01:54,709 --> 00:01:57,884
+from the processor to the health of your drives.
+
+33
+00:01:57,884 --> 00:02:00,464
+Choose here how far back the graphs go.
+
+34
+00:02:00,880 --> 00:02:05,806
+For drives you see temperature, wear and errors, as the drive reports them.
+
+35
+00:02:06,213 --> 00:02:08,193
+This PC is the short version.
+
+36
+00:02:08,193 --> 00:02:12,974
+Storage, your Windows, and buttons for the Windows tools you use most.

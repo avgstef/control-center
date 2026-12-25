@@ -1,0 +1,107 @@
+1
+00:00:01,580 --> 00:00:04,455
+Did a change really help? Measure tells you.
+
+2
+00:00:04,455 --> 00:00:08,964
+Start your game, go to a scene you can repeat, and press Control F11.
+
+3
+00:00:09,380 --> 00:00:12,499
+Change one thing, and measure the same scene again.
+
+4
+00:00:12,499 --> 00:00:16,720
+Both runs appear together, with the average, the slowest one percent,
+
+5
+00:00:16,720 --> 00:00:17,760
+and the stutters.
+
+6
+00:00:18,180 --> 00:00:21,274
+If the difference is no bigger than luck, it says so.
+
+7
+00:00:21,274 --> 00:00:22,967
+Then you can skip that tweak.
+
+8
+00:00:23,380 --> 00:00:26,862
+Blind test finds out if you can really see a difference.
+
+9
+00:00:26,862 --> 00:00:30,282
+A setting is picked in secret, you look, and you guess.
+
+10
+00:00:30,282 --> 00:00:31,091
+Twelve times.
+
+11
+00:00:31,496 --> 00:00:35,117
+Use the buttons, or F9 and F10 inside your game.
+
+12
+00:00:35,117 --> 00:00:37,983
+The answers stay hidden until the end.
+
+13
+00:00:38,396 --> 00:00:42,684
+Then you see your score, and how often pure luck would do just as well.
+
+14
+00:00:43,096 --> 00:00:46,454
+Network shows which programs use your connection right now.
+
+15
+00:00:46,863 --> 00:00:49,576
+DNS servers turn names into addresses.
+
+16
+00:00:49,576 --> 00:00:52,717
+Find the fastest measures them from your PC.
+
+17
+00:00:52,717 --> 00:00:57,000
+Use switches to one, and you can always go back to your own.
+
+18
+00:00:57,413 --> 00:01:02,638
+Test ping measures the way to your router, and to game servers around the world.
+
+19
+00:01:02,638 --> 00:01:05,969
+So you know if the problem is at home, or far away.
+
+20
+00:01:06,380 --> 00:01:10,479
+Display checks that each screen runs at its best refresh rate.
+
+21
+00:01:10,479 --> 00:01:12,131
+Pick a rate and apply it.
+
+22
+00:01:12,131 --> 00:01:15,503
+If the picture stays black, it goes back by itself.
+
+23
+00:01:15,913 --> 00:01:21,234
+The two switches below help games in a window, and screens with G-Sync or FreeSync.
+
+24
+00:01:21,863 --> 00:01:24,695
+Controller shows every stick and button live.
+
+25
+00:01:24,695 --> 00:01:29,290
+Leave the sticks alone for three seconds, and it tells you if one drifts.
+
+26
+00:01:29,696 --> 00:01:32,225
+Below, see how often your mouse reports,
+
+27
+00:01:32,225 --> 00:01:35,449
+and how many keys your keyboard can handle at once.

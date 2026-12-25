@@ -2,7 +2,11 @@
 
 ## 2.3.0 — Remember, warn, explain
 
-Version 2.2 was never published, so its changes come with this one as well.
+The first public version since 1.0. The versions 2.0, 2.1 and 2.2 were never published on their own, so everything they brought is in here too: the new design, games with real footage, overlay, crosshair and widgets, fan curves, power and clocks, the FPS test, profiles for every game, and an undo that is exact. See the [photos and videos](https://github.com/avgstef/control-center#a-look-inside), or the [list of every version](https://github.com/avgstef/control-center/blob/main/CHANGELOG.md).
+
+**Which file?** `avgstef-setup-2.3.0.exe` installs avgstef and keeps the settings of version 1.0. `avgstef-2.3.0-portable.zip` runs from a folder.
+
+**Not tested yet:** fan, power and clock control has never run on a real graphics card, only on simulated ones. Start with small steps. **Performance, Back to normal** gives control back to the card.
 
 ### New
 

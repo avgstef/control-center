@@ -1,7 +1,8 @@
 # Hardware test
 
 The build PC has no graphics card, no fans and one monitor. Everything that touches real hardware is therefore checked by
-hand with this list before each release. A release goes out only when every line for its hardware passes.
+hand with this list. Until every line for its hardware has passed once, the README and the release notes say that fans, power
+and clocks are untested on a real card. Version 2.3.0 was published in that state.
 
 The job **Trial** already checks on real, empty Windows machines, without anybody looking: installing over Release1.0 with
 settings, games and undo kept; every tweak switched on, switched on again and undone, alone and all together; Game Boost

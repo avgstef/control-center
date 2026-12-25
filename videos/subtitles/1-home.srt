@@ -1,0 +1,87 @@
+1
+00:00:01,580 --> 00:00:03,658
+Home is the first page you see.
+
+2
+00:00:03,658 --> 00:00:08,621
+At the top is the game you played last, with your own recording behind it,
+
+3
+00:00:08,621 --> 00:00:10,767
+or a trailer from its publisher.
+
+4
+00:00:11,180 --> 00:00:15,545
+Below the name are your hours, your sessions and your frame rate.
+
+5
+00:00:15,545 --> 00:00:18,568
+Play starts the game. Details opens its page.
+
+6
+00:00:18,979 --> 00:00:22,797
+If your PC can do better, a bar appears here.
+
+7
+00:00:22,797 --> 00:00:26,614
+This screen runs at 60 Hz, but it can do 165.
+
+8
+00:00:26,614 --> 00:00:28,395
+One click changes it.
+
+9
+00:00:28,813 --> 00:00:30,591
+Your games are in this row.
+
+10
+00:00:30,591 --> 00:00:32,897
+Click one, and it moves to the top.
+
+11
+00:00:32,897 --> 00:00:35,532
+The plus adds a game that was not found.
+
+12
+00:00:35,946 --> 00:00:38,476
+This week shows how long you played on each day.
+
+13
+00:00:38,896 --> 00:00:44,655
+Further down, This PC shows how busy the processor, graphics card and memory are,
+
+14
+00:00:44,655 --> 00:00:45,010
+live.
+
+15
+00:00:45,430 --> 00:00:48,957
+Under it are the programs that use the most right now.
+
+16
+00:00:48,957 --> 00:00:52,942
+Close asks a program to close, so it can still save its work.
+
+17
+00:00:53,346 --> 00:00:56,419
+Quick settings has the switches you need most.
+
+18
+00:00:56,419 --> 00:01:01,295
+Refresh rate, performance profile, power, the overlay, and Keep PC awake.
+
+19
+00:01:01,713 --> 00:01:04,841
+Can't find something? Press Control K and type.
+
+20
+00:01:04,841 --> 00:01:07,903
+It searches pages, tweaks, games and settings.
+
+21
+00:01:08,313 --> 00:01:10,114
+The bell keeps every message,
+
+22
+00:01:10,114 --> 00:01:14,584
+and your last game and Game Boost are always one click away on the left.

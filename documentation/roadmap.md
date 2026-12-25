@@ -5,9 +5,9 @@ avgstef is developed in small releases. Each one has a gate that must hold befor
 | Release | Theme | Status |
 |---|---|---|
 | 1.0 to 1.3 | Foundation, software, optimization, recovery, personalization, updates, maintenance, gaming | Released on GitHub as 1.0 |
-| 2.0, 2.1 | New design, games with real footage, overlay, fans, clocks, FPS test | Built, not published |
-| **2.2 Trust** | Safe hand-back of fans and clocks, start with Windows that really works, exact undo, honest tweak list, privacy list, version check | Built. Gate: the [hardware test](hardware-test.md) passes on a real NVIDIA card |
-| **2.3 Remember, warn, explain** | Sessions with FPS, list of changes, trials, tweak check, lost speed, crashes, match check, alerts, search, seven areas, new design | Built. Gate: the [hardware test](hardware-test.md) passes on a real PC |
+| 2.0, 2.1 | New design, games with real footage, overlay, fans, clocks, FPS test | Published with 2.3 |
+| **2.2 Trust** | Safe hand-back of fans and clocks, start with Windows that really works, exact undo, honest tweak list, privacy list, version check | Published with 2.3. Open: the [hardware test](hardware-test.md) on a real NVIDIA card |
+| **2.3 Remember, warn, explain** | Sessions with FPS, list of changes, trials, tweak check, lost speed, crashes, match check, alerts, search, seven areas, new design | Published. Open: the [hardware test](hardware-test.md) on a real PC |
 | 2.4 Proof | FPS test that measures its own noise, one tweak tested and then kept or undone, evidence for every tweak, fan setup with pump protection, first steps by problem, check after updates, command line | Planned |
 | 2.5 Insight | What caused a stutter, settings of a game measured one by one, high contrast | Planned |
 | 3.0 Reach | Helper service so the window never needs administrator rights, AMD power and clocks, languages, shared profiles | Planned |

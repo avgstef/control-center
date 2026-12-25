@@ -1,0 +1,127 @@
+1
+00:00:01,580 --> 00:00:05,551
+Tune changes Windows itself. The easy way is Levels.
+
+2
+00:00:05,551 --> 00:00:08,301
+Choose how hard your PC should work.
+
+3
+00:00:08,301 --> 00:00:10,821
+Eco, Balanced, Gaming or Extreme.
+
+4
+00:00:11,230 --> 00:00:14,255
+The list shows every change this level would make.
+
+5
+00:00:14,255 --> 00:00:16,130
+Untick whatever you don't want.
+
+6
+00:00:16,546 --> 00:00:20,768
+Review and apply shows the list once more, then makes the changes.
+
+7
+00:00:20,768 --> 00:00:25,501
+Try until tomorrow does the same, and puts everything back in the morning,
+
+8
+00:00:25,501 --> 00:00:26,716
+unless you keep it.
+
+9
+00:00:27,130 --> 00:00:29,453
+All tweaks has every single one.
+
+10
+00:00:29,453 --> 00:00:32,213
+Search for a word, or pick a category.
+
+11
+00:00:32,213 --> 00:00:36,424
+A green dot means low risk, a yellow one means read first.
+
+12
+00:00:36,830 --> 00:00:39,340
+The small button opens the details.
+
+13
+00:00:39,340 --> 00:00:43,644
+The benefit, the drawbacks, and exactly which value changes.
+
+14
+00:00:43,644 --> 00:00:47,446
+An applied tweak has an undo arrow in the same place.
+
+15
+00:00:47,863 --> 00:00:50,441
+Expert shows tweaks that need more care.
+
+16
+00:00:50,441 --> 00:00:51,924
+Each one has a warning.
+
+17
+00:00:51,924 --> 00:00:54,953
+Defender and the firewall are never turned off.
+
+18
+00:00:55,363 --> 00:00:59,240
+For games is the same list, with only what matters for playing.
+
+19
+00:00:59,646 --> 00:01:03,276
+Found a tweak on Reddit or YouTube? Paste it here first.
+
+20
+00:01:03,276 --> 00:01:04,637
+Nothing in it is run.
+
+21
+00:01:05,046 --> 00:01:06,646
+Each line gets an answer.
+
+22
+00:01:06,646 --> 00:01:11,319
+It does harm, it does nothing, or you already have it here, with an undo.
+
+23
+00:01:11,319 --> 00:01:14,968
+This example would have turned off your virus protection.
+
+24
+00:01:15,380 --> 00:01:20,272
+Preinstalled apps removes what came with Windows and you never asked for.
+
+25
+00:01:20,272 --> 00:01:23,556
+Tick them one by one, or start with a ready list.
+
+26
+00:01:23,963 --> 00:01:26,476
+Apps that Windows needs are protected.
+
+27
+00:01:26,476 --> 00:01:31,239
+You see a list before anything is removed, and removed apps stay listed,
+
+28
+00:01:31,239 --> 00:01:32,099
+with Restore.
+
+29
+00:01:32,513 --> 00:01:37,968
+Windows look changes your wallpaper, dark mode, the taskbar and File Explorer,
+
+30
+00:01:37,968 --> 00:01:39,156
+all in one place.
+
+31
+00:01:39,563 --> 00:01:42,561
+Save your look as a profile, use a ready one,
+
+32
+00:01:42,561 --> 00:01:45,693
+or go back to the Windows defaults at any time.

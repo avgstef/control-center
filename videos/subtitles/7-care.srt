@@ -1,0 +1,123 @@
+1
+00:00:01,580 --> 00:00:03,456
+Care keeps your PC healthy.
+
+2
+00:00:03,456 --> 00:00:07,764
+Press Check now, and it looks at temporary files, app updates,
+
+3
+00:00:07,764 --> 00:00:11,934
+drivers and startup apps. It only looks. Nothing is changed.
+
+4
+00:00:12,346 --> 00:00:15,460
+Below is speed your PC has, but doesn't use.
+
+5
+00:00:15,460 --> 00:00:18,220
+Here, the memory could run much faster.
+
+6
+00:00:18,220 --> 00:00:20,555
+How to change it shows the steps.
+
+7
+00:00:20,963 --> 00:00:22,565
+Changes is your way back.
+
+8
+00:00:22,565 --> 00:00:26,027
+Everything you changed with this app is listed by day.
+
+9
+00:00:26,446 --> 00:00:29,793
+Put back one change, a whole day, or everything.
+
+10
+00:00:29,793 --> 00:00:34,115
+Changes on trial go back by themselves, unless you press Keep.
+
+11
+00:00:34,530 --> 00:00:36,556
+Crashes explains what went wrong.
+
+12
+00:00:36,556 --> 00:00:41,468
+It reads what Windows wrote down, and tells you what was different at that time.
+
+13
+00:00:41,880 --> 00:00:45,271
+Then it names the likely cause, and what you can try.
+
+14
+00:00:45,271 --> 00:00:47,191
+That is experience, not proof.
+
+15
+00:00:47,596 --> 00:00:50,898
+Clean up finds temporary files and old caches.
+
+16
+00:00:50,898 --> 00:00:54,630
+Tick what may go, press Clean selected, and confirm.
+
+17
+00:00:55,046 --> 00:00:58,393
+Startup apps shows what starts together with Windows.
+
+18
+00:00:58,393 --> 00:01:01,614
+Switch off what you don't need. Nothing is deleted.
+
+19
+00:01:02,030 --> 00:01:06,088
+Large files finds the biggest files in a folder you choose,
+
+20
+00:01:06,088 --> 00:01:08,909
+and Storage shows how full each drive is.
+
+21
+00:01:09,313 --> 00:01:11,537
+This page clears old shader files.
+
+22
+00:01:11,537 --> 00:01:13,892
+That can help after a driver update.
+
+23
+00:01:13,892 --> 00:01:18,079
+Games build them again, so the first start may stutter a little.
+
+24
+00:01:18,496 --> 00:01:22,136
+Apps installs programs from Microsoft's own catalog.
+
+25
+00:01:22,136 --> 00:01:26,966
+Tick a few, and install them together, without a single setup window.
+
+26
+00:01:27,380 --> 00:01:30,164
+Updates brings your apps up to date in one go.
+
+27
+00:01:30,164 --> 00:01:33,069
+The shield keeps an app at the version you have.
+
+28
+00:01:33,480 --> 00:01:38,348
+Drivers lists what your hardware uses, and shows devices with a problem.
+
+29
+00:01:38,348 --> 00:01:43,216
+New drivers come only from Windows Update, never from a strange website.
+
+30
+00:01:43,630 --> 00:01:47,132
+Backups makes a restore point, and saves your drivers,
+
+31
+00:01:47,132 --> 00:01:50,505
+the registry values this app uses, and its settings.
