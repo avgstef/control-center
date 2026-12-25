@@ -1,6 +1,6 @@
 # Optimization catalog
 
-avgstef offers **121 tweaks**: 76 standard tweaks and 45 expert tweaks. It also has 8 one-time actions.
+avgstef offers **119 tweaks**: 76 standard tweaks and 43 expert tweaks. It also has 8 one-time actions.
 
 Every tweak:
 - shows exactly what it changes, the current value and the Windows default;
@@ -41,7 +41,6 @@ Expert tweaks are hidden until you turn on **Show expert tweaks** on the Optimiz
 | Gaming | Games FPS flags* |
 | Scheduled tasks | Disk/power diagnostics, Family Safety, time sync, cloud setup tasks |
 | Privacy | Diagnostic event loggers (autologgers) |
-| Security | TSX allowed, Defender and TPM loggers off |
 | Windows Update | Automatic updates off (policy), automatic maintenance off |
 
 \* No measurable effect has been documented, and their caution says so.
@@ -64,6 +63,8 @@ earlier version, the Optimization page shows it first in the list, and **Undo** 
 | Turn off kernel exploit protections (CFG, SEHOP, ASLR) | Mistakes in apps and browsers become much easier to attack |
 | Relax kernel object protection | Programs could tamper with each other, and nothing gets faster |
 | Turn off SmartScreen | No warning about known malicious downloads |
+| Allow Intel TSX (until 2.3) | Opens the TAA data leak in Intel processors again, and hardly any program gets faster |
+| Turn off Defender and TPM event loggers (until 2.3) | Windows refuses the change, and without these records nobody can find out how malware got in |
 | Block Windows Update completely | No security fixes |
 | Turn off AMD automatic thermal throttling | The graphics card can overheat |
 

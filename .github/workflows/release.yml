@@ -7,17 +7,41 @@ on:
     tags: ["v*.*.*"]
     # A rehearsal without a draft or a proof of origin, whenever this job or the packaging changes.
     branches: ["avgstef-2.0"]
-    paths: [".github/workflows/release.yml", "installer/**", "scripts/publish.ps1"]
+    paths: [".github/workflows/release.yml", "installer/**", "native/**", "scripts/publish.ps1", "scripts/signing.ps1"]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  # avgstef's own libraries, from their source, so every file that gets a signature was built in the open.
+  libraries:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -q && sudo apt-get install -yq mingw-w64 nasm make
+      - run: ./build.sh
+        working-directory: native
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: libraries
+          path: native/avgstef_*.dll
+          if-no-files-found: error
+          retention-days: 3
+
   build:
+    needs: libraries
     runs-on: windows-latest
-    timeout-minutes: 40
+    # Somebody has to approve both signing requests by hand while this job waits.
+    timeout-minutes: 350
+    env:
+      # Set in the settings of the repository after SignPath has accepted avgstef, see documentation/build-and-publish.md.
+      SIGN: ${{ github.ref_type == 'tag' && vars.SIGNPATH_ORGANIZATION_ID != '' }}
     permissions:
+      actions: read
       contents: write
       id-token: write
       attestations: write
@@ -28,6 +52,10 @@ jobs:
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
           dotnet-version: 10.0.x
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: libraries
+          path: native
       - name: Version
         id: version
         shell: pwsh
@@ -43,7 +71,8 @@ jobs:
           $text = Get-Content CHANGELOG.md -Raw
           $part = [regex]::Match($text, "(?ms)^## \[?$([regex]::Escape($version))\]?.*?\r?\n(.*?)(?=^## |\z)").Groups[1].Value.Trim()
           if (-not $part) { throw "CHANGELOG.md has no part for $version." }
-          Set-Content notes.md $part
+          $policy = "https://github.com/$env:GITHUB_REPOSITORY/blob/main/documentation/code-signing-policy.md"
+          Set-Content notes.md "$part`n`n[Code signing policy]($policy)"
           Get-Content notes.md -TotalCount 3
       - name: Build
         run: dotnet build avgstef.sln -c Release
@@ -51,11 +80,9 @@ jobs:
         run: dotnet test tests/avgstef.UnitTests/avgstef.UnitTests.csproj -c Release --no-build
       - name: Integration tests
         run: dotnet test tests/avgstef.IntegrationTests/avgstef.IntegrationTests.csproj -c Release --no-build
-      # Signing needs a certificate or an approved SignPath project, see documentation/build-and-publish.md. Until then the
-      # files are not signed; the list below says so for every release.
-      - name: Program and setup
+      - name: Program
         shell: pwsh
-        run: ./scripts/publish.ps1 -Installer
+        run: ./scripts/publish.ps1 -Step Program
       - name: Does it start
         shell: pwsh
         run: |
@@ -65,6 +92,70 @@ jobs:
           $app.CloseMainWindow() | Out-Null
           if (-not $app.WaitForExit(20000)) { $app.Kill(); throw 'avgstef did not close.' }
           "Starts and closes, code $($app.ExitCode)"
+      # Signing needs an approved SignPath project. Until then these steps are skipped and the files are not signed; the list
+      # under "Files" says so for every release. The setup is packed after its content was signed, and then signed itself.
+      - name: Collect what gets a signature
+        if: env.SIGN == 'true'
+        shell: pwsh
+        run: |
+          ./scripts/publish.ps1 -Step Uninstaller
+          ./scripts/signing.ps1 -Collect tosign -Version '${{ steps.version.outputs.version }}'
+      - id: unsigned-program
+        if: env.SIGN == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: unsigned-program
+          path: tosign
+          retention-days: 3
+      - name: Sign the program
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY }}
+          artifact-configuration-slug: program
+          github-artifact-id: ${{ steps.unsigned-program.outputs.artifact-id }}
+          wait-for-completion-timeout-in-seconds: 9000
+          parameters: |
+            version: ${{ toJSON(steps.version.outputs.version) }}
+          output-artifact-directory: signed-program
+      - name: Take the signed program back
+        if: env.SIGN == 'true'
+        shell: pwsh
+        run: ./scripts/signing.ps1 -PutBack signed-program -Version '${{ steps.version.outputs.version }}'
+      - name: Setup
+        shell: pwsh
+        run: ./scripts/publish.ps1 -Step Setup
+      - id: unsigned-setup
+        if: env.SIGN == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: unsigned-setup
+          path: artifacts/installer/avgstef-setup-${{ steps.version.outputs.version }}.exe
+          retention-days: 3
+      - name: Sign the setup
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY }}
+          artifact-configuration-slug: setup
+          github-artifact-id: ${{ steps.unsigned-setup.outputs.artifact-id }}
+          wait-for-completion-timeout-in-seconds: 9000
+          parameters: |
+            version: ${{ toJSON(steps.version.outputs.version) }}
+          output-artifact-directory: signed-setup
+      - name: Take the signed setup back
+        if: env.SIGN == 'true'
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem signed-setup/avgstef-setup-*.exe
+          if ((Get-AuthenticodeSignature $setup).Status -ne 'Valid') { throw 'The setup came back without a valid signature.' }
+          Copy-Item $setup artifacts/installer -Force
       - name: Files
         shell: pwsh
         run: |
@@ -96,3 +187,9 @@ jobs:
         run: |
           $version = '${{ steps.version.outputs.version }}'
           gh release create "v$version" --draft --title "avgstef $version" --notes-file notes.md --repo $env:GITHUB_REPOSITORY (Get-ChildItem release/*).FullName
+      # The same order with a certificate that only this machine knows, so signing does not fail for the first time on a release.
+      # Nothing from here is uploaded.
+      - name: Rehearse signing
+        if: github.ref_type != 'tag'
+        shell: pwsh
+        run: ./scripts/rehearse-signing.ps1 -Version '${{ steps.version.outputs.version }}'

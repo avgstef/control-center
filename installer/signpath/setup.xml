@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- SignPath, artifact configuration "setup": the finished setup, which already holds the signed files. -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file path="avgstef-setup-${version}.exe" product-name="Control Center by avgstef" product-version="${version}">
+      <authenticode-sign description="avgstef setup" description-url="https://github.com/avgstef/control-center" />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

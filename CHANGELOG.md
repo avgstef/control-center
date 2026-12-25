@@ -18,6 +18,7 @@ Version 2.2 was never published, so its changes come with this one as well.
 
 ### Better
 
+- **The setup shows what avgstef looks up on the internet** and lets you turn it off before the first start. Settings has the same switches.
 - **Seven areas instead of nine places and hidden pages:** Home, Games, Performance, Tune, Measure, Overlay and Care, each with tabs. Every old place opens its new tab.
 - **Calmer look.** Solid surfaces with readable text, glass only in the sidebar, six text sizes, one set of controls. Orange means action or choice; measurements are grey and only change colour when something is wrong.
 - **A switch works at once, a check box chooses for the next step.** Settings save themselves, with an Undo.
@@ -25,6 +26,10 @@ Version 2.2 was never published, so its changes come with this one as well.
 - Performance profiles and Clean match in the menu of the notification area.
 - **Movement that explains.** A page comes from the side of the tab or place you clicked, and the line under the tabs glides along. Rows close up when one goes away, bars and numbers run to their value, sliders and the fan curve move to a new profile, and a line runs while avgstef is checking. All of it stops with **Animations** in Settings or in Windows.
 - One focus ring for the keyboard, messages are read out by screen readers, and motion follows the setting in Windows.
+
+### Removed
+
+- **Allow Intel TSX** and **Turn off Defender and TPM event loggers** are no longer offered in Tune. The first opened a data leak in Intel processors, the second was refused by Windows. Whoever turned one on can still undo it.
 
 ### Fixed
 

@@ -1,0 +1,16 @@
+avgstef has no account, no advertising and no tracking. The project receives nothing about you or your PC.
+
+avgstef contacts these places. Like every website, each of them sees your internet address.
+
+- Covers, pictures and trailers: Steam, Epic Games, Microsoft Store, Riot Games, Blizzard and Minecraft get the name or store number of a game in your library.
+- App icons: the website of each app in the catalog.
+- Updates for your apps: Microsoft's WinGet catalog, once a day.
+- New versions of avgstef: GitHub gets the version you have, once a day.
+- Ping, name servers and game servers: only while you test your connection, run the match check or show the ping.
+
+The next pages of this setup let you turn off the first four. In avgstef you find a switch for each under Settings, What leaves this PC.
+
+Your settings, logs, game sessions and backups are files on your PC and stay there.
+
+avgstef changes settings of Windows only after you confirmed a list of the changes, and it can take every one of them back.
+Uninstalling offers to take everything back as well.

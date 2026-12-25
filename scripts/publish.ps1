@@ -14,6 +14,11 @@
     Signs avgstef.exe (and the installer) with the code-signing certificate that has this thumbprint in your
     certificate store, using signtool.exe from the Windows SDK. Without it nothing is signed.
 
+.PARAMETER Step
+    All (normal) does everything. A signing service that works between the steps needs them one at a time:
+    Program publishes and stops. Uninstaller writes the uninstaller that has to be signed to artifacts\uninstaller.
+    Setup builds the setup from the files that are there now, with the signed uninstaller when there is one.
+
 .PARAMETER TimestampUrl
     RFC 3161 timestamp server used when signing.
 
@@ -25,7 +30,9 @@
 param(
     [switch]$Installer,
     [string]$CertificateThumbprint,
-    [string]$TimestampUrl = 'http://timestamp.digicert.com'
+    [string]$TimestampUrl = 'http://timestamp.digicert.com',
+    [ValidateSet('All', 'Program', 'Uninstaller', 'Setup')]
+    [string]$Step = 'All'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -56,11 +63,17 @@ function Sign-File([string]$path) {
     Write-Host "Signed and verified $path" -ForegroundColor Green
 }
 
-# The runtime identifier is passed explicitly as well, so restore produces win-x64 assets.
-dotnet publish $project -c Release -r win-x64 --self-contained true -p:PublishProfile=win-x64
-if ($LASTEXITCODE -ne 0) {
-    Write-Host "Publish failed (exit code $LASTEXITCODE)." -ForegroundColor Red
-    exit $LASTEXITCODE
+$uninstaller = Join-Path $root 'artifacts\uninstaller'
+if ($Step -in 'All', 'Program') {
+    # The runtime identifier is passed explicitly as well, so restore produces win-x64 assets.
+    # Every own file names the same product version, without the commit that the SDK would add.
+    dotnet publish $project -c Release -r win-x64 --self-contained true -p:PublishProfile=win-x64 -p:IncludeSourceRevisionInInformationalVersion=false
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "Publish failed (exit code $LASTEXITCODE)." -ForegroundColor Red
+        exit $LASTEXITCODE
+    }
+
+    Remove-Item $uninstaller -Recurse -Force -ErrorAction SilentlyContinue
 }
 
 $exe = Join-Path $root 'artifacts\publish\win-x64\avgstef.exe'
@@ -76,10 +89,12 @@ if (-not (Get-ChildItem (Split-Path $exe) -Filter 'avgstef_native.dll')) {
     throw 'The libraries are missing beside avgstef.exe. Unpacked libraries are not safe, see win-x64.pubxml.'
 }
 
-Sign-File $exe
-Get-ChildItem (Split-Path $exe) -Filter 'avgstef_*.dll' | ForEach-Object { Sign-File $_.FullName }
+if ($Step -in 'All', 'Program') {
+    Sign-File $exe
+    Get-ChildItem (Split-Path $exe) -Filter 'avgstef_*.dll' | ForEach-Object { Sign-File $_.FullName }
+}
 
-if ($Installer) {
+if ($Installer -or $Step -in 'Uninstaller', 'Setup') {
     $iscc = Find-Tool 'ISCC.exe' @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe", "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe")
     if (-not $iscc) {
         Write-Host 'Inno Setup 6 (ISCC.exe) was not found. Install it from jrsoftware.org or with: winget install JRSoftware.InnoSetup' -ForegroundColor Red
@@ -87,7 +102,20 @@ if ($Installer) {
     }
 
     $version = (Get-Item $exe).VersionInfo.ProductVersion -replace '\+.*$', ''
-    & $iscc "/DAppVersion=$version" (Join-Path $root 'installer\avgstef.iss')
+    $arguments = @("/DAppVersion=$version", (Join-Path $root 'installer\avgstef.iss'))
+    if ($Step -eq 'Uninstaller' -or ($Step -eq 'All' -and $CertificateThumbprint)) {
+        # Inno Setup writes the uninstaller, says that it has to be signed, and stops. That stop is expected.
+        New-Item $uninstaller -ItemType Directory -Force | Out-Null
+        & $iscc '/Q' "/DSignedUninstallerDir=$uninstaller" @arguments 2>&1 | ForEach-Object { "$_" }
+        $file = Get-ChildItem $uninstaller -File
+        if (@($file).Count -ne 1) { throw 'Inno Setup did not write the uninstaller that has to be signed.' }
+        Write-Host "Uninstaller to sign: $($file.FullName)" -ForegroundColor Green
+        if ($Step -eq 'Uninstaller') { exit 0 }
+        Sign-File $file.FullName
+    }
+
+    if ((Test-Path $uninstaller) -and (Get-ChildItem $uninstaller -File)) { $arguments = @("/DSignedUninstallerDir=$uninstaller") + $arguments }
+    & $iscc @arguments
     if ($LASTEXITCODE -ne 0) { throw "Building the installer failed (exit code $LASTEXITCODE)." }
 
     $setup = Get-ChildItem (Join-Path $root 'artifacts\installer') -Filter 'avgstef-setup-*.exe' | Sort-Object LastWriteTime -Descending | Select-Object -First 1

@@ -639,7 +639,7 @@ public sealed class HonestCatalogTests
     private static readonly string[] RetiredIds =
     [
         "security.vbs", "security.cpu-mitigations", "security.exploit-protection", "security.protection-mode",
-        "security.smartscreen", "update.services-off", "gpu.amd-thermal-throttling",
+        "security.smartscreen", "security.tsx", "security.defender-loggers", "update.services-off", "gpu.amd-thermal-throttling",
     ];
 
     private readonly FakeRegistry _registry = new();

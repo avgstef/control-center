@@ -151,6 +151,11 @@ public partial class App : Application
 
             var settingsService = _services.GetRequiredService<ISettingsService>();
             var loadResult = await settingsService.LoadAsync();
+            if (loadResult.Outcome == SettingsLoadOutcome.CreatedDefaults && !DemoMode.IsOn && SetupChoices.Apply(settingsService.Current, SetupChoices.Read))
+            {
+                await settingsService.UpdateAsync(s => SetupChoices.Apply(s, SetupChoices.Read));
+            }
+
             var settings = settingsService.Current;
             if (!settings.StartWithWindows && !DemoMode.IsOn && e.Args.Contains(IStartupRegistration.AutostartArgument, StringComparer.OrdinalIgnoreCase))
             {

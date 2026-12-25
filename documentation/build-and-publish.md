@@ -79,10 +79,18 @@ it; the avgstef that people download is made without it.
 
 ## Signing
 
-Nothing is signed yet. Two ways are possible:
+Nothing is signed yet. Who may sign what is written in the [code signing policy](code-signing-policy.md). Two ways are possible.
 
-- **[SignPath Foundation](https://signpath.org/terms)** signs open source projects for free. The project owner applies there. Its rules ask for a
-  privacy page ([ours](privacy.md)), a reputation that can be checked, and no features that weaken the user's security.
-- **An own certificate** in the certificate store: `.\scripts\publish.ps1 -Installer -CertificateThumbprint <hash>`.
+**[SignPath Foundation](https://signpath.org/terms)** signs open source projects for free. `release.yml` is ready for it: it signs
+the program, its own libraries and the uninstaller, packs the setup, and signs the setup. On a branch the same order runs with a
+throwaway certificate, so a mistake shows before a release. After SignPath has accepted avgstef, its owner does this once:
+
+1. SignPath: add the trusted build system **GitHub.com** to the project and install the SignPath GitHub App for this repository.
+2. SignPath: create the artifact configurations `program` and `setup` from [installer/signpath](../installer/signpath).
+3. GitHub, Settings, Secrets and variables, Actions: the variables `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT` and
+   `SIGNPATH_POLICY`, and the secret `SIGNPATH_API_TOKEN`.
+4. Push a version tag. The job waits twice, up to two and a half hours each, until the signing request is approved on SignPath.
+
+**An own certificate** in the certificate store: `.\scripts\publish.ps1 -Installer -CertificateThumbprint <hash>`.
 
 Never put a certificate or its password into this repository.

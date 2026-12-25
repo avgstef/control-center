@@ -3,7 +3,7 @@
 avgstef has no account, no advertising and no tracking. The project receives nothing about you or your PC.
 
 avgstef contacts the places below. Like every website, each of them sees your internet address. You find the same list in
-the app under **Settings > What leaves this PC**, with a switch for each.
+the app under **Settings > What leaves this PC**, with a switch for each. The setup shows it too and asks before the first installation.
 
 | What | Who is contacted | What they get | When | Switch |
 |---|---|---|---|---|

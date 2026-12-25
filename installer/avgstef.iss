@@ -14,6 +14,15 @@ AppPublisher=avgstef contributors
 ; Windows on ARM refuses to start every setup whose company and product both begin with "avg", because it takes them for AVG
 ; Antivirus. So the file properties of the setup name the product the other way round. Everything people see stays avgstef.
 VersionInfoProductName=Control Center by avgstef
+VersionInfoVersion={#AppVersion}
+VersionInfoProductTextVersion={#AppVersion}
+; Shown before anything is installed: which places avgstef contacts, and that there is a switch for each.
+InfoBeforeFile=privacy.txt
+#ifdef SignedUninstallerDir
+; The uninstaller has to be signed before it is packed. The first run leaves it in this folder and stops, the second uses it.
+SignedUninstaller=yes
+SignedUninstallerDir={#SignedUninstallerDir}
+#endif
 AppComments=Windows optimization, software management, maintenance and personalization.
 DefaultDirName={autopf}\avgstef
 DefaultGroupName=avgstef
@@ -41,6 +50,10 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Shortcuts:"; Flags: unchecked
+; Only for the first installation. Afterwards Settings > What leaves this PC has the same switches.
+Name: "onlinepictures"; Description: "Load covers, trailers and app icons from the internet"; GroupDescription: "avgstef may use the internet to:"; Check: IsFirstTime
+Name: "onlineversion"; Description: "Look once a day for a new version of avgstef"; GroupDescription: "avgstef may use the internet to:"; Check: IsFirstTime
+Name: "onlineupdates"; Description: "Look once a day for updates of your apps"; GroupDescription: "avgstef may use the internet to:"; Check: IsFirstTime
 
 [InstallDelete]
 ; Libraries that an older version needed must not stay beside the new one.
@@ -60,6 +73,15 @@ Name: "{autodesktop}\avgstef"; Filename: "{app}\avgstef.exe"; AppUserModelID: "a
 ; The start with Windows, which avgstef makes itself for the signed-in user.
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "avgstef"; Flags: uninsdeletevalue dontcreatekey
 
+; What avgstef may look up on the internet, for the first settings of every user.
+Root: HKA; Subkey: "Software\avgstef"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\avgstef"; ValueType: dword; ValueName: "OnlinePictures"; ValueData: "1"; Check: IsFirstTime; Tasks: onlinepictures
+Root: HKA; Subkey: "Software\avgstef"; ValueType: dword; ValueName: "OnlinePictures"; ValueData: "0"; Check: IsFirstTime; Tasks: not onlinepictures
+Root: HKA; Subkey: "Software\avgstef"; ValueType: dword; ValueName: "CheckNewVersion"; ValueData: "1"; Check: IsFirstTime; Tasks: onlineversion
+Root: HKA; Subkey: "Software\avgstef"; ValueType: dword; ValueName: "CheckNewVersion"; ValueData: "0"; Check: IsFirstTime; Tasks: not onlineversion
+Root: HKA; Subkey: "Software\avgstef"; ValueType: dword; ValueName: "CheckAppUpdates"; ValueData: "1"; Check: IsFirstTime; Tasks: onlineupdates
+Root: HKA; Subkey: "Software\avgstef"; ValueType: dword; ValueName: "CheckAppUpdates"; ValueData: "0"; Check: IsFirstTime; Tasks: not onlineupdates
+
 [Run]
 Filename: "{app}\avgstef.exe"; Description: "Start avgstef"; Flags: nowait postinstall skipifsilent
 
@@ -70,6 +92,12 @@ Filename: "{app}\avgstef.exe"; Parameters: "--autostart-task off"; Flags: runhid
 [Code]
 const
   UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{6E5C1F0B-6A0B-4C4B-9C0E-5A7F3B2D1E90}_is1';
+
+// Somebody who already uses avgstef has chosen in Settings.
+function IsFirstTime: Boolean;
+begin
+  Result := not FileExists(ExpandConstant('{localappdata}\avgstef\settings.json'));
+end;
 
 // An avgstef that was installed only for this user is replaced by the one for all users. Settings and backups stay.
 procedure RemovePerUserInstallation;

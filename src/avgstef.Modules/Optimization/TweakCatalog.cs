@@ -48,6 +48,8 @@ public static partial class TweakCatalog
         ["security.exploit-protection"] = "It makes mistakes in your apps and browser much easier to attack.",
         ["security.protection-mode"] = "It lets programs tamper with each other, and nothing gets faster.",
         ["security.smartscreen"] = "It stops the warning about known malicious downloads.",
+        ["security.tsx"] = "It opens a data leak in Intel processors again, and hardly any program gets faster.",
+        ["security.defender-loggers"] = "Windows protects these records and refuses the change. Without them nobody can find out how malware got in.",
         ["update.services-off"] = "Without updates the PC gets no security fixes.",
         ["gpu.amd-thermal-throttling"] = "The graphics card can overheat and wear out.",
     };

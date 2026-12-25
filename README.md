@@ -62,7 +62,7 @@
 <tr>
 <td width="50%" valign="top">
 <h3>⚡ Tune</h3>
-<p>121 tweaks in 20 categories with one-click presets — <b>Power Saver</b>, <b>Balanced</b>, <b>Gaming</b> and <b>Extreme Performance</b>. Every tweak shows its risk, what it changes and can be undone on its own, or tried <b>until tomorrow</b>. <b>Check a tweak</b> explains what a script from the internet really does, without running it.</p>
+<p>119 tweaks in 20 categories with one-click presets — <b>Power Saver</b>, <b>Balanced</b>, <b>Gaming</b> and <b>Extreme Performance</b>. Every tweak shows its risk, what it changes and can be undone on its own, or tried <b>until tomorrow</b>. <b>Check a tweak</b> explains what a script from the internet really does, without running it.</p>
 </td>
 <td width="50%" valign="top">
 <h3>🎮 Gaming</h3>
@@ -143,6 +143,10 @@ Put PNGs in assets/screenshots/ and uncomment:
 
 Get the setup, or the zip to run without installing (unpack the whole folder), from the [Releases](../../releases/latest) page. No .NET installation is needed.
 Choose the installer if fans and clocks should come back after a restart. The files are not signed yet, so Windows can warn; see [how to check them](documentation/build-and-publish.md).
+
+### Code signing policy
+
+Who builds, approves and signs avgstef, and what a signature covers: [Code signing policy](documentation/code-signing-policy.md). What avgstef sends to whom: [Privacy](documentation/privacy.md).
 
 **Requirements:** Windows 11, or Windows 10 version 2004 (build 19041) or newer, x64.
 
