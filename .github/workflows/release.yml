@@ -72,7 +72,10 @@ jobs:
           $part = [regex]::Match($text, "(?ms)^## \[?$([regex]::Escape($version))\]?.*?\r?\n(.*?)(?=^## |\z)").Groups[1].Value.Trim()
           if (-not $part) { throw "CHANGELOG.md has no part for $version." }
           $policy = "https://github.com/$env:GITHUB_REPOSITORY/blob/main/documentation/code-signing-policy.md"
-          Set-Content notes.md "$part`n`n[Code signing policy]($policy)"
+          $signing = if ($env:SIGN -eq 'true') { 'Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).' }
+            else { 'These files are not signed yet. avgstef is applying for free code signing by [SignPath Foundation](https://signpath.org).' }
+          Set-Content notes.md "$part`n`n### Code signing policy`n`n$signing Details: [Code signing policy]($policy)."
+          Get-Content notes.md -Tail 3
           Get-Content notes.md -TotalCount 3
       - name: Build
         run: dotnet build avgstef.sln -c Release
