@@ -1,7 +1,7 @@
 name: Release
 
-# Builds the avgstef that people download, from a tag such as v2.2.0. The result is a draft: it is public only after
-# somebody looked at it and published it on GitHub.
+# Builds the avgstef that people download, from a tag such as v2.3.0. Only a person makes a version public: by publishing a
+# pre-release for a new tag, which this job then fills with files, or by publishing the draft that a pushed tag leaves here.
 on:
   push:
     tags: ["v*.*.*"]
@@ -182,14 +182,26 @@ jobs:
           name: avgstef-${{ steps.version.outputs.version }}
           path: release
           if-no-files-found: error
-      - name: Draft
+      # Somebody published the version on GitHub: the files and the text go there, and only now it becomes the latest one.
+      # Only a tag was pushed: the result is a draft, and stays hidden until somebody publishes it.
+      - name: Release
         if: github.ref_type == 'tag'
-        shell: pwsh
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          $version = '${{ steps.version.outputs.version }}'
-          gh release create "v$version" --draft --title "avgstef $version" --notes-file notes.md --repo $env:GITHUB_REPOSITORY (Get-ChildItem release/*).FullName
+          set -euo pipefail
+          tag="v$VERSION"
+          draft=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null || echo none)
+          echo "Release $tag, draft: $draft"
+          if [ "$draft" = none ]; then
+            gh release create "$tag" --draft --title "avgstef $VERSION" --notes-file notes.md --repo "$GITHUB_REPOSITORY" release/*
+          else
+            gh release upload "$tag" --clobber --repo "$GITHUB_REPOSITORY" release/*
+            gh release edit "$tag" --title "avgstef $VERSION" --notes-file notes.md --repo "$GITHUB_REPOSITORY"
+            if [ "$draft" = false ]; then gh release edit "$tag" --prerelease=false --latest --repo "$GITHUB_REPOSITORY"; fi
+          fi
       # The same order with a certificate that only this machine knows, so signing does not fail for the first time on a release.
       # Nothing from here is uploaded.
       - name: Rehearse signing

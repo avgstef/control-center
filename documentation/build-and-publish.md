@@ -77,6 +77,15 @@ it; the avgstef that people download is made without it.
    proof of origin, and creates a **draft** release. A failed test or a wrong tag stops it.
 4. Read the draft on GitHub and publish it. From then on avgstef tells its users.
 
+## Release a version
+
+1. Set the version in `Directory.Build.props` and `installer/avgstef.iss`, and write its part in `CHANGELOG.md`.
+2. Wait until **Build** and **Release** are green for `main`.
+3. On GitHub, open **Releases, Draft a new release**, enter the new tag `v<version>` for `main`, tick **Set as a pre-release**
+   and publish it.
+4. The job **Release** builds and tests that version, adds the files, the fingerprints and the text from the changelog, and
+   makes it the latest one. If anything fails, it stays an empty pre-release.
+
 ## Signing
 
 Nothing is signed yet. Who may sign what is written in the [code signing policy](code-signing-policy.md). Two ways are possible.
