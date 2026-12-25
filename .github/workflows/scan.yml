@@ -1,0 +1,48 @@
+name: Scan
+
+# A one-time look: does Microsoft Defender object to the files that people download?
+on:
+  push:
+    branches: ["avgstef-2.0"]
+    paths: [".github/workflows/scan.yml"]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  scan:
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [windows-2025, windows-2022]
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 40
+    steps:
+      - shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Continue'
+          New-Item C:\look -ItemType Directory | Out-Null
+          gh run download 51655819475 --repo avgstef/control-center --name avgstef-2.3.0 --dir C:\look\full
+          Get-ChildItem C:\look\full -Filter *portable*.zip | ForEach-Object { Expand-Archive $_.FullName C:\look\portable }
+          Get-ChildItem C:\look -Recurse -File | ForEach-Object { "FILE $($_.FullName) $($_.Length)" }
+          Set-Service WinDefend -StartupType Automatic -ErrorAction SilentlyContinue
+          Start-Service WinDefend -ErrorAction SilentlyContinue
+          "SERVICE $((Get-Service WinDefend -ErrorAction SilentlyContinue).Status)"
+          Set-MpPreference -PUAProtection Enabled -MAPSReporting Basic -SubmitSamplesConsent NeverSend -ErrorAction Continue
+          $tool = Get-ChildItem 'C:\ProgramData\Microsoft\Windows Defender\Platform\*\MpCmdRun.exe', 'C:\Program Files\Windows Defender\MpCmdRun.exe' -ErrorAction SilentlyContinue | Sort-Object FullName | Select-Object -Last 1
+          "TOOL $($tool.FullName)"
+          & $tool.FullName -SignatureUpdate | Select-Object -Last 3
+          $s = Get-MpComputerStatus
+          "STATUS engine $($s.AMEngineVersion), signatures $($s.AntivirusSignatureVersion) from $($s.AntivirusSignatureLastUpdated), antivirus on $($s.AntivirusEnabled), PUA $((Get-MpPreference).PUAProtection)"
+          # The harmless test file that every antivirus knows, to see that the scan finds something at all.
+          New-Item C:\control -ItemType Directory | Out-Null
+          [IO.File]::WriteAllText('C:\control\test.txt', ('X5O!P%@AP[4\PZX54(P^)7CC)7}$' + 'EICAR-STANDARD-' + 'ANTIVIRUS-TEST-FILE!$H+H*'))
+          foreach ($folder in 'C:\control', 'C:\look') {
+            "SCAN $folder"
+            & $tool.FullName -Scan -ScanType 3 -File $folder -DisableRemediation | ForEach-Object { "  $_" }
+            "CODE $LASTEXITCODE"
+          }
+          exit 0
