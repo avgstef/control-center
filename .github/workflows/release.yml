@@ -7,7 +7,7 @@ on:
     tags: ["v*.*.*"]
     # A rehearsal without a draft or a proof of origin, whenever this job or the packaging changes.
     branches: ["avgstef-2.0"]
-    paths: [".github/workflows/release.yml", "installer/**", "native/**", "scripts/publish.ps1", "scripts/signing.ps1"]
+    paths: [".github/workflows/release.yml", "installer/**", "native/**", "scripts/publish.ps1", "scripts/signing.ps1", "scripts/rehearse-signing.ps1"]
   workflow_dispatch:
 
 permissions:
