@@ -143,28 +143,80 @@ Your last game with your own recording behind it, one Play button, live readings
 
 ## Videos
 
-**[The whole app in 73 seconds](videos/tour.mp4?raw=true)**, or one video for each part. GitHub cannot play videos from a repository, so a click downloads the file.
+The whole app in 73 seconds. The players start muted, turn the sound on with the speaker button.
+
+https://github.com/user-attachments/assets/4b0cde4c-542b-4b07-9617-6e8084faf0aa
+
+One video for each part, spoken in English:
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="videos/1-home.mp4?raw=true"><img src="assets/previews/home.webp" width="100%" alt="Preview of the Home video"></a><br><b><a href="videos/1-home.mp4?raw=true">1. Home</a></b>, 1:18<br>Your last game, live readings, quick settings</td>
-<td width="50%" valign="top"><a href="videos/2-games.mp4?raw=true"><img src="assets/previews/games.webp" width="100%" alt="Preview of the Games video"></a><br><b><a href="videos/2-games.mp4?raw=true">2. Games</a></b>, 2:01<br>Library, sessions, Game Boost, Match check</td>
+<td width="50%" valign="top">
+
+**1. Home**, 1:18<br>Your last game, live readings, quick settings
+
+https://github.com/user-attachments/assets/a00480f2-9d5f-4068-8684-f8f4b1003e3a
+
+</td>
+<td width="50%" valign="top">
+
+**2. Games**, 2:01<br>Library, sessions, Game Boost, Match check
+
+https://github.com/user-attachments/assets/26891432-c2cc-4d9e-a774-4ede0eee6b0a
+
+</td>
 </tr>
 <tr>
-<td valign="top"><a href="videos/3-performance.mp4?raw=true"><img src="assets/previews/performance.webp" width="100%" alt="Preview of the Performance video"></a><br><b><a href="videos/3-performance.mp4?raw=true">3. Performance</a></b>, 2:16<br>Fans, power, clocks, processor</td>
-<td valign="top"><a href="videos/4-tune.mp4?raw=true"><img src="assets/previews/tune.webp" width="100%" alt="Preview of the Tune video"></a><br><b><a href="videos/4-tune.mp4?raw=true">4. Tune</a></b>, 1:49<br>Tweaks, Check a tweak, preinstalled apps</td>
+<td width="50%" valign="top">
+
+**3. Performance**, 2:16<br>Fans, power, clocks, processor
+
+https://github.com/user-attachments/assets/5c520800-4c3d-452d-a977-8c144ad5899e
+
+</td>
+<td width="50%" valign="top">
+
+**4. Tune**, 1:49<br>Tweaks, Check a tweak, preinstalled apps
+
+https://github.com/user-attachments/assets/e640009d-64af-4f2c-be0b-1eabb0f45e43
+
+</td>
 </tr>
 <tr>
-<td valign="top"><a href="videos/5-measure.mp4?raw=true"><img src="assets/previews/measure.webp" width="100%" alt="Preview of the Measure video"></a><br><b><a href="videos/5-measure.mp4?raw=true">5. Measure</a></b>, 1:38<br>FPS test, blind test, network, controller</td>
-<td valign="top"><a href="videos/6-overlay.mp4?raw=true"><img src="assets/previews/overlay.webp" width="100%" alt="Preview of the Overlay video"></a><br><b><a href="videos/6-overlay.mp4?raw=true">6. Overlay</a></b>, 1:02<br>Numbers, crosshair, widgets, shortcuts</td>
+<td width="50%" valign="top">
+
+**5. Measure**, 1:38<br>FPS test, blind test, network, controller
+
+https://github.com/user-attachments/assets/914094c8-28e4-4998-b7fa-40069f6a89e3
+
+</td>
+<td width="50%" valign="top">
+
+**6. Overlay**, 1:02<br>Numbers, crosshair, widgets, shortcuts
+
+https://github.com/user-attachments/assets/c45b780b-f1d8-49c7-8643-cdd4c391fe53
+
+</td>
 </tr>
 <tr>
-<td valign="top"><a href="videos/7-care.mp4?raw=true"><img src="assets/previews/care.webp" width="100%" alt="Preview of the Care video"></a><br><b><a href="videos/7-care.mp4?raw=true">7. Care</a></b>, 1:53<br>Check-up, undo, crashes, clean-up, apps</td>
-<td valign="top"><a href="videos/8-settings.mp4?raw=true"><img src="assets/previews/settings.webp" width="100%" alt="Preview of the Settings video"></a><br><b><a href="videos/8-settings.mp4?raw=true">8. Settings</a></b>, 1:04<br>Look, alerts, privacy, reports</td>
+<td width="50%" valign="top">
+
+**7. Care**, 1:53<br>Check-up, undo, crashes, clean-up, apps
+
+https://github.com/user-attachments/assets/757f6b81-d1ba-49b2-b783-fd96e13c65b2
+
+</td>
+<td width="50%" valign="top">
+
+**8. Settings**, 1:04<br>Look, alerts, privacy, reports
+
+https://github.com/user-attachments/assets/ccd4c276-16f5-4a2b-8f6e-4290da51fc61
+
+</td>
 </tr>
 </table>
 
-Subtitles and more about the videos: [videos](videos/README.md).
+Download the videos and their subtitles: [videos](videos/README.md).
 
 ## Safe by design
 

@@ -1,6 +1,6 @@
 # Videos
 
-All videos show the real avgstef 2.3 with sample data. The eight parts are spoken in English, the tour has music. Click one to download it.
+All videos show the real avgstef 2.3 with sample data. The eight parts are spoken in English, the tour has music. To watch them in the browser, use the players in the [README](../README.md#videos). A click here downloads the file.
 
 | Video | Length | What it shows | Subtitles |
 |---|---|---|---|
